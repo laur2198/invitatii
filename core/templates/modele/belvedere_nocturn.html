@@ -1,0 +1,357 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invita&#539;ie Nunt&#259; &mdash; {{ obj.prenume_mireasa|default:obj.nume_mireasa }} &amp; {{ obj.prenume_mire|default:obj.nume_mire }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'preview_templates_css/belvedere_nocturn.css' %}">
+</head>
+<body{% if is_preview %} data-preview-device="desktop"{% endif %}>
+
+<main id="content">
+  {% if messages %}
+  <div class="flash-wrap" style="max-width:900px;margin:16px auto;padding:0 16px">
+    {% for message in messages %}
+      <div class="flash{% if 'success' in message.tags %} flash-success{% elif 'error' in message.tags %} flash-error{% else %} flash-info{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% with bride_first=obj.prenume_mireasa|default:obj.nume_mireasa bride_last=obj.nume_mireasa groom_first=obj.prenume_mire|default:obj.nume_mire groom_last=obj.nume_mire %}
+  <section id="hero" class="hero" aria-label="Sec&#539;iunea de deschidere">
+    <figure class="hero-media">
+      {% if obj.imagine_coperta %}
+        <img src="{{ obj.imagine_coperta.url }}" alt="{{ obj.coperta_alt|default:'Coperta invita&#539;iei' }}">
+      {% else %}
+        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&amp;w=1400&amp;auto=format&amp;fit=crop" alt="Cuplu &#238;n natur&#259; sub un copac b&#259;tr&#226;n, lumin&#259; cald&#259; de apus">
+      {% endif %}
+    </figure>
+
+    <div class="hero-inner">
+      <p class="eyebrow">{{ obj.intro_miri|default:"Cu drag, al&#259;turi de familiile noastre" }}</p>
+      <h1 class="couple-script" aria-label="{{ bride_first }} &#537;i {{ groom_first }}">
+        <span class="script">{{ bride_first }}</span>
+        <span class="amp">&amp;</span>
+        <span class="script">{{ groom_first }}</span>
+      </h1>
+      <p class="date-place">
+        {% if obj.data_nunti %}{{ obj.data_nunti|date:"l, j F Y" }}{% endif %}
+        {% if obj.oras %}{% if obj.data_nunti %} &middot;{% endif %} {{ obj.oras }}{% endif %}
+      </p>
+      <div class="hero-ornament" aria-hidden="true"></div>
+    </div>
+    <div class="hero-gradient" aria-hidden="true"></div>
+  </section>
+
+  <section id="cuplu" class="section couple" aria-labelledby="h-cuplu">
+    <div class="container">
+      <div class="section-decor" aria-hidden="true">
+        <img src="/media/Group 59.png" alt="" loading="lazy">
+      </div>
+      <h2 id="h-cuplu" class="section-title">Miri</h2>
+
+      <div class="couple-grid">
+        <article class="person">
+          {% if obj.mireasa_poza %}
+            <img src="{{ obj.mireasa_poza.url }}" alt="Portret mireas&#259;">
+          {% else %}
+            <img src="/media/pexels-zvolskiy-1721944.jpg" alt="Portret mireas&#259;">
+          {% endif %}
+          <h3 class="name">
+            {% if bride_first or bride_last %}
+              {% if bride_first and bride_last %}
+                {{ bride_first }} {{ bride_last }}
+              {% elif bride_first %}
+                {{ bride_first }}
+              {% else %}
+                {{ bride_last }}
+              {% endif %}
+            {% else %}
+              Mireas&#259;
+            {% endif %}
+          </h3>
+          <p class="role">Mireas&#259;</p>
+        </article>
+        <article class="person">
+          {% if obj.mire_poza %}
+            <img src="{{ obj.mire_poza.url }}" alt="Portret mire">
+          {% else %}
+            <img src="/media/pexels-lawrencesuzara-1566421.jpg" alt="Portret mire">
+          {% endif %}
+          <h3 class="name">
+            {% if groom_first or groom_last %}
+              {% if groom_first and groom_last %}
+                {{ groom_first }} {{ groom_last }}
+              {% elif groom_first %}
+                {{ groom_first }}
+              {% else %}
+                {{ groom_last }}
+              {% endif %}
+            {% else %}
+              Mire
+            {% endif %}
+          </h3>
+          <p class="role">Mire</p>
+        </article>
+      </div>
+
+      {% if obj.gand_miri %}
+      <p class="love-quote">&bdquo;{{ obj.gand_miri }}&rdquo;</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="nasi" class="section nasi" aria-labelledby="h-nasi">
+    <div class="container">
+      <div class="section-decor" aria-hidden="true">
+        <img src="/media/Group 59.png" alt="" loading="lazy">
+      </div>
+      <h2 id="h-nasi" class="section-title">Na&#537;i</h2>
+
+      <div class="cards-grid">
+        <article class="card">
+          {% if obj.nasa_poza %}
+            <img class="parent-photo" src="{{ obj.nasa_poza.url }}" alt="Na&#537;a">
+          {% else %}
+            <img class="parent-photo" src="/media/pexels-memotografo-31575145.jpg" alt="Na&#537;a">
+          {% endif %}
+          <h3>Na&#537;a</h3>
+          <p>{{ obj.nume_nasa|default:"Na&#537;a" }}</p>
+          {% if obj.gand_nasi %}<p>{{ obj.gand_nasi }}</p>{% endif %}
+        </article>
+        <article class="card">
+          {% if obj.nas_poza %}
+            <img class="parent-photo" src="{{ obj.nas_poza.url }}" alt="Na&#537;ul">
+          {% else %}
+            <img class="parent-photo" src="/media/pexels-alexander-mass-748453803-33815178.jpg" alt="Na&#537;ul">
+          {% endif %}
+          <h3>Na&#537;ul</h3>
+          <p>{{ obj.nume_nas|default:"Na&#537;ul" }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="parinti-mireasa" class="section parents" aria-labelledby="h-parinti-mireasa">
+    <div class="container">
+      <div class="section-decor" aria-hidden="true">
+        <img src="/media/Group 59.png" alt="" loading="lazy">
+      </div>
+      <h2 id="h-parinti-mireasa" class="section-title">P&#259;rin&#539;ii Miresei</h2>
+
+      <div class="cards-grid">
+        <article class="card">
+          {% if obj.parinti_mireasa_mama_poza %}
+            <img class="parent-photo" src="{{ obj.parinti_mireasa_mama_poza.url }}" alt="Mama Miresei">
+          {% else %}
+            <img class="parent-photo" src="/media/pexels-cottonbro-5264637.jpg" alt="Mama Miresei">
+          {% endif %}
+          <h3>Mama Miresei</h3>
+          <p>{{ obj.nume_mama_mireasa|default:"Nume mam&#259; mireas&#259;" }}</p>
+        </article>
+        <article class="card">
+          {% if obj.parinti_mireasa_tata_poza %}
+            <img class="parent-photo" src="{{ obj.parinti_mireasa_tata_poza.url }}" alt="Tat&#259;l Miresei">
+          {% else %}
+            <img class="parent-photo" src="/media/pexels-gustavo-fring-6050426.jpg" alt="Tat&#259;l Miresei">
+          {% endif %}
+          <h3>Tat&#259;l Miresei</h3>
+          <p>{{ obj.nume_tata_mireasa|default:"Nume tat&#259; mireas&#259;" }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="parinti-mire" class="section parents" aria-labelledby="h-parinti-mire">
+    <div class="container">
+      <div class="section-decor" aria-hidden="true">
+        <img src="/media/Group 59.png" alt="" loading="lazy">
+      </div>
+      <h2 id="h-parinti-mire" class="section-title">P&#259;rin&#539;ii Mirelui</h2>
+
+      <div class="cards-grid">
+        <article class="card">
+          {% if obj.parinti_mire_mama_poza %}
+            <img class="parent-photo" src="{{ obj.parinti_mire_mama_poza.url }}" alt="Mama Mirelui">
+          {% else %}
+            <img class="parent-photo" src="/media/pexels-yaroslav-shuraev-8087573.jpg" alt="Mama Mirelui">
+          {% endif %}
+          <h3>Mama Mirelui</h3>
+          <p>{{ obj.nume_mama_mire|default:"Nume mam&#259; mire" }}</p>
+        </article>
+        <article class="card">
+          {% if obj.parinti_mire_tata_poza %}
+            <img class="parent-photo" src="{{ obj.parinti_mire_tata_poza.url }}" alt="Tat&#259;l Mirelui">
+          {% else %}
+            <img class="parent-photo" src="/media/pexels-shvets-production-8899947.jpg" alt="Tat&#259;l Mirelui">
+          {% endif %}
+          <h3>Tat&#259;l Mirelui</h3>
+          <p>{{ obj.nume_tata_mire|default:"Nume tat&#259; mire" }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="program" class="section schedule" aria-labelledby="h-program">
+    <div class="container">
+      <div class="section-decor" aria-hidden="true">
+        <img src="/media/Group 59.png" alt="" loading="lazy">
+      </div>
+      <h2 id="h-program" class="section-title">Loca&#539;ii &amp; Program</h2>
+
+      <div class="schedule-grid">
+        <article class="event-card">
+          {% if obj.civila_poza_locatie %}
+            <img class="thumb" src="{{ obj.civila_poza_locatie.url }}" alt="{{ obj.civila_nume_locatie|default:'Cununie civil&#259;' }}">
+          {% else %}
+            <img class="thumb" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Cununie civil&#259;">
+          {% endif %}
+          {% if obj.civila_ora %}<div class="badge">{{ obj.civila_ora }}</div>{% endif %}
+          <h3>Cununie civil&#259;</h3>
+          <p class="place">{{ obj.civila_nume_locatie|default:"Prim&#259;ria" }}</p>
+          {% if obj.civila_link_maps %}
+          <a class="map" href="{{ obj.civila_link_maps }}" target="_blank" rel="noopener">Vezi pe hart&#259;</a>
+          {% endif %}
+        </article>
+
+        <article class="event-card">
+          {% if obj.religioasa_poza_locatie %}
+            <img class="thumb" src="{{ obj.religioasa_poza_locatie.url }}" alt="{{ obj.biserica_nume|default:'Cununie religioas&#259;' }}">
+          {% else %}
+            <img class="thumb" src="https://images.unsplash.com/photo-1505653753532-f397f66f34f5?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Cununie religioas&#259;">
+          {% endif %}
+          {% if obj.ora_biserica %}<div class="badge">{{ obj.ora_biserica }}</div>{% endif %}
+          <h3>Cununie religioas&#259;</h3>
+          <p class="place">{{ obj.biserica_nume|default:"Biseric&#259;" }}</p>
+          {% if obj.religioasa_link_maps %}
+          <a class="map" href="{{ obj.religioasa_link_maps }}" target="_blank" rel="noopener">Vezi pe hart&#259;</a>
+          {% endif %}
+        </article>
+
+        <article class="event-card">
+          {% if obj.petrecere_poza_locatie %}
+            <img class="thumb" src="{{ obj.petrecere_poza_locatie.url }}" alt="{{ obj.locatie_eveniment|default:'Recep&#539;ie &amp; Petrecere' }}">
+          {% else %}
+            <img class="thumb" src="https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?q=80&amp;w=1200&amp;auto=format&amp;fit=crop" alt="Recep&#539;ie &amp; Petrecere">
+          {% endif %}
+          {% if obj.ora_locatie %}<div class="badge">{{ obj.ora_locatie }}</div>{% endif %}
+          <h3>Recep&#539;ie &amp; Petrecere</h3>
+          <p class="place">{{ obj.locatie_eveniment|default:"Restaurant" }}</p>
+          {% if obj.petrecere_link_maps %}
+          <a class="map" href="{{ obj.petrecere_link_maps }}" target="_blank" rel="noopener">Vezi pe hart&#259;</a>
+          {% endif %}
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="rsvp" class="section rsvp" aria-labelledby="h-rsvp">
+    <div class="container">
+      <div class="section-decor" aria-hidden="true">
+        <img src="/media/Group 59.png" alt="" loading="lazy">
+      </div>
+
+      <h2 id="h-rsvp" class="section-title">RSVP</h2>
+
+      <div class="rsvp-card" role="region" aria-label="Formular RSVP">
+        <div class="rsvp-head">
+          <span class="rsvp-badge">V&#259; a&#537;tept&#259;m cu drag</span>
+          {% if obj.rsvp_deadline %}
+          <p class="rsvp-sub">Confirma&#539;i prezen&#539;a p&#226;n&#259; la <strong>{{ obj.rsvp_deadline|date:"j F Y" }}</strong></p>
+          {% endif %}
+        </div>
+
+        <form id="rsvpForm" class="form" method="post" novalidate aria-describedby="rsvp-help">
+          {% csrf_token %}
+          <div class="form-row">
+            <label for="confirmare">Confirmare</label>
+            <select id="confirmare" name="confirmare" required>
+              <option value="" disabled selected>Alege...</option>
+              <option value="da">Da</option>
+              <option value="nu">Nu</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="nume">Nume</label>
+            <input id="nume" name="nume" type="text" autocomplete="family-name" required />
+          </div>
+          <div class="form-row">
+            <label for="prenume">Prenume</label>
+            <input id="prenume" name="prenume" type="text" autocomplete="given-name" required />
+          </div>
+          <div class="form-row">
+            <label for="numar_persoane">Num&#259;r persoane</label>
+            <select id="numar_persoane" name="numar_persoane" required>
+              <option value="" disabled selected>Alege...</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+            </select>
+          </div>
+          <div class="form-row full">
+            <label for="mesaj">Mesaj (op&#539;ional)</label>
+            <textarea id="mesaj" name="mesaj" rows="4" placeholder="Alergii, preferin&#539;e, detalii"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn" type="submit">Trimite confirmarea</button>
+          </div>
+
+          <p id="rsvp-help" class="muted">Datele sunt folosite strict pentru organizarea evenimentului.</p>
+        </form>
+      </div>
+
+      <div class="section-decor" aria-hidden="true">
+        <img src="/media/Group 59.png" alt="" loading="lazy">
+      </div>
+    </div>
+  </section>
+  {% endwith %}
+</main>
+
+{% if is_preview %}
+<footer class="footer-cta" role="contentinfo">
+  <div class="footer-cta__wrap">
+    <a class="btn-back" href="{% url 'catalog' %}">
+      <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>&Icirc;napoi la catalog</span>
+    </a>
+    <div class="device-toggle" role="group" aria-label="Previzualizare dispozitiv">
+      <div class="segmented">
+        <input type="radio" name="device" id="dev-mobile" value="mobile">
+        <label for="dev-mobile">Mobil</label>
+        <input type="radio" name="device" id="dev-desktop" value="desktop" checked>
+        <label for="dev-desktop">Desktop</label>
+        <input type="radio" name="device" id="dev-tablet" value="tablet">
+        <label for="dev-tablet">Tablet&#259;</label>
+      </div>
+    </div>
+    <a class="btn-buy" href="{% url 'catalog' %}">Cump&#259;r&#259;</a>
+  </div>
+</footer>
+{% endif %}
+
+<script src="{% static 'scripts/preview.js' %}" defer></script>
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function(link) {
+  link.addEventListener('click', function (ev) {
+    var targetId = link.getAttribute('href').slice(1);
+    var target = document.getElementById(targetId);
+    if (target) {
+      ev.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>

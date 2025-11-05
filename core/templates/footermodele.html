@@ -1,0 +1,51 @@
+{% load static %}
+
+
+
+<footer class="footer-cta" role="contentinfo">
+    <div class="footer-cta__wrap">
+      <!-- În proiectul tău Django poți folosi: href="{% url 'catalog' %}" -->
+      <a class="btn-back" href="/catalog" aria-label="Înapoi la catalog">
+        <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Înapoi la catalog</span>
+      </a>
+
+      <!-- Toggle dispozitive: Mobil · Desktop · Tabletă (ordine cerută) -->
+      <div class="device-toggle" role="group" aria-label="Previzualizare dispozitiv">
+        <div class="segmented">
+          <input type="radio" name="device" id="dev-mobile" value="mobile" checked>
+          <label for="dev-mobile" title="Mobil" aria-label="Mobil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="2" width="10" height="20" rx="2"/>
+              <path d="M11 18h2"/>
+            </svg>
+            <span>Mobil</span>
+          </label>
+
+          <input type="radio" name="device" id="dev-desktop" value="desktop">
+          <label for="dev-desktop" title="Desktop" aria-label="Desktop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2"/>
+              <path d="M12 16v4M8 20h8"/>
+            </svg>
+            <span>Desktop</span>
+          </label>
+
+          <input type="radio" name="device" id="dev-tablet" value="tablet">
+          <label for="dev-tablet" title="Tabletă" aria-label="Tabletă">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2"/>
+              <path d="M12 18h.01"/>
+            </svg>
+            <span>Tabletă</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Înlocuiește cu ruta ta de add-to-cart / checkout -->
+      <a class="btn-buy" href="#cumpara" role="button">Cumpără</a>
+    </div>
+  </footer>
+

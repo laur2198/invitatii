@@ -1,0 +1,225 @@
+{% extends "utilizator/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Răspunsurile mele{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'dashboard/raspunsurile_mele.css' %}">
+{% endblock %}
+
+{% block sidebar %}
+  {% include "utilizator/sidebar_dashboard.html" with active='raspunsuri' %}
+{% endblock %}
+
+{% block page_header %}
+  <header class="section-head">
+    <button class="burger" type="button" data-drawer-toggle aria-label="Deschide meniul">☰</button>
+    <div>
+      <h1>Răspunsurile mele</h1>
+      <p class="section-subtitle">Ultima actualizare: {{ now_str }} &bull; {{ last7 }} răspunsuri în ultimele 7 zile</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-outline btn-sm" href="?export=csv">Export CSV</a>
+    </div>
+  </header>
+{% endblock %}
+
+{% block content %}
+  <section class="responses-grid responses-grid--kpi">
+    <div class="responses-card">
+      <span class="muted">Total invitați (estimați)</span>
+      <span class="responses-kpi-value">{{ estimate_total }}</span>
+      <span class="muted" style="font-size:12px">Țintă setată</span>
+    </div>
+    <div class="responses-card">
+      <span class="muted">Persoane confirmate</span>
+      <span class="responses-kpi-value">{{ confirmed_people|default:0 }}</span>
+      <div class="responses-mini-bar" style="margin-top:6px"><span style="width:{{ confirmed_pct }}%"></span></div>
+      <span class="muted" style="font-size:12px">{{ confirmed_people|default:0 }} din {{ estimate_total }}</span>
+    </div>
+    <div class="responses-card">
+      <span class="muted">Nu pot veni</span>
+      <span class="responses-kpi-value">{{ declined_count|default:0 }}</span>
+      <span class="muted" style="font-size:12px">{{ declined_pct }}%</span>
+    </div>
+    <div class="responses-card">
+      <span class="muted">Fără răspuns (estimare)</span>
+      <span class="responses-kpi-value">{{ no_reply|default:0 }}</span>
+      <div class="responses-mini-bar" style="margin-top:6px"><span style="width:{{ no_reply_pct }}%"></span></div>
+      <span class="muted" style="font-size:12px">{{ no_reply_pct }}% din listă</span>
+    </div>
+  </section>
+
+  <section class="responses-card responses-filters">
+    <form id="filtersForm" method="get" action="">
+      <input type="hidden" name="page" value="1"/>
+      <div class="responses-field" style="grid-column:span 2">
+        <label class="responses-label" for="filter-q">Caută</label>
+        <input class="responses-input" id="filter-q" name="q" value="{{ request.GET.q|default:'' }}" placeholder="nume, prenume, mesaj…"/>
+      </div>
+      <div class="responses-field">
+        <label class="responses-label" for="filter-status">Status</label>
+        <select class="responses-select" id="filter-status" name="status">
+          <option value="" {% if not request.GET.status %}selected{% endif %}>Toate</option>
+          <option value="confirmat" {% if request.GET.status == 'confirmat' %}selected{% endif %}>Confirmat</option>
+          <option value="nu_vine" {% if request.GET.status == 'nu_vine' %}selected{% endif %}>Nu vine</option>
+        </select>
+      </div>
+      <div class="responses-field">
+        <label class="responses-label" for="filter-inv">Invitație</label>
+        <select class="responses-select" id="filter-inv" name="inv">
+          <option value="">Toate</option>
+          {% for inv in invitatii %}
+            <option value="{{ inv.id }}" {% if request.GET.inv == inv.id|stringformat:'s' %}selected{% endif %}>{{ inv }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="responses-field">
+        <label class="responses-label" for="filter-sort">Sortare</label>
+        <select class="responses-select" id="filter-sort" name="sort">
+          <option value="-created_at" {% if request.GET.sort == '-created_at' or not request.GET.sort %}selected{% endif %}>Data răspuns ↓</option>
+          <option value="nume" {% if request.GET.sort == 'nume' %}selected{% endif %}>Nume A-Z</option>
+          <option value="-numar_persoane" {% if request.GET.sort == '-numar_persoane' %}selected{% endif %}>Persoane ↓</option>
+        </select>
+      </div>
+      <div class="responses-actions">
+        <a class="btn btn-ghost btn-sm" href="{% url 'raspunsurile_mele' %}">Resetează</a>
+        <button class="btn btn-sm btn-primary" type="submit">Aplică</button>
+      </div>
+    </form>
+  </section>
+
+  <section style="margin-top:16px">
+    <div class="responses-card responses-card--table">
+      <div class="responses-card__head">
+        <h2>Lista răspunsuri</h2>
+        <span class="muted">{{ raspunsuri|length }} rezultate</span>
+      </div>
+
+      <div class="responses-table-wrap">
+        <table class="responses-table">
+          <thead>
+            <tr>
+              <th>Nume</th>
+              <th>Status</th>
+              <th>Persoane</th>
+              <th>Mesaj</th>
+              <th>Data</th>
+              <th>Invitație</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in raspunsuri %}
+              <tr>
+                <td>
+                  <strong>{{ r.nume }} {{ r.prenume }}</strong>
+                </td>
+                <td>
+                  {% if r.confirmare %}
+                    <span class="responses-badge responses-badge--ok">confirmat</span>
+                  {% else %}
+                    <span class="responses-badge responses-badge--no">nu vine</span>
+                  {% endif %}
+                </td>
+                <td class="nowrap">{{ r.numar_persoane }}</td>
+                <td class="ellipsis" title="{{ r.mesaj }}">{{ r.mesaj|default:"-" }}</td>
+                <td class="nowrap">{{ r.created_at|date:"d.m.Y H:i" }}</td>
+                <td class="ellipsis" title="{{ r.invitatie }}">{{ r.invitatie }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6">Nu există răspunsuri.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="responses-mobile-list" aria-live="polite">
+        {% for r in raspunsuri %}
+          <article class="responses-mobile-card">
+            <div class="responses-mobile-card__header">
+              <div>
+                <div class="responses-mobile-card__name">{{ r.nume }} {{ r.prenume }}</div>
+                <div class="responses-mobile-card__meta">{{ r.created_at|date:"d.m.Y H:i" }}</div>
+              </div>
+              {% if r.confirmare %}
+                <span class="responses-mobile-badge ok">confirmat</span>
+              {% else %}
+                <span class="responses-mobile-badge no">nu vine</span>
+              {% endif %}
+            </div>
+            <div class="responses-mobile-card__message">
+              {% if r.mesaj %}
+                {{ r.mesaj }}
+              {% else %}
+                <span class="muted">-</span>
+              {% endif %}
+            </div>
+            <div class="responses-mobile-card__footer">
+              <span><strong>Persoane:</strong> {{ r.numar_persoane }}</span>
+              <span><strong>Invitație:</strong> {{ r.invitatie }}</span>
+            </div>
+          </article>
+        {% empty %}
+          <article class="responses-mobile-card">
+            <div class="responses-mobile-card__name">Nu există răspunsuri.</div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-top:16px">
+    <div class="responses-card">
+      <h2>Adaugă răspuns manual</h2>
+      <form method="post" class="responses-form">
+        {% csrf_token %}
+        <div class="responses-form-grid">
+          <div class="responses-field">
+            <label class="responses-label" for="manual-inv">Invitație</label>
+            <select class="responses-select" id="manual-inv" name="invitatie_id" required>
+              {% for inv in invitatii %}
+                <option value="{{ inv.id }}">{{ inv }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="responses-field">
+            <label class="responses-label" for="manual-status">Status</label>
+            <select class="responses-select" id="manual-status" name="confirmare">
+              <option value="da">Confirmat</option>
+              <option value="nu">Nu vine</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="responses-form-grid">
+          <div class="responses-field">
+            <label class="responses-label" for="manual-nume">Nume</label>
+            <input class="responses-input" id="manual-nume" name="nume" required/>
+          </div>
+          <div class="responses-field">
+            <label class="responses-label" for="manual-prenume">Prenume</label>
+            <input class="responses-input" id="manual-prenume" name="prenume" required/>
+          </div>
+        </div>
+
+        <div class="responses-form-grid">
+          <div class="responses-field">
+            <label class="responses-label" for="manual-persoane">Număr persoane</label>
+            <input type="number" min="1" class="responses-input" id="manual-persoane" name="numar_persoane" value="1" required/>
+          </div>
+          <div class="responses-field">
+            <label class="responses-label" for="manual-mesaj">Mesaj (opțional)</label>
+            <input class="responses-input" id="manual-mesaj" name="mesaj" placeholder="Mesajul invitatului"/>
+          </div>
+        </div>
+
+        <div class="responses-form-actions">
+          <button class="btn btn-ghost" type="reset">Anulează</button>
+          <button class="btn btn-primary" type="submit">Adaugă</button>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "utilizator/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Invitațiile mele{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'dashboard/invitatiile_mele.css' %}">
+{% endblock %}
+
+{% block sidebar %}
+  {% include "utilizator/sidebar_dashboard.html" with active='invitatii' %}
+{% endblock %}
+
+{% block page_header %}
+  <header class="section-head">
+    <button class="burger" type="button" data-drawer-toggle aria-label="Deschide meniul">☰</button>
+    <h1>Invitațiile mele</h1>
+    <div class="head-actions">
+      <a class="btn btn-primary" href="{% url 'creare_invitatie' %}">Creează invitație</a>
+    </div>
+  </header>
+{% endblock %}
+
+{% block content %}
+  <form class="filters-card" action="" method="get">
+    <div class="filters-bar" role="group" aria-label="Filtre catalog">
+      <div class="filter">
+        <label for="q">Caută</label>
+        <input id="q" name="q" type="search" placeholder="nume, alias…" value="{{ request.GET.q|default_if_none:'' }}"/>
+      </div>
+      <div class="filter">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="" {% if not request.GET.status %}selected{% endif %}>Toate</option>
+          <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+          <option value="live" {% if request.GET.status == 'live' %}selected{% endif %}>Publicată</option>
+        </select>
+      </div>
+      <div class="filter">
+        <label for="sort">Sortare</label>
+        <select id="sort" name="sort">
+          <option value="-created_at" {% if request.GET.sort == '-created_at' or not request.GET.sort %}selected{% endif %}>Ultima creare</option>
+          <option value="data_nunti" {% if request.GET.sort == 'data_nunti' %}selected{% endif %}>Data eveniment</option>
+          <option value="-confirmed_people" {% if request.GET.sort == '-confirmed_people' %}selected{% endif %}>Confirmări</option>
+        </select>
+      </div>
+      <button class="btn btn-sm btn-primary" type="submit">Aplică</button>
+    </div>
+  </form>
+
+  <div class="cards-grid" id="grid">
+    {% for inv in invitatii %}
+      <article class="invite-card">
+        {% if inv.imagine_coperta %}
+          <div class="invite-card__thumb">
+            <img src="{{ inv.imagine_coperta.url }}" alt="Preview invitație" loading="lazy" decoding="async"/>
+            {% if inv.rsvp_activ %}
+              <span class="badge badge--live">Publicată</span>
+            {% else %}
+              <span class="badge badge--draft">Draft</span>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="invite-card__thumb thumb-empty">
+            {% if inv.rsvp_activ %}
+              <span class="badge badge--live">Publicată</span>
+            {% else %}
+              <span class="badge badge--draft">Draft</span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="invite-card__body">
+          <h3 class="invite-card__title">
+            {{ inv.prenume_mireasa|default:'Mireasă' }} &amp; {{ inv.prenume_mire|default:'Mire' }}
+          </h3>
+
+          <div class="invite-card__meta">
+            {% if inv.data_nunti %}<span>{{ inv.data_nunti|date:"d M Y" }}</span>{% endif %}
+            {% if inv.oras %} &bull; <span>{{ inv.oras }}</span>{% endif %}
+          </div>
+
+          <ul class="invite-card__kpis">
+            <li>Persoane confirmate / estimate:
+              <strong>{{ inv.confirmed_people|default:0 }}</strong> /
+              <strong>–</strong>
+            </li>
+          </ul>
+
+          <div class="invite-card__actions">
+            <a class="btn btn-sm btn-outline" href="{% url 'raspunsurile_mele' %}">Răspunsuri</a>
+            <a class="btn btn-sm btn-ghost" href="{{ inv.public_path }}" target="_blank" rel="noopener">Preview</a>
+            <a class="btn btn-sm btn-primary" href="{% url 'edit' %}">Editează</a>
+          </div>
+
+          <div class="invite-card__alias">
+            <code>{{ request.get_host }}{{ inv.public_path }}</code>
+            <button class="btn btn-xs" type="button" data-copy-link data-link="{{ request.scheme }}://{{ request.get_host }}{{ inv.public_path }}">Copiază</button>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state" id="empty">
+        <h3>Nu ai încă invitații</h3>
+        <p>Pornește cu un șablon și publică invitația în câteva minute.</p>
+        <a class="btn btn-primary" href="{% url 'catalog' %}">Alege invitația</a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="empty-state" id="empty-js">
+    <h3>Nicio potrivire</h3>
+    <p>Încearcă să resetezi filtrele sau caută alt nume.</p>
+    <a class="btn btn-primary" href="?">Resetează filtrele</a>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'dashboard/invitatiile_mele.js' %}"></script>
+{% endblock %}

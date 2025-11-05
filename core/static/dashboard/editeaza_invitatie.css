@@ -1,0 +1,39 @@
+.edit-wrapper {
+  display: grid;
+  gap: 16px;
+}
+
+.edit-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  max-width: 720px;
+}
+
+.edit-card form p {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.edit-card label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.edit-card input,
+.edit-card textarea,
+.edit-card select {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font: inherit;
+  background: #fff;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 10px;
+}
