@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<main class="ltinvXauth_b612-page">
+  <div class="ltinvXauth_b612-wrap">
+    <div class="ltinvXauth_b612-card" role="region" aria-labelledby="ltinvXauth_b612_title">
+      <div class="ltinvXauth_b612-head">
+        <h1 id="ltinvXauth_b612_title">Autentificare</h1>
+        <p>Intră în cont pentru a-ți vedea comanda și preferatele.</p>
+      </div>
+
+      <div class="ltinvXauth_b612-body">
+
+        {% if form.non_field_errors %}
+          <div class="ltinvXauth_b612-error">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <!-- Formular Django -->
+        <form method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+
+          <div class="ltinvXauth_b612-field">
+            <label for="ltinvXauth_b612_email">Adresă de e-mail sau username</label>
+            <div class="ltinvXauth_b612-input" id="ltinvXauth_b612_wrap_email">
+              <!-- IMPORTANT: Django așteaptă name="username" -->
+              <input id="ltinvXauth_b612_email"
+                     type="text"
+                     name="username"
+                     placeholder="nume@exemplu.ro sau username"
+                     autocomplete="username"
+                     value="{{ form.username.value|default:'' }}">
+            </div>
+            {{ form.username.errors }}
+          </div>
+
+          <div class="ltinvXauth_b612-field">
+            <label for="ltinvXauth_b612_pass">Parolă</label>
+            <div class="ltinvXauth_b612-input" id="ltinvXauth_b612_wrap_pass">
+              <!-- IMPORTANT: Django așteaptă name="password" -->
+              <input id="ltinvXauth_b612_pass"
+                     type="password"
+                     name="password"
+                     placeholder="Parola ta"
+                     autocomplete="current-password">
+              <button class="ltinvXauth_b612-toggle" type="button" id="ltinvXauth_b612_togglePw" aria-label="Arată/Ascunde parola">👁️</button>
+            </div>
+            {{ form.password.errors }}
+          </div>
+
+          <div class="ltinvXauth_b612-row">
+            <label class="ltinvXauth_b612-remember">
+              <!-- Bifat opțional: dacă ai logică de 'remember' în view -->
+              <input type="checkbox" id="ltinvXauth_b612_keep" name="remember">
+              <span>Ține-mă minte</span>
+            </label>
+            <!-- Activează când ai ruta: -->
+            
+          </div>
+
+          {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+          {% endif %}
+
+          <button class="ltinvXauth_b612-btn ltinvXauth_b612-btn--primary" type="submit">
+            Autentifică-te
+          </button>
+        </form>
+
+        <div class="ltinvXauth_b612-divider">sau</div>
+        <div class="ltinvXauth_b612-actions2">
+          <button type="button" class="ltinvXauth_b612-btn" disabled>🔴 Continuă cu Google</button>
+          <button type="button" class="ltinvXauth_b612-btn" disabled>🔵 Continuă cu Facebook</button>
+        </div>
+      </div>
+
+      <div class="ltinvXauth_b612-footer">
+        Nu ai cont?
+        <a href="{% url 'register' %}">Creează cont</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Toggle parolă – păstrat din varianta ta
+  (function(){
+    const pw  = document.getElementById('ltinvXauth_b612_pass');
+    const t1  = document.getElementById('ltinvXauth_b612_togglePw');
+    t1?.addEventListener('click', () => {
+      const isPwd = pw.type === 'password';
+      pw.type = isPwd ? 'text' : 'password';
+      t1.textContent = isPwd ? '🙈' : '👁️';
+    });
+  })();
+</script>
+{% endblock %}

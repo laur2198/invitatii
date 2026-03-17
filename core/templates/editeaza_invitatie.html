@@ -1,37 +1,13 @@
-{% extends "utilizator/dashboard_base.html" %}
-{% load static %}
-
-{% block title %}Editează invitația{% endblock %}
-
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'dashboard/editeaza_invitatie.css' %}">
-{% endblock %}
-
-{% block sidebar %}
-  {% include "utilizator/sidebar_dashboard.html" with active='edit' %}
-{% endblock %}
-
-{% block page_header %}
-  <header class="section-head">
-    <button class="burger" type="button" data-drawer-toggle aria-label="Deschide meniul">☰</button>
-    <h1>{% if view.object %}Editează invitația{% else %}Adaugă invitație{% endif %}</h1>
-    <div class="head-actions">
-      <a class="btn btn-ghost" href="{% url 'vizionare_invitatie' %}">Înapoi la listă</a>
-    </div>
-  </header>
-{% endblock %}
+{% extends "base.html" %} 
 
 {% block content %}
-  <div class="edit-wrapper">
-    <div class="edit-card">
-      <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div class="edit-actions">
-          <button class="btn btn-primary" type="submit">Salvează</button>
-          <a class="btn btn-ghost" href="{% url 'vizionare_invitatie' %}">Renunță</a>
-        </div>
-      </form>
-    </div>
-  </div>
+
+<h1>{% if view.object %}Editeaza articol{% else %}Adauga articol nou{% endif %}</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Salveaza</button>
+</form>
+<a href="{% url 'vizionare_invitatie' %}">Inapoi la lista</a>
+
 {% endblock %}

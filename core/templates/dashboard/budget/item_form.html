@@ -1,0 +1,141 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}{% if is_edit %}Edit item{% else %}Add item{% endif %} - {{ category.name }}{% endblock %}
+{% block topbar_title %}Nysa - Budget{% endblock %}
+{% block page_class %}budget-page{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <div class="title-wrap">
+      <h1 class="title">{% if is_edit %}Edit item{% else %}Add item{% endif %}</h1>
+      <span class="chip">{{ category.name }}</span>
+    </div>
+    <div class="actions">
+      <div class="budget-event-switch">
+        <label for="budgetEventSelect">Event</label>
+        <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
+          {% for event in accessible_events %}
+            <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <a class="btn" href="{% url 'budget_category_detail' category.id %}?{{ return_querystring }}">Back</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="badge badge--warn">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        <div class="form-grid">
+          <label for="{{ form.title.id_for_label }}">Title</label>
+          {{ form.title }}
+          {% if form.title.errors %}
+            <div class="muted">{{ form.title.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.estimated_amount.id_for_label }}">Estimated amount</label>
+          {{ form.estimated_amount }}
+          {% if form.estimated_amount.errors %}
+            <div class="muted">{{ form.estimated_amount.errors.0 }}</div>
+          {% endif %}
+          {% if form.estimated_amount.help_text %}
+            <div class="muted">{{ form.estimated_amount.help_text }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.actual_amount.id_for_label }}">Actual amount</label>
+          {{ form.actual_amount }}
+          {% if form.actual_amount.errors %}
+            <div class="muted">{{ form.actual_amount.errors.0 }}</div>
+          {% endif %}
+          {% if form.actual_amount.help_text %}
+            <div class="muted">{{ form.actual_amount.help_text }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.status.id_for_label }}">Status</label>
+          {{ form.status }}
+          {% if form.status.errors %}
+            <div class="muted">{{ form.status.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.due_date.id_for_label }}">Due date</label>
+          {{ form.due_date }}
+          {% if form.due_date.errors %}
+            <div class="muted">{{ form.due_date.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.vendor_ref.id_for_label }}">Vendor (optional)</label>
+          {{ form.vendor_ref }}
+          {% if form.vendor_ref.errors %}
+            <div class="muted">{{ form.vendor_ref.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.vendor.id_for_label }}">Vendor name (optional)</label>
+          {{ form.vendor }}
+          {% if form.vendor.errors %}
+            <div class="muted">{{ form.vendor.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.attachment.id_for_label }}">Attachment (receipt)</label>
+          {{ form.attachment }}
+          {% if form.attachment.errors %}
+            <div class="muted">{{ form.attachment.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.notes.id_for_label }}">Notes (optional)</label>
+          {{ form.notes }}
+          {% if form.notes.errors %}
+            <div class="muted">{{ form.notes.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" type="submit">{% if is_edit %}Save changes{% else %}Add item{% endif %}</button>
+          <a class="btn" href="{% url 'budget_category_detail' category.id %}?{{ return_querystring }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      const select = document.getElementById('budgetEventSelect');
+      if (!select) return;
+      select.addEventListener('change', function () {
+        const baseUrl = select.getAttribute('data-base-url') || '';
+        const value = select.value;
+        if (!value || !baseUrl) return;
+        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+      });
+    })();
+  </script>
+{% endblock %}

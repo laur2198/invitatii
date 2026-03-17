@@ -1,0 +1,10 @@
+{% extends "utilizator/info_nunta.html" %}
+
+{% block page_title %}La Te Invit – Creează invitația{% endblock %}
+{% block topbar_title %}Nysa - Creează invitația{% endblock %}
+
+{% block content %}
+  {% with is_create_view=True %}
+    {{ block.super }}
+  {% endwith %}
+{% endblock %}

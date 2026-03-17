@@ -1,0 +1,267 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block page_title %}Nysa Events Planner — Dashboard{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div class="title-wrap">
+      {% with user_name=request.user.get_full_name|default:request.user.username|default:"Invitat" %}
+      <h1 class="title">Bun venit, {{ user_name }} 👋</h1>
+      {% endwith %}
+      <span class="status ok">Status platformă: Online</span>
+    </div>
+    <div class="actions">
+      <div class="search" role="search">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg>
+        <label class="sr-only" for="dash-search">Caută</label>
+        <input id="dash-search" type="search" placeholder="Caută în dashboard…" />
+      </div>
+      <a class="btn" href="{% url 'invitatiile_mele' %}">Previzualizeaza ultima invitatie</a>
+      <a class="btn primary" href="{% url 'creare_invitatie' %}">Creeaza invitatie</a>
+    </div>
+  </div>
+
+  <section class="kpis">
+    <article class="card kpi">
+      <div class="card-body">
+        <div class="label">Invitații active</div>
+        <div class="value">{{ kpis.active }}</div>
+        <div class="trend">{{ kpis.total }} totale</div>
+      </div>
+    </article>
+    <article class="card kpi">
+      <div class="card-body">
+        <div class="label">Confirmări (RSVP)</div>
+        <div class="value">{{ kpis.confirmed_people }}</div>
+        {% if kpis.trend_confirmed %}
+          <div class="trend {% if kpis.trend_confirmed >= 0 %}up{% else %}down{% endif %}">
+            {% if kpis.trend_confirmed >= 0 %}+{% endif %}{{ kpis.trend_confirmed }} în ultimele 7 zile
+          </div>
+        {% else %}
+          <div class="trend">nicio schimbare</div>
+        {% endif %}
+      </div>
+    </article>
+    <article class="card kpi">
+      <div class="card-body">
+        <div class="label">În așteptare</div>
+        <div class="value">{{ kpis.responses_without_answer }}</div>
+        <div class="trend">Invitații fără răspuns</div>
+      </div>
+    </article>
+    <article class="card kpi">
+      <div class="card-body">
+        <div class="label">Locuri alocate</div>
+        <div class="value">{{ kpis.occupancy_pct }}%</div>
+        <div class="trend up">{{ kpis.confirmed_people }} persoane confirmate</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <div class="card-body">
+        <h3 style="margin:0 0 10px">Activitate recentă</h3>
+        <div class="table-wrap">
+          <table role="table" aria-label="Activitate recentă">
+            <thead>
+              <tr>
+                <th>Invitație</th>
+                <th>Eveniment</th>
+                <th>Ultima acțiune</th>
+                <th>Stare</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if recent_activity %}
+                {% for entry in recent_activity %}
+                  <tr>
+                    <td>{{ entry.invitatie }}</td>
+                    <td>
+                      {% if entry.invitatie.data_nunti %}
+                        {{ entry.invitatie.data_nunti|date:"d M Y" }}
+                      {% else %}
+                        Fără dată
+                      {% endif %}
+                      {% if entry.invitatie.oras %}
+                        • {{ entry.invitatie.oras }}
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if entry.confirmare %}
+                        Confirmare pentru {{ entry.numar_persoane }} pers.
+                      {% else %}
+                        „Nu poate veni” ({{ entry.numar_persoane }} pers.)
+                      {% endif %}
+                      <span class="meta">— {{ entry.created_at|date:"d.m.Y H:i" }}</span>
+                    </td>
+                    <td>
+                      {% if entry.confirmare %}
+                        <span class="status ok">Confirmat</span>
+                      {% else %}
+                        <span class="status warn">Nu vine</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="4">Încă nu ai răspunsuri înregistrate.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-body">
+        <h3 style="margin:0 0 10px">Scurtături</h3>
+        <ul class="list">
+          <li><a href="{% url 'creare_invitatie' %}">Creeaza o invitatie noua <span>→</span></a></li>
+          <li><a href="#">Importă invitați din Excel <span>→</span></a></li>
+          <li><a href="#">Configurează RSVP &amp; remindere <span>→</span></a></li>
+          <li><a href="#">Deschide "Așezare la mese" <span>→</span></a></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <h3 style="margin:0 0 10px">Invitațiile tale</h3>
+      <div class="cards">
+        {% if latest_invites %}
+          {% for inv in latest_invites %}
+            <div class="mini">
+              <div class="thumb{% if not inv.imagine_coperta %} is-loading{% endif %}">
+                {% if inv.imagine_coperta %}
+                  <img src="{{ inv.imagine_coperta.url }}" alt="Preview {{ inv }}" loading="lazy" />
+                {% endif %}
+              </div>
+              <div class="inner">
+                <b>{{ inv }}</b>
+                <small style="color:var(--muted)">
+                  {% if inv.oras %}{{ inv.oras }}{% endif %}
+                  {% if inv.data_nunti %} • {{ inv.data_nunti|date:"d M Y" }}{% endif %}
+                </small>
+                <div class="actions">
+                  <a class="btn" href="{% url 'edit' %}?inv={{ inv.id }}">Editează</a>
+                  <a class="btn" href="{{ inv.public_path }}" target="_blank" rel="noopener">Previzualizează</a>
+                  <a class="btn" href="{% url 'invitatiile_mele' %}">Detalii</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="margin:0;color:var(--muted)">Creează prima invitație pentru a vedea rezumatul aici.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const burger = document.getElementById('burger');
+  const overlay = document.getElementById('drawerOverlay');
+  function toggleSidebar(force) {
+    if (!sidebar || !overlay) return;
+    const shouldOpen = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', shouldOpen);
+    overlay.hidden = !shouldOpen;
+    overlay.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+    document.body.classList.toggle('nav-open', shouldOpen);
+  }
+  burger?.addEventListener('click', () => toggleSidebar());
+  overlay?.addEventListener('click', () => toggleSidebar(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      toggleSidebar(false);
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!sidebar || !burger || !sidebar.classList.contains('open')) return;
+    const isInside = sidebar.contains(event.target) || burger.contains(event.target);
+    if (!isInside) toggleSidebar(false);
+  });
+
+  const canonical = (value) => (value ? value.replace(/\/$/, '') : '');
+  const route = canonical(location.pathname) || canonical("{% url 'dashboard' %}");
+  document.querySelectorAll('.nav-link').forEach((a) => {
+    const target = canonical(a.getAttribute('data-route'));
+    if (target && route.startsWith(target)) {
+      a.classList.add('active');
+      a.setAttribute('aria-current', 'page');
+    } else {
+      a.classList.remove('active');
+      a.removeAttribute('aria-current');
+    }
+  });
+
+  const main = document.getElementById('main');
+  document.querySelector('.skip-link')?.addEventListener('click', () => {
+    main?.focus();
+  });
+
+  setTimeout(() => {
+    document.querySelectorAll('.thumb.is-loading').forEach((el) => el.classList.remove('is-loading'));
+  }, 650);
+
+  const toastEl = document.getElementById('toast');
+  function showToast(msg, withUndo = false, onUndo = () => {}) {
+    if (!toastEl) return;
+    toastEl.innerHTML = '';
+    const span = document.createElement('span');
+    span.textContent = msg;
+    toastEl.appendChild(span);
+    if (withUndo) {
+      const b = document.createElement('button');
+      b.className = 'undo';
+      b.type = 'button';
+      b.textContent = 'Undo';
+      b.addEventListener('click', () => {
+        onUndo();
+        hideToast();
+      });
+      toastEl.appendChild(b);
+    }
+    toastEl.classList.add('show');
+    if (toastEl._timer) clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(hideToast, 3000);
+  }
+  function hideToast() {
+    toastEl?.classList.remove('show');
+  }
+
+  document.querySelectorAll('[data-action="archive"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.mini');
+      if (!card) return;
+      card.style.opacity = '.5';
+      card.style.pointerEvents = 'none';
+      showToast('Invitația a fost arhivată.', true, () => {
+        card.style.opacity = '';
+        card.style.pointerEvents = '';
+      });
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+      const root = document.documentElement;
+      const compact = root.getAttribute('data-density') === 'compact' ? null : 'compact';
+      if (compact) {
+        root.setAttribute('data-density', 'compact');
+      } else {
+        root.removeAttribute('data-density');
+      }
+      showToast(compact ? 'Densitate: compact' : 'Densitate: normal');
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{{ album.title }} — Galerie invitați</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'public/gallery_public.css' %}">
+</head>
+<body
+  data-preview="{{ preview_mode|yesno:'1,0' }}"
+  data-message-endpoint="{{ message_endpoint }}"
+  data-access-endpoint="{{ access_endpoint }}"
+  data-media-endpoint="{{ media_endpoint }}"
+  data-upload-endpoint="{{ upload_endpoint }}"
+  data-initial-page="{{ initial_page }}"
+  data-initial-has-more="{{ initial_has_next|yesno:'1,0' }}"
+>
+  <div class="container">
+    <section class="hero" aria-label="Identitate album">
+      <img class="cover" id="albumCover" src="{{ album.cover_url }}" alt="Copertă album" />
+      <div>
+        <div class="title" id="albumTitle">{{ album.title }}</div>
+        <div class="meta">
+          <span id="albumDate">{{ album.event_date_display }}</span>
+          {% if album.location %}<span> • </span><span id="albumLocation">{{ album.location }}</span>{% endif %}
+        </div>
+      </div>
+      <span class="chip" id="albumVisibility">{{ album.visibility_label }}</span>
+    </section>
+
+    <div id="guestNotice" class="notice" hidden role="status" aria-live="polite">
+      <div class="notice-text" id="guestMsgText"></div>
+      <div class="notice-actions" style="display:flex; gap:8px; align-items:center;">
+        <button class="btn small" id="guestMsgToggle" aria-expanded="true">Ascunde mesajul</button>
+        <button class="btn small" id="guestMsgEdit" style="display:none" title="Editează mesajul">✎ Editează</button>
+      </div>
+    </div>
+
+    <div id="guestMsgEditor" class="notice" hidden>
+      <textarea id="guestMsgInput" rows="3" maxlength="280" style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px;font:18px/1.4 'Cormorant Garamond', serif; resize:vertical" placeholder="Scrie aici mesajul pentru invitați (max 280 caractere)…"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn small" id="guestMsgCancel">Renunță</button>
+        <button class="btn small primary" id="guestMsgSave">Salvează mesajul</button>
+      </div>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Acțiuni galerie">
+      <button class="btn" id="copyLinkBtn">📋 Copiază link</button>
+      <button class="btn" id="downloadZipBtn" title="În curând">↓ Descarcă web (ZIP)</button>
+    </div>
+
+    <div class="toolbar" role="toolbar" aria-label="Încărcare invitați" id="guestUploadBar" hidden>
+      <button class="btn primary" id="uploadBtn">↑ Încarcă pozele tale</button>
+    </div>
+
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="sentinel" style="height:1px"></div>
+    <button id="backTop" class="btn">↑ Sus</button>
+    <div id="state" class="state" hidden>Se încarcă fotografiile…</div>
+
+    <footer>Creat cu Nysa — Galerie eveniment</footer>
+  </div>
+
+  <div class="gate" id="accessGate" aria-hidden="true" role="dialog" aria-label="Verificare acces galerie">
+    <div class="gate-card">
+      <h3 class="gate-title">Acces restricționat</h3>
+      <p class="gate-text" id="gateMsg">Această galerie este disponibilă numai invitaților care au răspuns „DA” și au fost prezenți la eveniment. Deschide linkul din invitația ta sau scanează codul QR la intrare.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="gateRetry">Reîncearcă verificarea</button>
+        <button class="btn" id="gateClose">Închide</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="uploadModal" aria-hidden="true" role="dialog" aria-label="Încarcă poze">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0">Încarcă pozele tale</h3>
+        <button class="x" id="uploadClose">✕</button>
+      </div>
+      <p class="muted" style="margin-top:0">Max 30 fișiere · până la 25 MB fiecare · JPG/PNG/HEIC/MP4 scurt</p>
+      <div class="drop" id="drop">
+        <p style="margin:0 0 8px">Trage fișiere aici sau</p>
+        <input type="file" id="fileInput" accept="image/*,video/mp4" multiple>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px" class="muted">
+        <input type="checkbox" id="gdpr"/> Confirm că am acordul persoanelor vizibile în fotografii.
+      </label>
+      <div class="files" id="fileList"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button class="btn" id="uploadCancel">Renunță</button>
+        <button class="btn primary" id="uploadSend">Trimite</button>
+      </div>
+      <p class="muted" id="uploadHint" style="margin-top:8px">Fișierele vor apărea în galerie după aprobare.</p>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Vizualizare fotografie">
+    <div class="lb-inner">
+      <img id="lbImg" class="lb-img" alt="Fotografie" />
+      <div class="lb-ui">
+        <div class="lb-top">
+          <span class="pill" id="lbCounter">1 / 1</span>
+          <span class="pill" id="lbInfo">&nbsp;</span>
+        </div>
+        <div class="lb-bottom">
+          <button class="pill" id="lbLike">❤ Like</button>
+          <div>
+            <button class="pill" id="lbPlay">► Slide</button>
+            <a class="pill" id="lbDownload" download>↓ Download</a>
+            <button class="pill" id="lbClose">✕ Închide</button>
+          </div>
+        </div>
+      </div>
+      <div class="lb-nav">
+        <button id="lbPrev" aria-label="Anterior">‹</button>
+        <button id="lbNext" aria-label="Următor">›</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite">&nbsp;</div>
+
+  {{ album_json|json_script:"album-data" }}
+  {{ media_json|json_script:"media-data" }}
+  <script src="{% static 'public/gallery_public.js' %}" defer></script>
+</body>
+</html>

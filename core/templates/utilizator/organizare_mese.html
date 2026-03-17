@@ -1,0 +1,627 @@
+﻿{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Nysa Events Planner — Așezare la mese{% endblock %}
+{% block topbar_title %}Nysa - Așezare la mese{% endblock %}
+{% block main_class %}organize-main{% endblock %}
+{% block extra_css %}
+  <link rel='stylesheet' href="{% static 'styles_utilizator/organizare_mese.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="organize-content">
+    <section class="organize-hero card" aria-labelledby="organizeTitle">
+      <header class="organize-hero-head">
+        <div class="organize-title-pill">
+          <span class="icon" aria-hidden="true">🪑</span>
+          <h1 class="title" id="organizeTitle">Așezare la mese</h1>
+        </div>
+        <p class="subtitle">Gestionează mesele și locurile disponibile în timp real.</p>
+      </header>
+
+      <div class="organize-toolbar">
+        <div class="organize-plan-picker">
+          <label for="planInvitation">Invitație</label>
+          <select id="planInvitation" class="organize-input" data-url="{% url 'organizare_mese' %}">
+            {% if available_invitations %}
+              {% for inv in available_invitations %}
+                <option value="{{ inv.id }}" {% if current_invitation_id == inv.id %}selected{% endif %}>{{ inv.label }}</option>
+              {% endfor %}
+            {% else %}
+              <option value="" disabled selected>Nu există invitații salvate</option>
+            {% endif %}
+          </select>
+          {% if not has_invitation %}
+            <p class="meta">Adaugă o invitație și înregistrează confirmări pentru a planifica mesele.</p>
+          {% endif %}
+        </div>
+        <div class="organize-actions">
+          <button class="btn primary" id="savePlan" type="button" disabled>Salvează aranjamentul</button>
+          <button class="btn ghost" id="printPlan" type="button"{% if not has_invitation %} disabled{% endif %}>Printează</button>
+          <button class="btn ghost" id="exportPlan" type="button"{% if not has_invitation %} disabled{% endif %}>Exportă JSON</button>
+        </div>
+      </div>
+      <div class="organize-status">
+        <span class="meta organize-save-status" id="saveStatus" role="status" aria-live="polite"></span>
+      </div>
+      <div class="organize-summary" id="globalSummary" aria-live="polite">
+        <span class="organize-chip" id="bTables">
+          <span class="icon" aria-hidden="true">🪑</span>
+          <span class="label">Mese:</span>
+          <span class="value" id="vTables">{{ summary.tables }}</span>
+        </span>
+        <span class="organize-chip" id="bTotal">
+          <span class="icon" aria-hidden="true">🧮</span>
+          <span class="label">Locuri totale:</span>
+          <span class="value" id="vTotal">{{ summary.total_capacity }}</span>
+        </span>
+        <span class="organize-chip warn" id="bOcc">
+          <span class="icon" aria-hidden="true">🍷</span>
+          <span class="label">Ocupate:</span>
+          <span class="value" id="vOcc">{{ summary.occupied }}</span>
+        </span>
+        <span class="organize-chip ok" id="bFree">
+          <span class="icon" aria-hidden="true">✅</span>
+          <span class="label">Libere:</span>
+          <span class="value" id="vFree">{{ summary.free }}</span>
+        </span>
+      </div>
+    </section>
+
+    <div class="organize-grid">
+      <section class="organize-panel">
+        <h2>Adaugă masă</h2>
+        <div class="panel-body">
+          <div class="organize-row">
+            <div class="organize-field">
+              <label for="tblName">Nume masă</label>
+              <input id="tblName" class="organize-input" type="text" placeholder="Ex: Masa 1" />
+            </div>
+            <div class="organize-field organize-field-small">
+              <label for="tblCap">Număr invitați (capacitate)</label>
+              <input id="tblCap" class="organize-input" type="number" min="1" max="30" value="8" />
+            </div>
+            <button class="btn" id="addTable" type="button">Adaugă</button>
+            <button class="btn ghost" id="seedDemo" type="button">Populează demo</button>
+          </div>
+          <div class="chips">
+            <span class="chip meta">Sugestii: Masa 1, Masa Familie, Masa VIP...</span>
+          </div>
+          <div class="meta">
+            Capacitatea recomandată pentru o masă este între <strong>6 și 12 persoane</strong>.
+          </div>
+        </div>
+      </section>
+
+      <section class="organize-panel">
+        <h2>Distribuie invitați</h2>
+        <div class="panel-body">
+          <div class="organize-row justify-end">
+            <button class="btn ghost" id="openAllocation" type="button">Repartizează automat</button>
+          </div>
+          <div class="chips">
+            <span class="chip meta">Folosește opțiunea ca punct de plecare; poți ajusta manual ulterior.</span>
+          </div>
+          <div class="carousel-wrap">
+            <div class="carousel" id="carousel"></div>
+          </div>
+          <p class="carousel-hint meta">* Invitații sunt grupați automat în funcție de relații (familie, prieteni, colegi).</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="table-current">
+      <section class="organize-panel">
+        <h2>Masa curentă</h2>
+        <div class="panel-body">
+          <div class="organize-row">
+            <div class="organize-field">
+              <label for="currentTable">Alege masa</label>
+              <select id="currentTable" class="organize-input"></select>
+            </div>
+            <div class="organize-field organize-field-small">
+              <label for="currentCap">Capacitate</label>
+              <input id="currentCap" class="organize-input" type="number" min="1" max="30" />
+            </div>
+            <button class="btn ghost" id="saveTable" type="button">Salvează masă</button>
+          </div>
+          <div class="organize-row">
+            <div class="organize-field">
+              <label for="searchGuest">Caută invitat</label>
+              <input id="searchGuest" class="organize-input" type="text" placeholder="introdu numele..." />
+            </div>
+            <button class="btn ghost" id="addGuest" type="button">Adaugă invitat</button>
+          </div>
+          <div class="chips" id="suggestions"></div>
+
+          <div class="card-table">
+            <div class="card-head">
+              <span class="card-title" id="tableTitle">Selectează o masă</span>
+              <span class="remain" id="remainInfo">0 locuri libere</span>
+            </div>
+            <div class="list-guests" id="guestList"></div>
+            <div class="guest-actions">
+              <button class="btn" id="clearTable" type="button">Golește masa</button>
+              <button class="btn ghost" id="removeTable" type="button">Șterge masa</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="organize-panel">
+        <h2>Invitați fără masă</h2>
+        <div class="panel-body">
+          <div class="meta">Lista conține invitații care nu sunt alocați la nicio masă.</div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Invitat</th>
+                <th>Grup</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody id="unassignedList"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="allocationDialog">
+      <form method="dialog" class="allocation-form">
+        <h3>Repartizare automată</h3>
+        <p class="meta">Se încearcă distribuirea invitaților astfel încât prietenii sau familia să stea împreună.</p>
+        <div class="chips">
+          <span class="chip meta">Folosește opțiunea ca punct de plecare; poți ajusta manual ulterior.</span>
+        </div>
+        <div class="organize-row">
+          <div class="organize-field organize-field-small">
+            <label for="algMax">Locuri/masă</label>
+            <input id="algMax" class="organize-input" type="number" min="4" max="12" value="8">
+          </div>
+          <div class="organize-field organize-field-small">
+            <label for="algMix">Mix perechi?</label>
+            <select id="algMix" class="organize-input">
+              <option value="yes">Da, așază perechi la aceeași masă</option>
+              <option value="no">Nu, separă perechile</option>
+            </select>
+          </div>
+        </div>
+        <menu class="actions">
+          <button class="btn ghost" value="cancel">Renunță</button>
+          <button class="btn" value="confirm">Repartizează</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="tableDialog">
+      <form method="dialog" class="table-form">
+        <h3>Schelet masă</h3>
+        <p class="meta">Reglează rapid locurile pentru această masă.</p>
+        <div class="organize-row">
+          <div class="organize-field organize-field-small">
+            <label for="dlgTableName">Nume masă</label>
+            <input id="dlgTableName" class="organize-input" type="text">
+          </div>
+          <div class="organize-field organize-field-small">
+            <label for="dlgCap">Capacitate</label>
+            <input id="dlgCap" class="organize-input" type="number" min="1" max="30">
+          </div>
+        </div>
+        <menu class="actions">
+          <button class="btn ghost" value="cancel">Renunță</button>
+          <button class="btn" value="confirm">Actualizează</button>
+        </menu>
+      </form>
+</dialog>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const ensureArray = (value) => Array.isArray(value) ? value : [];
+  const state = JSON.parse('{{ initial_state_json|escapejs }}');
+  state.tables = ensureArray(state.tables);
+  state.unassigned = ensureArray(state.unassigned);
+
+  function uniqueId(prefix = 'id'){
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
+  }
+  function normalizeGuest(guest = {}){
+    return {
+      id: String(guest.id || uniqueId('gst')),
+      name: guest.name || 'Invitat',
+      group: guest.group || 'Invitați',
+      count: Number.parseInt(guest.count, 10) || 0,
+    };
+  }
+  function normalizeTable(table = {}){
+    return {
+      id: String(table.id || uniqueId('tbl')),
+      name: table.name || 'Masă fără nume',
+      capacity: Number.parseInt(table.capacity, 10) || 0,
+      guests: ensureArray(table.guests).map(normalizeGuest),
+    };
+  }
+
+  state.tables = state.tables.map(normalizeTable);
+  state.unassigned = state.unassigned.map(normalizeGuest);
+
+  const hasInvitation = {{ has_invitation|yesno:"true,false" }};
+  const currentInvitationId = "{{ current_invitation_id }}";
+  const apiBase = "{% url 'organizare_mese_api' %}";
+  const apiEndpoint = currentInvitationId ? `${apiBase}?inv=${encodeURIComponent(currentInvitationId)}` : apiBase;
+
+  const tblName = document.getElementById('tblName');
+  const tblCap = document.getElementById('tblCap');
+  const addTableBtn = document.getElementById('addTable');
+  const seedDemoBtn = document.getElementById('seedDemo');
+  const tableSelect = document.getElementById('currentTable');
+  const currentCap = document.getElementById('currentCap');
+  const guestList = document.getElementById('guestList');
+  const clearTableBtn = document.getElementById('clearTable');
+  const removeTableBtn = document.getElementById('removeTable');
+  const remainInfo = document.getElementById('remainInfo');
+  const carousel = document.getElementById('carousel');
+  const unassignedList = document.getElementById('unassignedList');
+  const tableTitle = document.getElementById('tableTitle');
+  const allocationDialog = document.getElementById('allocationDialog');
+  const openAllocationBtn = document.getElementById('openAllocation');
+  const saveTableBtn = document.getElementById('saveTable');
+  const savePlanBtn = document.getElementById('savePlan');
+  const saveStatus = document.getElementById('saveStatus');
+  const printPlanBtn = document.getElementById('printPlan');
+  const exportPlanBtn = document.getElementById('exportPlan');
+  const planInvitationSelect = document.getElementById('planInvitation');
+  const interactiveButtons = [addTableBtn, seedDemoBtn, clearTableBtn, removeTableBtn, saveTableBtn, savePlanBtn, printPlanBtn, exportPlanBtn].filter(Boolean);
+
+  let isDirty = false;
+  let autoSaveTimer = null;
+  const AUTO_SAVE_DELAY = 1200;
+
+  function getCookie(name){
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if(parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+
+  function showStatus(message = '', tone = 'info'){
+    if(!saveStatus) return;
+    saveStatus.textContent = message;
+    saveStatus.classList.remove('success','error');
+    if(tone === 'success') saveStatus.classList.add('success');
+    else if(tone === 'error') saveStatus.classList.add('error');
+  }
+
+  function scheduleAutoSave(){
+    if(!hasInvitation) return;
+    if(autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+      autoSaveTimer = null;
+      triggerSave(false);
+    }, AUTO_SAVE_DELAY);
+  }
+
+  function markDirty(message = 'Ai modificări nesalvate'){
+    if(!hasInvitation) return;
+    if(!isDirty){
+      isDirty = true;
+      savePlanBtn?.removeAttribute('disabled');
+    }
+    showStatus(message);
+    scheduleAutoSave();
+  }
+
+  function markSaved(message = 'Aranjamentul a fost salvat'){
+    isDirty = false;
+    savePlanBtn?.setAttribute('disabled','disabled');
+    if(autoSaveTimer){
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+    }
+    showStatus(message, 'success');
+  }
+
+  function computeTotals(){
+    const tablesCount = state.tables.length;
+    const totalCapacity = state.tables.reduce((sum, table) => sum + Number(table.capacity || 0), 0);
+    const assigned = state.tables.reduce(
+      (sum, table) => sum + table.guests.reduce((s, guest) => s + Number(guest.count || 0), 0),
+      0,
+    );
+    const unassignedCount = state.unassigned.reduce((sum, guest) => sum + Number(guest.count || 0), 0);
+    const confirmed = assigned + unassignedCount;
+    const effectiveCapacity = Math.max(totalCapacity, confirmed);
+    const free = Math.max(effectiveCapacity - assigned, 0);
+    return { tables: tablesCount, totalCap: effectiveCapacity, totalOcc: assigned, free };
+  }
+
+  function renderSummary(){
+    const {tables, totalCap, totalOcc, free} = computeTotals();
+    const vTables = document.getElementById('vTables'); if(vTables) vTables.textContent = tables;
+    const vTotal  = document.getElementById('vTotal');  if(vTotal)  vTotal.textContent  = totalCap;
+    const vOcc    = document.getElementById('vOcc');    if(vOcc)    vOcc.textContent    = totalOcc;
+    const vFree   = document.getElementById('vFree');   if(vFree)   vFree.textContent   = free;
+    const bFree = document.getElementById('bFree');
+    if(bFree){
+      bFree.classList.remove('ok','warn','danger');
+      let status = 'ok';
+      if(totalCap>0){
+        const ratio = free/totalCap;
+        if(free === 0) status = 'danger';
+        else if(ratio < 0.2) status = 'warn';
+      }
+      bFree.classList.add(status);
+    }
+  }
+
+  function syncTableOptions(preferredId){
+    if(!tableSelect) return;
+    const previous = preferredId ?? tableSelect.value;
+    tableSelect.innerHTML = '';
+    state.tables.forEach((table) => {
+      const option = document.createElement('option');
+      option.value = table.id;
+      option.textContent = table.name;
+      tableSelect.appendChild(option);
+    });
+    if(state.tables.length){
+      const exists = state.tables.some(table => table.id === previous);
+      tableSelect.value = exists ? previous : state.tables[0].id;
+    }else{
+      tableSelect.value = '';
+    }
+  }
+
+  function renderCarousel(){
+    if(!carousel) return;
+    carousel.innerHTML = '';
+    if(state.tables.length===0){
+      const empty = document.createElement('div');
+      empty.className = 'meta';
+      empty.textContent = 'Nicio masă adăugată încă.';
+      carousel.appendChild(empty);
+      return;
+    }
+    state.tables.forEach(table=>{
+      const item = document.createElement('div');
+      item.className = 'carousel-item';
+      const card = document.createElement('div');
+      card.className = 'mini';
+      const total = table.guests.reduce((s,g)=>s+Number(g.count || 0),0);
+      const remain = Math.max(0, Number(table.capacity || 0) - total);
+      card.innerHTML = `
+        <h4>${table.name}</h4>
+        <div class="cap">Capacitate:<span class="cap-strong">${table.capacity}</span></div>
+        <div class="cap">Invitați:<span class="cap-strong">${total}</span></div>
+        <div class="cap">Locuri libere:<span class="cap-strong">${remain}</span></div>
+      `;
+      card.addEventListener('click',()=>{
+        tableSelect.value = table.id;
+        renderTable();
+      });
+      item.appendChild(card);
+      carousel.appendChild(item);
+    });
+  }
+
+  function renderTable(){
+    if(!tableSelect) return;
+    const id = tableSelect.value;
+    const table = state.tables.find(t=>t.id===id);
+    if(!table){
+      if(tableTitle) tableTitle.textContent = 'Selectează o masă';
+      if(guestList) guestList.innerHTML = '';
+      if(remainInfo) remainInfo.textContent = '0 locuri libere';
+      return;
+    }
+    if(tableTitle) tableTitle.textContent = table.name;
+    if(currentCap) currentCap.value = table.capacity ?? 0;
+    if(guestList){
+      guestList.innerHTML = '';
+      table.guests.forEach((guest,index)=>{
+        const row = document.createElement('div');
+        row.className = 'guest-row';
+        row.innerHTML = `
+          <div>
+            <strong>${guest.name}</strong>
+            <div class="meta">${guest.group} • ${guest.count} locuri</div>
+          </div>
+          <div class="guest-actions">
+            <button class="btn ghost" data-action="remove" data-index="${index}">Șterge</button>
+          </div>
+        `;
+        guestList.appendChild(row);
+      });
+    }
+    const remain = Math.max(0, Number(table.capacity || 0) - table.guests.reduce((s,g)=>s+Number(g.count || 0),0));
+    if(remainInfo) remainInfo.textContent = `${remain} locuri libere`;
+  }
+
+  function renderUnassigned(){
+    if(!unassignedList) return;
+    unassignedList.innerHTML = '';
+    state.unassigned.forEach((guest,index)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${guest.name}</strong></td>
+        <td>${guest.group}</td>
+        <td>
+          <button class="btn btn-xs" data-assign="${index}">Alocă</button>
+        </td>
+      `;
+      unassignedList.appendChild(tr);
+    });
+  }
+
+  function renderAll(){
+    syncTableOptions(tableSelect?.value);
+    renderCarousel();
+    renderTable();
+    renderUnassigned();
+    renderSummary();
+  }
+
+  function addTable(name, capacity){
+    const table = normalizeTable({ id: uniqueId('tbl'), name, capacity, guests: [] });
+    state.tables.push(table);
+    markDirty();
+    renderAll();
+  }
+
+  addTableBtn?.addEventListener('click', () => {
+    const name = (tblName.value || '').trim();
+    const cap = parseInt(tblCap.value, 10) || 0;
+    if(!name || cap <= 0) return;
+    addTable(name, cap);
+    tblName.value = '';
+    tblCap.value = '8';
+  });
+
+  seedDemoBtn?.addEventListener('click', () => {
+    state.tables = [
+      normalizeTable({ id: uniqueId('tbl'), name: 'Masa Familie', capacity: 10, guests: [normalizeGuest({ id: uniqueId('gst'), name: 'Familia Ionescu', group: 'Familie', count: 4 })] }),
+      normalizeTable({ id: uniqueId('tbl'), name: 'Masa Prieteni', capacity: 8, guests: [normalizeGuest({ id: uniqueId('gst'), name: 'Cosmin & Diana', group: 'Prieteni', count: 2 })] }),
+    ];
+    markDirty('Demo încărcat — nu uita să salvezi dacă păstrezi modificările');
+    renderAll();
+  });
+
+  tableSelect?.addEventListener('change', renderTable);
+  currentCap?.addEventListener('change', () => {
+    const table = state.tables.find(t=>t.id===tableSelect.value);
+    if(!table) return;
+    table.capacity = Math.max(0, parseInt(currentCap.value, 10) || 0);
+    markDirty();
+    renderAll();
+  });
+
+  clearTableBtn?.addEventListener('click', () => {
+    const table = state.tables.find(t=>t.id===tableSelect.value);
+    if(!table) return;
+    state.unassigned.push(...table.guests.map(guest => ({...guest})));
+    table.guests = [];
+    markDirty();
+    renderAll();
+  });
+
+  removeTableBtn?.addEventListener('click', () => {
+    const id = tableSelect.value;
+    const idx = state.tables.findIndex(t=>t.id===id);
+    if(idx === -1) return;
+    state.unassigned.push(...state.tables[idx].guests.map(guest => ({...guest})));
+    state.tables.splice(idx,1);
+    markDirty();
+    renderAll();
+  });
+
+  unassignedList?.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-assign]');
+    if(!btn) return;
+    const index = parseInt(btn.dataset.assign, 10);
+    const guest = state.unassigned.splice(index,1)[0];
+    const table = state.tables.find(t=>t.id===tableSelect.value);
+    if(!table){
+      state.unassigned.splice(index,0,guest);
+      return;
+    }
+    table.guests.push(guest);
+    markDirty();
+    renderAll();
+  });
+
+  guestList?.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-action]');
+    if(!btn) return;
+    const action = btn.dataset.action;
+    const index = parseInt(btn.dataset.index, 10);
+    const table = state.tables.find(t=>t.id===tableSelect.value);
+    if(!table) return;
+    const guest = table.guests[index];
+    if(action === 'remove'){
+      table.guests.splice(index,1);
+      state.unassigned.push(guest);
+      markDirty();
+      renderAll();
+    }
+  });
+
+  openAllocationBtn?.addEventListener('click', () => allocationDialog?.showModal());
+  saveTableBtn?.addEventListener('click', () => {
+    const table = state.tables.find(t=>t.id===tableSelect.value);
+    if(!table) return;
+    table.name = tableSelect.options[tableSelect.selectedIndex].text = table.name;
+    markDirty();
+    renderAll();
+  });
+
+  async function triggerSave(manual = true){
+    if(!hasInvitation){
+      showStatus('Selectează o invitație pentru a salva planul.');
+      return;
+    }
+    if(!isDirty && !manual) return;
+    if(manual){
+      showStatus('Se salvează...');
+      savePlanBtn?.setAttribute('disabled','disabled');
+    }else{
+      showStatus('Salvare automată în curs...');
+    }
+    try{
+      const response = await fetch(apiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: JSON.stringify({ data: state }),
+      });
+      if(!response.ok){
+        throw new Error(`Status ${response.status}`);
+      }
+      await response.json();
+      markSaved(manual ? 'Planul a fost salvat' : 'Salvare automată reușită');
+    }catch(error){
+      console.error(error);
+      isDirty = true;
+      if(manual){
+        savePlanBtn?.removeAttribute('disabled');
+      }
+      showStatus('Eroare la salvare. Încearcă din nou.', 'error');
+    }
+  }
+
+  savePlanBtn?.addEventListener('click', () => triggerSave(true));
+  printPlanBtn?.addEventListener('click', () => window.print());
+  exportPlanBtn?.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const filename = currentInvitationId ? `plan-${currentInvitationId}.json` : 'plan-mese.json';
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
+  planInvitationSelect?.addEventListener('change', (event) => {
+    const baseUrl = planInvitationSelect.dataset.url;
+    const target = event.target.value;
+    const nextUrl = target ? `${baseUrl}?inv=${encodeURIComponent(target)}` : baseUrl;
+    window.location.href = nextUrl;
+  });
+
+  renderAll();
+
+  if(!hasInvitation){
+    interactiveButtons.forEach(btn => btn.setAttribute('disabled','disabled'));
+    showStatus('Selectează o invitație cu confirmări pentru a configura mesele.', 'warning');
+    return;
+  }
+
+  markSaved('Planul curent este salvat');
+</script>
+{% endblock %}
+
+

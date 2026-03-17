@@ -1,0 +1,43 @@
+{% comment %}
+  Standard RSVP form markup.
+  Parameters allow custom class hooks per template.
+{% endcomment %}
+<form id="{{ form_id|default:'rsvpForm' }}" class="{{ form_class|default:'form' }}" method="post" novalidate aria-describedby="{{ help_id|default:'rsvp-help' }}">
+  {% csrf_token %}
+  <div class="{{ row_class|default:'form-row' }}">
+    <label for="confirmare">Confirmare</label>
+    <select id="confirmare" name="confirmare" required>
+      <option value="" disabled selected>Alege...</option>
+      <option value="da">Da</option>
+      <option value="nu">Nu</option>
+    </select>
+  </div>
+  <div class="{{ row_class|default:'form-row' }}">
+    <label for="nume">Nume</label>
+    <input id="nume" name="nume" type="text" autocomplete="family-name" required>
+  </div>
+  <div class="{{ row_class|default:'form-row' }}">
+    <label for="prenume">Prenume</label>
+    <input id="prenume" name="prenume" type="text" autocomplete="given-name" required>
+  </div>
+  <div class="{{ row_class|default:'form-row' }}">
+    <label for="numar_persoane">Num&#259;r persoane</label>
+    <select id="numar_persoane" name="numar_persoane" required>
+      <option value="" disabled selected>Alege...</option>
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+    </select>
+  </div>
+  {% with extra=text_row_extra|default:text_row_extra_default|default:'full' %}
+  <div class="{{ text_row_class|default:row_class|default:'form-row' }}{% if extra %} {{ extra }}{% endif %}">
+    <label for="mesaj">Mesaj (op&#539;ional)</label>
+    <textarea id="mesaj" name="mesaj" rows="4" placeholder="Alergii, preferin&#539;e, detalii"></textarea>
+  </div>
+  {% endwith %}
+  <div class="{{ actions_class|default:'form-actions' }}">
+    <button class="{{ button_class|default:'btn' }}" type="submit">{{ button_label|default:'Trimite confirmarea' }}</button>
+  </div>
+  <p id="{{ help_id|default:'rsvp-help' }}" class="{{ help_class|default:'muted' }}">{{ help_text|default:'Datele sunt folosite strict pentru organizarea evenimentului.' }}</p>
+</form>

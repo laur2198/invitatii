@@ -1,0 +1,17 @@
+{% extends "base.html" %} 
+
+{% block content %}
+
+<h1>Lista articole</h1>
+{% for articol in articole %}
+  <h2>{{ articol.titlu }}</h2>
+  <p>{{ articol.continut }}</p>
+    <a href="{% url 'editeaza_invitatie' articol.pk %}">Editeaza</a> |
+    <a href="{% url 'sterge_invitatie' articol.pk %}">Sterge</a>
+  <hr>
+{% empty %}
+  <p>Nu exista articole.</p>
+{% endfor %}
+<a href="{% url 'creare_invitatie' %}">Adauga articol</a>
+
+{% endblock %}

@@ -1,0 +1,664 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}
+  {% if is_create_view %}La Te Invit – Creează invitația{% else %}La Te Invit – Editează invitația{% endif %}
+{% endblock %}
+{% block topbar_title %}
+  {% if is_create_view %}Nysa - Creează invitația{% else %}Nysa - Editează invitația{% endif %}
+{% endblock %}
+{% block extra_css %}
+  <link rel='stylesheet' href="{% static 'styles_utilizator/info_nunta.css' %}">
+{% endblock %}
+
+{% block content %}
+  <section class="info-content">
+      <div class="wrap">
+      <div class="card page-head-card">
+        <div class="page-head-copy">
+          <h1 class="page-title">
+            {% if is_create_view %}Creează invitația{% else %}Editează invitația{% endif %}
+          </h1>
+          <p class="page-subtitle">
+            {% if is_create_view %}
+              Completează detaliile evenimentului pentru a genera invitația digitală.
+            {% else %}
+              Actualizează detaliile evenimentului pentru a personaliza invitațiile distribuite invitaților.
+            {% endif %}
+          </p>
+        </div>
+        <span class="badge" id="changedBadge" hidden>Modificari nesalvate</span>
+      </div>
+
+      <div class="layout form-sections">
+        <section class="card">
+          <div class="form-section-header">
+            <h2>Detalii generale</h2>
+          </div>
+
+          <form class="editor" id="form" method="post" enctype="multipart/form-data" aria-describedby="saveState" novalidate>
+          {% if form.errors %}
+          <div class="alert error" role="alert">
+            <strong>Corecteaza câmpurile de mai jos:</strong>
+            <ul>
+              {% for field in form %}
+                {% for err in field.errors %}
+                  <li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ err }}</a></li>
+                {% endfor %}
+              {% endfor %}
+              {% for err in form.non_field_errors %}
+                <li>{{ err }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+          <div class="alert error">
+            {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+          </div>
+          {% endif %}
+
+          <p id="saveState" class="hint" hidden>Modificările se salveaza atunci cand apesi "Salvează".</p>
+
+          <div class="form-section" id="section-general">
+            <!-- Intro -->
+            <div class="field" id="sec-general">
+              <label class="label" for="id_intro_miri">Text introducere</label>
+              {{ form.intro_miri }}
+              <div class="hint">Va aparea in deschiderea invitatiei.</div>
+              {% if form.intro_miri.errors %}<div class="error">{{ form.intro_miri.errors.0 }}</div>{% endif %}
+            </div>
+
+            <!-- Gand miri -->
+            <div class="field">
+              <label class="label" for="id_gand_miri">Gandul mirilor</label>
+              {{ form.gand_miri }}
+              {% if form.gand_miri.errors %}<div class="error">{{ form.gand_miri.errors.0 }}</div>{% endif %}
+            </div>
+
+            <!-- Cuplu -->
+            <div class="field inline" id="sec-cuplu">
+              <div class="field">
+                <label class="label">Mireasa</label>
+                <div class="field inline">
+                  {{ form.nume_mireasa }}
+                  {{ form.prenume_mireasa }}
+                </div>
+                {% if form.nume_mireasa.errors %}<div class="error">{{ form.nume_mireasa.errors.0 }}</div>{% endif %}
+                {% if form.prenume_mireasa.errors %}<div class="error">{{ form.prenume_mireasa.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="field">
+                <label class="label">Mire</label>
+                <div class="field inline">
+                  {{ form.nume_mire }}
+                  {{ form.prenume_mire }}
+                </div>
+                {% if form.nume_mire.errors %}<div class="error">{{ form.nume_mire.errors.0 }}</div>{% endif %}
+                {% if form.prenume_mire.errors %}<div class="error">{{ form.prenume_mire.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <!-- Data & Oras -->
+            <div class="field inline">
+              <div class="ctrl">
+                <span class="ii"></span>
+                <label class="label" for="id_data_nunti">Data eveniment</label>
+                {{ form.data_nunti }}
+                {% if form.data_nunti.errors %}<div class="error">{{ form.data_nunti.errors.0 }}</div>{% endif %}
+              </div>
+              <div>
+                <label class="label" for="id_oras">Oras</label>
+                {{ form.oras }}
+                {% if form.oras.errors %}<div class="error">{{ form.oras.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <!-- Link public -->
+            <div class="field">
+              <label class="label" for="id_link_personalizat">Link personalizat (public)</label>
+              {{ form.link_personalizat }}
+              {% if form.link_personalizat.errors %}<div class="error">{{ form.link_personalizat.errors.0 }}</div>{% endif %}
+              <div class="hint">Public: lateinvit.ro/<strong id="publicLinkPreview">—</strong></div>
+            </div>
+
+            <!-- Imagini principale -->
+            <div class="field" id="sec-imagini">
+              <label class="label">Imagini principale</label>
+              <div class="media">
+                <div class="fields">
+                  <div class="field">
+                    <label class="label" for="id_imagine_coperta">Coperta</label>
+                    <div class="file-ghost file-uploader">
+                      <button class="btn secondary" type="button">Alege fișier</button>
+                      <span class="file-name">Niciun fișier selectat</span>
+                      {{ form.imagine_coperta }}
+                    </div>
+                    <div class="hint">PNG/JPG, recomandat 1600×900.</div>
+                    {% if form.imagine_coperta.errors %}<div class="error">{{ form.imagine_coperta.errors.0 }}</div>{% endif %}
+                    <div id="coverPh" class="cover-ph"></div>
+                  </div>
+                  <div class="field inline">
+                    <div>
+                      <label class="label" for="id_mireasa_poza">Poza mireasa</label>
+                      <div class="file-ghost file-uploader">
+                        <button class="btn secondary" type="button">Alege fișier</button>
+                        <span class="file-name">Niciun fișier selectat</span>
+                        {{ form.mireasa_poza }}
+                      </div>
+                      {% if form.mireasa_poza.errors %}<div class="error">{{ form.mireasa_poza.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div>
+                      <label class="label" for="id_mire_poza">Poza mire</label>
+                      <div class="file-ghost file-uploader">
+                        <button class="btn secondary" type="button">Alege fișier</button>
+                        <span class="file-name">Niciun fișier selectat</span>
+                        {{ form.mire_poza }}
+                      </div>
+                      {% if form.mire_poza.errors %}<div class="error">{{ form.mire_poza.errors.0 }}</div>{% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="form-section" id="section-nasi">
+            <h3 class="form-section-title">Nasii</h3>
+            <div class="field" id="sec-nasi">
+              <label class="label">Nasi</label>
+              <div class="field inline">
+                {{ form.nume_nasa }}
+                {{ form.nume_nas }}
+              </div>
+              <div class="field inline">
+                <div>
+                  <label class="label" for="id_nasa_poza">Poza nasa</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.nasa_poza }}
+                  </div>
+                </div>
+                <div>
+                  <label class="label" for="id_nas_poza">Poza nas</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.nas_poza }}
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="id_gand_nasi">Gandul nasilor</label>
+                {{ form.gand_nasi }}
+              </div>
+            </div>
+
+          </div>
+          <div class="form-section" id="section-parinti">
+            <h3 class="form-section-title">Parinti</h3>
+            <h4 class="form-subsection-title">Parintii miresei</h4>
+            <div class="field" id="sec-parinti">
+              <label class="label">Parintii miresei</label>
+              <div class="field inline">
+                {{ form.nume_tata_mireasa }}
+                {{ form.nume_mama_mireasa }}
+              </div>
+
+              <div class="field inline">
+                <div>
+                  <label class="label" for="id_parinti_mireasa_tata_poza">Poza tata mireasa</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.parinti_mireasa_tata_poza }}
+                  </div>
+                </div>
+                <div>
+                  <label class="label" for="id_parinti_mireasa_mama_poza">Poza mama mireasa</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.parinti_mireasa_mama_poza }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <h4 class="form-subsection-title">Parintii mirelui</h4>
+            <div class="field">
+              <label class="label">Parintii mirelui</label>
+              <div class="field inline">
+                {{ form.nume_tata_mire }}
+                {{ form.nume_mama_mire }}
+              </div>
+
+              <div class="field inline">
+                <div>
+                  <label class="label" for="id_parinti_mire_tata_poza">Poza tata mire</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.parinti_mire_tata_poza }}
+                  </div>
+                </div>
+                <div>
+                  <label class="label" for="id_parinti_mire_mama_poza">Poza mama mire</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.parinti_mire_mama_poza }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="form-section" id="section-locatii">
+            <h3 class="form-section-title">Locatii si ore</h3>
+            <div class="field" id="sec-locatii">
+              <label class="label">Locatii & ore</label>
+
+              <h4 class="form-subsection-title">Cununie civila</h4>
+              <div class="loc">
+                <div class="field inline">
+                  {{ form.civila_nume_locatie }}
+                  <div class="ctrl">
+                    <span class="ii"></span>
+                    {{ form.civila_ora }}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="id_civila_link_maps">Link Google Maps (civila)</label>
+                  {{ form.civila_link_maps }}
+                </div>
+
+                <div class="field">
+                  <label class="label" for="id_civila_poza_locatie">Poza locatie (civila)</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.civila_poza_locatie }}
+                  </div>
+                </div>
+              </div>
+
+              <h4 class="form-subsection-title">Ceremonie religioasa</h4>
+              <div class="loc">
+                <div class="field inline">
+                  {{ form.biserica_nume }}
+                  <div class="ctrl">
+                    <span class="ii"></span>
+                    {{ form.ora_biserica }}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="id_religioasa_link_maps">Link Google Maps (religioasa)</label>
+                  {{ form.religioasa_link_maps }}
+                </div>
+
+                <div class="field">
+                  <label class="label" for="id_religioasa_poza_locatie">Poza locatie (religioasa)</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.religioasa_poza_locatie }}
+                  </div>
+                </div>
+              </div>
+
+              <h4 class="form-subsection-title">Petrecere</h4>
+              <div class="loc">
+                <div class="field inline">
+                  {{ form.locatie_eveniment }}
+                  <div class="ctrl">
+                    <span class="ii"></span>
+                    {{ form.ora_locatie }}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="id_petrecere_link_maps">Link Google Maps (petrecere)</label>
+                  {{ form.petrecere_link_maps }}
+                </div>
+
+                <div class="field">
+                  <label class="label" for="id_petrecere_poza_locatie">Poza locatie (petrecere)</label>
+                  <div class="file-ghost file-uploader">
+                    <button class="btn secondary" type="button">Alege fișier</button>
+                    <span class="file-name">Niciun fișier selectat</span>
+                    {{ form.petrecere_poza_locatie }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="form-section" id="section-rsvp">
+            <h3 class="form-section-title">RSVP</h3>
+            <div class="field inline" id="sec-rsvp">
+              <label class="chip">
+                {{ form.rsvp_activ }} Activ RSVP
+              </label>
+              <div class="ctrl">
+                <span class="ii"></span>
+                <label class="label" for="id_rsvp_deadline">Deadline RSVP</label>
+                {{ form.rsvp_deadline }}
+              </div>
+              {% if form.rsvp_deadline.errors %}<div class="error">{{ form.rsvp_deadline.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-actions">
+              <button class="btn secondary" id="previewBtn" type="button">Previzualizeaza</button>
+              <button class="btn" id="saveBtn" type="submit">Salvează</button>
+            </div>
+          </div>
+          </form>
+        </section>
+
+        <!-- Previzualizare -->
+        <section class="card preview-card" aria-label="Previzualizare invitatie">
+          <h2>Previzualizare</h2>
+          <div class="device-controls">
+            <div class="device-tabs" role="tablist" aria-label="Dispozitiv">
+              <button type="button" class="btn secondary devbtn" data-dev="mobile"  aria-pressed="false">Mobil</button>
+              <button type="button" class="btn secondary devbtn" data-dev="tablet"  aria-pressed="false">Tableta</button>
+              <button type="button" class="btn secondary devbtn" data-dev="desktop" aria-pressed="true">Desktop</button>
+            </div>
+            <div class="device-tabs">
+              <button class="btn secondary" id="refreshPreviewBtn" title="Actualizeaza continutul">Actualizeaza</button>
+              <button class="btn ghost" id="confirmTplBtn" title="Confirma sablonul curent">Confirma sablon</button>
+              <button class="btn ghost" id="changeTplBtn" title="Schimba sablonul">Schimba sablon</button>
+            </div>
+          </div>
+          <div class="frame" id="deviceFrame" data-device="desktop">
+            <div class="viewport">
+              <div class="viewport-inner">
+                <iframe id="tplFrame" title="Previzualizare" sandbox="allow-same-origin allow-scripts" referrerpolicy="no-referrer"></iframe>
+              </div>
+            </div>
+          </div>
+          <div class="chip-row row-spaced">
+            <span class="chip">URL: <span id="pLink">lateinvit.ro/-</span></span>
+            <span class="chip" id="pTpl">Template: —</span>
+          </div>
+        </section>
+      </div>
+    
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// editor.js
+// ---------------------------------------------
+// Utilitare DOM
+// ---------------------------------------------
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+document.addEventListener('DOMContentLoaded', () => {
+  // -------------------------------------------
+  // Buton Salvează: marcare modificari
+  // -------------------------------------------
+  const form    = $('#form');
+  const saveBtn = $('#saveBtn');
+
+  function markDirty() {
+    if (saveBtn) saveBtn.removeAttribute('disabled');
+  }
+  if (form) {
+    form.addEventListener('input', markDirty, { passive: true });
+    form.addEventListener('change', markDirty);
+  }
+
+  // -------------------------------------------
+  // Public link preview (poti pune si server-side)
+// SERVER-SIDE: poti randa `lateinvit.ro/<slug>` direct in template.
+  // -------------------------------------------
+  const linkInput = $('#link_personalizat');
+  function updatePublicLink() {
+    const v = (linkInput?.value || '').trim() || '—';
+    const preview = $('#publicLinkPreview');
+    const chip    = $('#pLink');
+    if (preview) preview.textContent = v;
+    if (chip) chip.textContent = 'lateinvit.ro/' + v;
+  }
+  if (linkInput) {
+    linkInput.addEventListener('input', updatePublicLink);
+    updatePublicLink();
+  }
+
+  // -------------------------------------------
+  // Comutare dispozitiv pentru previzualizare
+  // -------------------------------------------
+  const frameEl = $('#deviceFrame');
+  $$('.devbtn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $$('.devbtn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      if (frameEl) frameEl.setAttribute('data-device', btn.dataset.dev || 'desktop');
+    });
+  });
+
+  // -------------------------------------------
+  // Builder URL previzualizare (query params)
+  // -------------------------------------------
+  function fullName(prenume, nume) {
+    const p = (prenume || '').trim();
+    const n = (nume    || '').trim();
+    return [p, n].filter(Boolean).join(' ');
+  }
+
+  function buildPreviewURL(base) {
+    const params  = new URLSearchParams();
+    const mireasa = fullName($('#mireasa_prenume')?.value, $('#mireasa_nume')?.value);
+    const mire    = fullName($('#mire_prenume')?.value,   $('#mire_nume')?.value);
+
+    if (mireasa || mire) params.set('names', `${mireasa || ''} & ${mire || ''}`.trim());
+    const vDate = $('#data_eveniment')?.value;
+    if (vDate) params.set('date', vDate);
+    const vCity = $('#oras')?.value;
+    if (vCity) params.set('city', vCity);
+
+    // civil
+    if ($('#civila_nume_locatie')?.value) params.set('civil_name', $('#civila_nume_locatie').value);
+    if ($('#civila_ora')?.value)          params.set('civil_time', $('#civila_ora').value);
+    if ($('#civila_link_maps')?.value)    params.set('civil_map',  $('#civila_link_maps').value);
+
+    // religioasa
+    if ($('#religioasa_nume_locatie')?.value) params.set('relig_name', $('#religioasa_nume_locatie').value);
+    if ($('#religioasa_ora')?.value)          params.set('relig_time', $('#religioasa_ora').value);
+    if ($('#religioasa_link_maps')?.value)    params.set('relig_map',  $('#religioasa_link_maps').value);
+
+    // petrecere
+    if ($('#petrecere_nume_locatie')?.value) params.set('party_name', $('#petrecere_nume_locatie').value);
+    if ($('#petrecere_ora')?.value)          params.set('party_time', $('#petrecere_ora').value);
+    if ($('#petrecere_link_maps')?.value)    params.set('party_map',  $('#petrecere_link_maps').value);
+
+    const quote = $('#gand_miri')?.value;
+    if (quote) params.set('quote', quote);
+
+    return base + '?' + params.toString();
+  }
+
+  // -------------------------------------------
+  // Templates demo + iframe preview
+  // -------------------------------------------
+  const TEMPLATES = [
+    { id: 'verde-salvie', name: 'Verde Salvie', url: '/t/nunta/verde-salvie' },
+    { id: 'art-deco',     name: 'Art Deco',     url: '/t/nunta/art-deco' }
+  ];
+  let CURRENT = TEMPLATES[0];
+
+  const pTpl = $('#pTpl');
+  if (pTpl) pTpl.textContent = 'Template: ' + CURRENT.name;
+
+  function updateFrame() {
+    const fr = $('#tplFrame');
+    if (!fr) return;
+    fr.src = buildPreviewURL('https://lateinvit.ro' + CURRENT.url);
+  }
+
+  $('#refreshPreviewBtn')?.addEventListener('click', updateFrame);
+  $('#confirmTplBtn')?.addEventListener('click', () => {
+    alert('Sablonul "' + CURRENT.name + '" a fost confirmat.');
+  });
+  $('#changeTplBtn')?.addEventListener('click', () => {
+    CURRENT = (CURRENT.id === 'verde-salvie') ? TEMPLATES[1] : TEMPLATES[0];
+    if (pTpl) pTpl.textContent = 'Template: ' + CURRENT.name;
+    updateFrame();
+  });
+
+  // -------------------------------------------
+  // Valori implicite pentru date (poti pune server-side)
+// SERVER-SIDE: seteaza valori initiale direct din view/template.
+  // -------------------------------------------
+  (function defaults() {
+    const $d = $('#data_eveniment');
+    const $l = $('#rsvp_deadline');
+    if ($d && !$d.value) {
+      const dt = new Date(Date.now() + 14 * 24 * 3600 * 1000);
+      $d.value = dt.toISOString().slice(0, 10);
+    }
+    if ($l && !$l.value) {
+      const dl = new Date(Date.now() + 7 * 24 * 3600 * 1000);
+      $l.value = dl.toISOString().slice(0, 10);
+    }
+  })();
+
+  // -------------------------------------------
+  // Input mask HH:MM 24h pentru câmpurile ora
+  // -------------------------------------------
+  (function mask24h() {
+    const ids = ['civila_ora', 'religioasa_ora', 'petrecere_ora'];
+
+    const onlyDigits = (s) => (s || '').replace(/\\D+/g, '');
+    const clamp = (n, min, max) => Math.min(Math.max(Number(n) || 0, min), max);
+    const fmt = (h, m) => (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+
+    function isValidHHMM(v) {
+      if (!v || v.length !== 5 || v[2] !== ':') return false;
+      const h = Number(v.slice(0, 2));
+      const m = Number(v.slice(3, 5));
+      return h >= 0 && h <= 23 && m >= 0 && m <= 59;
+    }
+    function formatValue(v) {
+      const d = onlyDigits(v);
+      if (d.length <= 2) return d;
+      if (d.length <= 4) return d.slice(0, 2) + ':' + d.slice(2);
+      return d.slice(0, 2) + ':' + d.slice(2, 4);
+    }
+    function normalizeFinal(v) {
+      const d = onlyDigits(v);
+      if (!d) return '';
+      const h = clamp(d.slice(0, 2).padEnd(2, '0'), 0, 23);
+      const m = clamp((d.slice(2, 4) || '0').padEnd(2, '0'), 0, 59);
+      return fmt(h, m);
+    }
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.min = '00:00';
+      el.max = '23:59';
+      el.step = 60;
+      el.placeholder = 'HH:MM';
+
+      el.addEventListener('input', () => {
+        el.value = formatValue(el.value);
+        try { el.selectionStart = el.selectionEnd = el.value.length; } catch {}
+      });
+      el.addEventListener('blur', () => {
+        if (!el.value) return;
+        el.value = normalizeFinal(el.value);
+        el.setCustomValidity(isValidHHMM(el.value) ? '' : 'Introduceti ora in format 24h (HH:MM)');
+      });
+      el.addEventListener('invalid', () => {
+        el.setCustomValidity('Introduceti ora in format 24h (HH:MM)');
+      });
+      el.addEventListener('change', () => {
+        if (isValidHHMM(el.value)) el.setCustomValidity('');
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key.length === 1 && !/[0-9:]/.test(e.key)) e.preventDefault();
+      });
+    });
+  })();
+
+  // -------------------------------------------
+  // File uploader (buton + drag&drop)
+  // -------------------------------------------
+  function enhanceFile(widget) {
+    const input = widget.querySelector('input[type="file"]');
+    const btn   = widget.querySelector('button');
+    const name  = widget.querySelector('.file-name');
+    if (!input || !btn || !name) return;
+
+    btn.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      name.textContent = input.files?.[0]?.name || 'Niciun fișier selectat';
+      if (input.id === 'imagine_coperta' && input.files?.[0]) {
+        const url = URL.createObjectURL(input.files[0]);
+        const th  = document.getElementById('coverPh');
+        if (th) th.innerHTML = '<img alt="coperta" src="' + url + '">';
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach((ev) =>
+      widget.addEventListener(ev, (e) => {
+        e.preventDefault();
+        widget.style.background = 'color-mix(in srgb, var(--accent-2) 8%, white)';
+      })
+    );
+    ['dragleave', 'drop'].forEach((ev) =>
+      widget.addEventListener(ev, (e) => {
+        e.preventDefault();
+        widget.style.background = '';
+      })
+    );
+    widget.addEventListener('drop', (e) => {
+      const f = e.dataTransfer?.files?.[0];
+      if (!f) return;
+      input.files = e.dataTransfer.files;
+      name.textContent = f.name;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+  $$('.file-uploader').forEach(enhanceFile);
+
+  // -------------------------------------------
+  // Burger / Drawer (hamburger + overlay)
+  // -------------------------------------------
+  (function drawer() {
+    const sidebar = document.getElementById('sidebar');
+    const burger = document.getElementById('burger');
+    const overlay = document.getElementById('drawerOverlay');
+    if (!sidebar || !burger || !overlay) return;
+
+    function toggle(force) {
+      const shouldOpen = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', shouldOpen);
+      overlay.hidden = !shouldOpen;
+      overlay.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+      document.body.classList.toggle('nav-open', shouldOpen);
+      burger.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    }
+
+    burger.addEventListener('click', () => toggle());
+    overlay.addEventListener('click', () => toggle(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') toggle(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (!sidebar.classList.contains('open')) return;
+      if (sidebar.contains(event.target) || burger.contains(event.target)) return;
+      toggle(false);
+    });
+  })();
+});
+</script>
+{% endblock %}

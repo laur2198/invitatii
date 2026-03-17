@@ -1,0 +1,146 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+{% load budget %}
+
+{% block page_title %}Budget - {{ category.name }}{% endblock %}
+{% block topbar_title %}Nysa - Budget{% endblock %}
+{% block page_class %}budget-page{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <div class="title-wrap">
+      <h1 class="title">{{ category.name }}</h1>
+      <span class="chip">Estimated: {{ totals.estimated|money:currency_code }}</span>
+      <span class="chip">Actual: {{ totals.actual|money:currency_code }}</span>
+      <span class="chip">Over/Under: {{ totals.over_under|money:currency_code }}</span>
+    </div>
+    <div class="actions">
+      <div class="budget-event-switch">
+        <label for="budgetEventSelect">Event</label>
+        <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
+          {% for event in accessible_events %}
+            <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <a class="btn" href="{% url 'budget_summary' %}?{{ inv_query }}">Back to summary</a>
+      <a class="btn btn-xs" href="{% url 'budget_export_category' category.id %}?{{ inv_query }}">Export CSV</a>
+      <a class="btn primary" href="{% url 'budget_item_create' category.id %}?{{ querystring }}">Add item</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-body">
+      <form class="budget-filters" method="get">
+        <input type="hidden" name="inv" value="{{ category.event_id }}">
+        <div class="form-grid">
+          <label for="budgetSearch">Search</label>
+          <input id="budgetSearch" type="search" name="q" placeholder="title or vendor" value="{{ search_query }}">
+        </div>
+        <div class="form-grid">
+          <label for="budgetSort">Sort by</label>
+          <select id="budgetSort" name="sort">
+            <option value="" {% if not sort %}selected{% endif %}>Created</option>
+            <option value="estimated" {% if sort == 'estimated' %}selected{% endif %}>Estimated</option>
+            <option value="actual" {% if sort == 'actual' %}selected{% endif %}>Actual</option>
+            <option value="over" {% if sort == 'over' %}selected{% endif %}>Over/Under</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <label for="budgetDir">Direction</label>
+          <select id="budgetDir" name="dir">
+            <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Asc</option>
+            <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Desc</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button class="btn btn-xs" type="submit">Apply</button>
+          <a class="btn btn-xs" href="{% url 'budget_category_detail' category.id %}?{{ inv_query }}">Reset</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <div class="table-wrap">
+        <table aria-label="Budget items">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Estimated</th>
+              <th>Actual</th>
+              <th>Over/Under</th>
+              <th>Status</th>
+              <th>Due</th>
+              <th>Attachment</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if items %}
+              {% for item in items %}
+                <tr>
+                  <td>
+                    <strong>{{ item.title }}</strong>
+                    {% if item.vendor_ref %}
+                      <div class="muted">Vendor: {{ item.vendor_ref.name }}</div>
+                    {% elif item.vendor %}
+                      <div class="muted">Vendor: {{ item.vendor }}</div>
+                    {% endif %}
+                    {% if item.notes %}
+                      <div class="muted">{{ item.notes }}</div>
+                    {% endif %}
+                  </td>
+                  <td>{{ item.estimated_amount|money:currency_code }}</td>
+                  <td>{{ item.actual_amount|money:currency_code }}</td>
+                  <td>{{ item.over_under|money:currency_code }}</td>
+                  <td><span class="badge">{{ item.get_status_display }}</span></td>
+                  <td>{% if item.due_date %}{{ item.due_date|date:"Y-m-d" }}{% else %}-{% endif %}</td>
+                  <td>
+                    {% if item.attachment %}
+                      <a class="btn btn-xs" href="{{ item.attachment.url }}" target="_blank" rel="noopener">View</a>
+                    {% else %}
+                      -
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a class="btn btn-xs" href="{% url 'budget_item_edit' item.id %}?{{ querystring }}">Edit</a>
+                    <a class="btn btn-xs" href="{% url 'budget_item_delete' item.id %}?{{ querystring }}">Delete</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="8">
+                  <div class="budget-empty">
+                    <p>No items yet.</p>
+                    <a class="btn primary" href="{% url 'budget_item_create' category.id %}?{{ querystring }}">Add first item</a>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      const select = document.getElementById('budgetEventSelect');
+      if (!select) return;
+      select.addEventListener('change', function () {
+        const baseUrl = select.getAttribute('data-base-url') || '';
+        const value = select.value;
+        if (!value || !baseUrl) return;
+        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+      });
+    })();
+  </script>
+{% endblock %}

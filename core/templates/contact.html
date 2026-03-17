@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+  <section class="hero hero--contact">
+    <div class="container hero-grid">
+      <div>
+        <h1>Hai să discutăm despre invitația ta</h1>
+        <p>Îți răspundem rapid pe email sau WhatsApp. Spune-ne pe scurt tipul evenimentului, data și câte persoane estimezi.</p>
+        <div class="pill-row">
+          <span class="pill">⏱️ Răspuns în 24h</span>
+          <span class="pill">🛠️ Asistență la setare</span>
+          <span class="pill">🔒 Confidențialitate</span>
+        </div>
+      </div>
+      <div class="map-card">
+        <div class="map-placeholder" id="mapPlaceholder">
+          <strong>Vezi locația pe hartă</strong>
+          <button class="btn btn--ghost" id="loadMap" type="button">Deschide harta</button>
+        </div>
+        <iframe
+          class="map-embed"
+          id="mapFrame"
+          title="Hartă birou"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2848.196662668671!2d25.596!3d45.643!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40b35b7b4b7a7c8f%3A0x0000000000000000!2sBra%C8%99ov!5e0!3m2!1sro!2sro!4v0000000000000"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="contact-card contact-card--split" id="contact">
+      <form id="contactForm" class="contact-form" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="name">Nume complet</label>
+            <input class="input" id="name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="phone">Telefon (opțional)</label>
+            <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="ex: +40 7xx xxx xxx">
+          </div>
+          <div class="field">
+            <label for="event">Tip eveniment</label>
+            <select id="event" name="event" class="input" required>
+              <option value="" disabled selected>Alege...</option>
+              <option value="nunta">Nuntă</option>
+              <option value="botez">Botez</option>
+              <option value="aniversare">Aniversare</option>
+              <option value="corporate">Corporate</option>
+              <option value="altul">Altul</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="date">Data estimată</label>
+            <input class="input" id="date" name="date" type="date">
+          </div>
+          <div class="field">
+            <label for="guests">Număr estimativ de invitați</label>
+            <input class="input" id="guests" name="guests" type="number" min="1" inputmode="numeric" placeholder="ex: 120">
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">Mesaj</label>
+          <textarea class="input" id="message" name="message" placeholder="Spune-ne ce stil îți place și orice detaliu util..." aria-describedby="messageHint" required></textarea>
+          <div class="hint" id="messageHint">Preferi telefon? Scrie-ne și te sunăm.</div>
+        </div>
+        <input type="text" name="website" id="website" class="visually-hidden" tabindex="-1" autocomplete="off">
+        <div class="actions">
+          <button type="submit" class="btn">Trimite mesaj</button>
+          <a class="btn btn--ghost" href="mailto:hello@lateinvit.ro?subject=Cerere%20informatii%20La%20Te%20Invit" rel="noopener">Scrie pe email</a>
+        </div>
+        <p id="formNote" class="hint" role="status" aria-live="polite"></p>
+      </form>
+
+      <aside class="contact-meta">
+        <div class="contact-line">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm0 2v.01L12 13l8-5V8H4Z" fill="#2C2C2C"/></svg>
+          <a href="mailto:hello@lateinvit.ro">hello@lateinvit.ro</a>
+        </div>
+        <div class="contact-line">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.6 10.8a12.4 12.4 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.1.37 2.3.56 3.6.56a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.56 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z" fill="#2C2C2C"/></svg>
+          <a href="https://wa.me/0000000000" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <div class="contact-line">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2a10 10 0 1 0 .001 20.001A10 10 0 0 0 12 2Zm1 10h4v2h-6V7h2v5Z" fill="#2C2C2C"/></svg>
+          <span>Luni–Vineri, 09:00–18:00</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div>
+      <h2>Întrebări frecvente</h2>
+      <div class="faq faq--contact">
+        <div class="q">
+          <h4>În cât timp primesc răspuns?</h4>
+          <p class="hint">De regulă în aceeași zi lucrătoare, maxim 24h.</p>
+        </div>
+        <div class="q">
+          <h4>Puteți face o invitație demo?</h4>
+          <p class="hint">Da, îți trimitem un link demo gratuit, personalizat pe evenimentul tău.</p>
+        </div>
+        <div class="q">
+          <h4>Faceți factură?</h4>
+          <p class="hint">Da, persoană fizică sau juridică.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-label="Trimite un mesaj">
+    <div class="contact-card contact-card--cta">
+      <div class="stack-m">
+        <h3>Gata să pornim invitația?</h3>
+        <p class="hint">Spune-ne pe scurt data evenimentului și estimarea de invitați. Îți răspundem rapid.</p>
+        <div class="actions">
+          <a class="btn" href="#contactForm">Scrie un mesaj</a>
+          <a class="btn btn--ghost" href="https://wa.me/0000000000" target="_blank" rel="noopener">Vorbește pe WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function(){
+      const form = document.getElementById('contactForm');
+      const note = document.getElementById('formNote');
+      const submitBtn = form?.querySelector('button[type="submit"]');
+      const requiredFields = form ? [form.name, form.email, form.event, form.message] : [];
+
+      const markInvalid = (el, invalid) => {
+        if(!el) return;
+        el.classList.toggle('is-invalid', invalid);
+        el.setAttribute('aria-invalid', String(invalid));
+      };
+
+      requiredFields.forEach(el => {
+        el?.addEventListener('blur', () => markInvalid(el, !el.value.trim()));
+      });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        note.textContent = '';
+        let hasError = false;
+        requiredFields.forEach(el => {
+          const invalid = !el.value.trim();
+          markInvalid(el, invalid);
+          if(invalid) hasError = true;
+        });
+        if(hasError){
+          note.textContent = 'Te rugăm să completezi câmpurile obligatorii marcate.';
+          requiredFields.find(el => el.classList.contains('is-invalid'))?.focus();
+          return;
+        }
+
+        const data = Object.fromEntries(new FormData(form));
+        if(data.website){ return; }
+
+        const originalTxt = submitBtn?.textContent;
+        if(submitBtn){
+          submitBtn.textContent = 'Se trimite...';
+          submitBtn.setAttribute('disabled', 'true');
+        }
+
+        try {
+          // TODO: înlocuiește cu endpoint-ul real când API-ul este gata
+          // await fetch('/api/contact/', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+          form.reset();
+          requiredFields.forEach(el => markInvalid(el, false));
+          note.textContent = 'Mulțumim! Mesajul a fost trimis. Îți răspundem în cel mult 24h.';
+        } catch (err){
+          note.textContent = 'Ups, nu am putut trimite mesajul acum. Scrie-ne direct la hello@lateinvit.ro.';
+        } finally {
+          if(submitBtn){
+            submitBtn.textContent = originalTxt || 'Trimite mesaj';
+            submitBtn.removeAttribute('disabled');
+          }
+        }
+      });
+
+      const mapFrame = document.getElementById('mapFrame');
+      const loadBtn = document.getElementById('loadMap');
+      const mapPlaceholder = document.getElementById('mapPlaceholder');
+
+      const loadMap = () => {
+        if(mapFrame && mapFrame.dataset.src && !mapFrame.src){
+          mapFrame.src = mapFrame.dataset.src;
+          mapFrame.classList.add('is-visible');
+          mapPlaceholder?.remove();
+        }
+      };
+
+      loadBtn?.addEventListener('click', loadMap);
+      if('IntersectionObserver' in window && mapPlaceholder){
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if(entry.isIntersecting){
+              loadMap();
+              io.disconnect();
+            }
+          });
+        }, { rootMargin: '160px' });
+        io.observe(mapPlaceholder);
+      }
+    })();
+  </script>
+
+{% endblock %}

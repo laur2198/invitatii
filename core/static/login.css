@@ -1,0 +1,40 @@
+/* ===== Namespace ultra-specific: ltinvXauth_b612 ===== */
+    .ltinvXauth_b612-page{
+      --ltreg-bg:#fffaf4; --ltreg-card:#ffffff; --ltreg-ink:#1f2937; --ltreg-muted:#6b7280; --ltreg-line:#e5e7eb;
+      --ltreg-accent:#000; --ltreg-shadow:0 8px 24px rgba(0,0,0,.08);
+      --ltreg-r:24px;
+      --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-7:32px; --sp-8:40px;
+      color:var(--ltreg-ink); background:var(--ltreg-bg);
+      font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial; margin:0;
+    }
+    .ltinvXauth_b612-page *{ box-sizing:border-box }
+    .ltinvXauth_b612-page a{ color:inherit; text-decoration:none }
+
+    .ltinvXauth_b612-wrap{ min-height:calc(100vh - 64px); display:grid; place-items:center; padding:clamp(var(--sp-5),5vh,var(--sp-8)) var(--sp-3) }
+    .ltinvXauth_b612-card{ width:min(560px,100%); background:var(--ltreg-card); border:1px solid var(--ltreg-line); border-radius:var(--ltreg-r); box-shadow:var(--ltreg-shadow); overflow:hidden }
+    .ltinvXauth_b612-head{ padding:var(--sp-7) var(--sp-7) var(--sp-2) }
+    .ltinvXauth_b612-head h1{ margin:0 0 var(--sp-1); font-size:clamp(24px,3.2vw,30px) }
+    .ltinvXauth_b612-head p{ margin:var(--sp-1) 0 0; color:var(--ltreg-muted) }
+    .ltinvXauth_b612-body{ padding:var(--sp-6) var(--sp-7) var(--sp-7) }
+
+    .ltinvXauth_b612-field{ margin-bottom:var(--sp-4) }
+    .ltinvXauth_b612-field label{ display:block; font-size:12px; color:var(--ltreg-muted); margin-bottom:6px }
+    .ltinvXauth_b612-input{ display:flex; align-items:center; gap:8px; width:100%; padding:14px 16px; border:1px solid var(--ltreg-line); border-radius:14px; background:#fff }
+    .ltinvXauth_b612-input input{ border:none; outline:0; width:100%; font:inherit; color:inherit; background:transparent }
+
+    .ltinvXauth_b612-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:var(--sp-2) 0 var(--sp-1) }
+    .ltinvXauth_b612-remember{ display:flex; align-items:center; gap:8px; font-size:14px }
+    .ltinvXauth_b612-remember input{ accent-color:#000 }
+
+    .ltinvXauth_b612-btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; min-height:44px; border-radius:999px; border:1px solid var(--ltreg-line); background:#fff; cursor:pointer; transition:filter .15s }
+    .ltinvXauth_b612-btn:hover{ filter:brightness(.98) }
+    .ltinvXauth_b612-btn--primary{ background:var(--ltreg-accent, #000); color:#fff; border-color:var(--ltreg-accent, #000); width:100%; margin-top:var(--sp-4) }
+
+    .ltinvXauth_b612-divider{ display:flex; align-items:center; gap:12px; color:var(--ltreg-muted); font-size:14px; margin:var(--sp-6) 0 var(--sp-4) }
+    .ltinvXauth_b612-divider::before,.ltinvXauth_b612-divider::after{ content:""; height:1px; background:var(--ltreg-line); flex:1 }
+    .ltinvXauth_b612-actions2{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3) }
+
+    .ltinvXauth_b612-toggle{ appearance:none; border:none; background:transparent; cursor:pointer; padding:6px; line-height:0; border-radius:8px }
+    .ltinvXauth_b612-toggle:hover{ background:#f8f8f8 }
+
+    .ltinvXauth_b612-footer{ padding:16px; text-align:center; color:var(--ltreg-muted) }

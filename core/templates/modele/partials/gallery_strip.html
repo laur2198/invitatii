@@ -1,0 +1,32 @@
+{% comment %}
+  Generic gallery access strip.
+  Parameters:
+    - gallery_access_url: URL for the gallery button (required to show primary variant)
+    - message: text displayed alongside the button (defaults to thank-you copy)
+    - button_label: label for the CTA (defaults to "Deschide galeria foto")
+    - outer_class / inner_class / text_class / button_class: CSS hooks
+    - text_tag: tag used for the message element (default span)
+    - aria_label: accessible label for the section (default "Acces galerie foto")
+    - fallback_message: text shown when no URL is available
+    - fallback_* counterparts mirror the primary variant hooks
+{% endcomment %}
+{% if gallery_access_url %}
+<section class="{{ outer_class|default:'gallery-access-strip' }}" role="region" aria-label="{{ aria_label|default:'Acces galerie foto' }}">
+  <div class="{{ inner_class|default:'gallery-access-content' }}">
+    <{{ text_tag|default:'span' }} class="{{ text_class|default:'gallery-access-text' }}">
+      {{ message|default:"Mulțumim că ai confirmat prezența! Galeria foto este gata pentru tine." }}
+    </{{ text_tag|default:'span' }}>
+    <a class="{{ button_class|default:'gallery-access-button' }}" href="{{ gallery_access_url }}" target="_blank" rel="noopener">
+      {{ button_label|default:"Deschide galeria foto" }}
+    </a>
+  </div>
+</section>
+{% elif fallback_message %}
+<section class="{{ fallback_outer_class|default:outer_class|default:'gallery-access-strip' }}" role="region" aria-label="{{ fallback_aria_label|default:aria_label|default:'Mesaj invitați' }}">
+  <div class="{{ fallback_inner_class|default:inner_class|default:'gallery-access-content' }}">
+    <{{ fallback_text_tag|default:text_tag|default:'span' }} class="{{ fallback_text_class|default:text_class|default:'gallery-access-text' }}">
+      {{ fallback_message }}
+    </{{ fallback_text_tag|default:text_tag|default:'span' }}>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Meniu La Te Invit — demo</title>
+  
+</head>
+<body>
+<div class="page">
+  <aside class="sidebar" id="sideDrawer">
+    <div class="sb-head">
+      <div class="avatar">N</div>
+      <div class="u-meta">
+        <div class="u-name">Nume utilizator</div>
+        <div class="u-mail">email@utilizator.ro</div>
+      </div>
+      <button class="drawer-close" id="drawerClose" aria-label="Închide meniul">✕</button>
+    </div>
+    <nav class="nav" id="sideNav">
+      <div class="nav-group">
+        <a class="active" href="#"><span class="ico">🏠</span><span>Dashboard</span></a>
+        <a href="#"><span class="ico">📨</span><span>Răspunsuri</span></a>
+        <a href="#"><span class="ico">🪑</span><span>Organizare mese</span></a>
+        <a href="#"><span class="ico">🖼️</span><span>Galerie foto</span></a>
+        <a href="#"><span class="ico">📝</span><span>Invitațiile mele</span></a>
+        <a href="#"><span class="ico">🔄</span><span>Schimbă invitația</span></a>
+        <a href="#"><span class="ico">💳</span><span>Plăți</span></a>
+        <a href="#"><span class="ico">💬</span><span>Suport</span></a>
+        <a href="#"><span class="ico">⚙️</span><span>Setări</span></a>
+      </div>
+      <a class="logout" href="#"><span class="ico" style="background: color-mix(in srgb, var(--danger) 15%, white)">⏏</span><span>Logout</span></a>
+    </nav>
+  </aside>
+
+  <section class="content">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="burger" id="burgerBtn" aria-label="Deschide meniul" aria-controls="sideDrawer" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="brand">COMPANY LOGO</div>
+        <div class="user">email@utilizator.ro</div>
+      </div>
+    </div>
+
+    $1
+      <!-- Cards de sus: Share + Countdown + KPI scurt -->
+      <div class="grid cards">
+        <div class="col">
+          <section class="card share">
+            <h3>Distribuie linkul invitației</h3>
+            <div class="row">
+              <div class="input"><input id="invLink" value="https://lateinvit.ro/nunta-ana-si-mihai" readonly></div>
+              <button class="btn" id="copyBtn">Copiază</button>
+              <button class="btn secondary" id="shareBtn">Share</button>
+              <button class="btn secondary" id="copyBtn2" title="Copiază linkul">📋</button>
+            </div>
+            <details class="qrbox">
+              <summary>📱 Afișează QR</summary>
+              <div class="qrwrap">
+                <img id="qrImg" alt="QR invitație" width="160" height="160" />
+                <a id="qrDl" class="btn secondary" download="invitatia-qr.png">Descarcă PNG</a>
+              </div>
+            </details>
+          </section>
+
+          <section class="card">
+            <h3>Mini-graf: evoluția răspunsurilor (ultimele 14 zile)</h3>
+            <div class="spark" id="spark"><!-- populated din JS --></div>
+          </section>
+        </div>
+
+        <div class="col">
+          <section class="card">
+            <h3>Countdown până la nuntă</h3>
+            <div class="countdown" id="countdown">
+              <div class="cd-box"><div class="cd-n" id="cdDays">0</div><div class="cd-l">zile</div></div>
+              <div class="cd-box"><div class="cd-n" id="cdHours">0</div><div class="cd-l">ore</div></div>
+              <div class="cd-box"><div class="cd-n" id="cdMin">0</div><div class="cd-l">minute</div></div>
+              <div class="cd-box"><div class="cd-n" id="cdSec">0</div><div class="cd-l">secunde</div></div>
+            </div>
+            <div class="note" id="eventDateText" style="margin-top:10px"></div>
+          </section>
+
+          <div class="kpi">
+            <div class="tile">
+              <div>
+                <div class="muted">Estimare invitați</div>
+                <strong id="kpiTotal">120</strong>
+              </div>
+              <span class="badge">target</span>
+            </div>
+            <div class="tile">
+              <div>
+                <div class="muted">Confirmări</div>
+                <strong id="kpiYes">68</strong>
+                <div class="sub" id="kpiSub">—</div>
+                <div class="progress" aria-label="Progres confirmări"><span class="bar" id="kpiBar"></span></div>
+              </div>
+              <span class="badge" id="kpiPct" style="background: color-mix(in srgb, var(--accent-2) 22%, white); color: color-mix(in srgb, var(--accent-2) 70%, black)">57%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:16px">
+        <section class="card">
+          <h3>Notificări recente</h3>
+          <ul class="notif" id="notifList">
+            <li><div class="dot"></div><div><div><strong>Maria Popescu</strong> a confirmat 2 locuri.</div><div class="meta">acum 5 minute</div></div></li>
+            <li><div class="dot"></div><div><div><strong>Andrei Ionescu</strong> a răspuns „nu poate veni”.</div><div class="meta">ieri, 19:42</div></div></li>
+            <li><div class="dot"></div><div><div><strong>+1 setat</strong> pentru invitația lui <strong>Radu</strong>.</div><div class="meta">acum 2 zile</div></div></li>
+          </ul>
+        </section>
+      </div>
+    $2
+    </div>
+  </section>
+</div>
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+
+<script>
+(function(){
+  const burger = document.getElementById('burgerBtn');
+  const drawer = document.getElementById('sideDrawer');
+  const overlay= document.getElementById('drawerOverlay');
+  const closeBtn=document.getElementById('drawerClose');
+  if(!burger || !drawer || !overlay) return;
+  function openNav(){ drawer.classList.add('is-open'); burger.classList.add('active'); overlay.hidden=false; document.body.classList.add('nav-open'); burger.setAttribute('aria-expanded','true'); }
+  function closeNav(){ drawer.classList.remove('is-open'); burger.classList.remove('active'); overlay.hidden=true; document.body.classList.remove('nav-open'); burger.setAttribute('aria-expanded','false'); }
+  function toggleNav(){ drawer.classList.contains('is-open') ? closeNav() : openNav(); }
+  burger.addEventListener('click', toggleNav);
+  overlay.addEventListener('click', closeNav);
+  closeBtn && closeBtn.addEventListener('click', closeNav);
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && drawer.classList.contains('is-open')) closeNav(); });
+})();
+
+// === Dashboard data & logic ===
+const EVENT_DATE = new Date('2025-09-27T16:00:00');
+const INVITE_LINK = 'https://lateinvit.ro/nunta-ana-si-mihai';
+
+// Populate link input
+const linkEl = document.getElementById('invLink');
+if(linkEl) linkEl.value = INVITE_LINK;
+
+// Copy link helpers
+async function copyLink(btnId){
+  try{
+    await navigator.clipboard.writeText(INVITE_LINK);
+    const b = document.getElementById(btnId);
+    if(b){ const old = b.textContent; b.textContent = 'Copiat!'; setTimeout(()=> b.textContent = old, 1200); }
+  }catch(e){ alert('Nu s-a putut copia.'); }
+}
+const copyBtn = document.getElementById('copyBtn');
+const copyBtn2 = document.getElementById('copyBtn2');
+copyBtn && copyBtn.addEventListener('click', ()=> copyLink('copyBtn'));
+copyBtn2 && copyBtn2.addEventListener('click', ()=> copyLink('copyBtn2'));
+
+// Web Share API fallback
+const shareBtn = document.getElementById('shareBtn');
+shareBtn && shareBtn.addEventListener('click', async () => {
+  if (navigator.share){
+    try{ await navigator.share({ title:'Invitația noastră', text:'Te așteptăm! Confirmă participarea aici:', url: INVITE_LINK }); }catch(e){}
+  } else {
+    alert('Distribuie linkul: ' + INVITE_LINK);
+  }
+});
+
+// Countdown
+const cd = {
+  d: document.getElementById('cdDays'),
+  h: document.getElementById('cdHours'),
+  m: document.getElementById('cdMin'),
+  s: document.getElementById('cdSec'),
+};
+const eventText = document.getElementById('eventDateText');
+if(eventText) eventText.textContent = 'Data evenimentului: ' + EVENT_DATE.toLocaleString();
+function tick(){
+  const now = new Date();
+  let diff = Math.max(0, EVENT_DATE - now);
+  const sec = Math.floor(diff/1000)%60;
+  const min = Math.floor(diff/1000/60)%60;
+  const hrs = Math.floor(diff/1000/60/60)%24;
+  const days= Math.floor(diff/1000/60/60/24);
+  if(cd.d) cd.d.textContent = days;
+  if(cd.h) cd.h.textContent = hrs;
+  if(cd.m) cd.m.textContent = min;
+  if(cd.s) cd.s.textContent = sec;
+}
+tick(); setInterval(tick,1000);
+
+// Sparkline (mini-bare)
+(function(){
+  const data = [2,4,1,5,6,3,4,7,6,8,5,6,7,9];
+  const max = Math.max(...data);
+  const spark = document.getElementById('spark');
+  if(!spark) return;
+  data.forEach((v,i)=>{
+    const el = document.createElement('span');
+    el.style.setProperty('--h', Math.round((v/max)*100));
+    if (i === data.length-1) el.classList.add('active');
+    spark.appendChild(el);
+  });
+})();
+
+// KPI: progres Confirmări
+(function(){
+  const totalEl = document.getElementById('kpiTotal');
+  const yesEl   = document.getElementById('kpiYes');
+  const bar     = document.getElementById('kpiBar');
+  const sub     = document.getElementById('kpiSub');
+  const pctEl   = document.getElementById('kpiPct');
+  if(!totalEl || !yesEl) return;
+  const total = parseInt(totalEl.textContent,10)||0;
+  const yes   = parseInt(yesEl.textContent,10)||0;
+  const pct   = total>0? Math.round((yes/total)*100):0;
+  if(pctEl) pctEl.textContent = pct + '%';
+  if(bar)   bar.style.width = pct + '%';
+  if(sub)   sub.textContent = `${yes} din ${total} • ${Math.max(0,total-yes)} fără răspuns`;
+})();
+
+// QR pentru link
+(function(){
+  const img = document.getElementById('qrImg');
+  const dl  = document.getElementById('qrDl');
+  if(!img) return;
+  const q = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(INVITE_LINK);
+  img.src = q; if(dl){ dl.href = q; }
+})();
+
+</script>
+</body>
+</html>

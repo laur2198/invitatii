@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>La Te Invit - invitații digitale elegante</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'base.css' %}">
+  <link rel="stylesheet" href="{% static 'catalog.css' %}">
+  <link rel="stylesheet" href="{% static 'login.css' %}">
+  <link rel="stylesheet" href="{% static 'register.css' %}">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script src="{% static 'scripts/app.js' %}" defer></script>
+</head>
+<body>
+  <div id="scrollProgress" aria-hidden="true"></div>
+  <header class="site" id="siteHeader">
+    <div class="nav container">
+      <div class="brand"><span class="brand-icon">✨</span> La Te Invit</div>
+      <ul class="nav__links">
+        <li><a class="nav__link is-active" href="{% url 'home' %}">Acasă</a></li>
+        <li><a class="nav__link" href="{% url 'catalog' %}">Invitații</a></li>
+        <li><a class="nav__link" href="{% url 'contact' %}">Contact</a></li>
+      </ul>
+      <div class="nav-cta">
+        {% if user.is_authenticated %}
+          <a class="btn" href="{% url 'dashboard' %}" aria-label="Deschide Dashboard">Dashboard</a>
+        {% else %}
+          <a class="btn btn--ghost user-btn" href="{% url 'login' %}" aria-label="Autentificare">Log in</a>
+          <a class="btn" href="{% url 'register' %}" aria-label="Creează cont">Creează cont</a>
+        {% endif %}
+        <button class="hamb" id="hamb" aria-label="Deschide meniul">☰</button>
+      </div>
+    </div>
+    <nav class="nav-drawer" id="navDrawer" aria-hidden="true">
+      <div class="nav-drawer__inner container">
+        <ul>
+          <li><a href="{% url 'home' %}">Acasă</a></li>
+          <li><a href="#services">Invitații</a></li>
+          <li><a href="#cases">Cum te ajutăm?</a></li>
+          <li><a href="#process">Cum funcționează</a></li>
+          <li><a href="{% url 'terms' %}">Termeni</a></li>
+          <li><a href="{% url 'privacy' %}">Confidențialitate</a></li>
+          <li><a href="{% url 'contact' %}">Contact</a></li>
+        </ul>
+        <div class="drawer-cta" aria-label="Acțiuni cont">
+          {% if user.is_authenticated %}
+            <a class="btn" href="{% url 'dashboard' %}" aria-label="Deschide Dashboard">Dashboard</a>
+          {% else %}
+            <a class="btn btn--ghost" href="{% url 'login' %}" aria-label="Autentificare">Log in</a>
+            <a class="btn" href="{% url 'register' %}" aria-label="Creează cont">Creează cont</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container foot-top">
+      <div class="foot">
+        <div class="brand"><span class="brand-icon">✨</span> La Te Invit</div>
+        <p>Invitații digitale elegante pentru evenimente memorabile.</p>
+        <div class="foot-social">
+          <a href="#" aria-label="Facebook">Fb</a>
+          <a href="#" aria-label="Instagram">Ig</a>
+          <a href="#" aria-label="LinkedIn">Ln</a>
+        </div>
+      </div>
+      <div class="foot">
+        <h4>Companie</h4>
+        <div class="stack-s">
+          <a href="#services">Servicii</a>
+          <a href="#cases">Cum te ajutăm?</a>
+          <a href="#process">Cum funcționează</a>
+          <a href="{% url 'terms' %}">Termeni și Condiții</a>
+          <a href="{% url 'privacy' %}">Politica de confidențialitate</a>
+          <a href="{% url 'contact' %}">Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="container legal">
+      <span>&copy; 2025 La Te Invit. Toate drepturile rezervate.</span>
+      <span>
+        <a href="{% url 'terms' %}">Termeni și Condiții</a>
+        <span aria-hidden="true">•</span>
+        <a href="{% url 'privacy' %}">Politica de confidențialitate</a>
+      </span>
+    </div>
+  </footer>
+
+<script>
+  // Header shadow on scroll
+  const header = document.getElementById('siteHeader');
+  const onScroll = () => {
+    if (window.scrollY > 6) header.classList.add('is-scrolled');
+    else header.classList.remove('is-scrolled');
+  };
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Mobile nav drawer
+  const hamb = document.getElementById('hamb');
+  const drawer = document.getElementById('navDrawer');
+  hamb.addEventListener('click', () => drawer.classList.toggle('open'));
+  drawer.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') drawer.classList.remove('open');
+  });
+</script>
+</body>
+</html>

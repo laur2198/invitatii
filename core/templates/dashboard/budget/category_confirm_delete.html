@@ -1,0 +1,57 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Delete category{% endblock %}
+{% block topbar_title %}Nysa - Budget{% endblock %}
+{% block page_class %}budget-page{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <div class="title-wrap">
+      <h1 class="title">Delete category</h1>
+      <span class="chip">{{ category.name }}</span>
+    </div>
+    <div class="actions">
+      <div class="budget-event-switch">
+        <label for="budgetEventSelect">Event</label>
+        <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
+          {% for event in accessible_events %}
+            <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <a class="btn" href="{% url 'budget_summary' %}?{{ inv_query }}">Back to summary</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-body">
+      <p>Are you sure you want to delete <strong>{{ category.name }}</strong>? All items inside will be deleted.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="actions">
+          <button class="btn danger" type="submit">Delete</button>
+          <a class="btn" href="{% url 'budget_summary' %}?{{ inv_query }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      const select = document.getElementById('budgetEventSelect');
+      if (!select) return;
+      select.addEventListener('change', function () {
+        const baseUrl = select.getAttribute('data-base-url') || '';
+        const value = select.value;
+        if (!value || !baseUrl) return;
+        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+      });
+    })();
+  </script>
+{% endblock %}

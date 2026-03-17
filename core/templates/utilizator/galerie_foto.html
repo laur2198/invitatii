@@ -1,0 +1,171 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Nysa Events Planner – Galerie foto{% endblock %}
+{% block topbar_title %}Nysa - Galerie foto{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/galerie_foto.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div class="page-head gallery-head">
+    <div class="title-wrap">
+      <h1 class="title">Galerie foto</h1>
+      <div class="head-meta">
+        <span class="chip">Albume: {{ total_albums }}</span>
+        <span class="chip">Fișiere: {{ total_media }}</span>
+      </div>
+    </div>
+    <div class="actions">
+      <label class="btn primary" for="upload">
+        Încarcă fișiere
+        <input id="upload" type="file" multiple accept="image/*,video/*" class="sr-only">
+      </label>
+      <a class="btn" href="{% url 'invitatiile_mele' %}">Gestionează invitațiile</a>
+    </div>
+  </div>
+
+  <section class="card gallery-panel">
+    <div class="card-body">
+      <div class="gallery-toolbar" role="toolbar" aria-label="Filtre galerie">
+        <div class="gallery-filter">
+          <label for="eventDropdown">Invitație</label>
+          <select id="eventDropdown" aria-label="Filtrează după invitație">
+            <option value="all">Toate invitațiile</option>
+            {% for invitatie in invitatii %}
+              <option value="{{ invitatie.id }}">{{ invitatie }}</option>
+            {% empty %}
+              <option value="" disabled>Nu există invitații salvate</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="gallery-filter">
+          <span class="filter-group-label">Tip conținut</span>
+          <div class="filter-group" role="group" aria-label="Filtru conținut">
+            <button class="btn btn-xs is-active" type="button" data-filter="all">Toate</button>
+            <button class="btn btn-xs" type="button" data-filter="photos">Foto</button>
+            <button class="btn btn-xs" type="button" data-filter="videos" disabled>Video</button>
+          </div>
+        </div>
+        <div class="gallery-summary">
+          <span class="chip">Albume: <strong>{{ total_albums }}</strong></span>
+          <span class="chip">Fișiere: <strong>{{ total_media }}</strong></span>
+        </div>
+      </div>
+
+      <div class="gallery-columns">
+        <div class="albums" aria-label="Albumele tale" id="albumsWrap">
+          {% if albums %}
+            {% for album in albums %}
+              <article class="album-card" data-event-id="{{ album.id }}">
+                <header class="album-cover">
+                  <div class="album-cover__title">{{ album.title }}</div>
+                  <span class="album-cover__count">{{ album.count }} fișiere</span>
+                </header>
+                <div class="album-body">
+                  <h3 class="album-title">{{ album.title }}</h3>
+                  <div class="album-meta">
+                    <span>ID #{{ album.id }}</span>
+                    {% if album.created_at %}<span>Creat: {{ album.created_at|date:"d M" }}</span>{% endif %}
+                  </div>
+                  <div class="album-actions">
+                    <a class="btn btn-xs" href="{{ album.preview_url }}">Previzualizează</a>
+                    <a class="btn btn-xs btn-outline" href="{{ album.public_url }}" target="_blank" rel="noopener">Link public</a>
+                    <a class="btn btn-xs btn-ghost" href="{{ album.edit_url }}">Editează invitația</a>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          {% else %}
+            <p class="meta empty-state">Încă nu ai adăugat imagini în invitațiile tale. Încarcă un fișier pentru a începe.</p>
+          {% endif %}
+        </div>
+
+        <div class="media">
+          <div class="media-head">
+            <span class="meta">Biblioteca personală</span>
+            <div class="media-actions">
+              <a class="btn btn-xs" href="{% url 'invitatiile_mele' %}">Invitațiile mele</a>
+              <a class="btn btn-xs" href="{% url 'edit' %}">Actualizează imagini</a>
+            </div>
+          </div>
+
+          <div class="dropzone" aria-label="Zonă încărcare">
+            <div class="dz-title">Trage și plasează fișierele aici</div>
+            <div class="dz-sub">sau <label for="upload" class="dz-link">alege din dispozitiv</label></div>
+          </div>
+
+          <div class="grid media-grid" aria-live="polite">
+            {% if media_items %}
+              {% for item in media_items %}
+                <a class="tile" href="{{ item.url }}" target="_blank" rel="noopener" data-type="{{ item.type }}" data-invitation-id="{{ item.invitation_id }}" aria-label="Deschide media pentru {{ item.invitation }}">
+                  <span class="badge">{{ item.type|capfirst }}</span>
+                  <span class="check">✓</span>
+                  <img src="{{ item.url }}" alt="{{ item.label }} — {{ item.invitation }}" loading="lazy">
+                </a>
+              {% endfor %}
+            {% else %}
+              <p class="meta" style="margin:12px 0 0">Nu există fișiere salvate încă. Adaugă imagini în pagina „Editează invitația”.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const eventDropdown = document.getElementById('eventDropdown');
+  const albumCards = document.querySelectorAll('#albumsWrap .album-card');
+  const typeButtons = document.querySelectorAll('[data-filter]');
+  const mediaTiles = document.querySelectorAll('.media-grid .tile');
+
+  function updateVisibility() {
+    mediaTiles.forEach((tile) => {
+      const hiddenByEvent = tile.dataset.eventHidden === '1';
+      const hiddenByType = tile.dataset.typeHidden === '1';
+      tile.hidden = hiddenByEvent || hiddenByType;
+    });
+  }
+
+  function applyEventFilter(value) {
+    const target = value || 'all';
+    albumCards.forEach((card) => {
+      card.hidden = !(target === 'all' || card.dataset.eventId === target);
+    });
+    mediaTiles.forEach((tile) => {
+      const matches = target === 'all' || tile.dataset.invitationId === target;
+      tile.dataset.eventHidden = matches ? '0' : '1';
+    });
+    updateVisibility();
+  }
+
+  function applyTypeFilter(value) {
+    const target = value || 'all';
+    mediaTiles.forEach((tile) => {
+      const matches = target === 'all' || tile.dataset.type === target;
+      tile.dataset.typeHidden = matches ? '0' : '1';
+    });
+    updateVisibility();
+  }
+
+  eventDropdown?.addEventListener('change', (event) => {
+    applyEventFilter(event.target.value);
+  });
+
+  typeButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      typeButtons.forEach((btn) => btn.classList.remove('is-active'));
+      button.classList.add('is-active');
+      applyTypeFilter(button.dataset.filter);
+    });
+  });
+
+  mediaTiles.forEach((tile) => {
+    tile.dataset.eventHidden = '0';
+    tile.dataset.typeHidden = '0';
+  });
+  applyEventFilter(eventDropdown?.value || 'all');
+</script>
+{% endblock %}

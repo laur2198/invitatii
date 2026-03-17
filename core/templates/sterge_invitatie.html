@@ -1,0 +1,13 @@
+{% extends "base.html" %} 
+
+{% block content %}
+
+<h1>Stergere articol</h1>
+<p>Esti sigur ca vrei sa stergi "{{ object }}"?</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Da, sterge</button>
+  <a href="{% url 'sterge_invitatie' %}">Anuleaza</a>
+</form>
+
+{% endblock %}

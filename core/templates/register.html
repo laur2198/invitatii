@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ltinvXreg_7f29-page">
+  <main class="ltinvXreg_7f29-wrap">
+    <div class="ltinvXreg_7f29-card" role="region" aria-labelledby="ltinvXreg_7f29_title">
+      <div class="ltinvXreg_7f29-head">
+        <h1 id="ltinvXreg_7f29_title">Creează cont</h1>
+        <p>Înregistrează-te pentru a salva preferate și a continua comanda.</p>
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="ltinvXreg_7f29-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="ltinvXreg_7f29-body">
+          <div class="ltinvXreg_7f29-grid2">
+            <div class="ltinvXreg_7f29-field">
+              <label for="{{ form.prenume.id_for_label }}">Prenume</label>
+              <div class="ltinvXreg_7f29-input">
+                {{ form.prenume }}
+              </div>
+              {{ form.prenume.errors }}
+            </div>
+
+            <div class="ltinvXreg_7f29-field">
+              <label for="{{ form.nume.id_for_label }}">Nume</label>
+              <div class="ltinvXreg_7f29-input">
+                {{ form.nume }}
+              </div>
+              {{ form.nume.errors }}
+            </div>
+          </div>
+
+          <div class="ltinvXreg_7f29-field">
+            <label for="{{ form.email.id_for_label }}">Adresă de e-mail</label>
+            <div class="ltinvXreg_7f29-input">
+              {{ form.email }}
+            </div>
+            {{ form.email.errors }}
+          </div>
+
+          <div class="ltinvXreg_7f29-field">
+            <label for="{{ form.username.id_for_label }}">Nume de utilizator</label>
+            <div class="ltinvXreg_7f29-input">
+              {{ form.username }}
+            </div>
+            {{ form.username.errors }}
+          </div>
+
+          <div class="ltinvXreg_7f29-grid2">
+            <div class="ltinvXreg_7f29-field">
+              <label for="{{ form.password1.id_for_label }}">Parolă</label>
+              <div class="ltinvXreg_7f29-input">
+                {{ form.password1 }}
+                <button class="ltinvXreg_7f29-toggle" type="button" id="ltinvXreg_7f29_togglePw" aria-label="Arată/Ascunde parola">👁️</button>
+              </div>
+              {{ form.password1.errors }}
+            </div>
+
+            <div class="ltinvXreg_7f29-field">
+              <label for="{{ form.password2.id_for_label }}">Confirmă parola</label>
+              <div class="ltinvXreg_7f29-input">
+                {{ form.password2 }}
+                <button class="ltinvXreg_7f29-toggle" type="button" id="ltinvXreg_7f29_togglePw2" aria-label="Arată/Ascunde confirmarea parolei">👁️</button>
+              </div>
+              {{ form.password2.errors }}
+            </div>
+          </div>
+
+          <div class="ltinvXreg_7f29-field">
+            <label class="ltinvXreg_7f29-checkbox">
+              <input type="checkbox" id="ltinvXreg_7f29_terms" required>
+              <span>Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</span>
+            </label>
+          </div>
+
+          <button class="ltinvXreg_7f29-btn ltinvXreg_7f29-btn--primary" type="submit">
+            Creează cont
+          </button>
+
+          <div class="ltinvXreg_7f29-divider">sau</div>
+          <div class="ltinvXreg_7f29-actions2">
+            <button type="button" class="ltinvXreg_7f29-btn">🔴 Continuă cu Google</button>
+            <button type="button" class="ltinvXreg_7f29-btn">🔵 Continuă cu Facebook</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="ltinvXreg_7f29-footer">
+        Ai deja cont?
+        <a href="{% url 'login' %}">Autentifică-te</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function(){
+    const pw  = document.getElementById('id_password1');
+    const pw2 = document.getElementById('id_password2');
+    const t1  = document.getElementById('ltinvXreg_7f29_togglePw');
+    const t2  = document.getElementById('ltinvXreg_7f29_togglePw2');
+
+    t1?.addEventListener('click', () => {
+      if (!pw) return;
+      const isPwd = pw.type === 'password';
+      pw.type = isPwd ? 'text' : 'password';
+      t1.textContent = isPwd ? '🙈' : '👁️';
+    });
+
+    t2?.addEventListener('click', () => {
+      if (!pw2) return;
+      const isPwd = pw2.type === 'password';
+      pw2.type = isPwd ? 'text' : 'password';
+      t2.textContent = isPwd ? '🙈' : '👁️';
+    });
+  })();
+</script>
+{% endblock %}

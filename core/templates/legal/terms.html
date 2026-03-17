@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+  <section class="hero hero--legal">
+    <div class="container hero-grid">
+      <div>
+        <h1>Termeni și Condiții de utilizare</h1>
+        <p class="muted">Acești termeni guvernează utilizarea platformei <strong>La Te Invit</strong>. Te rugăm să îi citești cu atenție. Prin folosirea site-ului sau a serviciilor noastre, confirmi că ai citit, ai înțeles și ești de acord cu acești Termeni.</p>
+        <div class="pill-row">
+          <span class="pill">Ultima actualizare: <time datetime="2025-10-20">20 octombrie 2025</time></span>
+          <a class="pill" href="#contact">Întrebări? Contactează-ne</a>
+        </div>
+      </div>
+      <div class="note">
+        <strong>Pe scurt:</strong> oferim invitații digitale personalizabile și instrumente de gestionare RSVP. Datele sunt ale tale, le protejăm conform Politicii de Confidențialitate. Te rugăm să folosești platforma într-un mod legal și rezonabil.
+      </div>
+    </div>
+  </section>
+
+  <section class="section container legal-section">
+    <div class="legal-wrap">
+      <aside class="toc">
+        <h4>Cuprins</h4>
+        <a href="#definitii">1. Definiții</a>
+        <a href="#acceptare">2. Acceptarea Termenilor</a>
+        <a href="#servicii">3. Serviciile noastre</a>
+        <a href="#conturi">4. Conturi și securitate</a>
+        <a href="#comenzi">5. Comenzi, prețuri și plăți</a>
+        <a href="#livrare">6. Livrarea invitațiilor digitale</a>
+        <a href="#conduita">7. Conduită acceptată</a>
+        <a href="#continut">8. Conținutul utilizatorilor</a>
+        <a href="#date">9. Date personale & confidențialitate</a>
+        <a href="#ip">10. Drepturi de proprietate intelectuală</a>
+        <a href="#terti">11. Servicii terțe</a>
+        <a href="#garantii">12. Excluderea garanțiilor</a>
+        <a href="#raspundere">13. Limitarea răspunderii</a>
+        <a href="#despagubiri">14. Despăgubiri</a>
+        <a href="#suspendare">15. Suspendare și încetare</a>
+        <a href="#modificari">16. Modificarea Termenilor</a>
+        <a href="#lege">17. Legea aplicabilă și jurisdicția</a>
+        <a href="#contact">18. Contact</a>
+      </aside>
+
+      <article class="article">
+        <section id="definitii">
+          <h2>1. Definiții</h2>
+          <p><strong>„Platforma”</strong> înseamnă website-ul, aplicațiile și serviciile „La Te Invit”. <strong>„Utilizator”</strong> e orice persoană care accesează platforma. <strong>„Client”</strong> e utilizatorul care plasează o comandă. <strong>„Invitație digitală”</strong> este pagina/linkul personalizat creat prin platformă. <strong>„RSVP”</strong> înseamnă răspunsurile invitaților (confirmări/declinări și preferințe).</p>
+        </section>
+
+        <section id="acceptare">
+          <h2>2. Acceptarea Termenilor</h2>
+          <p>Prin accesarea sau utilizarea platformei, declari că ai cel puțin 18 ani și că accepți acești Termeni. Dacă folosești platforma în numele unei entități, declari că ai autoritatea de a o reprezenta.</p>
+        </section>
+
+        <section id="servicii">
+          <h2>3. Serviciile noastre</h2>
+          <ul>
+            <li>Invitații digitale personalizabile pentru evenimente (nuntă, botez, aniversare, corporate).</li>
+            <li>Link unic privat, opțional cu parolă sau acces pe listă.</li>
+            <li>Colectare RSVP și preferințe (meniuri, alergii, copii etc.).</li>
+            <li>Informații pentru invitați: program, hartă, locație, galerie.</li>
+            <li>Asistență la setare, în funcție de pachet.</li>
+          </ul>
+          <p>Ne rezervăm dreptul de a adăuga, modifica sau întrerupe funcționalități, cu informare rezonabilă.</p>
+        </section>
+
+        <section id="conturi">
+          <h2>4. Conturi și securitate</h2>
+          <p>Unele funcții necesită cont. Ești responsabil pentru păstrarea confidențialității datelor de autentificare și pentru activitatea din contul tău. Anunță-ne imediat dacă observi utilizare neautorizată.</p>
+        </section>
+
+        <section id="comenzi">
+          <h2>5. Comenzi, prețuri și plăți</h2>
+          <ul>
+            <li>Prețurile sunt afișate în lei și pot fi actualizate periodic.</li>
+            <li>Plata se poate face online sau prin alte metode comunicate.</li>
+            <li>Factura este emisă după confirmarea plății.</li>
+            <li><strong>Rambursări:</strong> pentru invitații digitale personalizate, rambursarea poate fi limitată după livrarea linkului. Cazurile speciale se analizează individual.</li>
+          </ul>
+        </section>
+
+        <section id="livrare">
+          <h2>6. Livrarea invitațiilor digitale</h2>
+          <p>După finalizarea comenzii și furnizarea datelor, generăm linkul invitației. Modificările ulterioare pot fi făcute din cont și devin vizibile instant. Este responsabilitatea ta să distribui linkul invitaților.</p>
+        </section>
+
+        <section id="conduita">
+          <h2>7. Conduită acceptată</h2>
+          <p>Este interzis să folosești platforma pentru conținut ilegal, dăunător, abuziv, discriminatoriu, să încerci acces neautorizat, să încarci malware sau să încalci drepturile altora.</p>
+        </section>
+
+        <section id="continut">
+          <h2>8. Conținutul utilizatorilor</h2>
+          <p>Ești responsabil pentru textele și imaginile încărcate. Ne acorzi o licență limitată, neexclusivă, pentru a procesa și afișa conținutul în scopul furnizării serviciului. Nu revendicăm drepturi de proprietate asupra conținutului tău.</p>
+        </section>
+
+        <section id="date">
+          <h2>9. Date personale & confidențialitate</h2>
+          <p>Colectăm doar datele necesare funcționării invitației și RSVP-urilor. Prelucrarea se face conform <a href="{% url 'privacy' %}">Politicii de Confidențialitate</a>. Tu ești operatorul relației cu invitații tăi; noi acționăm ca persoană împuternicită pentru găzduire și procesare.</p>
+        </section>
+
+        <section id="ip">
+          <h2>10. Drepturi de proprietate intelectuală</h2>
+          <p>Toate drepturile asupra platformei, designului, codului și elementelor vizuale aparțin „La Te Invit” sau licențiatorilor. Nu ai dreptul să copiezi, să redistribui sau să exploatezi comercial părți ale platformei fără acordul nostru.</p>
+        </section>
+
+        <section id="terti">
+          <h2>11. Servicii terțe</h2>
+          <p>Platforma poate integra servicii terțe (de ex. Google Maps, WhatsApp, servicii de plăți). Folosirea lor este guvernată de termenii furnizorilor respectivi.</p>
+        </section>
+
+        <section id="garantii">
+          <h2>12. Excluderea garanțiilor</h2>
+          <p>Furnizăm serviciile „ca atare”, în limita permisă de lege. Nu garantăm că platforma va fi fără erori sau întreruperi permanente, însă depunem eforturi rezonabile pentru stabilitate și suport.</p>
+        </section>
+
+        <section id="raspundere">
+          <h2>13. Limitarea răspunderii</h2>
+          <p>În măsura maximă permisă de lege, răspunderea noastră totală pentru orice pretenție legată de utilizarea platformei este limitată la suma plătită de tine pentru serviciul în cauză în ultimele 12 luni.</p>
+        </section>
+
+        <section id="despagubiri">
+          <h2>14. Despăgubiri</h2>
+          <p>Ești de acord să ne despăgubești pentru prejudiciile rezultate din încălcarea acestor Termeni sau a legii, cauzate prin utilizarea contului tău.</p>
+        </section>
+
+        <section id="suspendare">
+          <h2>15. Suspendare și încetare</h2>
+          <p>Putem suspenda sau înceta accesul tău pentru încălcarea Termenilor sau utilizare abuzivă. Te vom informa, acolo unde este posibil, și vei avea posibilitatea să remediezi încălcarea.</p>
+        </section>
+
+        <section id="modificari">
+          <h2>16. Modificarea Termenilor</h2>
+          <p>Putem actualiza periodic acești Termeni. Continuarea folosirii platformei după publicare înseamnă acceptarea noilor versiuni. Vom menționa data ultimei actualizări în partea de sus.</p>
+        </section>
+
+        <section id="lege">
+          <h2>17. Legea aplicabilă și jurisdicția</h2>
+          <p>Acești Termeni sunt guvernați de legea română. Orice dispută va fi soluționată de instanțele competente din România, dacă nu se convine altfel.</p>
+        </section>
+
+        <section id="contact">
+          <h2>18. Contact</h2>
+          <p>Pentru întrebări privind Termenii, contactează-ne la <a href="mailto:hello@lateinvit.ro">hello@lateinvit.ro</a> sau pe WhatsApp la <a href="https://wa.me/0000000000" target="_blank" rel="noopener">+40&nbsp;00&nbsp;000&nbsp;0000</a>.</p>
+        </section>
+      </article>
+    </div>
+  </section>
+
+{% endblock %}

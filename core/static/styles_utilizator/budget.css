@@ -1,0 +1,121 @@
+.budget-page form{
+  display:grid;
+  gap:12px;
+}
+.budget-page .form-grid{
+  display:grid;
+  gap:6px;
+}
+.budget-page label{
+  font-weight:600;
+}
+.budget-page input,
+.budget-page textarea{
+  width:100%;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#fff;
+}
+.budget-page input:focus,
+.budget-page textarea:focus{
+  outline:none;
+  border-color:rgba(14,165,233,.45);
+  box-shadow:0 0 0 2px rgba(14,165,233,.18);
+}
+.budget-page .muted{
+  color:var(--muted);
+  font-size:12px;
+}
+.budget-page .actions{
+  margin-top:12px;
+}
+.budget-page .budget-section-title{
+  margin:0 0 12px;
+  font-size:16px;
+  font-weight:700;
+}
+.budget-page .budget-currency-form{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.budget-page .budget-event-switch{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.budget-page .budget-event-switch label{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.budget-page .budget-event-switch select{
+  padding:8px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#fff;
+}
+.budget-page .budget-currency-form select{
+  padding:8px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#fff;
+}
+.budget-page .budget-chart{
+  display:grid;
+  gap:14px;
+}
+.budget-page .budget-chart-row{
+  display:grid;
+  grid-template-columns:160px 1fr;
+  gap:12px;
+  align-items:center;
+}
+.budget-page .budget-chart-label{
+  font-weight:700;
+}
+.budget-page .budget-chart-bars{
+  display:grid;
+  gap:6px;
+}
+.budget-page .budget-bar{
+  height:28px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  padding:0 10px;
+  font-size:12px;
+  color:#fff;
+  white-space:nowrap;
+  overflow:hidden;
+}
+.budget-page .budget-bar--estimated{
+  background:#0ea5e9;
+}
+.budget-page .budget-bar--actual{
+  background:#0f172a;
+}
+.budget-page .badge--warn{
+  background:rgba(245,158,11,.14);
+  color:#b45309;
+  border-color:rgba(245,158,11,.25);
+}
+.budget-page .budget-empty{
+  display:grid;
+  gap:10px;
+  padding:8px 0;
+}
+.budget-page .budget-filters{
+  display:grid;
+  gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  align-items:end;
+}
+@media (max-width:860px){
+  .budget-page .budget-chart-row{
+    grid-template-columns:1fr;
+  }
+}

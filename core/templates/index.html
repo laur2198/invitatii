@@ -1,0 +1,299 @@
+{% extends "base.html" %} 
+
+{% block content %}
+
+    <!-- ===== Hero ===== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Invitația care îți organizează evenimentul</h1>
+          <p>Trimite un singur link și vezi imediat cine vine. Program, hartă și detalii — toate într-un singur loc.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px">
+            <a class="btn" href="#services">Vezi modelele</a>
+            <a class="btn btn--ghost" href="#process">Vezi pașii (1 min)</a>
+          </div>
+        </div>
+        <div class="hero-illu" aria-hidden="true">
+          <svg viewBox="0 0 600 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#B5E48C"/>
+                <stop offset="1" stop-color="#A3D574"/>
+              </linearGradient>
+            </defs>
+            <rect x="40" y="40" width="520" height="340" rx="22" stroke="#2C2C2C" stroke-width="3" fill="#fff"/>
+            <circle cx="300" cy="210" r="120" fill="url(#g)" opacity="0.6"/>
+            <g stroke="#2C2C2C" stroke-width="3">
+              <path d="M120 210h360"/>
+              <path d="M300 90v240"/>
+              <rect x="160" y="140" width="90" height="60" rx="8"/>
+              <rect x="350" y="240" width="90" height="60" rx="8"/>
+            </g>
+            <g fill="#2C2C2C">
+              <circle cx="520" cy="110" r="8"/>
+              <circle cx="90" cy="300" r="6"/>
+              <rect x="70" y="76" width="26" height="6" rx="3"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Cum arată invitația (preview) ===== -->
+    <section id="preview" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Cum arată invitația</span>
+        <p class="services-sub">Totul într-un singur loc: confirmare în 1 click, hartă, program și galerie — ca invitații să găsească rapid ce le trebuie.</p>
+      </div>
+      <div class="phones">
+        <div class="phone">
+          <div class="phone__screen">
+            <img src="/static/img/mockups/invitatie-phone.webp" alt="Previzualizare invitație pe telefon" loading="lazy" />
+          </div>
+        </div>
+        <div class="phone phone--dark is-secondary">
+          <div class="phone__screen">
+            <img src="/static/img/mockups/confirmare-harta.webp" alt="Ecran confirmare și hartă a invitației" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Servicii ===== -->
+    <section id="services" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Invitații</span>
+        <p class="services-sub">Alege tipul de eveniment și stilul; noi potrivim culorile și fonturile ca să iasă „wow”.</p>
+      </div>
+      <div class="services-grid">
+        <article class="svc svc--wedding"><h3 class="svc-title">Invitații Nuntă</h3></article>
+        <article class="svc svc--baptism"><h3 class="svc-title">Invitații Botez</h3></article>
+        <article class="svc svc--birthday"><h3 class="svc-title">Invitații Aniversare</h3></article>
+        <article class="svc svc--corporate"><h3 class="svc-title">Evenimente & Corporate</h3></article>
+      </div>
+    </section>
+
+    <!-- ===== Începi în 5 minute (before/after) ===== -->
+    <section id="quickstart" class="section alt container reveal">
+      <div class="services-head">
+        <span class="tag">Începi în 5 minute</span>
+        <p class="services-sub">Diferența dintre a complica și a simplifica organizarea.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Fără invitație digitală</h3>
+          <ul class="stack-s muted" style="padding-left:18px">
+            <li>mesaje și liste răspândite în 3 aplicații</li>
+            <li>nu știi câți vin până târziu</li>
+            <li>schimbi detalii greu, invitați confuzi</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Cu La Te Invit</h3>
+          <ul class="stack-s muted" style="padding-left:18px">
+            <li>link unic ușor de trimis</li>
+            <li>confirmare în 1 click</li>
+            <li>actualizările ajung instant la toți</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Stiluri și personalizare ===== -->
+    <section id="styles" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Stiluri și personalizare</span>
+        <p class="services-sub">Clasic, Floral, Modern sau Minimal — potrivim paleta și fonturile cu tema evenimentului.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card"><div class="thumb">Clasic</div><div class="muted" style="margin-top:8px">Eleganță atemporală</div></div>
+        <div class="card"><div class="thumb">Floral</div><div class="muted" style="margin-top:8px">Accente naturale</div></div>
+        <div class="card"><div class="thumb">Modern</div><div class="muted" style="margin-top:8px">Linii curate</div></div>
+        <div class="card"><div class="thumb">Minimal</div><div class="muted" style="margin-top:8px">Simplu și clar</div></div>
+      </div>
+    </section>
+
+    <!-- ===== Cum te ajutăm ===== -->
+    <section id="cases" class="section container reveal">
+      <div class="stack-m">
+        <div class="services-head">
+          <span class="tag">Cum te ajutăm?</span>
+          <p class="services-sub">Mai multe confirmări, mai puține întrebări și o comunicare clară cu invitații — totul de pe un singur link.</p>
+        </div>
+        <div class="cases-wrap">
+          <div class="cases">
+            <article class="case">
+              <h4>Primești confirmări în aceeași zi</h4>
+              <p>Confirmare în 1 click: afli rapid cine vine și poți planifica fără stres.</p>
+            </article>
+            <article class="case">
+              <h4>Detaliile nu se mai pierd</h4>
+              <p>Program, locație, hartă, ținută — invitații găsesc ușor toate informațiile.</p>
+            </article>
+            <article class="case">
+              <h4>Schimbi detalii fără re-trimis</h4>
+              <p>Actualizările se văd instant pentru toată lumea, pe același link.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Distribuire și confirmări ===== -->
+    <section id="share" class="section alt container reveal">
+      <div class="services-head">
+        <span class="tag">Distribuire și confirmări</span>
+        <p class="services-sub">Trimite linkul pe WhatsApp, email sau QR. Confirmările apar instant în contul tău. Funcționează pe iOS, Android și desktop.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><strong>WhatsApp / SMS</strong><p class="muted">Link scurt ușor de trimis, funcționează pe orice telefon.</p></div>
+        <div class="card"><strong>Email</strong><p class="muted">Mesaj elegant, cu toate detaliile la îndemână.</p></div>
+        <div class="card"><strong>QR</strong><p class="muted">Perfect pentru afișe sau invitații tipărite.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Ce primești ===== -->
+    <section id="package" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Ce primești</span>
+        <p class="services-sub">Tot ce ai nevoie pentru un anunț clar și elegant.</p>
+      </div>
+      <div class="grid-3">
+        <div class="check"><div><strong>Link unic privat</strong><br><span class="muted">Control asupra accesului.</span></div></div>
+        <div class="check"><div><strong>Confirmări & preferințe</strong><br><span class="muted">Răspunsuri rapide, informații centralizate.</span></div></div>
+        <div class="check"><div><strong>Hartă, program, galerie</strong><br><span class="muted">Toate într-un singur loc.</span></div></div>
+        <div class="check"><div><strong>Asistență la setare</strong><br><span class="muted">Te ajutăm să pornești fără bătăi de cap.</span></div></div>
+        <div class="check"><div><strong>Demo gratuit</strong><br><span class="muted">Vezi cum arată înainte să trimiți.</span></div></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ===== Pentru cine este ===== -->
+    <section id="audience" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Pentru cine este</span>
+        <p class="services-sub">Potrivit pentru cupluri, părinți, dar și pentru echipe HR/PR care organizează evenimente corporate.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card"><strong>Cupluri</strong><p class="muted">Listă clară de invitați în 24–48h, stiluri romantice.</p></div>
+        <div class="card"><strong>Părinți (botez)</strong><p class="muted">Galerie foto, mesaj personalizat, confirmare ușoară.</p></div>
+        <div class="card"><strong>HR / PR</strong><p class="muted">Branding, program, locații multiple; brief coerent pentru participanți.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Process ===== -->
+    <section id="process" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Cum funcționează</span>
+        <p class="services-sub">Finalizezi invitația în câțiva pași simpli — clar, rapid și fără bătăi de cap.</p>
+      </div>
+      <div class="process-list">
+        <div class="acc open">
+          <div class="acc-h" data-acc>
+            <div class="acc-left"><span class="num">01</span><span class="acc-title">Alege un model din catalog</span></div>
+            <div class="toggle">＋</div>
+          </div>
+          <div class="acc-body">Deschizi catalogul, filtrezi pe stil (clasic, modern, floral) și selectezi modelul preferat.</div>
+        </div>
+        <div class="acc">
+          <div class="acc-h" data-acc>
+            <div class="acc-left"><span class="num">02</span><span class="acc-title">Personalizează conținutul</span></div>
+            <div class="toggle">＋</div>
+          </div>
+          <div class="acc-body">Completezi numele, data, ora, locația și mesajul. Ajustezi culorile și imaginile.</div>
+        </div>
+        <div class="acc">
+          <div class="acc-h" data-acc>
+            <div class="acc-left"><span class="num">03</span><span class="acc-title">Primește linkul unic</span></div>
+            <div class="toggle">＋</div>
+          </div>
+          <div class="acc-body">Generăm previzualizarea și îți livrăm linkul invitației, pregătit de distribuit.</div>
+        </div>
+        <div class="acc">
+          <div class="acc-h" data-acc>
+            <div class="acc-left"><span class="num">04</span><span class="acc-title">Trimite invitația</span></div>
+            <div class="toggle">＋</div>
+          </div>
+          <div class="acc-body">Distribui pe WhatsApp, email sau social media. Fiecare invitat are aceeași experiență elegantă.</div>
+        </div>
+        <div class="acc">
+          <div class="acc-h" data-acc>
+            <div class="acc-left"><span class="num">05</span><span class="acc-title">Urmărește confirmările în cont</span></div>
+            <div class="toggle">＋</div>
+          </div>
+          <div class="acc-body">Vezi confirmările și preferințele într-un singur loc. Suntem aici pentru suport rapid.</div>
+        </div>
+      </div>
+    </section>
+
+    
+      <!-- ===== Siguranță & confidențialitate ===== -->
+    <section id="trust" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Siguranță & confidențialitate</span>
+        <p class="services-sub">Invitația ta aparține evenimentului tău: link privat, fără reclame intruzive și control asupra datelor.</p>
+      </div>
+      <div class="trust-grid">
+        <div class="card"><strong>Link privat</strong><p class="muted">Distribui doar cui dorești.</p></div>
+        <div class="card"><strong>Acces controlat</strong><p class="muted">Poți proteja cu parolă sau listă de invitați.</p></div>
+        <div class="card"><strong>Fără cookie-uri de reclame</strong><p class="muted">Colectăm doar ce e necesar pentru funcționalitate.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Întrebări frecvente ===== -->
+    <section id="faq" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Întrebări frecvente</span>
+        <p class="services-sub">Răspundem pe scurt la cele mai comune curiozități.</p>
+      </div>
+      <div class="faq">
+        <div class="q"><h4>Pot modifica invitația după ce am trimis linkul?</h4><p class="muted">Da, actualizările apar instant pentru toți invitații.</p></div>
+        <div class="q"><h4>Au nevoie invitații de cont?</h4><p class="muted">Nu. Deschid linkul în browser, pe orice telefon sau laptop — fără instalări, fără cont.</p></div>
+        <div class="q"><h4>Pot colecta preferințe (meniuri, alergii)?</h4><p class="muted">Da. Formularul de confirmare are câmpuri personalizabile (meniuri, alergii, copii etc.).</p></div>
+        <div class="q"><h4>Pot seta remindere?</h4><p class="muted">Da. Trimiți ușor reamintiri către cei care nu au confirmat încă.</p></div>
+        <div class="q"><h4>Se vede bine pe telefon?</h4><p class="muted">Da, designul este optimizat mobil-first și arată bine pe orice ecran.</p></div>
+        <div class="q"><h4>Pot adăuga dress code, copii, meniu?</h4><p class="muted">Da, există câmpuri dedicate pentru aceste informații.</p></div>
+      </div>
+    </section>
+<script>
+
+  // Accordions
+  document.querySelectorAll('[data-acc]').forEach(h => {
+    h.addEventListener('click', () => {
+      const acc = h.closest('.acc');
+      acc.classList.toggle('open');
+    });
+  });
+
+  // Story: reveal on scroll + progress + active nav
+  const reveals = Array.from(document.querySelectorAll('.reveal'));
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('inview'); });
+  }, {rootMargin: '0px 0px -10% 0px', threshold: 0.1});
+  reveals.forEach(el=> io.observe(el));
+
+  const progress = document.getElementById('scrollProgress');
+  const links = Array.from(document.querySelectorAll('.nav__link[href^="#"]'));
+  const sections = links.map(a=> document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  const onScrollAdvanced = () => {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    progress.style.width = Math.max(0, (window.scrollY / max) * 100) + '%';
+    // active link
+    let activeIndex = -1;
+    sections.forEach((sec, i)=>{
+      const r = sec.getBoundingClientRect();
+      if(r.top <= 120 && r.bottom > 120) activeIndex = i;
+    });
+    links.forEach((a, i)=> a.classList.toggle('is-active', i === activeIndex));
+  };
+  document.addEventListener('scroll', onScrollAdvanced, {passive:true});
+  window.addEventListener('resize', onScrollAdvanced);
+  onScrollAdvanced();
+
+  // set current year in footer
+  const y = document.getElementById('year'); if(y){ y.textContent = new Date().getFullYear(); }
+</script>
+
+{% endblock %}

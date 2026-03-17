@@ -1,0 +1,162 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+{% load budget %}
+
+{% block page_title %}Budget Tracker{% endblock %}
+{% block topbar_title %}Nysa - Budget Tracker{% endblock %}
+{% block page_class %}budget-page{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <div class="title-wrap">
+      <h1 class="title">Budget Tracker</h1>
+      {% if current_invitation %}
+        <span class="chip">{{ current_invitation }}</span>
+      {% endif %}
+    </div>
+    <div class="actions">
+      <div class="budget-event-switch">
+        <label for="budgetEventSelect">Event</label>
+        <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
+          {% for event in accessible_events %}
+            <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <a class="btn btn-xs" href="{% url 'budget_category_create' %}?{{ inv_query }}">New category</a>
+      <a class="btn btn-xs" href="{% url 'budget_export_summary' %}?{{ inv_query }}">Export CSV</a>
+      <form class="budget-currency-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="inv" value="{{ current_invitation.id }}">
+        {{ currency_form.currency }}
+        <button class="btn btn-xs" type="submit">Set currency</button>
+      </form>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-body">
+      <div class="kpis">
+        <div class="kpi">
+          <span class="label">Total actual</span>
+          <span class="value">{{ overall.actual|money:currency_code }}</span>
+        </div>
+        <div class="kpi">
+          <span class="label">Total estimated</span>
+          <span class="value">{{ overall.estimated|money:currency_code }}</span>
+        </div>
+        <div class="kpi">
+          <span class="label">Progress</span>
+          <span class="value">{{ widgets.progress_pct|floatformat:2 }}%</span>
+        </div>
+        <div class="kpi">
+          <span class="label">Cost per guest</span>
+          <span class="value">{{ widgets.cost_per_guest|money:currency_code }}</span>
+          <span class="muted">{{ widgets.rsvp_yes }} RSVP yes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <h3 class="budget-section-title">Estimated vs Actual</h3>
+      <div class="budget-chart" role="img" aria-label="Estimated vs Actual per category">
+        {% for row in chart_rows %}
+          <div class="budget-chart-row">
+            <div class="budget-chart-label">{{ row.name }}</div>
+            <div class="budget-chart-bars">
+              <div class="budget-bar budget-bar--estimated" style="width: {{ row.estimated_pct|floatformat:2 }}%;">
+                <span>{{ row.estimated|money:currency_code }}</span>
+              </div>
+              <div class="budget-bar budget-bar--actual" style="width: {{ row.actual_pct|floatformat:2 }}%;">
+                <span>{{ row.actual|money:currency_code }}</span>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <div class="table-wrap">
+        <table aria-label="Budget summary">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Estimated</th>
+              <th>Actual</th>
+              <th>Over/Under</th>
+              <th>Order</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if categories %}
+              {% for category in categories %}
+                <tr>
+                  <td>
+                    <a href="{% url 'budget_category_detail' category.id %}?{{ inv_query }}">
+                      {{ category.name }}
+                    </a>
+                    {% if category.actual_sum > category.estimated_sum %}
+                      <span class="badge badge--warn">Over budget</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ category.estimated_sum|money:currency_code }}</td>
+                  <td>{{ category.actual_sum|money:currency_code }}</td>
+                  <td>{{ category.over_under_sum|money:currency_code }}</td>
+                  <td>
+                    <a class="btn btn-xs" href="{% url 'budget_category_move_up' category.id %}?{{ inv_query }}">Up</a>
+                    <a class="btn btn-xs" href="{% url 'budget_category_move_down' category.id %}?{{ inv_query }}">Down</a>
+                  </td>
+                  <td>
+                    <a class="btn btn-xs" href="{% url 'budget_category_edit' category.id %}?{{ inv_query }}">Edit</a>
+                    <a class="btn btn-xs" href="{% url 'budget_category_delete' category.id %}?{{ inv_query }}">Delete</a>
+                  </td>
+                </tr>
+              {% endfor %}
+              <tr>
+                <td><strong>Total</strong></td>
+                <td><strong>{{ overall.estimated|money:currency_code }}</strong></td>
+                <td><strong>{{ overall.actual|money:currency_code }}</strong></td>
+                <td><strong>{{ overall.over_under|money:currency_code }}</strong></td>
+                <td></td>
+                <td></td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="6">
+                  <div class="budget-empty">
+                    <p>No categories yet.</p>
+                    <a class="btn primary" href="{% url 'budget_category_create' %}?{{ inv_query }}">Create your first category</a>
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      const select = document.getElementById('budgetEventSelect');
+      if (!select) return;
+      select.addEventListener('change', function () {
+        const baseUrl = select.getAttribute('data-base-url') || '';
+        const value = select.value;
+        if (!value || !baseUrl) return;
+        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+      });
+    })();
+  </script>
+{% endblock %}

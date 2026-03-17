@@ -1,0 +1,84 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}{% if is_edit %}Edit category{% else %}New category{% endif %}{% endblock %}
+{% block topbar_title %}Nysa - Budget{% endblock %}
+{% block page_class %}budget-page{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+{% endblock %}
+
+{% block content %}
+  <header class="page-head">
+    <div class="title-wrap">
+      <h1 class="title">{% if is_edit %}Edit category{% else %}New category{% endif %}</h1>
+      {% if current_invitation %}
+        <span class="chip">{{ current_invitation }}</span>
+      {% endif %}
+    </div>
+    <div class="actions">
+      <div class="budget-event-switch">
+        <label for="budgetEventSelect">Event</label>
+        <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
+          {% for event in accessible_events %}
+            <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <a class="btn" href="{% url 'budget_summary' %}?{{ inv_query }}">Back to summary</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="badge badge--warn">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        <div class="form-grid">
+          <label for="{{ form.name.id_for_label }}">Name</label>
+          {{ form.name }}
+          {% if form.name.errors %}
+            <div class="muted">{{ form.name.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-grid">
+          <label for="{{ form.order.id_for_label }}">Order</label>
+          {{ form.order }}
+          {% if form.order.errors %}
+            <div class="muted">{{ form.order.errors.0 }}</div>
+          {% endif %}
+          {% if form.order.help_text %}
+            <div class="muted">{{ form.order.help_text }}</div>
+          {% endif %}
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" type="submit">{% if is_edit %}Save{% else %}Create{% endif %}</button>
+          <a class="btn" href="{% url 'budget_summary' %}?{{ inv_query }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      const select = document.getElementById('budgetEventSelect');
+      if (!select) return;
+      select.addEventListener('change', function () {
+        const baseUrl = select.getAttribute('data-base-url') || '';
+        const value = select.value;
+        if (!value || !baseUrl) return;
+        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+      });
+    })();
+  </script>
+{% endblock %}

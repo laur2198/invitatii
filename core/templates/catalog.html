@@ -1,0 +1,167 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ============================
+     FILTRE - design final
+============================= -->
+<div class="filters-shell">
+  <div class="container">
+    <form class="filters-card filters--desired" method="get" action="{% url 'catalog' %}">
+      <!-- head -->
+
+      <!-- bar -->
+      <div class="filters-bar" role="group" aria-label="Filtre catalog">
+        <!-- Tip eveniment -->
+        <div class="filter">
+          <label for="event">Tip eveniment</label>
+          <div class="select-wrap">
+            <select id="event" name="event">
+              <option value="all"        {% if event_selectat|default:'all' == 'all' %}selected{% endif %}>Toate</option>
+              <option value="nunta"      {% if event_selectat == 'nunta' %}selected{% endif %}>Nunt&#259;</option>
+              <option value="botez"      {% if event_selectat == 'botez' %}selected{% endif %}>Botez</option>
+              <option value="majorat"    {% if event_selectat == 'majorat' %}selected{% endif %}>Majorat</option>
+              <option value="aniversare" {% if event_selectat == 'aniversare' %}selected{% endif %}>Aniversare</option>
+              <option value="eveniment"  {% if event_selectat == 'eveniment' %}selected{% endif %}>Eveniment</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Stil -->
+        <div class="filter">
+          <label for="stil">Stil</label>
+          <div class="select-wrap">
+            <select id="stil" name="stil">
+              <option value="all"     {% if stil_selectat == 'all' %}selected{% endif %}>Toate stilurile</option>
+              <option value="minimal" {% if stil_selectat == 'minimal' %}selected{% endif %}>Minimal</option>
+              <option value="floral"  {% if stil_selectat == 'floral' %}selected{% endif %}>Floral</option>
+              <option value="modern"  {% if stil_selectat == 'modern' %}selected{% endif %}>Modern</option>
+              <option value="luxury"  {% if stil_selectat == 'luxury' %}selected{% endif %}>Luxury</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sortare -->
+        <div class="filter">
+          <label for="sort">Sortare</label>
+          <div class="select-wrap">
+            <select id="sort" name="sort">
+              <option value="newest"     {% if sort_selectat == 'newest' %}selected{% endif %}>Cele mai noi</option>
+              <option value="price-asc"  {% if sort_selectat == 'price-asc' %}selected{% endif %}>Pre&#539; cresc&#259;tor</option>
+              <option value="price-desc" {% if sort_selectat == 'price-desc' %}selected{% endif %}>Pre&#539; descresc&#259;tor</option>
+              <option value="title"      {% if sort_selectat == 'title' %}selected{% endif %}>Titlu A-Z</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- head -->
+        <div class="filters-head">
+          <div class="filters-title">
+            <!-- <span class="dot" aria-hidden="true"></span> -->
+            <span>Filtreaz&#259; & sorteaz&#259;</span>
+            <small class="muted">cu {{ valori_dic|length }} rezultate</small>
+          </div>
+          <div class="filters-actions">
+            <button class="btn btn-primary" type="submit">Aplic&#259; filtre</button>
+            <a class="btn btn-ghost" href="{% url 'catalog' %}">Reseteaz&#259;</a>
+          </div>
+        </div>
+
+        <!-- Pre&#539; -->
+        <!-- <div class="filter filter-price">
+          <label for="min">Pre&#539;</label>
+          <div class="price-row">
+            <span class="price-chip" id="priceChip">{{ pret_min|default:0 }} - {{ pret_max|default:600 }} RON</span>
+            <input id="min" name="min" type="range" min="0" max="600" step="10" value="{{ pret_min|default:0 }}" aria-label="Pre&#539; minim">
+            <input id="max" name="max" type="range" min="0" max="600" step="10" value="{{ pret_max|default:600 }}" aria-label="Pre&#539; maxim">
+          </div>
+        </div> -->
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================
+     CATALOG - grupat pe categorii
+============================= -->
+<main class="page-catalog" id="catalog">
+  {% regroup valori_dic by categorie as grupuri %}
+
+  {% if grupuri %}
+    {% for g in grupuri %}
+      <section id="cat-{{ g.grouper }}">
+        <div class="section-head">
+          <h2>
+            {% if g.grouper == 'nunta' %}Nunt&#259;{% elif g.grouper == 'botez' %}Botez{% elif g.grouper == 'majorat' %}Majorat{% elif g.grouper == 'aniversare' %}Aniversare{% else %}Eveniment{% endif %}
+            <span class="count">({{ g.list|length }})</span>
+          </h2>
+        </div>
+
+        <div class="grid">
+          {% for invitatie in g.list %}
+          <article class="card">
+            <!-- media -->
+            <div class="card-media">
+              <div class="card-img">
+                {% if invitatie.imagine %}
+                  <img src="{{ invitatie.imagine.url }}" alt="{{ invitatie.titlu }}">
+                {% else %}
+                  <img src="{% static 'img/placeholder-4x3.png' %}" alt="{{ invitatie.titlu }}">
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="card-body">
+              <h3 class="card-title">{{ invitatie.titlu }}</h3>
+              <div class="card-meta">
+                {% if invitatie.categorie == 'nunta' %}Nunt&#259;{% elif invitatie.categorie == 'botez' %}Botez{% elif invitatie.categorie == 'majorat' %}Majorat{% elif invitatie.categorie == 'aniversare' %}Aniversare{% else %}Eveniment{% endif %}
+                &bull; {{ invitatie.get_stil_display|default:invitatie.stil|default:'Personalizat' }}
+              </div>
+              {% if invitatie.pret %}
+              <div class="card-price">{{ invitatie.pret|floatformat:0 }} RON</div>
+              {% endif %}
+            </div>
+
+            <div class="card-actions">
+              <a class="btn btn-xs" href="{% url 'afisare_model' model=invitatie.alias %}">Preview</a>
+              {% if user.is_authenticated %}
+                <a class="btn btn-xs btn-primary" href="{% url 'dashboard' %}">Cump&#259;r&#259;</a>
+              {% else %}
+                <a class="btn btn-xs btn-primary" href="{% url 'register' %}?next={% url 'sablon' sablon=invitatie.alias %}">Cump&#259;r&#259;</a>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  {% else %}
+    <p>Nu exist&#259; invita&#539;ii care s&#259; corespund&#259; filtrelor selectate.</p>
+  {% endif %}
+  
+</main>
+
+<!-- JS minim pentru chip-ul de pre&#539; (op&#539;ional) -->
+<script>
+  (function () {
+    const minR = document.getElementById('min');
+    const maxR = document.getElementById('max');
+    const chip = document.getElementById('priceChip');
+
+    function sync() {
+      if (!minR || !maxR || !chip) return;
+      const a = +minR.value;
+      const b = +maxR.value;
+      const lo = Math.min(a, b);
+      const hi = Math.max(a, b);
+      chip.textContent = `${lo} - ${hi} RON`;
+    }
+
+    sync();
+    if (minR) minR.addEventListener('input', sync);
+    if (maxR) maxR.addEventListener('input', sync);
+  })();
+</script>
+
+{% endblock %}
