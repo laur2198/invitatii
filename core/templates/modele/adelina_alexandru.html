@@ -1,4 +1,5 @@
 {% load static %}
+{% with detalii=detalii|default:obj %}
 <!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -11,7 +12,7 @@
   <link rel="stylesheet" href="{% static 'preview_templates_css/adelina_alexandru.css' %}">
 </head>
 {% with data=obj|default:detalii %}
-<body{% if is_preview %} data-preview-device="desktop"{% endif %}>
+<body{% if is_preview %} data-preview-mobile-max="640" data-preview-tablet-max="1024"{% endif %}>
   <main id="content">
     {% with bride_first=data.prenume_mireasa|default:data.nume_mireasa bride_last=data.nume_mireasa groom_first=data.prenume_mire|default:data.nume_mire groom_last=data.nume_mire %}
     <header class="hero"{% if data.imagine_coperta %} style="--hero-image: url('{{ data.imagine_coperta.url }}');"{% endif %}>
@@ -70,7 +71,7 @@
         {% elif data.imagine_coperta %}
           <img class="portrait" src="{{ data.imagine_coperta.url }}" alt="Fotografie cuplu">
         {% else %}
-          <img class="portrait" src="https://images.unsplash.com/photo-1519744346366-081f3228a3e1?w=1200&auto=format&fit=crop" alt="Cuplu fericit">
+          <img class="portrait" src="https://images.unsplash.com/photo-1519744346366-081f3228a3e1?w=1200&auto=format&fit=crop" alt="Cuplu fericit" loading="lazy" decoding="async">
         {% endif %}
       </figure>
     </section>
@@ -109,7 +110,7 @@
             {% elif data.imagine_coperta %}
               <img src="{{ data.imagine_coperta.url }}" alt="Imagine de familie">
             {% else %}
-              <img src="https://images.unsplash.com/photo-1456327102063-fb5054efe647?w=800&auto=format&fit=crop" alt="Moment de familie">
+              <img src="https://images.unsplash.com/photo-1456327102063-fb5054efe647?w=800&auto=format&fit=crop" alt="Moment de familie" loading="lazy" decoding="async">
             {% endif %}
           </div>
           <div class="family-block">
@@ -139,7 +140,7 @@
             {% if data.religioasa_poza_locatie %}
               <img src="{{ data.religioasa_poza_locatie.url }}" alt="">
             {% else %}
-              <img src="https://images.unsplash.com/photo-1521123845560-14093637aa7a?w=600&auto=format&fit=crop" alt="">
+              <img src="https://images.unsplash.com/photo-1521123845560-14093637aa7a?w=600&auto=format&fit=crop" alt="" loading="lazy" decoding="async">
             {% endif %}
           </div>
           <h3 id="ceremonie-title">Cununia religioasă</h3>
@@ -162,7 +163,7 @@
             {% if data.petrecere_poza_locatie %}
               <img src="{{ data.petrecere_poza_locatie.url }}" alt="">
             {% else %}
-              <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=600&auto=format&fit=crop" alt="">
+              <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=600&auto=format&fit=crop" alt="" loading="lazy" decoding="async">
             {% endif %}
           </div>
           <h3 id="petrecere-title">Petrecerea</h3>
@@ -260,3 +261,4 @@
 </body>
 {% endwith %}
 </html>
+{% endwith %}

@@ -10,7 +10,7 @@
   --section-bg: var(--panel);
   --price: var(--accent-2);
   --primary: var(--accent);      /* verde CTA card */
-  --primary-ink: var(--ink);     /* text pe verde */
+  --primary-ink: var(--accent-fg, #213226); /* folosește contrastul definit global, cu fallback */
 }
 
 /* ---------- Buttons ---------- */

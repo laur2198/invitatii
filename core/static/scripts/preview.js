@@ -17,9 +17,19 @@ document.addEventListener("DOMContentLoaded", () => {
     tablet: readBreakpoint(body.dataset.previewTabletMax, 1024),
   };
 
+  const widths = {
+    mobile: "430px",
+    tablet: "900px",
+    desktop: "1200px",
+  };
+
   const setDevice = (value) => {
     if (!value) return;
     body.dataset.previewDevice = value;
+    const width = widths[value];
+    if (width) {
+      body.style.setProperty("--preview-width", width);
+    }
   };
 
   const pickDeviceForWidth = (width) => {
@@ -56,5 +66,20 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("resize", () => {
     if (manualSelection) return;
     applyDevice(pickDeviceForWidth(window.innerWidth));
+  });
+
+  document.querySelectorAll("a[href^='#']").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const href = link.getAttribute("href");
+      if (!href || href.length <= 1) {
+        return;
+      }
+      const target = document.getElementById(href.slice(1));
+      if (!target) {
+        return;
+      }
+      event.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   });
 });

@@ -151,6 +151,7 @@
                   <a class="btn" href="{% url 'edit' %}?inv={{ inv.id }}">Editează</a>
                   <a class="btn" href="{{ inv.public_path }}" target="_blank" rel="noopener">Previzualizează</a>
                   <a class="btn" href="{% url 'invitatiile_mele' %}">Detalii</a>
+                  <a class="btn danger" href="{% url 'sterge_invitatie' inv.id %}">Sterge</a>
                 </div>
               </div>
             </div>
