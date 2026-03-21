@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="payment-result">
+  <div class="result-card result-card--success">
+    <div class="result-icon">✅</div>
+    <h1>Plată confirmată!</h1>
+    {% if purchase %}
+      <p>Pachetul <strong>{{ plan.name }}</strong> a fost activat pentru contul tău.</p>
+      <p class="result-meta">Un email de confirmare a fost trimis la <strong>{{ request.user.email }}</strong>.</p>
+      <div class="result-actions">
+        <a href="{% url 'dashboard' %}" class="btn btn-primary">Mergi la dashboard</a>
+        <a href="{% url 'factura_download' purchase.id %}" class="btn btn-secondary">Descarcă factura</a>
+      </div>
+    {% else %}
+      <p>Plata ta a fost procesată. Verifică secțiunea Plăți din contul tău.</p>
+      <a href="{% url 'plati' %}" class="btn btn-primary">Vezi plățile</a>
+    {% endif %}
+  </div>
+</div>
+<style>
+.payment-result { display: flex; justify-content: center; padding: 4rem 1rem; }
+.result-card { max-width: 480px; width: 100%; background: #fff; border-radius: 16px; padding: 2.5rem; text-align: center; border: 1px solid #e5e7eb; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+.result-card--success { border-color: #bbf7d0; }
+.result-icon { font-size: 3rem; margin-bottom: 1rem; }
+.result-card h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 .75rem; }
+.result-card p { color: #4b5563; font-size: .95rem; margin-bottom: .5rem; }
+.result-meta { font-size: .875rem; color: #9ca3af; }
+.result-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+.btn { padding: .65rem 1.25rem; border-radius: 8px; font-size: .875rem; font-weight: 600; text-decoration: none; display: inline-block; }
+.btn-primary { background: #6366f1; color: #fff; }
+.btn-primary:hover { background: #4f46e5; }
+.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+</style>
+{% endblock %}

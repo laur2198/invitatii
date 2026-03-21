@@ -1,0 +1,84 @@
+[
+  {
+    "model": "core.plan",
+    "pk": 1,
+    "fields": {
+      "name": "Starter",
+      "slug": "starter",
+      "description": "Perfect pentru un singur eveniment mic.",
+      "price": "99.00",
+      "currency": "RON",
+      "max_events": 1,
+      "max_guests": 100,
+      "max_gallery_mb": 500,
+      "features_json": [
+        "1 eveniment",
+        "Până la 100 invitați",
+        "Galerie foto 500 MB",
+        "RSVP online",
+        "Link personalizat",
+        "Organizare mese"
+      ],
+      "stripe_price_id": "",
+      "is_active": true,
+      "order": 1
+    }
+  },
+  {
+    "model": "core.plan",
+    "pk": 2,
+    "fields": {
+      "name": "Pro",
+      "slug": "pro",
+      "description": "Pentru nunți și evenimente mari cu mai mulți organizatori.",
+      "price": "199.00",
+      "currency": "RON",
+      "max_events": 1,
+      "max_guests": 500,
+      "max_gallery_mb": 2048,
+      "features_json": [
+        "1 eveniment",
+        "Până la 500 invitați",
+        "Galerie foto 2 GB",
+        "RSVP online",
+        "Link personalizat",
+        "Organizare mese",
+        "Colaboratori cu roluri",
+        "Export CSV/PDF",
+        "Buget detaliat"
+      ],
+      "stripe_price_id": "",
+      "is_active": true,
+      "order": 2
+    }
+  },
+  {
+    "model": "core.plan",
+    "pk": 3,
+    "fields": {
+      "name": "Premium",
+      "slug": "premium",
+      "description": "Fără limite, pentru organizatorii profesioniști.",
+      "price": "349.00",
+      "currency": "RON",
+      "max_events": 5,
+      "max_guests": 9999,
+      "max_gallery_mb": 10240,
+      "features_json": [
+        "Până la 5 evenimente",
+        "Invitați nelimitați",
+        "Galerie foto 10 GB",
+        "RSVP online",
+        "Link personalizat",
+        "Organizare mese",
+        "Colaboratori cu roluri",
+        "Export CSV/PDF",
+        "Buget detaliat",
+        "Suport prioritar"
+      ],
+      "stripe_price_id": "",
+      "is_active": true,
+      "order": 3
+    }
+  }
+]

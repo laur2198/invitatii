@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="saas-admin">
+  <header class="admin-header">
+    <h1>Nysa Admin — Tablou de bord SaaS</h1>
+    <span class="admin-badge">Staff only</span>
+  </header>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val">{{ total_users }}</div>
+      <div class="kpi-label">Total utilizatori</div>
+      <div class="kpi-sub">+{{ new_users_7 }} în 7 zile &nbsp;·&nbsp; +{{ new_users_30 }} în 30 zile</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">{{ total_events }}</div>
+      <div class="kpi-label">Total evenimente</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">{{ total_rsvp }}</div>
+      <div class="kpi-label">Total răspunsuri RSVP</div>
+    </div>
+    <div class="kpi-card kpi-card--revenue">
+      <div class="kpi-val">{{ total_revenue|floatformat:2 }} RON</div>
+      <div class="kpi-label">Revenue total</div>
+      <div class="kpi-sub">{{ revenue_30|floatformat:2 }} RON în ultimele 30 zile</div>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+
+    <!-- Planuri -->
+    <section class="admin-card">
+      <h2>Planuri — vânzări</h2>
+      <table class="admin-table">
+        <thead><tr><th>Plan</th><th>Preț</th><th>Vânzări confirmate</th></tr></thead>
+        <tbody>
+          {% for plan in plan_stats %}
+          <tr>
+            <td><strong>{{ plan.name }}</strong></td>
+            <td>{{ plan.price }} {{ plan.currency }}</td>
+            <td>{{ plan.purchases_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Plăți recente -->
+    <section class="admin-card">
+      <h2>Plăți recente</h2>
+      <table class="admin-table">
+        <thead><tr><th>Data</th><th>User</th><th>Plan</th><th>Sumă</th></tr></thead>
+        <tbody>
+          {% for p in recent_purchases %}
+          <tr>
+            <td>{{ p.paid_at|date:"d.m.Y H:i" }}</td>
+            <td>{{ p.user.email }}</td>
+            <td>{{ p.plan.name }}</td>
+            <td>{{ p.amount }} {{ p.currency }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Utilizatori recenți -->
+    <section class="admin-card" style="grid-column: 1 / -1;">
+      <h2>Utilizatori recenți</h2>
+      <table class="admin-table">
+        <thead><tr><th>Data înregistrare</th><th>Username</th><th>Email</th><th>Ultimul login</th></tr></thead>
+        <tbody>
+          {% for u in recent_users %}
+          <tr>
+            <td>{{ u.date_joined|date:"d.m.Y H:i" }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+  </div><!-- /.admin-layout -->
+</div>
+
+<style>
+.saas-admin { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+.admin-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.admin-header h1 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.admin-badge { background: #fee2e2; color: #b91c1c; padding: .25rem .75rem; border-radius: 9999px; font-size: .75rem; font-weight: 700; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.kpi-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem; }
+.kpi-card--revenue { border-color: #a5b4fc; background: #eef2ff; }
+.kpi-val { font-size: 2rem; font-weight: 800; color: #111827; }
+.kpi-label { font-size: .8rem; font-weight: 600; color: #6b7280; text-transform: uppercase; margin: .25rem 0; }
+.kpi-sub { font-size: .75rem; color: #9ca3af; }
+
+.admin-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 800px) { .admin-layout { grid-template-columns: 1fr; } }
+
+.admin-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem; overflow-x: auto; }
+.admin-card h2 { font-size: .95rem; font-weight: 700; margin: 0 0 1rem; color: #374151; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.admin-table th { text-align: left; padding: .5rem .75rem; border-bottom: 2px solid #f3f4f6; color: #9ca3af; font-size: .75rem; text-transform: uppercase; white-space: nowrap; }
+.admin-table td { padding: .5rem .75rem; border-bottom: 1px solid #f9fafb; }
+</style>
+{% endblock %}

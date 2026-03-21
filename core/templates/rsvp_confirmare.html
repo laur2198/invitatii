@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmare RSVP — {{ inv }}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 2rem 1rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 40px rgba(109,40,217,.12);
+      padding: 3rem 2.5rem;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+    .icon {
+      font-size: 4rem;
+      line-height: 1;
+      margin-bottom: 1.25rem;
+      display: block;
+    }
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin-bottom: .75rem;
+    }
+    .sub {
+      color: #6b7280;
+      font-size: .95rem;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+    .event-name {
+      font-weight: 700;
+      color: #4f46e5;
+    }
+    .btn {
+      display: inline-block;
+      padding: .75rem 2rem;
+      border-radius: 9999px;
+      background: #4f46e5;
+      color: #fff;
+      font-weight: 700;
+      font-size: .95rem;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .btn:hover { background: #4338ca; }
+    .btn-ghost {
+      background: transparent;
+      color: #6b7280;
+      border: 1.5px solid #e5e7eb;
+      margin-left: .75rem;
+    }
+    .btn-ghost:hover { background: #f9fafb; color: #374151; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="icon" aria-hidden="true">🎉</span>
+    <h1>Mulțumim!</h1>
+    <p class="sub">
+      Răspunsul tău a fost înregistrat cu succes pentru evenimentul
+      <span class="event-name">{{ inv }}</span>.
+      Organizatorii au fost notificați.
+    </p>
+    <div>
+      <a class="btn" href="{{ inv_url }}">Înapoi la invitație</a>
+    </div>
+  </div>
+</body>
+</html>

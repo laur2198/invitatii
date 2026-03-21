@@ -1,0 +1,10 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Invitație colaborare eveniment{% endblock %}
+{% block body %}
+<h2>Ai fost invitat să colaborezi!</h2>
+<p><strong>{{ inviter_name }}</strong> te-a invitat să colaborezi la evenimentul <em>{{ collab.invitation.titlu_eveniment|default:"eveniment" }}</em> cu rolul de <strong>{{ collab.get_role_display }}</strong>.</p>
+<p>Acceptă invitația apăsând butonul de mai jos:</p>
+<a class="btn" href="{{ accept_url }}">Acceptă invitația</a>
+<hr class="divider">
+<p style="font-size:13px;color:#6b7280;">Dacă nu cunoști această persoană sau nu te așteptai la această invitație, o poți ignora în siguranță.</p>
+{% endblock %}

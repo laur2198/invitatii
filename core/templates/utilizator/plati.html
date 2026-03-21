@@ -1,0 +1,84 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Nysa — Istoricul plăților{% endblock %}
+{% block topbar_title %}Plăți{% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="section-head">
+    <h1>Istoricul plăților</h1>
+    <a href="{% url 'preturi' %}" class="btn btn-primary">Cumpără pachet nou</a>
+  </header>
+
+  {% if purchases %}
+  <div class="card">
+    <table class="purchases-table">
+      <thead>
+        <tr>
+          <th>Nr.</th>
+          <th>Pachet</th>
+          <th>Eveniment</th>
+          <th>Sumă</th>
+          <th>Data</th>
+          <th>Status</th>
+          <th>Factură</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in purchases %}
+        <tr>
+          <td style="font-family:monospace;font-size:.8rem;color:#6b7280;">NYS-{{ p.id|stringformat:"06d" }}</td>
+          <td><strong>{{ p.plan.name }}</strong></td>
+          <td>{{ p.invitation.titlu_eveniment|default:"—" }}</td>
+          <td>{{ p.amount }} {{ p.currency }}</td>
+          <td>{{ p.created_at|date:"d.m.Y" }}</td>
+          <td>
+            {% if p.status == 'paid' %}
+              <span class="badge badge--paid">Plătit</span>
+            {% elif p.status == 'pending' %}
+              <span class="badge badge--pending">În așteptare</span>
+            {% elif p.status == 'failed' %}
+              <span class="badge badge--failed">Eșuat</span>
+            {% else %}
+              <span class="badge">{{ p.get_status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if p.status == 'paid' %}
+              <a href="{% url 'factura_download' p.id %}" class="btn btn-sm btn-secondary">PDF</a>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-card">
+    <p>Nu ai efectuat nicio plată încă.</p>
+    <a href="{% url 'preturi' %}" class="btn btn-primary">Vezi prețurile</a>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+.section-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow-x: auto; }
+.purchases-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.purchases-table th { text-align: left; padding: .625rem .875rem; border-bottom: 2px solid #e5e7eb; font-weight: 600; color: #6b7280; font-size: .8rem; text-transform: uppercase; white-space: nowrap; }
+.purchases-table td { padding: .75rem .875rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+.badge { display: inline-block; padding: .2rem .65rem; border-radius: 9999px; font-size: .75rem; font-weight: 600; }
+.badge--paid { background: #d1fae5; color: #065f46; }
+.badge--pending { background: #fef9c3; color: #854d0e; }
+.badge--failed { background: #fee2e2; color: #b91c1c; }
+.btn-primary { background: #6366f1; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; text-decoration: none; display: inline-block; }
+.btn-sm { padding: .25rem .625rem; font-size: .8rem; }
+.empty-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 3rem; text-align: center; color: #6b7280; }
+.empty-card p { margin: 0 0 1rem; }
+</style>
+{% endblock %}

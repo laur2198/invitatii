@@ -272,6 +272,9 @@
   const printPlanBtn = document.getElementById('printPlan');
   const exportPlanBtn = document.getElementById('exportPlan');
   const planInvitationSelect = document.getElementById('planInvitation');
+  // Buttons that require a saved invitation (save/print/export need server storage)
+  const saveOnlyButtons = [savePlanBtn, printPlanBtn, exportPlanBtn].filter(Boolean);
+  // All interactive buttons (for legacy reference)
   const interactiveButtons = [addTableBtn, seedDemoBtn, clearTableBtn, removeTableBtn, saveTableBtn, savePlanBtn, printPlanBtn, exportPlanBtn].filter(Boolean);
 
   let isDirty = false;
@@ -546,11 +549,95 @@
     }
   });
 
+  // Search + add guest to current table
+  const searchGuest = document.getElementById('searchGuest');
+  const suggestions = document.getElementById('suggestions');
+  const addGuestBtn = document.getElementById('addGuest');
+
+  function renderSuggestions(){
+    if(!suggestions) return;
+    const q = (searchGuest?.value || '').trim().toLowerCase();
+    suggestions.innerHTML = '';
+    if(!q) return;
+    const matches = state.unassigned.filter(g => g.name.toLowerCase().includes(q));
+    if(!matches.length){
+      const empty = document.createElement('span');
+      empty.className = 'chip meta';
+      empty.textContent = 'Niciun invitat nepalocat găsit';
+      suggestions.appendChild(empty);
+      return;
+    }
+    matches.slice(0, 8).forEach(guest => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = `${guest.name} (${guest.count})`;
+      chip.dataset.guestId = guest.id;
+      chip.addEventListener('click', () => assignGuestById(guest.id));
+      suggestions.appendChild(chip);
+    });
+  }
+
+  function assignGuestById(guestId){
+    const table = state.tables.find(t => t.id === tableSelect?.value);
+    if(!table){ showStatus('Selectează mai întâi o masă.', 'error'); return; }
+    const idx = state.unassigned.findIndex(g => g.id === guestId);
+    if(idx === -1) return;
+    const guest = state.unassigned.splice(idx, 1)[0];
+    table.guests.push(guest);
+    if(searchGuest) searchGuest.value = '';
+    if(suggestions) suggestions.innerHTML = '';
+    markDirty();
+    renderAll();
+  }
+
+  searchGuest?.addEventListener('input', renderSuggestions);
+  addGuestBtn?.addEventListener('click', () => {
+    const q = (searchGuest?.value || '').trim().toLowerCase();
+    if(!q) return;
+    const match = state.unassigned.find(g => g.name.toLowerCase().includes(q));
+    if(match) assignGuestById(match.id);
+  });
+
+  // Auto-allocation dialog
   openAllocationBtn?.addEventListener('click', () => allocationDialog?.showModal());
+
+  allocationDialog?.addEventListener('close', () => {
+    if(allocationDialog.returnValue !== 'confirm') return;
+    const maxPerTable = Math.max(1, parseInt(document.getElementById('algMax')?.value, 10) || 8);
+
+    // Collect all unassigned guests (sorted by group to keep groups together)
+    const toPlace = [...state.unassigned].sort((a, b) => a.group.localeCompare(b.group));
+    state.unassigned = [];
+
+    toPlace.forEach(guest => {
+      // Find best-fit table: most free space that still fits this guest
+      let best = null;
+      let bestFree = -1;
+      state.tables.forEach(table => {
+        const used = table.guests.reduce((s, g) => s + Number(g.count || 0), 0);
+        const cap = Math.max(Number(table.capacity || 0), maxPerTable);
+        const free = cap - used;
+        if(free >= Number(guest.count || 1) && free > bestFree){
+          best = table;
+          bestFree = free;
+        }
+      });
+      if(best){
+        best.guests.push(guest);
+      } else {
+        state.unassigned.push(guest);
+      }
+    });
+
+    markDirty('Repartizare automată aplicată — verifică și ajustează manual');
+    renderAll();
+  });
   saveTableBtn?.addEventListener('click', () => {
     const table = state.tables.find(t=>t.id===tableSelect.value);
     if(!table) return;
-    table.name = tableSelect.options[tableSelect.selectedIndex].text = table.name;
+    const newCap = Math.max(0, parseInt(currentCap?.value, 10) || 0);
+    table.capacity = newCap;
     markDirty();
     renderAll();
   });
@@ -615,9 +702,8 @@
   renderAll();
 
   if(!hasInvitation){
-    interactiveButtons.forEach(btn => btn.setAttribute('disabled','disabled'));
-    showStatus('Selectează o invitație cu confirmări pentru a configura mesele.', 'warning');
-    return;
+    saveOnlyButtons.forEach(btn => btn.setAttribute('disabled','disabled'));
+    showStatus('Selectează o invitație cu confirmări pentru a salva planul.');
   }
 
   markSaved('Planul curent este salvat');

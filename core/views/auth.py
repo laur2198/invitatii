@@ -1,0 +1,76 @@
+"""
+Authentication views: register and login.
+"""
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.forms import AuthenticationForm
+from django.shortcuts import redirect, render
+
+from core.emails import send_welcome_email
+from core.forms import SignupForm
+
+
+def register_viewer(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    next_url = request.GET.get("next") or request.POST.get("next") or ""
+
+    if request.method == "POST":
+        form = SignupForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            if user.email:
+                send_welcome_email(user)
+            if next_url and next_url.startswith("/"):
+                return redirect(next_url)
+            return redirect("dashboard")
+    else:
+        form = SignupForm()
+
+    return render(request, "register.html", {"form": form, "next": next_url})
+
+
+def login_viewer(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    # Rate limit: max 10 încercări per IP în 5 minute
+    if request.method == "POST":
+        from django_ratelimit.core import is_ratelimited
+        limited = is_ratelimited(
+            request,
+            group="login",
+            key="ip",
+            rate="10/5m",
+            method="POST",
+            increment=True,
+        )
+        if limited:
+            messages.error(request, "Prea multe încercări. Încearcă din nou în câteva minute.")
+            return render(request, "login.html", {"form": AuthenticationForm(), "next": ""})
+
+    next_url = request.GET.get("next") or request.POST.get("next") or ""
+
+    if request.method == "POST":
+        form = AuthenticationForm(data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+
+            # "Ține-mă minte" — extinde sesiunea la 30 de zile
+            if request.POST.get("remember"):
+                request.session.set_expiry(60 * 60 * 24 * 30)
+            else:
+                request.session.set_expiry(0)  # expiră la închiderea browserului
+
+            login(request, user)
+
+            # Redirecționează la pagina cerută dacă e safe
+            if next_url and next_url.startswith("/"):
+                return redirect(next_url)
+            return redirect("dashboard")
+    else:
+        form = AuthenticationForm()
+
+    return render(request, "login.html", {"form": form, "next": next_url})

@@ -7,7 +7,6 @@
 {% block main_class %}responses-main{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'styles_utilizator/raspunsurile_mele.css' %}">
-  <link rel="stylesheet" href="{% static 'styles_utilizator/raspunsurile_mele.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -23,26 +22,43 @@
 
   <section class="responses-kpis">
     <article class="responses-kpi">
-      <span class="label">Total invitați (estimați)</span>
-      <span class="value">{{ estimate_total }}</span>
-      <span class="hint">Țintă setată</span>
+      <span class="label">Total invitați așteptați</span>
+      <span class="value">
+        {% if current_invitation and current_invitation.total_guests_expected %}
+          {{ current_invitation.total_guests_expected }}
+        {% else %}
+          —
+        {% endif %}
+      </span>
+      <span class="hint">
+        {% if current_invitation and current_invitation.total_guests_expected %}
+          {{ total_persons|default:0 }} au răspuns
+        {% else %}
+          Setează în editare invitație
+        {% endif %}
+      </span>
     </article>
     <article class="responses-kpi">
       <span class="label">Persoane confirmate</span>
       <span class="value">{{ confirmed_people|default:0 }}</span>
-      <div class="progress"><span style="width:{{ confirmed_pct }}%"></span></div>
-      <span class="hint">{{ confirmed_people|default:0 }} din {{ estimate_total }}</span>
+      {% if current_invitation and current_invitation.total_guests_expected %}
+        <div class="progress"><span style="width:{% widthratio confirmed_people current_invitation.total_guests_expected 100 %}%"></span></div>
+        <span class="hint">{% widthratio confirmed_people current_invitation.total_guests_expected 100 %}% din invitați</span>
+      {% else %}
+        <div class="progress"><span style="width:{{ confirmed_pct }}%"></span></div>
+        <span class="hint">{{ confirmed_pct }}% din răspunsuri</span>
+      {% endif %}
     </article>
     <article class="responses-kpi">
       <span class="label">Nu pot veni</span>
-      <span class="value">{{ declined_count|default:0 }}</span>
-      <span class="hint">{{ declined_pct }}%</span>
+      <span class="value">{{ declined_people|default:0 }}</span>
+      <div class="progress"><span style="width:{{ declined_pct }}%"></span></div>
+      <span class="hint">{{ declined_count }} răspuns{% if declined_count != 1 %}uri{% endif %} · {{ declined_pct }}%</span>
     </article>
     <article class="responses-kpi">
-      <span class="label">Fără răspuns (estimare)</span>
-      <span class="value">{{ no_reply|default:0 }}</span>
-      <div class="progress"><span style="width:{{ no_reply_pct }}%"></span></div>
-      <span class="hint">{{ no_reply_pct }}% din listă</span>
+      <span class="label">Răspunsuri în 7 zile</span>
+      <span class="value">{{ last7|default:0 }}</span>
+      <span class="hint">Activitate recentă</span>
     </article>
   </section>
 

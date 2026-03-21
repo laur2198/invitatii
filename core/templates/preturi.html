@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="pricing-page">
+  <div class="pricing-hero">
+    <h1>Prețuri simple și transparente</h1>
+    <p>Plătești o singură dată, per eveniment. Fără abonament, fără surprize.</p>
+  </div>
+
+  <div class="pricing-grid">
+    {% for plan in plans %}
+    <div class="pricing-card{% if plan.slug == 'pro' %} pricing-card--featured{% endif %}">
+      {% if plan.slug == 'pro' %}
+        <div class="pricing-badge">Cel mai popular</div>
+      {% endif %}
+
+      <div class="pricing-card__head">
+        <h2>{{ plan.name }}</h2>
+        <div class="pricing-price">
+          <span class="pricing-amount">{{ plan.price|floatformat:0 }}</span>
+          <span class="pricing-currency">{{ plan.currency }}</span>
+        </div>
+        <p class="pricing-desc">{{ plan.description }}</p>
+      </div>
+
+      <ul class="pricing-features">
+        {% for feature in plan.features_json %}
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            {{ feature }}
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="pricing-card__cta">
+        {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'stripe_create_checkout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="plan_slug" value="{{ plan.slug }}">
+            <button type="submit" class="btn-cta{% if plan.slug == 'pro' %} btn-cta--primary{% endif %}">
+              Cumpără {{ plan.name }}
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'register' %}?next={% url 'preturi' %}" class="btn-cta{% if plan.slug == 'pro' %} btn-cta--primary{% endif %}">
+            Încearcă {{ plan.name }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="pricing-faq">
+    <h2>Întrebări frecvente</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Ce înseamnă „plată o singură dată"?</summary>
+        <p>Nu există abonament lunar. Plătești o dată pentru fiecare eveniment pe care îl creezi, și ai acces permanent la toate funcționalitățile pachetului ales.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Pot adăuga mai multe evenimente mai târziu?</summary>
+        <p>Da. La fiecare eveniment nou cumperi un pachet nou, în funcție de nevoile tale.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Ce metode de plată acceptați?</summary>
+        <p>Acceptăm toate cardurile de credit și debit (Visa, Mastercard, Amex) prin Stripe — platforma de plăți sigure.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Cum primesc factura?</summary>
+        <p>Factura se trimite automat pe email după confirmarea plății. O poți descărca și din secțiunea „Plăți" din contul tău.</p>
+      </details>
+    </div>
+  </div>
+</div>
+
+<style>
+.pricing-page { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
+.pricing-hero { text-align: center; margin-bottom: 3rem; }
+.pricing-hero h1 { font-size: 2.25rem; font-weight: 800; margin: 0 0 .75rem; }
+.pricing-hero p { color: #6b7280; font-size: 1.125rem; }
+
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+
+.pricing-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 2rem; position: relative; display: flex; flex-direction: column; }
+.pricing-card--featured { border-color: #6366f1; box-shadow: 0 0 0 2px #6366f1; }
+
+.pricing-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #6366f1; color: #fff; font-size: .75rem; font-weight: 700; padding: .25rem .75rem; border-radius: 9999px; white-space: nowrap; }
+
+.pricing-card__head { margin-bottom: 1.5rem; }
+.pricing-card__head h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 .75rem; }
+.pricing-price { display: flex; align-items: baseline; gap: .375rem; margin-bottom: .5rem; }
+.pricing-amount { font-size: 2.5rem; font-weight: 800; color: #111827; }
+.pricing-currency { font-size: 1rem; font-weight: 600; color: #6b7280; }
+.pricing-desc { color: #6b7280; font-size: .875rem; margin: 0; }
+
+.pricing-features { list-style: none; padding: 0; margin: 0 0 1.5rem; flex: 1; }
+.pricing-features li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; font-size: .9rem; color: #374151; border-bottom: 1px solid #f3f4f6; }
+.pricing-features li svg { color: #10b981; flex-shrink: 0; }
+
+.pricing-card__cta { margin-top: auto; }
+.btn-cta { display: block; width: 100%; text-align: center; padding: .75rem; border-radius: 10px; font-size: .9rem; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid #d1d5db; background: #f9fafb; color: #374151; transition: background .15s; box-sizing: border-box; }
+.btn-cta:hover { background: #f3f4f6; }
+.btn-cta--primary { background: #6366f1; color: #fff; border-color: #6366f1; }
+.btn-cta--primary:hover { background: #4f46e5; }
+.btn-cta form, .pricing-card__cta form { width: 100%; }
+
+.pricing-faq { max-width: 680px; margin: 0 auto; }
+.pricing-faq h2 { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 1.5rem; }
+.faq-item { border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: .75rem; overflow: hidden; }
+.faq-item summary { padding: 1rem 1.25rem; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item p { padding: 0 1.25rem 1rem; color: #6b7280; font-size: .9rem; margin: 0; }
+</style>
+{% endblock %}

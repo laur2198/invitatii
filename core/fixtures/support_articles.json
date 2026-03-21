@@ -1,0 +1,107 @@
+[
+  {
+    "model": "core.supportcategory",
+    "pk": 1,
+    "fields": { "name": "Primii pași", "slug": "primii-pasi", "order": 1, "icon": "🚀" }
+  },
+  {
+    "model": "core.supportcategory",
+    "pk": 2,
+    "fields": { "name": "Invitații & RSVP", "slug": "invitatii-rsvp", "order": 2, "icon": "💌" }
+  },
+  {
+    "model": "core.supportcategory",
+    "pk": 3,
+    "fields": { "name": "Plăți & Facturi", "slug": "plati-facturi", "order": 3, "icon": "💳" }
+  },
+  {
+    "model": "core.supportcategory",
+    "pk": 4,
+    "fields": { "name": "Cont & Securitate", "slug": "cont-securitate", "order": 4, "icon": "🔐" }
+  },
+
+  {
+    "model": "core.supportarticle",
+    "pk": 1,
+    "fields": {
+      "category": 1,
+      "title": "Cum creez primul eveniment?",
+      "slug": "cum-creez-primul-eveniment",
+      "content": "<p>Crearea primului eveniment în Nysa Events Planner este simplă și rapidă.</p><h2>Pașii de urmat</h2><ol><li>Autentifică-te în contul tău.</li><li>Din dashboard, apasă butonul <strong>Creează invitație</strong>.</li><li>Completează detaliile evenimentului: titlu, dată, locație.</li><li>Alege un șablon din catalog.</li><li>Distribuie linkul personalizat invitaților tăi.</li></ol><p>Primul eveniment este gratuit. Pentru evenimente suplimentare, alege un pachet din pagina de <a href='/preturi/'>prețuri</a>.</p>",
+      "is_published": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.supportarticle",
+    "pk": 2,
+    "fields": {
+      "category": 1,
+      "title": "Cum personalizez invitația?",
+      "slug": "cum-personalizez-invitatia",
+      "content": "<p>Poți personaliza invitația din secțiunea <strong>Editează invitația</strong> din meniu.</p><h2>Ce poți modifica</h2><ul><li>Titlul și detaliile evenimentului</li><li>Data, ora și locația</li><li>Fotografiile (mire, mireasă, copertă)</li><li>Culorile și fonturile șablonului ales</li><li>Linkul personalizat (ex: nunta-ana-ion)</li></ul>",
+      "is_published": true,
+      "order": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.supportarticle",
+    "pk": 3,
+    "fields": {
+      "category": 2,
+      "title": "Cum activez RSVP-ul?",
+      "slug": "cum-activez-rsvp",
+      "content": "<p>RSVP-ul permite invitaților să confirme sau să decline prezența direct din invitație.</p><h2>Activare RSVP</h2><ol><li>Intră în <strong>Editează invitația</strong>.</li><li>Activează opțiunea <em>RSVP activ</em>.</li><li>Salvează modificările.</li></ol><p>Vei primi notificări pe email de fiecare dată când un invitat răspunde.</p>",
+      "is_published": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.supportarticle",
+    "pk": 4,
+    "fields": {
+      "category": 3,
+      "title": "Ce metode de plată acceptați?",
+      "slug": "metode-de-plata",
+      "content": "<p>Acceptăm plăți prin card de credit și debit (Visa, Mastercard, American Express) prin platforma securizată Stripe.</p><h2>Procesul de plată</h2><ol><li>Alege un pachet din pagina de <a href='/preturi/'>prețuri</a>.</li><li>Ești redirecționat pe pagina securizată Stripe.</li><li>Introduci datele cardului.</li><li>Primești confirmarea pe email imediat.</li></ol><p>Nu stocăm niciodată datele cardului tău.</p>",
+      "is_published": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.supportarticle",
+    "pk": 5,
+    "fields": {
+      "category": 3,
+      "title": "Cum descarc factura?",
+      "slug": "cum-descarc-factura",
+      "content": "<p>Factura se generează automat după fiecare plată confirmată.</p><h2>Unde găsesc factura?</h2><ol><li>Intră în <strong>Cont → Plăți</strong> din meniu.</li><li>Găsește tranzacția dorită în tabel.</li><li>Apasă butonul <strong>PDF</strong> din dreptul plății respective.</li></ol><p>Factura se descarcă imediat în format PDF.</p>",
+      "is_published": true,
+      "order": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "core.supportarticle",
+    "pk": 6,
+    "fields": {
+      "category": 4,
+      "title": "Cum schimb parola?",
+      "slug": "cum-schimb-parola",
+      "content": "<p>Poți schimba parola oricând din setările contului.</p><h2>Pași</h2><ol><li>Intră în <strong>Setări cont</strong> din meniu.</li><li>Derulează la secțiunea <em>Schimbă parola</em>.</li><li>Introdu parola actuală și noua parolă.</li><li>Apasă <strong>Schimbă parola</strong>.</li></ol><p>Dacă ai uitat parola, poți folosi funcția <a href='/parola/resetare/'>Ai uitat parola?</a> de pe pagina de autentificare.</p>",
+      "is_published": true,
+      "order": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

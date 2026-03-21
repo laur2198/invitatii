@@ -1,0 +1,32 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Răspuns nou la invitația ta{% endblock %}
+{% block body %}
+<h2>Ai primit un răspuns nou!</h2>
+<p>Salut, {{ owner.first_name|default:owner.username }},</p>
+<p><strong>{{ raspuns.prenume }} {{ raspuns.nume }}</strong> a răspuns la invitația <em>{{ invitation.titlu_eveniment|default:invitation }}</em>.</p>
+
+<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
+  <tr style="background:#f9fafb;">
+    <td style="padding:8px 12px;font-weight:600;border:1px solid #e5e7eb;">Confirmare</td>
+    <td style="padding:8px 12px;border:1px solid #e5e7eb;">
+      {% if raspuns.confirmare %}
+        <span style="color:#065f46;font-weight:600;">✓ Participă</span>
+      {% else %}
+        <span style="color:#b91c1c;font-weight:600;">✗ Nu participă</span>
+      {% endif %}
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:8px 12px;font-weight:600;border:1px solid #e5e7eb;">Persoane</td>
+    <td style="padding:8px 12px;border:1px solid #e5e7eb;">{{ raspuns.numar_persoane }}</td>
+  </tr>
+  {% if raspuns.mesaj %}
+  <tr style="background:#f9fafb;">
+    <td style="padding:8px 12px;font-weight:600;border:1px solid #e5e7eb;">Mesaj</td>
+    <td style="padding:8px 12px;border:1px solid #e5e7eb;font-style:italic;">"{{ raspuns.mesaj }}"</td>
+  </tr>
+  {% endif %}
+</table>
+
+<a class="btn" href="{{ SITE_URL }}/raspunsuri/?inv={{ invitation.id }}">Vezi toate răspunsurile</a>
+{% endblock %}

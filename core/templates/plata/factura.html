@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <title>Factură #{{ purchase.id }} — Nysa Events Planner</title>
+  <style>
+    body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 13px; color: #111; margin: 0; padding: 32px; }
+    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #6366f1; padding-bottom: 16px; margin-bottom: 24px; }
+    .brand { font-size: 20px; font-weight: bold; color: #6366f1; }
+    .brand-sub { font-size: 11px; color: #888; }
+    .invoice-title { text-align: right; }
+    .invoice-title h1 { font-size: 22px; margin: 0; }
+    .invoice-title p { margin: 4px 0 0; color: #666; font-size: 12px; }
+    .parties { display: flex; justify-content: space-between; margin-bottom: 24px; }
+    .party h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #888; margin: 0 0 6px; }
+    .party p { margin: 2px 0; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    th { background: #f3f4f6; text-align: left; padding: 8px 12px; font-size: 11px; text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; }
+    .total-row td { font-weight: bold; font-size: 15px; border-top: 2px solid #e5e7eb; }
+    .footer { margin-top: 32px; font-size: 11px; color: #9ca3af; text-align: center; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+    .status-paid { display: inline-block; background: #d1fae5; color: #065f46; padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">Nysa Events Planner</div>
+      <div class="brand-sub">nysa.ro</div>
+    </div>
+    <div class="invoice-title">
+      <h1>Factură</h1>
+      <p>Nr. NYS-{{ purchase.id|stringformat:"06d" }}</p>
+      <p>Data: {{ purchase.paid_at|date:"d.m.Y" }}</p>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div class="party">
+      <h3>Furnizor</h3>
+      <p><strong>Nysa Events Planner SRL</strong></p>
+      <p>CUI: RO12345678</p>
+      <p>contact@nysa.ro</p>
+    </div>
+    <div class="party">
+      <h3>Client</h3>
+      <p><strong>{{ user.get_full_name|default:user.username }}</strong></p>
+      <p>{{ user.email }}</p>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Descriere</th>
+        <th>Cant.</th>
+        <th style="text-align:right">Preț</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          Pachet {{ plan.name }} — Nysa Events Planner<br>
+          <small style="color:#6b7280;">{{ plan.description }}</small>
+        </td>
+        <td>1</td>
+        <td style="text-align:right">{{ purchase.amount }} {{ purchase.currency }}</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td colspan="2">TOTAL</td>
+        <td style="text-align:right">{{ purchase.amount }} {{ purchase.currency }}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p>Status plată: <span class="status-paid">Plătit</span></p>
+  <p style="font-size:12px;color:#6b7280;">ID tranzacție: {{ purchase.stripe_payment_intent_id|default:"—" }}</p>
+
+  <div class="footer">
+    <p>Nysa Events Planner — nysa.ro · Generat automat, valabil fără semnătură</p>
+  </div>
+</body>
+</html>

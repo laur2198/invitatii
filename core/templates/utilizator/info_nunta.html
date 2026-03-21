@@ -352,9 +352,43 @@
             </div>
 
             <div class="form-actions">
-              <button class="btn secondary" id="previewBtn" type="button">Previzualizeaza</button>
-              <button class="btn" id="saveBtn" type="submit">Salvează</button>
+              {% if not is_create_view and current_invitation %}
+                {% if current_invitation.rsvp_activ %}
+                  <span class="status-badge status-live" id="statusBadge">● LIVE</span>
+                {% else %}
+                  <span class="status-badge status-draft" id="statusBadge">● DRAFT</span>
+                {% endif %}
+              {% endif %}
+              <button class="btn secondary" id="previewBtn" type="button">Previzualizează</button>
+              {% if not is_create_view and inv_public_url %}
+                <a class="btn ghost" href="{{ inv_public_url }}" target="_blank" rel="noopener" id="previewTabBtn">Preview în tab</a>
+              {% endif %}
+              <button class="btn ghost" id="saveDraftBtn" type="button" name="_action" value="save_draft">Salvează draft</button>
+              <button class="btn primary" id="publishBtn" type="button" name="_action" value="publish">Publică</button>
+              <input type="hidden" id="actionField" name="_action" value="save">
             </div>
+            <style>
+              .status-badge { font-size:.75rem; font-weight:700; padding:.25rem .75rem; border-radius:9999px; letter-spacing:.03em; }
+              .status-live { background:#dcfce7; color:#15803d; }
+              .status-draft { background:#fef9c3; color:#92400e; }
+            </style>
+            <script>
+              (function(){
+                var form = document.getElementById('form');
+                var actionField = document.getElementById('actionField');
+                var draftBtn = document.getElementById('saveDraftBtn');
+                var publishBtn = document.getElementById('publishBtn');
+                if (!form || !actionField) return;
+                if (draftBtn) draftBtn.addEventListener('click', function(){
+                  actionField.value = 'save_draft';
+                  form.submit();
+                });
+                if (publishBtn) publishBtn.addEventListener('click', function(){
+                  actionField.value = 'publish';
+                  form.submit();
+                });
+              })();
+            </script>
           </div>
           </form>
         </section>

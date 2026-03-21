@@ -28,6 +28,12 @@
       <option>2</option>
       <option>3</option>
       <option>4</option>
+      <option>5</option>
+      <option>6</option>
+      <option>7</option>
+      <option>8</option>
+      <option>9</option>
+      <option>10</option>
     </select>
   </div>
   {% with extra=text_row_extra|default:text_row_extra_default|default:'full' %}
@@ -37,7 +43,24 @@
   </div>
   {% endwith %}
   <div class="{{ actions_class|default:'form-actions' }}">
-    <button class="{{ button_class|default:'btn' }}" type="submit">{{ button_label|default:'Trimite confirmarea' }}</button>
+    <button class="{{ button_class|default:'btn' }}" type="submit" id="rsvpSubmitBtn">
+      <span class="btn-label">{{ button_label|default:'Trimite confirmarea' }}</span>
+      <span class="btn-loading" hidden aria-hidden="true">Se trimite…</span>
+    </button>
   </div>
+  <script>
+    (function(){
+      var form = document.getElementById('{{ form_id|default:"rsvpForm" }}');
+      var btn = document.getElementById('rsvpSubmitBtn');
+      if (!form || !btn) return;
+      form.addEventListener('submit', function(){
+        btn.disabled = true;
+        var lbl = btn.querySelector('.btn-label');
+        var loading = btn.querySelector('.btn-loading');
+        if (lbl) lbl.hidden = true;
+        if (loading) loading.hidden = false;
+      });
+    })();
+  </script>
   <p id="{{ help_id|default:'rsvp-help' }}" class="{{ help_class|default:'muted' }}">{{ help_text|default:'Datele sunt folosite strict pentru organizarea evenimentului.' }}</p>
 </form>

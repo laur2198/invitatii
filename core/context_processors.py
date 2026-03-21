@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import reverse
 
 from .models import Invitatie
@@ -33,4 +34,17 @@ def sidebar_invitations(request):
     return {
         "sidebar_invitations": invitations,
         "sidebar_active_invitation_id": active_id,
+    }
+
+
+def global_settings(request):
+    """Expune setări globale utile în toate template-urile."""
+    wa = getattr(settings, 'SUPPORT_WHATSAPP_NUMBER', '')
+    wa_link = f"https://wa.me/{wa.replace('+', '').replace(' ', '')}" if wa else ''
+    return {
+        "STRIPE_PUBLIC_KEY": getattr(settings, 'STRIPE_PUBLIC_KEY', ''),
+        "SITE_URL": getattr(settings, 'SITE_URL', ''),
+        "SUPPORT_WHATSAPP_NUMBER": wa,
+        "SUPPORT_WHATSAPP_LINK": wa_link,
+        "DEBUG": settings.DEBUG,
     }

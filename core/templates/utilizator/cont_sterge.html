@@ -1,0 +1,56 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Nysa — Șterge cont{% endblock %}
+{% block topbar_title %}Șterge cont{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="delete-wrap">
+    <div class="delete-card">
+      <div class="delete-icon">⚠️</div>
+      <h1>Ești sigur că vrei să ștergi contul?</h1>
+      <p>Această acțiune este <strong>ireversibilă</strong>. Vor fi șterse permanent:</p>
+      <ul>
+        <li>Contul tău și datele de profil</li>
+        <li>Toate evenimentele și invitațiile create</li>
+        <li>Răspunsurile RSVP primite</li>
+        <li>Fotografiile din galerie</li>
+        <li>Bugetul și categoriile de cheltuieli</li>
+      </ul>
+
+      <form method="post" action="{% url 'cont_sterge' %}">
+        {% csrf_token %}
+        <div class="confirm-field">
+          <label for="confirm_delete">
+            Scrie <strong>{{ request.user.username }}</strong> pentru a confirma:
+          </label>
+          <input type="text" id="confirm_delete" name="confirm_delete" placeholder="{{ request.user.username }}" autocomplete="off" required>
+        </div>
+
+        <div class="delete-actions">
+          <a href="{% url 'cont_setari' %}" class="btn btn-secondary">Anulează</a>
+          <button type="submit" class="btn btn-danger-solid">Șterge contul definitiv</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.delete-wrap { display: flex; justify-content: center; padding: 2rem 0; }
+.delete-card { max-width: 520px; width: 100%; background: #fff; border: 1px solid #fecaca; border-radius: 12px; padding: 2rem; }
+.delete-icon { font-size: 2.5rem; text-align: center; margin-bottom: 1rem; }
+.delete-card h1 { font-size: 1.25rem; font-weight: 700; color: #111827; margin: 0 0 .75rem; text-align: center; }
+.delete-card p { color: #4b5563; font-size: .9rem; margin-bottom: .75rem; }
+.delete-card ul { color: #4b5563; font-size: .875rem; margin: 0 0 1.5rem; padding-left: 1.25rem; line-height: 2; }
+.confirm-field { margin-bottom: 1.5rem; }
+.confirm-field label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .5rem; }
+.confirm-field input { width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .875rem; box-sizing: border-box; }
+.confirm-field input:focus { outline: none; border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
+.delete-actions { display: flex; gap: 1rem; justify-content: flex-end; }
+.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 500; text-decoration: none; display: inline-block; }
+.btn-danger-solid { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.btn-danger-solid:hover { background: #b91c1c; }
+</style>
+{% endblock %}

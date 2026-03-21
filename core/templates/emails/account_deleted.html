@@ -1,0 +1,10 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Contul tău Nysa a fost șters{% endblock %}
+{% block body %}
+<h2>Contul a fost șters</h2>
+<p>Salut,</p>
+<p>Conform solicitării tale, contul asociat adresei <strong>{{ user.email }}</strong> și toate datele aferente au fost șterse definitiv din sistemele noastre.</p>
+<p>Ne pare rău să te vedem plecând. Dacă te-ai răzgândit sau crezi că ștergerea a fost o greșeală, te poți înregistra din nou oricând.</p>
+<hr class="divider">
+<p style="font-size:13px;color:#6b7280;">Dacă nu ai solicitat ștergerea contului, contactează-ne imediat la <a href="{{ SUPPORT_WHATSAPP_LINK }}" style="color:#6366f1;">WhatsApp</a>.</p>
+{% endblock %}

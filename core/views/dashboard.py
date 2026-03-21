@@ -1,0 +1,111 @@
+"""
+Dashboard view for authenticated users.
+"""
+from datetime import timedelta
+
+from django.contrib.auth.decorators import login_required
+from django.db.models import Case, Count, IntegerField, Sum, When
+from django.db.models.functions import Coalesce
+from django.middleware.csrf import get_token
+from django.shortcuts import render
+from django.utils import timezone
+
+from core.models import Invitatie, Raspunsuri
+
+from ._base import (
+    _get_accessible_events,
+    _user_can_create_event,
+)
+
+
+@login_required
+def dashboard_viewer(request):
+    invitatii = (
+        _get_accessible_events(request.user)
+        .annotate(responses_count=Count("raspunsuri"))
+        .prefetch_related("raspunsuri")
+        .order_by("-created_at")
+    )
+    accessible_ids = invitatii.values_list("id", flat=True)
+    raspunsuri_qs = (
+        Raspunsuri.objects.filter(invitatie_id__in=accessible_ids)
+        .select_related("invitatie")
+        .order_by("-created_at")
+    )
+
+    active_invites = invitatii.filter(rsvp_activ=True).count()
+    total_invites = invitatii.count()
+    stats = raspunsuri_qs.aggregate(
+        confirmed_people=Coalesce(
+            Sum(
+                Case(
+                    When(confirmare=True, then="numar_persoane"),
+                    default=0,
+                    output_field=IntegerField(),
+                )
+            ),
+            0,
+        ),
+        declined_people=Coalesce(
+            Sum(
+                Case(
+                    When(confirmare=False, then="numar_persoane"),
+                    default=0,
+                    output_field=IntegerField(),
+                )
+            ),
+            0,
+        ),
+    )
+    confirmed_people = stats["confirmed_people"] or 0
+    declined_people = stats["declined_people"] or 0
+    responses_without_answer = invitatii.filter(responses_count=0).count()
+
+    total_people = confirmed_people + declined_people
+    occupancy_pct = round(confirmed_people * 100 / total_people) if total_people else 0
+
+    now_ts = timezone.now()
+    last_7 = now_ts - timedelta(days=7)
+    confirmed_last_7 = (
+        raspunsuri_qs.filter(confirmare=True, created_at__gte=last_7).aggregate(count=Count("id"))[
+            "count"
+        ]
+        or 0
+    )
+    previous_confirmed = (
+        raspunsuri_qs.filter(
+            confirmare=True,
+            created_at__gte=last_7 - timedelta(days=7),
+            created_at__lt=last_7,
+        ).aggregate(count=Count("id"))["count"]
+        or 0
+    )
+    trend_confirmed = confirmed_last_7 - previous_confirmed
+
+    recent_activity = list(raspunsuri_qs[:5])
+    latest_invites = list(invitatii[:3])
+
+    get_token(request)
+
+    profile = getattr(request.user, "profile", None)
+    show_onboarding = (total_invites == 0)
+    can_create, _ = _user_can_create_event(request.user)
+
+    context = {
+        "sidebar_active": "dashboard",
+        "kpis": {
+            "active": active_invites,
+            "total": total_invites,
+            "confirmed_people": confirmed_people,
+            "declined_people": declined_people,
+            "responses_without_answer": responses_without_answer,
+            "occupancy_pct": occupancy_pct,
+            "confirmed_last_7": confirmed_last_7,
+            "trend_confirmed": trend_confirmed,
+        },
+        "recent_activity": recent_activity,
+        "latest_invites": latest_invites,
+        "show_onboarding": show_onboarding,
+        "can_create_event": can_create,
+    }
+    return render(request, "utilizator/dashboard.html", context)

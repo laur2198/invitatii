@@ -1,0 +1,15 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Bun venit la Nysa Events Planner!{% endblock %}
+{% block body %}
+<h2>Bun venit, {{ user.first_name|default:user.username }}! 🎉</h2>
+<p>Suntem bucuroși că ești alături de noi. Cu <strong>Nysa Events Planner</strong> poți crea invitații digitale elegante, gestiona lista de invitați, bugetul și galeria foto — totul într-un singur loc.</p>
+<p><strong>Primii pași:</strong></p>
+<ul>
+  <li>Creează prima ta invitație</li>
+  <li>Alege un șablon din catalog</li>
+  <li>Distribuie linkul personalizat invitaților tăi</li>
+</ul>
+<a class="btn" href="{{ SITE_URL }}/dashboard/">Accesează dashboard-ul</a>
+<hr class="divider">
+<p style="font-size:13px;color:#6b7280;">Ai nevoie de ajutor? Scrie-ne pe <a href="{{ SUPPORT_WHATSAPP_LINK }}" style="color:#6366f1;">WhatsApp</a> sau vizitează <a href="{{ SITE_URL }}/suport/" style="color:#6366f1;">centrul de suport</a>.</p>
+{% endblock %}

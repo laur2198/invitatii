@@ -86,6 +86,10 @@ class Invitatie(models.Model):
     # RSVP
     rsvp_activ = models.BooleanField(default=True)
     rsvp_deadline = models.DateField(blank=True, null=True)
+    total_guests_expected = models.PositiveIntegerField(
+        default=0,
+        help_text="Numărul total de invitați așteptați (folosit pentru KPI-uri).",
+    )
 
     gallery_guest_message = models.TextField(blank=True, default="")
     currency = models.CharField(
@@ -181,17 +185,6 @@ class Templates(models.Model):
             )
         ]
 
-
-class Favorite(models.Model):
-    pass
-    # user = models.ForeignKey(User, on_delete=models.CASCADE)
-    # invitatie = models.ForeignKey(Invitatie, on_delete=models.CASCADE)
-
-    # class Meta:
-    #     unique_together = ("user", "invitatie")
-
-    # def __str__(self):
-    #     return f"{self.user.username} -> {self.invitatie.titlu}"
 
 
 def upload_to_gallery(instance, filename):
@@ -295,9 +288,18 @@ class Profile(models.Model):
     nume = models.CharField(max_length=255, blank=True)
     prenume = models.CharField(max_length=255, blank=True)
     email = models.EmailField(blank=True)
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+    phone = models.CharField(max_length=30, blank=True)
+    currency = models.CharField(max_length=10, blank=True, default='RON')
+    onboarding_done = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Profile({self.user.username})"
+
+    def get_avatar_url(self):
+        if self.avatar:
+            return self.avatar.url
+        return None
 
 
 class Raspunsuri(models.Model):
@@ -384,6 +386,85 @@ class Vendor(models.Model):
         return self.name
 
 
+class EventCollaborator(models.Model):
+    """
+    Permite mai multor utilizatori să gestioneze același eveniment cu roluri diferite.
+    Owner-ul este adăugat automat la crearea evenimentului.
+    Ceilalți sunt invitați prin email și primesc un token de acceptare.
+    """
+
+    ROLE_OWNER     = 'owner'
+    ROLE_ADMIN     = 'admin'
+    ROLE_ORGANIZER = 'organizer'
+    ROLE_VIEWER    = 'viewer'
+
+    ROLE_CHOICES = [
+        (ROLE_OWNER,     'Proprietar'),
+        (ROLE_ADMIN,     'Admin'),
+        (ROLE_ORGANIZER, 'Organizator'),
+        (ROLE_VIEWER,    'Vizualizator'),
+    ]
+
+    # Ce poate face fiecare rol
+    ROLE_PERMISSIONS = {
+        ROLE_OWNER: {
+            'edit_event', 'delete_event', 'billing',
+            'manage_collaborators',
+            'view_budget', 'edit_budget',
+            'manage_guests', 'gallery',
+        },
+        ROLE_ADMIN: {
+            'edit_event',
+            'manage_collaborators',
+            'view_budget', 'edit_budget',
+            'manage_guests', 'gallery',
+        },
+        ROLE_ORGANIZER: {
+            'edit_event',
+            'view_budget', 'edit_budget',
+            'manage_guests', 'gallery',
+        },
+        ROLE_VIEWER: {
+            'view_budget', 'gallery',
+        },
+    }
+
+    invitation  = models.ForeignKey(
+        Invitatie, on_delete=models.CASCADE, related_name='collaborators'
+    )
+    user        = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='collaborations',
+        blank=True, null=True,
+    )
+    email       = models.EmailField(help_text="Email-ul persoanei invitate")
+    role        = models.CharField(max_length=20, choices=ROLE_CHOICES, default=ROLE_ORGANIZER)
+    invited_by  = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='sent_collab_invitations',
+    )
+    token       = models.CharField(max_length=64, unique=True, blank=True)
+    accepted    = models.BooleanField(default=False)
+    accepted_at = models.DateTimeField(blank=True, null=True)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('invitation', 'email')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        status = "acceptat" if self.accepted else "în așteptare"
+        return f"{self.email} — {self.get_role_display()} ({status}) pe {self.invitation}"
+
+    def has_permission(self, perm: str) -> bool:
+        return perm in self.ROLE_PERMISSIONS.get(self.role, set())
+
+    def save(self, *args, **kwargs):
+        if not self.token:
+            import secrets
+            self.token = secrets.token_urlsafe(32)
+        super().save(*args, **kwargs)
+
+
 class BudgetItem(models.Model):
     STATUS_UNPAID = "UNPAID"
     STATUS_PAID = "PAID"
@@ -438,3 +519,109 @@ class BudgetItem(models.Model):
         return (self.estimated_amount or Decimal("0.00")) - (
             self.actual_amount or Decimal("0.00")
         )
+
+
+# ─── SaaS — Plans & Purchases ────────────────────────────────────────────────
+
+class Plan(models.Model):
+    """Pachet/plan disponibil pentru cumpărare."""
+    SLUG_STARTER   = 'starter'
+    SLUG_PRO       = 'pro'
+    SLUG_PREMIUM   = 'premium'
+
+    name           = models.CharField(max_length=100)
+    slug           = models.SlugField(unique=True)
+    description    = models.TextField(blank=True)
+    price          = models.DecimalField(max_digits=8, decimal_places=2)
+    currency       = models.CharField(max_length=10, default='RON')
+    max_events     = models.PositiveIntegerField(default=1, help_text="Număr maxim de evenimente permise")
+    max_guests     = models.PositiveIntegerField(default=100, help_text="Număr maxim de invitați per eveniment")
+    max_gallery_mb = models.PositiveIntegerField(default=500, help_text="Spațiu galerie în MB")
+    features_json  = models.JSONField(default=list, blank=True, help_text="Listă de features afișate pe pagina de prețuri")
+    stripe_price_id = models.CharField(max_length=200, blank=True, help_text="Stripe Price ID (price_xxx)")
+    is_active      = models.BooleanField(default=True)
+    order          = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'price']
+
+    def __str__(self):
+        return f"{self.name} ({self.price} {self.currency})"
+
+
+class Purchase(models.Model):
+    """Înregistrare plată one-time: user cumpără un plan pentru un eveniment."""
+    STATUS_PENDING   = 'pending'
+    STATUS_PAID      = 'paid'
+    STATUS_FAILED    = 'failed'
+    STATUS_REFUNDED  = 'refunded'
+    STATUS_CHOICES   = [
+        (STATUS_PENDING,  'În așteptare'),
+        (STATUS_PAID,     'Plătit'),
+        (STATUS_FAILED,   'Eșuat'),
+        (STATUS_REFUNDED, 'Rambursat'),
+    ]
+
+    user                      = models.ForeignKey(User, on_delete=models.CASCADE, related_name='purchases')
+    plan                      = models.ForeignKey(Plan, on_delete=models.PROTECT, related_name='purchases')
+    invitation                = models.ForeignKey(
+        Invitatie, on_delete=models.SET_NULL, null=True, blank=True, related_name='purchases'
+    )
+    status                    = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    amount                    = models.DecimalField(max_digits=8, decimal_places=2)
+    currency                  = models.CharField(max_length=10, default='RON')
+    stripe_session_id         = models.CharField(max_length=300, blank=True)
+    stripe_payment_intent_id  = models.CharField(max_length=300, blank=True)
+    receipt_sent              = models.BooleanField(default=False)
+    created_at                = models.DateTimeField(auto_now_add=True)
+    paid_at                   = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Purchase #{self.id} — {self.user} — {self.plan} — {self.status}"
+
+    def mark_paid(self, payment_intent_id: str = ''):
+        from django.utils import timezone
+        self.status = self.STATUS_PAID
+        self.paid_at = timezone.now()
+        if payment_intent_id:
+            self.stripe_payment_intent_id = payment_intent_id
+        self.save(update_fields=['status', 'paid_at', 'stripe_payment_intent_id'])
+
+
+# ─── Support / Knowledge Base ────────────────────────────────────────────────
+
+class SupportCategory(models.Model):
+    name  = models.CharField(max_length=100)
+    slug  = models.SlugField(unique=True)
+    order = models.PositiveIntegerField(default=0)
+    icon  = models.CharField(max_length=50, blank=True, help_text="Emoji sau SVG name")
+
+    class Meta:
+        ordering = ['order', 'name']
+        verbose_name = 'Categorie suport'
+        verbose_name_plural = 'Categorii suport'
+
+    def __str__(self):
+        return self.name
+
+
+class SupportArticle(models.Model):
+    category   = models.ForeignKey(SupportCategory, on_delete=models.CASCADE, related_name='articles')
+    title      = models.CharField(max_length=200)
+    slug       = models.SlugField(unique=True)
+    content    = models.TextField(help_text="Conținut HTML sau Markdown")
+    is_published = models.BooleanField(default=True)
+    order      = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', 'title']
+        verbose_name = 'Articol suport'
+        verbose_name_plural = 'Articole suport'
+
+    def __str__(self):
+        return self.title

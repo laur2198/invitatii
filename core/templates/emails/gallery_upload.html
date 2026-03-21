@@ -1,0 +1,8 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Fotografie nouă în galeria evenimentului tău{% endblock %}
+{% block body %}
+<h2>Fotografie nouă în galerie!</h2>
+<p>Salut, {{ owner.first_name|default:owner.username }},</p>
+<p><strong>{{ uploader_name }}</strong> a adăugat o fotografie nouă în galeria evenimentului <em>{{ invitation.titlu_eveniment|default:invitation }}</em>.</p>
+<a class="btn" href="{{ SITE_URL }}/galerie/?inv={{ invitation.id }}">Vezi galeria</a>
+{% endblock %}

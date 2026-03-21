@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="payment-result">
+  <div class="result-card result-card--cancel">
+    <div class="result-icon">❌</div>
+    <h1>Plata a fost anulată</h1>
+    <p>Nu a fost procesată nicio sumă. Poți încerca din nou oricând.</p>
+    <div class="result-actions">
+      <a href="{% url 'preturi' %}" class="btn btn-primary">Înapoi la prețuri</a>
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Dashboard</a>
+    </div>
+  </div>
+</div>
+<style>
+.payment-result { display: flex; justify-content: center; padding: 4rem 1rem; }
+.result-card { max-width: 480px; width: 100%; background: #fff; border-radius: 16px; padding: 2.5rem; text-align: center; border: 1px solid #e5e7eb; }
+.result-card--cancel { border-color: #fecaca; }
+.result-icon { font-size: 3rem; margin-bottom: 1rem; }
+.result-card h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 .75rem; }
+.result-card p { color: #4b5563; font-size: .95rem; }
+.result-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+.btn { padding: .65rem 1.25rem; border-radius: 8px; font-size: .875rem; font-weight: 600; text-decoration: none; display: inline-block; }
+.btn-primary { background: #6366f1; color: #fff; }
+.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+</style>
+{% endblock %}

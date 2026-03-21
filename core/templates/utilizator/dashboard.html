@@ -1,268 +1,304 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
-{% block page_title %}Nysa Events Planner — Dashboard{% endblock %}
+{% block page_title %}Nysa — Dashboard{% endblock %}
+{% block topbar_title %}Nysa Events Planner{% endblock %}
+{% block sidebar_active %}dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Onboarding banner ─────────────────────────────────────────── */
+.onboarding {
+  background: var(--surface-card);
+  border-radius: var(--radius-xl);
+  padding: 2rem 2rem 2rem 2.5rem;
+  box-shadow: var(--shadow-ambient);
+  position: relative;
+  overflow: hidden;
+}
+.onboarding::before {
+  content: "";
+  position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-container) 100%);
+}
+.onboarding-head { margin: 0 0 1.375rem; }
+.onboarding-head h2 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1.1875rem; font-weight: 600;
+  color: var(--on-surface); margin: 0 0 0.25rem;
+}
+.onboarding-head p { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.onboarding-steps { display: flex; gap: 0.625rem; flex-wrap: wrap; }
+.step {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-xl);
+  background: var(--surface-low);
+  font-size: 0.8rem; font-weight: 500; color: var(--on-surface);
+}
+.step--done { background: var(--success-bg); color: var(--success); }
+.step--active { background: var(--surface-mid); font-weight: 700; }
+.step-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(27,28,25,0.1);
+  font-size: 0.6875rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step--done .step-num { background: var(--success); color: #fff; }
+.step-cta {
+  display: inline-flex; align-items: center;
+  padding: 0.1875rem 0.625rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%);
+  color: var(--on-primary);
+  font-size: 0.75rem; font-weight: 700;
+  text-decoration: none; margin-left: 0.375rem;
+}
+.step-cta--pay {
+  background: linear-gradient(135deg, var(--secondary) 0%, #3f6b3e 100%);
+}
+
+/* ── Activity table enhancements ───────────────────────────────── */
+.meta { font-size: 0.75rem; color: var(--muted); }
+.cell-secondary { font-size: 0.8125rem; color: var(--muted); margin-top: 0.125rem; }
+
+/* ── Invitation card badge ─────────────────────────────────────── */
+.inv-badge {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  font-size: 0.6875rem; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 0.25rem 0.5rem; border-radius: 999px;
+  margin-bottom: 0.375rem;
+}
+.inv-badge--live { background: var(--success-bg); color: var(--success); }
+.inv-badge--draft { background: var(--warning-bg); color: var(--warning); }
+
+/* ── Section label ─────────────────────────────────────────────── */
+.section-label {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1rem; font-weight: 600;
+  color: var(--on-surface); margin: 0;
+}
+
+/* ── Empty mini state ──────────────────────────────────────────── */
+.mini-empty {
+  grid-column: 1 / -1;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  background: var(--surface-low);
+  border-radius: var(--radius-xl);
+}
+.mini-empty a { color: var(--secondary); font-weight: 600; }
+</style>
+{% endblock %}
 
 {% block content %}
-  <div class="page-head">
+
+  {# ── Page head ──────────────────────────────────────────────────────── #}
+  <header class="page-head">
     <div class="title-wrap">
-      {% with user_name=request.user.get_full_name|default:request.user.username|default:"Invitat" %}
-      <h1 class="title">Bun venit, {{ user_name }} 👋</h1>
-      {% endwith %}
-      <span class="status ok">Status platformă: Online</span>
+      <h1 class="title">
+        {% with user_name=request.user.get_full_name|default:request.user.username|default:"Invitat" %}
+          Bun venit, {{ user_name }}
+        {% endwith %}
+      </h1>
+      <p class="subtitle">Gestionează invitațiile și răspunsurile tale.</p>
     </div>
     <div class="actions">
-      <div class="search" role="search">
-        <svg width="16" height="16" aria-hidden="true"><use href="#i-list"/></svg>
-        <label class="sr-only" for="dash-search">Caută</label>
-        <input id="dash-search" type="search" placeholder="Caută în dashboard…" />
+      <a class="btn ghost" href="{% url 'invitatiile_mele' %}">Invitațiile mele</a>
+      <a class="btn primary" href="{% url 'creare_invitatie' %}">Crează invitație</a>
+    </div>
+  </header>
+
+  {# ── Onboarding (only for new users) ────────────────────────────────── #}
+  {% if show_onboarding %}
+  <div class="onboarding">
+    <div class="onboarding-head">
+      <h2>Bun venit la Nysa Events Planner</h2>
+      <p>Ești la un pas de prima ta invitație digitală. Urmează pașii de mai jos.</p>
+    </div>
+    <div class="onboarding-steps">
+      <div class="step step--done">
+        <span class="step-num">✓</span>
+        <span>Cont creat</span>
       </div>
-      <a class="btn" href="{% url 'invitatiile_mele' %}">Previzualizeaza ultima invitatie</a>
-      <a class="btn primary" href="{% url 'creare_invitatie' %}">Creeaza invitatie</a>
+      <div class="step{% if can_create_event %} step--active{% endif %}">
+        <span class="step-num">2</span>
+        <span>Primul eveniment</span>
+        {% if can_create_event %}
+          <a href="{% url 'creare_invitatie' %}" class="step-cta">Începe</a>
+        {% else %}
+          <a href="{% url 'preturi' %}" class="step-cta step-cta--pay">Cumpără pachet</a>
+        {% endif %}
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <span>Alege șablon</span>
+      </div>
+      <div class="step">
+        <span class="step-num">4</span>
+        <span>Distribuie invitația</span>
+      </div>
     </div>
   </div>
+  {% endif %}
 
-  <section class="kpis">
-    <article class="card kpi">
-      <div class="card-body">
-        <div class="label">Invitații active</div>
-        <div class="value">{{ kpis.active }}</div>
-        <div class="trend">{{ kpis.total }} totale</div>
-      </div>
+  {# ── KPI strip ───────────────────────────────────────────────────────── #}
+  <section class="kpis" aria-label="Statistici rapide">
+    <article class="kpi-card">
+      <div class="label">Invitații active</div>
+      <div class="value">{{ kpis.active }}</div>
+      <div class="hint">{{ kpis.total }} totale</div>
     </article>
-    <article class="card kpi">
-      <div class="card-body">
-        <div class="label">Confirmări (RSVP)</div>
-        <div class="value">{{ kpis.confirmed_people }}</div>
+    <article class="kpi-card">
+      <div class="label">Confirmări RSVP</div>
+      <div class="value">{{ kpis.confirmed_people }}</div>
+      <div class="hint">
         {% if kpis.trend_confirmed %}
-          <div class="trend {% if kpis.trend_confirmed >= 0 %}up{% else %}down{% endif %}">
-            {% if kpis.trend_confirmed >= 0 %}+{% endif %}{{ kpis.trend_confirmed }} în ultimele 7 zile
-          </div>
+          {% if kpis.trend_confirmed >= 0 %}+{% endif %}{{ kpis.trend_confirmed }} în ultimele 7 zile
         {% else %}
-          <div class="trend">nicio schimbare</div>
+          nicio schimbare recentă
         {% endif %}
       </div>
     </article>
-    <article class="card kpi">
-      <div class="card-body">
-        <div class="label">În așteptare</div>
-        <div class="value">{{ kpis.responses_without_answer }}</div>
-        <div class="trend">Invitații fără răspuns</div>
-      </div>
+    <article class="kpi-card">
+      <div class="label">Fără răspuns</div>
+      <div class="value">{{ kpis.responses_without_answer }}</div>
+      <div class="hint">Invitații în așteptare</div>
     </article>
-    <article class="card kpi">
-      <div class="card-body">
-        <div class="label">Locuri alocate</div>
-        <div class="value">{{ kpis.occupancy_pct }}%</div>
-        <div class="trend up">{{ kpis.confirmed_people }} persoane confirmate</div>
-      </div>
+    <article class="kpi-card">
+      <div class="label">Grad de ocupare</div>
+      <div class="value">{{ kpis.occupancy_pct }}%</div>
+      <div class="hint">{{ kpis.confirmed_people }} persoane confirmate</div>
     </article>
   </section>
 
-  <section class="grid">
-    <article class="card">
-      <div class="card-body">
-        <h3 style="margin:0 0 10px">Activitate recentă</h3>
-        <div class="table-wrap">
-          <table role="table" aria-label="Activitate recentă">
-            <thead>
-              <tr>
-                <th>Invitație</th>
-                <th>Eveniment</th>
-                <th>Ultima acțiune</th>
-                <th>Stare</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% if recent_activity %}
-                {% for entry in recent_activity %}
-                  <tr>
-                    <td>{{ entry.invitatie }}</td>
-                    <td>
-                      {% if entry.invitatie.data_nunti %}
-                        {{ entry.invitatie.data_nunti|date:"d M Y" }}
-                      {% else %}
-                        Fără dată
-                      {% endif %}
-                      {% if entry.invitatie.oras %}
-                        • {{ entry.invitatie.oras }}
-                      {% endif %}
-                    </td>
-                    <td>
-                      {% if entry.confirmare %}
-                        Confirmare pentru {{ entry.numar_persoane }} pers.
-                      {% else %}
-                        „Nu poate veni” ({{ entry.numar_persoane }} pers.)
-                      {% endif %}
-                      <span class="meta">— {{ entry.created_at|date:"d.m.Y H:i" }}</span>
-                    </td>
-                    <td>
-                      {% if entry.confirmare %}
-                        <span class="status ok">Confirmat</span>
-                      {% else %}
-                        <span class="status warn">Nu vine</span>
-                      {% endif %}
-                    </td>
-                  </tr>
-                {% endfor %}
-              {% else %}
+  {# ── Activity + Shortcuts ────────────────────────────────────────────── #}
+  <div class="grid">
+
+    <article class="card" aria-label="Activitate recentă">
+      <div class="card-head">
+        <h2 class="section-label">Activitate recentă</h2>
+        <a class="btn btn-xs ghost" href="{% url 'raspunsurile_mele' %}">Toate răspunsurile</a>
+      </div>
+      <div class="table-wrap" style="border-radius:0 0 var(--radius-xl) var(--radius-xl);box-shadow:none;">
+        <table aria-label="Activitate recentă">
+          <thead>
+            <tr>
+              <th>Invitație</th>
+              <th>Eveniment</th>
+              <th>Răspuns</th>
+              <th>Stare</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if recent_activity %}
+              {% for entry in recent_activity %}
                 <tr>
-                  <td colspan="4">Încă nu ai răspunsuri înregistrate.</td>
+                  <td><strong>{{ entry.invitatie }}</strong></td>
+                  <td>
+                    {% if entry.invitatie.data_nunti %}
+                      {{ entry.invitatie.data_nunti|date:"d M Y" }}
+                    {% else %}
+                      <span class="muted">Fără dată</span>
+                    {% endif %}
+                    {% if entry.invitatie.oras %}
+                      <div class="cell-secondary">{{ entry.invitatie.oras }}</div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if entry.confirmare %}
+                      Confirmare, {{ entry.numar_persoane }} pers.
+                    {% else %}
+                      Nu poate veni ({{ entry.numar_persoane }} pers.)
+                    {% endif %}
+                    <div class="meta">{{ entry.created_at|date:"d.m.Y H:i" }}</div>
+                  </td>
+                  <td>
+                    {% if entry.confirmare %}
+                      <span class="badge badge--ok">confirmat</span>
+                    {% else %}
+                      <span class="badge badge--warn">nu vine</span>
+                    {% endif %}
+                  </td>
                 </tr>
-              {% endif %}
-            </tbody>
-          </table>
-        </div>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state" style="padding:2rem">
+                    Încă nu ai răspunsuri înregistrate.
+                  </div>
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
       </div>
     </article>
 
-    <article class="card">
+    <article class="card" aria-label="Scurtături">
+      <div class="card-head">
+        <h2 class="section-label">Scurtături</h2>
+      </div>
       <div class="card-body">
-        <h3 style="margin:0 0 10px">Scurtături</h3>
         <ul class="list">
-          <li><a href="{% url 'creare_invitatie' %}">Creeaza o invitatie noua <span>→</span></a></li>
-          <li><a href="#">Importă invitați din Excel <span>→</span></a></li>
-          <li><a href="#">Configurează RSVP &amp; remindere <span>→</span></a></li>
-          <li><a href="#">Deschide "Așezare la mese" <span>→</span></a></li>
+          <li><a href="{% url 'creare_invitatie' %}"><span>Crează o invitație nouă</span><span>→</span></a></li>
+          <li><a href="{% url 'raspunsurile_mele' %}"><span>Vezi toate răspunsurile</span><span>→</span></a></li>
+          <li><a href="{% url 'organizare_mese' %}"><span>Organizare mese</span><span>→</span></a></li>
+          <li><a href="{% url 'budget_summary' %}"><span>Budget eveniment</span><span>→</span></a></li>
+          <li><a href="{% url 'galerie_foto' %}"><span>Galerie foto</span><span>→</span></a></li>
         </ul>
       </div>
     </article>
-  </section>
 
-  <section class="card">
+  </div>
+
+  {# ── Invitation cards ────────────────────────────────────────────────── #}
+  <section class="card" aria-label="Invitațiile tale">
+    <div class="card-head">
+      <h2 class="section-label">Invitațiile tale</h2>
+      <a class="btn btn-xs ghost" href="{% url 'invitatiile_mele' %}">Toate invitațiile</a>
+    </div>
     <div class="card-body">
-      <h3 style="margin:0 0 10px">Invitațiile tale</h3>
       <div class="cards">
         {% if latest_invites %}
           {% for inv in latest_invites %}
             <div class="mini">
-              <div class="thumb{% if not inv.imagine_coperta %} is-loading{% endif %}">
+              <div class="thumb">
                 {% if inv.imagine_coperta %}
                   <img src="{{ inv.imagine_coperta.url }}" alt="Preview {{ inv }}" loading="lazy" />
                 {% endif %}
               </div>
               <div class="inner">
+                {% if inv.is_published %}
+                  <span class="inv-badge inv-badge--live">● Live</span>
+                {% else %}
+                  <span class="inv-badge inv-badge--draft">● Draft</span>
+                {% endif %}
                 <b>{{ inv }}</b>
-                <small style="color:var(--muted)">
+                <small>
                   {% if inv.oras %}{{ inv.oras }}{% endif %}
-                  {% if inv.data_nunti %} • {{ inv.data_nunti|date:"d M Y" }}{% endif %}
+                  {% if inv.data_nunti %} · {{ inv.data_nunti|date:"d M Y" }}{% endif %}
                 </small>
-                <div class="actions">
-                  <a class="btn" href="{% url 'edit' %}?inv={{ inv.id }}">Editează</a>
-                  <a class="btn" href="{{ inv.public_path }}" target="_blank" rel="noopener">Previzualizează</a>
-                  <a class="btn" href="{% url 'invitatiile_mele' %}">Detalii</a>
-                  <a class="btn danger" href="{% url 'sterge_invitatie' inv.id %}">Sterge</a>
+                <div class="actions" style="margin-top:0.5rem">
+                  <a class="btn btn-xs" href="{% url 'edit' %}?inv={{ inv.id }}">Editează</a>
+                  <a class="btn btn-xs ghost" href="{{ inv.public_path }}" target="_blank" rel="noopener">Preview</a>
+                  <a class="btn btn-xs danger" href="{% url 'sterge_invitatie' inv.id %}">Șterge</a>
                 </div>
               </div>
             </div>
           {% endfor %}
         {% else %}
-          <p style="margin:0;color:var(--muted)">Creează prima invitație pentru a vedea rezumatul aici.</p>
+          <div class="mini-empty">
+            <p>Nu ai nicio invitație creată încă.</p>
+            <a href="{% url 'creare_invitatie' %}">Crează prima invitație</a>
+          </div>
         {% endif %}
       </div>
     </div>
   </section>
-  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
-{% endblock %}
 
-{% block extra_js %}
-<script>
-  const sidebar = document.getElementById('sidebar');
-  const burger = document.getElementById('burger');
-  const overlay = document.getElementById('drawerOverlay');
-  function toggleSidebar(force) {
-    if (!sidebar || !overlay) return;
-    const shouldOpen = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
-    sidebar.classList.toggle('open', shouldOpen);
-    overlay.hidden = !shouldOpen;
-    overlay.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
-    document.body.classList.toggle('nav-open', shouldOpen);
-  }
-  burger?.addEventListener('click', () => toggleSidebar());
-  overlay?.addEventListener('click', () => toggleSidebar(false));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      toggleSidebar(false);
-    }
-  });
-  document.addEventListener('click', (event) => {
-    if (!sidebar || !burger || !sidebar.classList.contains('open')) return;
-    const isInside = sidebar.contains(event.target) || burger.contains(event.target);
-    if (!isInside) toggleSidebar(false);
-  });
-
-  const canonical = (value) => (value ? value.replace(/\/$/, '') : '');
-  const route = canonical(location.pathname) || canonical("{% url 'dashboard' %}");
-  document.querySelectorAll('.nav-link').forEach((a) => {
-    const target = canonical(a.getAttribute('data-route'));
-    if (target && route.startsWith(target)) {
-      a.classList.add('active');
-      a.setAttribute('aria-current', 'page');
-    } else {
-      a.classList.remove('active');
-      a.removeAttribute('aria-current');
-    }
-  });
-
-  const main = document.getElementById('main');
-  document.querySelector('.skip-link')?.addEventListener('click', () => {
-    main?.focus();
-  });
-
-  setTimeout(() => {
-    document.querySelectorAll('.thumb.is-loading').forEach((el) => el.classList.remove('is-loading'));
-  }, 650);
-
-  const toastEl = document.getElementById('toast');
-  function showToast(msg, withUndo = false, onUndo = () => {}) {
-    if (!toastEl) return;
-    toastEl.innerHTML = '';
-    const span = document.createElement('span');
-    span.textContent = msg;
-    toastEl.appendChild(span);
-    if (withUndo) {
-      const b = document.createElement('button');
-      b.className = 'undo';
-      b.type = 'button';
-      b.textContent = 'Undo';
-      b.addEventListener('click', () => {
-        onUndo();
-        hideToast();
-      });
-      toastEl.appendChild(b);
-    }
-    toastEl.classList.add('show');
-    if (toastEl._timer) clearTimeout(toastEl._timer);
-    toastEl._timer = setTimeout(hideToast, 3000);
-  }
-  function hideToast() {
-    toastEl?.classList.remove('show');
-  }
-
-  document.querySelectorAll('[data-action="archive"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const card = btn.closest('.mini');
-      if (!card) return;
-      card.style.opacity = '.5';
-      card.style.pointerEvents = 'none';
-      showToast('Invitația a fost arhivată.', true, () => {
-        card.style.opacity = '';
-        card.style.pointerEvents = '';
-      });
-    });
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
-      const root = document.documentElement;
-      const compact = root.getAttribute('data-density') === 'compact' ? null : 'compact';
-      if (compact) {
-        root.setAttribute('data-density', 'compact');
-      } else {
-        root.removeAttribute('data-density');
-      }
-      showToast(compact ? 'Densitate: compact' : 'Densitate: normal');
-    }
-  });
-</script>
 {% endblock %}

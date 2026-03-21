@@ -1,0 +1,30 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Confirmare plată — {{ plan.name }}{% endblock %}
+{% block body %}
+<h2>Plată confirmată!</h2>
+<p>Salut, {{ user.first_name|default:user.username }},</p>
+<p>Plata ta a fost procesată cu succes. Iată detaliile comenzii:</p>
+
+<table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
+  <tr style="background:#f9fafb;">
+    <td style="padding:8px 12px;font-weight:600;border:1px solid #e5e7eb;">Pachet</td>
+    <td style="padding:8px 12px;border:1px solid #e5e7eb;">{{ plan.name }}</td>
+  </tr>
+  <tr>
+    <td style="padding:8px 12px;font-weight:600;border:1px solid #e5e7eb;">Sumă</td>
+    <td style="padding:8px 12px;border:1px solid #e5e7eb;">{{ purchase.amount }} {{ purchase.currency }}</td>
+  </tr>
+  <tr style="background:#f9fafb;">
+    <td style="padding:8px 12px;font-weight:600;border:1px solid #e5e7eb;">Data</td>
+    <td style="padding:8px 12px;border:1px solid #e5e7eb;">{{ purchase.created_at|date:"d.m.Y H:i" }}</td>
+  </tr>
+  <tr>
+    <td style="padding:8px 12px;font-weight:600;border:1px solid #e5e7eb;">ID tranzacție</td>
+    <td style="padding:8px 12px;border:1px solid #e5e7eb;font-family:monospace;font-size:12px;">{{ purchase.stripe_payment_intent_id }}</td>
+  </tr>
+</table>
+
+<a class="btn" href="{{ SITE_URL }}/cont/plati/">Vezi istoricul plăților</a>
+<hr class="divider">
+<p style="font-size:13px;color:#6b7280;">Ai nevoie de factură? O poți descărca din <a href="{{ SITE_URL }}/cont/plati/" style="color:#6366f1;">contul tău</a>.</p>
+{% endblock %}

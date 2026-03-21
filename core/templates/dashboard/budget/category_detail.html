@@ -83,7 +83,7 @@
           <tbody>
             {% if items %}
               {% for item in items %}
-                <tr>
+                <tr{% if item.actual_amount > item.estimated_amount and item.estimated_amount > 0 %} class="row-over-budget"{% endif %}>
                   <td>
                     <strong>{{ item.title }}</strong>
                     {% if item.vendor_ref %}
@@ -128,6 +128,15 @@
       </div>
     </div>
   </section>
+{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <style>
+    .row-over-budget { background: #fff7f7; }
+    .row-over-budget td:nth-child(3) { color: #b91c1c; font-weight: 700; }
+    .row-over-budget td:nth-child(4)::after { content: ' ⚠'; color: #dc2626; }
+  </style>
 {% endblock %}
 
 {% block extra_js %}
