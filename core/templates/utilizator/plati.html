@@ -1,84 +1,58 @@
-{% extends 'utilizator/base_dashboard.html' %}
+{% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
-{% block page_title %}Nysa — Istoricul plăților{% endblock %}
-{% block topbar_title %}Plăți{% endblock %}
+{% block page_title %}Plăți & Abonament — La Te Invit{% endblock %}
 
 {% block content %}
-<div class="container">
-  <header class="section-head">
-    <h1>Istoricul plăților</h1>
-    <a href="{% url 'preturi' %}" class="btn btn-primary">Cumpără pachet nou</a>
-  </header>
-
-  {% if purchases %}
-  <div class="card">
-    <table class="purchases-table">
-      <thead>
-        <tr>
-          <th>Nr.</th>
-          <th>Pachet</th>
-          <th>Eveniment</th>
-          <th>Sumă</th>
-          <th>Data</th>
-          <th>Status</th>
-          <th>Factură</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for p in purchases %}
-        <tr>
-          <td style="font-family:monospace;font-size:.8rem;color:#6b7280;">NYS-{{ p.id|stringformat:"06d" }}</td>
-          <td><strong>{{ p.plan.name }}</strong></td>
-          <td>{{ p.invitation.titlu_eveniment|default:"—" }}</td>
-          <td>{{ p.amount }} {{ p.currency }}</td>
-          <td>{{ p.created_at|date:"d.m.Y" }}</td>
-          <td>
-            {% if p.status == 'paid' %}
-              <span class="badge badge--paid">Plătit</span>
-            {% elif p.status == 'pending' %}
-              <span class="badge badge--pending">În așteptare</span>
-            {% elif p.status == 'failed' %}
-              <span class="badge badge--failed">Eșuat</span>
-            {% else %}
-              <span class="badge">{{ p.get_status_display }}</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if p.status == 'paid' %}
-              <a href="{% url 'factura_download' p.id %}" class="btn btn-sm btn-secondary">PDF</a>
-            {% else %}
-              —
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+<div class="page-header">
+  <div class="page-header__main">
+    <h1 class="page-title">Plăți & Abonament</h1>
+    <p class="page-subtitle">Gestionează abonamentul și facturile tale</p>
   </div>
-  {% else %}
-  <div class="empty-card">
-    <p>Nu ai efectuat nicio plată încă.</p>
-    <a href="{% url 'preturi' %}" class="btn btn-primary">Vezi prețurile</a>
-  </div>
-  {% endif %}
 </div>
 
-<style>
-.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
-.section-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow-x: auto; }
-.purchases-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
-.purchases-table th { text-align: left; padding: .625rem .875rem; border-bottom: 2px solid #e5e7eb; font-weight: 600; color: #6b7280; font-size: .8rem; text-transform: uppercase; white-space: nowrap; }
-.purchases-table td { padding: .75rem .875rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
-.badge { display: inline-block; padding: .2rem .65rem; border-radius: 9999px; font-size: .75rem; font-weight: 600; }
-.badge--paid { background: #d1fae5; color: #065f46; }
-.badge--pending { background: #fef9c3; color: #854d0e; }
-.badge--failed { background: #fee2e2; color: #b91c1c; }
-.btn-primary { background: #6366f1; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
-.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; text-decoration: none; display: inline-block; }
-.btn-sm { padding: .25rem .625rem; font-size: .8rem; }
-.empty-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 3rem; text-align: center; color: #6b7280; }
-.empty-card p { margin: 0 0 1rem; }
-</style>
+<!-- Coming soon hero -->
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 400px; text-align: center; padding: 48px 24px;">
+  <div style="width: 72px; height: 72px; background: var(--panel); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5">
+      <rect x="2" y="5" width="20" height="14" rx="2"/>
+      <line x1="2" y1="10" x2="22" y2="10"/>
+    </svg>
+  </div>
+  <h2 style="font-size: 1.5rem; font-weight: 700; margin: 0 0 12px;">Modulul de plăți vine în curând</h2>
+  <p style="color: var(--muted); max-width: 480px; line-height: 1.6; margin: 0 0 32px;">
+    Vom integra un sistem complet de gestionare a abonamentelor și facturare.
+    Vei putea gestiona planul tău, descărca facturi și actualiza metodele de plată.
+  </p>
+
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 600px; width: 100%; margin-bottom: 32px;">
+    <div class="card" style="padding: 20px; text-align: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="margin-bottom: 8px;">
+        <path d="M9 11l3 3L22 4"/>
+        <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+      </svg>
+      <p style="margin: 0; font-size: 0.85rem; font-weight: 500;">Plan actual</p>
+      <p style="margin: 4px 0 0; color: var(--muted); font-size: 0.8rem;">Free</p>
+    </div>
+    <div class="card" style="padding: 20px; text-align: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="margin-bottom: 8px;">
+        <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7H14a3.5 3.5 0 010 7H6"/>
+      </svg>
+      <p style="margin: 0; font-size: 0.85rem; font-weight: 500;">Facturi</p>
+      <p style="margin: 4px 0 0; color: var(--muted); font-size: 0.8rem;">0 facturi</p>
+    </div>
+    <div class="card" style="padding: 20px; text-align: center;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="margin-bottom: 8px;">
+        <rect x="2" y="5" width="20" height="14" rx="2"/>
+        <line x1="2" y1="10" x2="22" y2="10"/>
+      </svg>
+      <p style="margin: 0; font-size: 0.85rem; font-weight: 500;">Metodă plată</p>
+      <p style="margin: 4px 0 0; color: var(--muted); font-size: 0.8rem;">Nesetată</p>
+    </div>
+  </div>
+
+  <a href="{% url 'contact' %}" class="btn" style="background: var(--accent); color: var(--ink);">
+    Contactează-ne pentru detalii
+  </a>
+</div>
 {% endblock %}
