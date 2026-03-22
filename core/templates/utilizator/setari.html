@@ -1,0 +1,104 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block page_title %}Setări cont — La Te Invit{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'styles_utilizator/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header__main">
+    <h1 class="page-title">Setări cont</h1>
+    <p class="page-subtitle">Gestionează informațiile contului tău</p>
+  </div>
+</div>
+
+<div class="cards-grid" style="grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px;">
+
+  <!-- Informatii cont -->
+  <div class="card" style="padding: 28px;">
+    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 20px;">Informații cont</h2>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div>
+        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Utilizator</label>
+        <p style="margin: 0; font-weight: 500;">{{ request.user.username }}</p>
+      </div>
+      <div>
+        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Email</label>
+        <p style="margin: 0; font-weight: 500;">{{ request.user.email|default:"Nesetat" }}</p>
+      </div>
+      <div>
+        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Nume complet</label>
+        <p style="margin: 0; font-weight: 500;">{{ request.user.get_full_name|default:"Nesetat" }}</p>
+      </div>
+      <div>
+        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Cont creat</label>
+        <p style="margin: 0; font-weight: 500;">{{ request.user.date_joined|date:"d.m.Y" }}</p>
+      </div>
+    </div>
+    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
+      <span class="badge" style="background: #FFF3CD; color: #856404; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;">Editare cont — în curând</span>
+    </div>
+  </div>
+
+  <!-- Securitate -->
+  <div class="card" style="padding: 28px;">
+    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 20px;">Securitate</h2>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div>
+          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Parolă</p>
+          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Ultima modificare: necunoscută</p>
+        </div>
+        <button class="btn btn--ghost" disabled style="opacity: 0.5; cursor: not-allowed;">Schimbă</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div>
+          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Autentificare în doi pași</p>
+          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Dezactivată</p>
+        </div>
+        <button class="btn btn--ghost" disabled style="opacity: 0.5; cursor: not-allowed;">Activează</button>
+      </div>
+    </div>
+    <div style="margin-top: 20px;">
+      <span class="badge" style="background: #FFF3CD; color: #856404; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;">Disponibil în curând</span>
+    </div>
+  </div>
+
+  <!-- Preferinte -->
+  <div class="card" style="padding: 28px;">
+    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 20px;">Preferințe</h2>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Monedă implicită</p>
+          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Folosită pentru calcule budget</p>
+        </div>
+        <span style="font-weight: 600;">RON</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Limbă interfață</p>
+          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Limba afișată în aplicație</p>
+        </div>
+        <span style="font-weight: 600;">Română</span>
+      </div>
+    </div>
+    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
+      <span class="badge" style="background: #FFF3CD; color: #856404; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;">Editare preferințe — în curând</span>
+    </div>
+  </div>
+
+  <!-- Zona periculoasa -->
+  <div class="card" style="padding: 28px; border: 1px solid #F8D7DA;">
+    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 8px; color: #842029;">Zonă periculoasă</h2>
+    <p style="color: var(--muted); font-size: 0.85rem; margin: 0 0 20px;">Acțiunile de mai jos sunt ireversibile. Procedează cu atenție.</p>
+    <button class="btn" style="background: #DC3545; color: white; opacity: 0.5; cursor: not-allowed;" disabled>
+      Șterge contul
+    </button>
+    <p style="color: var(--muted); font-size: 0.75rem; margin: 8px 0 0;">Disponibil în curând</p>
+  </div>
+
+</div>
+{% endblock %}

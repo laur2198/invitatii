@@ -91,15 +91,7 @@
         </a>
       </li>
       <li>
-        <a class="nav-link{% if current == 'colaboratori' %} active{% endif %}" data-route="{% url 'colaboratori' %}" href="{% url 'colaboratori' %}"{% if current == 'colaboratori' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </span>
-          <span class="label">Colaboratori</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'plati' %} active{% endif %}" href="{% url 'plati' %}"{% if current == 'plati' %} aria-current="page"{% endif %}>
+        <a class="nav-link{% if current == 'plati' %} active{% endif %}" data-route="{% url 'plati' %}" href="{% url 'plati' %}"{% if current == 'plati' %} aria-current="page"{% endif %}>
           <span class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           </span>
@@ -110,7 +102,7 @@
       <li class="nav-divider" role="separator"></li>
 
       <li>
-        <a class="nav-link{% if current == 'suport' %} active{% endif %}" href="{% url 'suport' %}"{% if current == 'suport' %} aria-current="page"{% endif %}>
+        <a class="nav-link" data-route="{% url 'contact' %}" href="{% url 'contact' %}">
           <span class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12" y2="17"/></svg>
           </span>
@@ -118,11 +110,11 @@
         </a>
       </li>
       <li>
-        <a class="nav-link{% if current == 'cont_setari' %} active{% endif %}" href="{% url 'cont_setari' %}"{% if current == 'cont_setari' %} aria-current="page"{% endif %}>
+        <a class="nav-link{% if current == 'setari' %} active{% endif %}" data-route="{% url 'setari' %}" href="{% url 'setari' %}"{% if current == 'setari' %} aria-current="page"{% endif %}>
           <span class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.12a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.12c.36 0 .7-.09 1.02-.23.61-.25 1-.85 1-1.51V9c0-.66-.39-1.26-1-1.51a2 2 0 0 1-1.02-.23H3a2 2 0 1 1 0-4h.12c.36 0 .7-.09 1.02-.23.61-.25 1-.85 1-1.5 0-.04 0-.09-.01-.14A2 2 0 1 1 6.96 1l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.12a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.32.14.66.23 1.02.23H21a2 2 0 1 1 0 4h-.12c-.36 0-.7.09-1.02.23-.61.25-1 .85-1 1.51z"/></svg>
           </span>
-          <span class="label">Setări cont</span>
+          <span class="label">Setări</span>
         </a>
       </li>
       <li>
