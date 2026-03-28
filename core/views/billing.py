@@ -68,7 +68,7 @@ def stripe_create_checkout(request):
             "price_data": {
                 "currency": plan.currency.lower(),
                 "unit_amount": int(plan.price * 100),
-                "product_data": {"name": f"Nysa Events — {plan.name}"},
+                "product_data": {"name": f"Fiori Uniti — {plan.name}"},
             },
             "quantity": 1,
         }]
@@ -199,11 +199,11 @@ def factura_download(request, purchase_id: int):
         pisa.CreatePDF(html, dest=pdf_buffer)
         pdf_buffer.seek(0)
         response = HttpResponse(pdf_buffer.read(), content_type="application/pdf")
-        response["Content-Disposition"] = f'attachment; filename="factura-nysa-{purchase.id}.pdf"'
+        response["Content-Disposition"] = f'attachment; filename="factura-fioriuniti-{purchase.id}.pdf"'
         return response
     except Exception as exc:
         _stripe_logger.error("PDF generation error: %s", exc)
         # Fallback: descarcă ca HTML
         response = HttpResponse(html, content_type="text/html")
-        response["Content-Disposition"] = f'attachment; filename="factura-nysa-{purchase.id}.html"'
+        response["Content-Disposition"] = f'attachment; filename="factura-fioriuniti-{purchase.id}.html"'
         return response

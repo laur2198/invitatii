@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transport & Cazare — {{ invitation.titlu_eveniment|default:"Eveniment" }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#f7f5f0;color:#1b1c19;min-height:100vh}
+.tp-hero{background:#172a1e;color:#fff;padding:48px 20px 36px;text-align:center}
+.tp-hero-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;margin-bottom:8px}
+.tp-hero-sub{font-size:.9rem;opacity:.75}
+.tp-content{max-width:700px;margin:0 auto;padding:32px 20px 80px}
+.tp-section{background:#fff;border:1px solid rgba(27,28,25,.1);border-radius:14px;padding:24px;margin-bottom:20px}
+.tp-section h2{font-family:'Noto Serif',serif;font-size:1.25rem;font-weight:600;color:#172a1e;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.tp-text{font-size:.9rem;color:#5b5c5c;line-height:1.65;white-space:pre-line}
+.tp-chip{display:inline-flex;align-items:center;gap:6px;background:#f0f7ed;color:#2d5016;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:600;margin-bottom:12px;margin-right:6px}
+.tp-maps{margin-top:12px}
+.tp-maps a{color:#566342;font-size:.875rem;font-weight:600;text-decoration:none}
+.tp-maps a:hover{text-decoration:underline}
+
+/* Hotel cards */
+.hotel-grid{display:grid;gap:12px}
+.hotel-card{background:#fafaf9;border:1px solid rgba(27,28,25,.1);border-radius:10px;padding:14px 16px}
+.hotel-name{font-weight:700;font-size:.9375rem;color:#172a1e;margin-bottom:4px}
+.hotel-meta{font-size:.8125rem;color:#5b5c5c;margin-bottom:6px}
+.hotel-link{font-size:.8125rem;font-weight:600;color:#566342;text-decoration:none}
+.hotel-link:hover{text-decoration:underline}
+.tp-empty{text-align:center;padding:24px;color:#5b5c5c;font-style:italic;font-size:.875rem}
+</style>
+</head>
+<body>
+
+<div class="tp-hero">
+  <div class="tp-hero-title">Transport & Cazare</div>
+  <div class="tp-hero-sub">{{ invitation.titlu_eveniment|default:"Eveniment" }}{% if invitation.data_nunti %} · {{ invitation.data_nunti|date:"d F Y" }}{% endif %}</div>
+</div>
+
+<div class="tp-content">
+
+  {% if not transport %}
+  <div class="tp-section">
+    <div class="tp-empty">Informațiile despre transport nu au fost adăugate încă.</div>
+  </div>
+  {% else %}
+
+  {% if transport.shuttle_activ and transport.shuttle_detalii %}
+  <div class="tp-section">
+    <h2>🚌 Naveta</h2>
+    <span class="tp-chip">✓ Naveta disponibilă</span>
+    <p class="tp-text">{{ transport.shuttle_detalii }}</p>
+  </div>
+  {% endif %}
+
+  {% if transport.parcare_activ %}
+  <div class="tp-section">
+    <h2>🅿️ Parcare</h2>
+    {% if transport.parcare_gratuita %}<span class="tp-chip">✓ Parcare gratuită</span>{% endif %}
+    {% if transport.parcare_locuri %}<span class="tp-chip">{{ transport.parcare_locuri }} locuri</span>{% endif %}
+    {% if transport.parcare_detalii %}<p class="tp-text" style="margin-top:8px">{{ transport.parcare_detalii }}</p>{% endif %}
+    {% if transport.parcare_maps_url %}
+    <div class="tp-maps">
+      <a href="{{ transport.parcare_maps_url }}" target="_blank" rel="noopener">📍 Deschide în Google Maps →</a>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if transport.info_general %}
+  <div class="tp-section">
+    <h2>ℹ️ Informații transport</h2>
+    <p class="tp-text">{{ transport.info_general }}</p>
+  </div>
+  {% endif %}
+
+  {% if hoteluri %}
+  <div class="tp-section">
+    <h2>🏨 Hoteluri recomandate</h2>
+    <div class="hotel-grid">
+      {% for h in hoteluri %}
+      <div class="hotel-card">
+        <div class="hotel-name">{{ h.nume }}</div>
+        <div class="hotel-meta">
+          {% if h.adresa %}{{ h.adresa }}{% endif %}
+          {% if h.distanta_km %} · {{ h.distanta_km }} km față de locație{% endif %}
+          {% if h.pret_estimativ %} · {{ h.pret_estimativ }}{% endif %}
+        </div>
+        {% if h.link_rezervare %}
+        <a class="hotel-link" href="{{ h.link_rezervare }}" target="_blank" rel="noopener">Rezervă online →</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% endif %}
+
+</div>
+</body>
+</html>

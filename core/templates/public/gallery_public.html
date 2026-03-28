@@ -6,7 +6,7 @@
   <title>{{ album.title }} — Galerie invitați</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'public/gallery_public.css' %}">
 </head>
@@ -16,10 +16,15 @@
   data-access-endpoint="{{ access_endpoint }}"
   data-media-endpoint="{{ media_endpoint }}"
   data-upload-endpoint="{{ upload_endpoint }}"
+  data-guest-upload-endpoint="{{ guest_upload_endpoint }}"
+  data-guestbook-endpoint="{{ guestbook_endpoint }}"
+  data-cerere-stergere-endpoint="{{ cerere_stergere_endpoint }}"
   data-initial-page="{{ initial_page }}"
   data-initial-has-more="{{ initial_has_next|yesno:'1,0' }}"
 >
   <div class="container">
+
+    <!-- ── Hero ── -->
     <section class="hero" aria-label="Identitate album">
       <img class="cover" id="albumCover" src="{{ album.cover_url }}" alt="Copertă album" />
       <div>
@@ -32,57 +37,82 @@
       <span class="chip" id="albumVisibility">{{ album.visibility_label }}</span>
     </section>
 
+    <!-- ── Mesaj oaspeți ── -->
     <div id="guestNotice" class="notice" hidden role="status" aria-live="polite">
       <div class="notice-text" id="guestMsgText"></div>
-      <div class="notice-actions" style="display:flex; gap:8px; align-items:center;">
+      <div class="notice-actions" style="display:flex;gap:8px;align-items:center;">
         <button class="btn small" id="guestMsgToggle" aria-expanded="true">Ascunde mesajul</button>
         <button class="btn small" id="guestMsgEdit" style="display:none" title="Editează mesajul">✎ Editează</button>
       </div>
     </div>
-
     <div id="guestMsgEditor" class="notice" hidden>
-      <textarea id="guestMsgInput" rows="3" maxlength="280" style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px;font:18px/1.4 'Cormorant Garamond', serif; resize:vertical" placeholder="Scrie aici mesajul pentru invitați (max 280 caractere)…"></textarea>
+      <textarea id="guestMsgInput" rows="3" maxlength="280" style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px;font:18px/1.4 'Cormorant Garamond',serif;resize:vertical" placeholder="Scrie mesajul pentru invitați (max 280 caractere)…"></textarea>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
         <button class="btn small" id="guestMsgCancel">Renunță</button>
-        <button class="btn small primary" id="guestMsgSave">Salvează mesajul</button>
+        <button class="btn small primary" id="guestMsgSave">Salvează</button>
       </div>
     </div>
 
+    <!-- ── Toolbar ── -->
     <div class="toolbar" role="toolbar" aria-label="Acțiuni galerie">
       <button class="btn" id="copyLinkBtn">📋 Copiază link</button>
-      <button class="btn" id="downloadZipBtn" title="În curând">↓ Descarcă web (ZIP)</button>
+      <button class="btn" id="downloadZipBtn" hidden>↓ Pozele mele (ZIP)</button>
+      <!-- Tab navigare -->
+      <div class="tab-nav" role="tablist">
+        <button class="tab-btn active" id="tabFotos" role="tab" aria-selected="true" aria-controls="panelFotos">📷 Galerie</button>
+        <button class="tab-btn" id="tabGuestbook" role="tab" aria-selected="false" aria-controls="panelGuestbook">💬 Guestbook <span class="tab-badge" id="guestbookBadge" hidden></span></button>
+      </div>
     </div>
 
-    <div class="toolbar" role="toolbar" aria-label="Încărcare invitați" id="guestUploadBar" hidden>
-      <button class="btn primary" id="uploadBtn">↑ Încarcă pozele tale</button>
+    <!-- ── Panel Galerie ── -->
+    <div id="panelFotos" role="tabpanel" aria-labelledby="tabFotos">
+      <div id="grid" class="grid" aria-live="polite"></div>
+      <div id="sentinel" style="height:1px"></div>
+      <button id="backTop" class="btn">↑ Sus</button>
+      <div id="state" class="state" hidden>Se încarcă fotografiile…</div>
     </div>
 
-    <div id="grid" class="grid" aria-live="polite"></div>
-    <div id="sentinel" style="height:1px"></div>
-    <button id="backTop" class="btn">↑ Sus</button>
-    <div id="state" class="state" hidden>Se încarcă fotografiile…</div>
+    <!-- ── Panel Guestbook ── -->
+    <div id="panelGuestbook" role="tabpanel" aria-labelledby="tabGuestbook" hidden>
+      <div id="guestbookList" class="guestbook-list"></div>
+      <div id="guestbookEmpty" class="gb-empty" hidden>Niciun mesaj publicat încă. Fii primul!</div>
+      <div id="guestbookLoading" class="gb-loading">Se încarcă…</div>
 
-    <footer>Creat cu Nysa — Galerie eveniment</footer>
+      <!-- Formular adăugare mesaj -->
+      <div class="gb-form" id="gbForm">
+        <h3 class="gb-form-title">Lasă un mesaj</h3>
+        <div class="gb-form-fields">
+          <input type="text" id="gbNume" class="gb-input" placeholder="Numele tău *" maxlength="255" autocomplete="name">
+          <textarea id="gbMesaj" class="gb-input gb-textarea" placeholder="Mesajul tău (max 500 caractere) *" maxlength="500" rows="3"></textarea>
+        </div>
+        <button class="btn primary" id="gbSend" disabled>Trimite mesajul</button>
+        <p class="gb-hint">Mesajul va fi publicat după ce organizatorul îl aprobă.</p>
+      </div>
+    </div>
+
+    <footer>Creat cu Fiori Uniti — Galerie eveniment</footer>
   </div>
 
+  <!-- ── Gate acces ── -->
   <div class="gate" id="accessGate" aria-hidden="true" role="dialog" aria-label="Verificare acces galerie">
     <div class="gate-card">
       <h3 class="gate-title">Acces restricționat</h3>
-      <p class="gate-text" id="gateMsg">Această galerie este disponibilă numai invitaților care au răspuns „DA” și au fost prezenți la eveniment. Deschide linkul din invitația ta sau scanează codul QR la intrare.</p>
+      <p class="gate-text" id="gateMsg">Această galerie este disponibilă numai invitaților care au răspuns „DA" și au fost prezenți la eveniment.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="gateRetry">Reîncearcă verificarea</button>
+        <button class="btn" id="gateRetry">Reîncearcă</button>
         <button class="btn" id="gateClose">Închide</button>
       </div>
     </div>
   </div>
 
+  <!-- ── Modal upload owner ── -->
   <div class="modal" id="uploadModal" aria-hidden="true" role="dialog" aria-label="Încarcă poze">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
         <h3 style="margin:0">Încarcă pozele tale</h3>
         <button class="x" id="uploadClose">✕</button>
       </div>
-      <p class="muted" style="margin-top:0">Max 30 fișiere · până la 25 MB fiecare · JPG/PNG/HEIC/MP4 scurt</p>
+      <p class="muted" style="margin-top:0">Max 10 fișiere · până la 25 MB fiecare · JPG/PNG/HEIC/MP4</p>
       <div class="drop" id="drop">
         <p style="margin:0 0 8px">Trage fișiere aici sau</p>
         <input type="file" id="fileInput" accept="image/*,video/mp4" multiple>
@@ -91,6 +121,9 @@
         <input type="checkbox" id="gdpr"/> Confirm că am acordul persoanelor vizibile în fotografii.
       </label>
       <div class="files" id="fileList"></div>
+      <div class="upload-progress-wrap" id="ownerProgressWrap" hidden>
+        <div class="upload-progress-track"><div class="upload-global-progress bar"></div></div>
+      </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
         <button class="btn" id="uploadCancel">Renunță</button>
         <button class="btn primary" id="uploadSend">Trimite</button>
@@ -99,6 +132,87 @@
     </div>
   </div>
 
+  <!-- ── Bottom sheet upload invitat ── -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="bottom-sheet" id="uploadSheet" aria-hidden="true" role="dialog" aria-label="Adaugă amintire">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 class="sheet-title">Adaugă o amintire</h3>
+      <button class="x" id="sheetClose">✕</button>
+    </div>
+
+    <!-- Tabs sheet -->
+    <div class="sheet-tabs">
+      <button class="sheet-tab active" data-tab="foto">📷 Foto / Video</button>
+      <button class="sheet-tab" data-tab="mesaj">💬 Mesaj</button>
+    </div>
+
+    <!-- Tab foto/video -->
+    <div class="sheet-panel" id="sheetTabFoto">
+      <div class="sheet-name-row">
+        <input type="text" id="sheetNume" class="gb-input" placeholder="Numele tău *" maxlength="255" autocomplete="name">
+      </div>
+      <div class="drop" id="sheetDrop">
+        <p style="margin:0 0 8px">Trage fișiere sau</p>
+        <input type="file" id="sheetFileInput" accept="image/*,video/mp4,video/quicktime" multiple>
+      </div>
+      <div class="files" id="sheetFileList"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px" class="muted">
+        <input type="checkbox" id="sheetGdpr"/> Am acordul persoanelor vizibile în fotografii.
+      </label>
+      <div class="upload-progress-wrap" id="sheetProgressWrap" hidden>
+        <div class="upload-progress-track"><div class="upload-global-progress bar"></div></div>
+      </div>
+      <button class="btn primary sheet-submit" id="sheetSend">Trimite amintirea</button>
+    </div>
+
+    <!-- Tab mesaj guestbook -->
+    <div class="sheet-panel" id="sheetTabMesaj" hidden>
+      <input type="text" id="sheetMesajNume" class="gb-input" placeholder="Numele tău *" maxlength="255" autocomplete="name">
+      <textarea id="sheetMesajText" class="gb-input gb-textarea" placeholder="Mesajul tău pentru miri (max 500 caractere) *" maxlength="500" rows="4"></textarea>
+      <button class="btn primary sheet-submit" id="sheetMesajSend">Trimite mesajul</button>
+      <p class="gb-hint">Mesajul va apărea după aprobare.</p>
+    </div>
+  </div>
+
+  <!-- ── Buton sticky mobil ── -->
+  <button class="sticky-upload-btn" id="stickyUploadBtn" hidden aria-label="Adaugă amintire">
+    <span>+</span> Adaugă amintire
+  </button>
+
+  <!-- ── Modal cerere ștergere ── -->
+  <div class="modal" id="deleteRequestModal" aria-hidden="true" role="dialog" aria-label="Cere ștergere">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
+        <h3 style="margin:0;font-size:1rem">Cere ștergerea fotografiei</h3>
+        <button class="x" id="deleteRequestClose">✕</button>
+      </div>
+      <p class="muted" style="margin-top:0;font-size:.875rem">Selectează motivul și trimite cererea. Organizatorul va decide.</p>
+      <input type="hidden" id="deleteRequestMediaId">
+      <div style="margin-bottom:12px">
+        <label class="dr-label">
+          <input type="radio" name="motiv" value="poza_urata" checked> Poză urâtă de mine
+        </label>
+        <label class="dr-label">
+          <input type="radio" name="motiv" value="inadecvat"> Conținut inadecvat
+        </label>
+        <label class="dr-label">
+          <input type="radio" name="motiv" value="gresit"> Greșit uploadată
+        </label>
+        <label class="dr-label">
+          <input type="radio" name="motiv" value="altul"> Altul
+        </label>
+      </div>
+      <textarea id="deleteRequestText" class="gb-input gb-textarea" placeholder="Detalii suplimentare (opțional)" rows="2" maxlength="500"></textarea>
+      <input type="text" id="deleteRequestNume" class="gb-input" placeholder="Numele tău *" maxlength="100" style="margin-top:8px">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn" id="deleteRequestCancel">Renunță</button>
+        <button class="btn primary" id="deleteRequestSend">Trimite cererea</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Lightbox ── -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Vizualizare fotografie">
     <div class="lb-inner">
       <img id="lbImg" class="lb-img" alt="Fotografie" />
@@ -111,6 +225,7 @@
           <button class="pill" id="lbLike">❤ Like</button>
           <div>
             <button class="pill" id="lbPlay">► Slide</button>
+            <button class="pill" id="lbDeleteRequest" title="Cere ștergerea">⚑ Cere ștergere</button>
             <a class="pill" id="lbDownload" download>↓ Download</a>
             <button class="pill" id="lbClose">✕ Închide</button>
           </div>
@@ -122,6 +237,7 @@
       </div>
     </div>
   </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite">&nbsp;</div>
 
   {{ album_json|json_script:"album-data" }}

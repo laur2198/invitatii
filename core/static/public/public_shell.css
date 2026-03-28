@@ -1,0 +1,383 @@
+/* ── Fiori Uniti — Public Mini-site Shell ────────────────────────────────────
+   Nav transparentă → solidă la scroll + footer branding + scroll-reveal
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* ── Nav ── */
+.pub-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  height: 52px;
+  background: transparent;
+  transition: background 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
+  pointer-events: none; /* let clicks through when transparent */
+}
+.pub-nav--solid {
+  background: rgba(251, 249, 244, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 rgba(23, 42, 30, 0.08);
+  pointer-events: auto;
+}
+
+.pub-nav__brand {
+  text-decoration: none;
+  pointer-events: auto;
+}
+.pub-nav__wordmark {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #172a1e;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.pub-nav--solid .pub-nav__wordmark {
+  opacity: 1;
+}
+
+/* ── Footer ── */
+.pub-footer {
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+  border-top: 1px solid rgba(23, 42, 30, 0.08);
+  margin-top: 3rem;
+}
+.pub-footer__copy {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.75rem;
+  color: rgba(23, 42, 30, 0.45);
+  margin: 0;
+  letter-spacing: 0.03em;
+}
+.pub-footer__copy a {
+  color: rgba(23, 42, 30, 0.55);
+  text-decoration: none;
+  font-weight: 600;
+}
+.pub-footer__copy a:hover {
+  color: #172a1e;
+}
+
+/* ── RSVP Floating button ── */
+.pub-rsvp-btn {
+  position: fixed;
+  bottom: 52px; /* above countdown */
+  right: 1.25rem;
+  z-index: 810;
+  padding: .65rem 1.25rem;
+  background: #172a1e;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(23,42,30,.35);
+  transition: transform .15s, box-shadow .15s;
+}
+.pub-rsvp-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(23,42,30,.4); }
+
+/* ── RSVP Overlay + Modal ── */
+.pub-rsvp-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.45);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+@media (min-width: 600px) {
+  .pub-rsvp-overlay { align-items: center; padding: 1rem; }
+}
+.pub-rsvp-modal {
+  background: #fbf9f4;
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 2rem;
+  position: relative;
+}
+@media (min-width: 600px) {
+  .pub-rsvp-modal { border-radius: 20px; max-height: 85dvh; }
+}
+.pub-rsvp-close {
+  position: absolute; top: 1rem; right: 1rem;
+  background: none; border: none; font-size: 1.5rem;
+  color: #6b7280; cursor: pointer; line-height: 1; padding: 4px 8px;
+}
+.pub-rsvp-close:hover { color: #111; }
+.pub-rsvp-title {
+  font-family: "Noto Serif", serif;
+  font-size: 1.4rem; font-weight: 600;
+  color: #172a1e; margin: 0 0 4px;
+}
+.pub-rsvp-sub { font-size: .8125rem; color: #6b7280; margin: 0 0 1.25rem; }
+
+/* ── Form fields ── */
+.pub-rsvp-form { display: grid; gap: 1rem; }
+.prsvp-field { display: grid; gap: 5px; }
+.prsvp-field label { font-size: .8125rem; font-weight: 600; color: #374151; }
+.prsvp-field .opt { font-weight: 400; color: #9ca3af; }
+.prsvp-field input[type="text"],
+.prsvp-field input[type="email"],
+.prsvp-field input[type="number"],
+.prsvp-field select,
+.prsvp-field textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: .6rem .875rem;
+  font: inherit; font-size: .9rem;
+  background: #fff; color: #111;
+  width: 100%;
+  transition: border-color .15s, box-shadow .15s;
+}
+.prsvp-field input:focus,
+.prsvp-field select:focus,
+.prsvp-field textarea:focus {
+  outline: none;
+  border-color: #172a1e;
+  box-shadow: 0 0 0 3px rgba(23,42,30,.12);
+}
+.prsvp-field--row { grid-template-columns: 1fr 1fr; gap: .75rem; }
+@media (max-width: 400px) { .prsvp-field--row { grid-template-columns: 1fr; } }
+
+/* ── Radio group ── */
+.prsvp-radio-group { display: flex; flex-wrap: wrap; gap: .5rem; }
+.prsvp-radio {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .5rem .875rem;
+  border: 1.5px solid #d1d5db;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: .875rem;
+  transition: border-color .15s, background .15s;
+}
+.prsvp-radio:has(input:checked) {
+  border-color: #172a1e;
+  background: rgba(23,42,30,.07);
+  font-weight: 600;
+}
+.prsvp-radio input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+/* ── Submit ── */
+.pub-rsvp-submit {
+  margin-top: .5rem;
+  padding: .8rem;
+  background: #172a1e;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font: inherit; font-size: 1rem; font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.pub-rsvp-submit:hover { opacity: .88; }
+
+/* ── Embedded Maps ── */
+.pub-map-wrap {
+  margin: 12px 0 4px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,.10);
+  line-height: 0;
+}
+.pub-map-frame {
+  width: 100%;
+  height: 220px;
+  border: none;
+  display: block;
+}
+@media (max-width: 480px) {
+  .pub-map-frame { height: 180px; }
+}
+
+/* ── Countdown bar ── */
+.pub-countdown {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  padding: .55rem 1rem;
+  background: rgba(23, 42, 30, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: .8125rem;
+  color: rgba(255,255,255,.9);
+  min-height: 40px;
+}
+.pub-countdown .cd-label { opacity: .75; letter-spacing: .02em; }
+.pub-countdown .cd-unit  { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.pub-countdown .cd-unit strong { font-size: 1rem; font-weight: 700; color: #fff; font-family: "Noto Serif", serif; }
+.pub-countdown .cd-unit em { font-style: normal; font-size: .65rem; opacity: .6; text-transform: uppercase; letter-spacing: .05em; }
+.pub-countdown .cd-sep { opacity: .4; font-size: 1rem; font-weight: 700; align-self: flex-start; margin-top: 2px; }
+
+@media (max-width: 480px) {
+  .pub-countdown { font-size: .75rem; gap: .5rem; padding: .45rem .75rem; }
+  .pub-countdown .cd-unit strong { font-size: .9rem; }
+}
+
+/* ── Scroll-reveal ── */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+[data-reveal].revealed {
+  opacity: 1;
+  transform: none;
+}
+/* Staggered delay via --reveal-delay custom prop (optional) */
+[data-reveal] { transition-delay: var(--reveal-delay, 0ms); }
+
+/* ── RSVP Wizard ──────────────────────────────────────────────────────────── */
+
+/* Progress bar */
+.prsvp-progress-wrap {
+  height: 3px;
+  background: rgba(23,42,30,.1);
+  border-radius: 3px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.prsvp-progress-bar {
+  height: 100%;
+  background: #172a1e;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* Step label */
+.prsvp-step-label {
+  font-size: .7rem;
+  color: #9ca3af;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: .25rem;
+}
+
+/* Answer cards — Step 1 */
+.prsvp-answer-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .75rem;
+  margin: 1.25rem 0 .5rem;
+}
+@media (max-width: 400px) {
+  .prsvp-answer-cards { grid-template-columns: 1fr; gap: .5rem; }
+}
+.prsvp-answer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: 1.25rem .625rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 16px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .15s, background .15s, transform .12s;
+  user-select: none;
+}
+.prsvp-answer-card:hover {
+  border-color: #9ca3af;
+  background: rgba(23,42,30,.04);
+}
+.prsvp-answer-card.is-selected {
+  border-color: #172a1e;
+  background: rgba(23,42,30,.07);
+}
+.prsvp-answer-card:active { transform: scale(.96); }
+.prsvp-answer-card input[type="radio"] {
+  position: absolute; opacity: 0; width: 0; height: 0;
+}
+.prsvp-answer-card__emoji { font-size: 2rem; line-height: 1; }
+.prsvp-answer-card__label {
+  font-size: .8125rem;
+  font-weight: 700;
+  color: #172a1e;
+  line-height: 1.2;
+}
+
+/* Wizard navigation */
+.prsvp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f3f4f6;
+}
+.prsvp-btn-back {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: .875rem;
+  color: #6b7280;
+  cursor: pointer;
+  padding: .5rem 0;
+  transition: color .15s;
+}
+.prsvp-btn-back:hover { color: #111; }
+.prsvp-btn-next {
+  margin-left: auto;
+  padding: .7rem 1.6rem;
+  background: #172a1e;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.prsvp-btn-next:disabled { opacity: .3; cursor: default; }
+.prsvp-btn-next:not(:disabled):hover { opacity: .88; }
+.prsvp-btn-submit { margin-left: auto; }
+
+/* Slide animations */
+@keyframes prsvp-slide-in-right {
+  from { opacity: 0; transform: translateX(36px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes prsvp-slide-in-left {
+  from { opacity: 0; transform: translateX(-36px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes prsvp-slide-out-left {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateX(-36px); }
+}
+@keyframes prsvp-slide-out-right {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateX(36px); }
+}
+.prsvp-anim-in-right  { animation: prsvp-slide-in-right  .3s ease both; }
+.prsvp-anim-in-left   { animation: prsvp-slide-in-left   .3s ease both; }
+.prsvp-anim-out-left  { animation: prsvp-slide-out-left  .26s ease both; }
+.prsvp-anim-out-right { animation: prsvp-slide-out-right .26s ease both; }
+
+/* Shake on validation error */
+@keyframes prsvp-shake {
+  0%,100% { transform: none; }
+  20%,60% { transform: translateX(-5px); }
+  40%,80% { transform: translateX(5px); }
+}
+.prsvp-shake { animation: prsvp-shake .4s ease; border-color: #ef4444 !important; }

@@ -1,0 +1,80 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.et-page{max-width:860px;margin:0 auto;padding:32px 16px 80px}
+.et-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+.et-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
+.et-subtitle{font-size:.875rem;color:var(--muted);margin-bottom:28px}
+.et-kpis{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.et-kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;text-align:center}
+.et-kpi-num{font-weight:800;font-size:1.4rem;color:var(--primary)}
+.et-kpi-label{font-size:.8125rem;color:var(--muted);margin-top:2px}
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:10px 20px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-primary:hover{opacity:.9}
+
+/* Preview grid — simulates A4 labels */
+.et-preview-header{font-size:.875rem;color:var(--muted);margin:20px 0 10px;font-weight:600}
+.et-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+@media(max-width:600px){.et-grid{grid-template-columns:repeat(2,1fr)}}
+.et-label{border:1px dashed var(--line);border-radius:6px;padding:10px 12px;background:var(--card);min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.et-label-name{font-weight:700;font-size:.875rem;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.et-label-meta{font-size:.75rem;color:var(--muted)}
+.et-label-badge{display:inline-block;background:#f0f7ed;color:#2d5016;border-radius:999px;padding:2px 8px;font-size:.7rem;font-weight:600;margin-top:2px;width:fit-content}
+.badge-vegetarian{background:#e8f5e9;color:#1b5e20}
+.badge-vegan{background:#e0f2f1;color:#004d40}
+.badge-fara_gluten{background:#fff8e1;color:#5a3700}
+
+.et-info{background:#f0f7ed;border:1px solid #c3dab0;border-radius:10px;padding:14px;font-size:.8125rem;color:#2d5016;margin-bottom:20px}
+.et-info strong{display:block;margin-bottom:4px}
+.empty-state{text-align:center;padding:48px;color:var(--muted);font-style:italic}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="et-page">
+  <div class="et-header">
+    <div>
+      <div class="et-title">Generator etichete</div>
+      <div class="et-subtitle">Etichete personalizate pentru fiecare invitat — Nume, Masă, Meniu.</div>
+    </div>
+    {% if labels %}
+    <a class="btn-primary" href="{% url 'etichete_pdf' %}?inv={{ invitation.id }}">
+      ⬇ Descarcă PDF (A4)
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="et-kpis">
+    <div class="et-kpi"><div class="et-kpi-num">{{ labels_count }}</div><div class="et-kpi-label">Total etichete</div></div>
+    <div class="et-kpi"><div class="et-kpi-num">{{ labels|length|divisibleby:24|yesno:"0," }}{% with pages=labels_count|add:23 %}{% widthratio pages 24 1 %}{% endwith %}</div><div class="et-kpi-label">Pagini PDF</div></div>
+    <div class="et-kpi"><div class="et-kpi-num">24</div><div class="et-kpi-label">Etichete/pagină</div></div>
+  </div>
+
+  <div class="et-info">
+    <strong>Cum funcționează?</strong>
+    PDF-ul generat conține 24 etichete pe pagină A4 (3 coloane × 8 rânduri), format ~70×37mm, compatibil cu coli Avery A4.
+    Invitații confirmați care sunt asignați pe mese în modulul "Organizare mese" vor apărea cu numărul mesei.
+  </div>
+
+  {% if labels %}
+  <div class="et-preview-header">Previzualizare etichete ({{ labels_count }} invitați confirmați)</div>
+  <div class="et-grid">
+    {% for l in labels %}
+    <div class="et-label">
+      <div class="et-label-name" title="{{ l.name }}">{{ l.name }}</div>
+      <div class="et-label-meta">{% if l.masa %}Masă: {{ l.masa }}{% else %}<em>Masă neasignată</em>{% endif %}</div>
+      <div class="et-label-badge badge-{{ l.meniu|lower|cut:' '|cut:'ă'|cut:'ș'|cut:'ț' }}">{{ l.meniu }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    Nu există invitați confirmați pentru acest eveniment.<br>
+    Invitații confirmați apar automat în lista de etichete.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

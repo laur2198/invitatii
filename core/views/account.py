@@ -6,8 +6,9 @@ import json
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from core.forms import AccountPasswordChangeForm, ProfileInfoForm
 from core.models import Invitatie, Profile, Raspunsuri
@@ -45,6 +46,15 @@ def cont_setari(request):
         "password_form": password_form,
         "profile": profile,
     })
+
+
+@login_required
+@require_POST
+def onboarding_done(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    profile.onboarding_done = True
+    profile.save(update_fields=["onboarding_done"])
+    return JsonResponse({"ok": True})
 
 
 @login_required
@@ -101,5 +111,5 @@ def cont_export_date(request):
         json.dumps(data, indent=2, default=str, ensure_ascii=False),
         content_type="application/json; charset=utf-8",
     )
-    response["Content-Disposition"] = f'attachment; filename="nysa-datele-mele.json"'
+    response["Content-Disposition"] = f'attachment; filename="fioriuniti-datele-mele.json"'
     return response

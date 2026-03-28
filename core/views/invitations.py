@@ -5,12 +5,16 @@ from datetime import date
 from types import SimpleNamespace
 from uuid import UUID
 
+from datetime import datetime as _dt
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, UpdateView
 
 from core.forms import InvitatieForm
@@ -200,6 +204,21 @@ def sablon_viewer(request, sablon):
     return redirect(f"{reverse('edit')}?inv={invitation_id}")
 
 
+def _hash_invitation_password(form, obj):
+    """Hash access_password if a new value was submitted; keep existing if blank."""
+    from django.contrib.auth.hashers import make_password
+    raw = (form.cleaned_data.get("access_password") or "").strip()
+    if raw:
+        obj.access_password = make_password(raw)
+    elif obj.pk:
+        # Keep the existing hash — don't overwrite with empty
+        obj.access_password = Invitatie.objects.filter(pk=obj.pk).values_list(
+            "access_password", flat=True
+        ).first() or ""
+    else:
+        obj.access_password = ""
+
+
 class CreateViewInfo(LoginRequiredMixin, UpdateView):
     model = Invitatie
     form_class = InvitatieForm
@@ -238,15 +257,40 @@ class CreateViewInfo(LoginRequiredMixin, UpdateView):
             messages.info(request, "Creeaza mai intai o invitatie.")
             return redirect("creare_invitatie")
 
+    def form_valid(self, form):
+        obj = form.save(commit=False)
+        _hash_invitation_password(form, obj)
+        # ── Slug lock: if invitation was already live, preserve existing slug ──
+        if obj.pk:
+            original = Invitatie.objects.filter(pk=obj.pk).values(
+                "link_personalizat", "rsvp_activ"
+            ).first()
+            if original and original["rsvp_activ"] and original["link_personalizat"]:
+                obj.link_personalizat = original["link_personalizat"]
+        obj.save()
+        form.save_m2m()
+        messages.success(self.request, "Invitația a fost salvată.")
+        return redirect(self.get_success_url())
+
     def get_success_url(self):
         return f"{reverse('edit')}?inv={self.object.id}"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        obj = self.object
         context["sidebar_active"] = "edit"
-        context["current_invitation"] = self.object
-        context["sidebar_active_invitation_id"] = str(self.object.id)
+        context["current_invitation"] = obj
+        context["sidebar_active_invitation_id"] = str(obj.id)
         context["is_create_view"] = False
+        context["inv_id"] = str(obj.id)
+
+        slug = obj.link_personalizat or str(obj.id)
+        context["inv_public_url"] = f"/inv/{slug}/"
+
+        if obj.sablon:
+            tpl = Templates.objects.filter(template_url=obj.sablon).first()
+            context["invitation_template"] = tpl
+
         return context
 
 
@@ -301,8 +345,10 @@ def invitatiile_mele(request):
 
 
 def invitatie_publica_by_slug(request, slug_or_id: str):
+    import hashlib
     from datetime import date as _date
     from uuid import UUID as _UUID
+    from core.models import InvitatieView
 
     inv = Invitatie.objects.filter(link_personalizat=slug_or_id).first()
     if not inv:
@@ -315,15 +361,61 @@ def invitatie_publica_by_slug(request, slug_or_id: str):
     if not inv:
         return render(request, "404.html", status=404)
 
-    # Verifică dacă RSVP este activ și dacă deadline-ul nu a trecut
+    # ── Expiry check ──────────────────────────────────────────────────────
+    if inv.expiry_date and inv.expiry_date < _date.today():
+        return render(request, "utilizator/inv_expirata.html", {"inv": inv}, status=410)
+
+    # ── Password protection ───────────────────────────────────────────────
+    from django.contrib.auth.hashers import check_password as _check_pw
+    _pw_session_key = f"inv_access_{inv.id}"
+    if inv.access_password:
+        unlocked = request.session.get(_pw_session_key, False)
+        if not unlocked:
+            if request.method == "POST" and request.POST.get("_pw_check"):
+                entered = request.POST.get("access_password", "").strip()
+                valid = _check_pw(entered, inv.access_password) or (entered == inv.access_password)
+                if valid:
+                    request.session[_pw_session_key] = True
+                else:
+                    return render(request, "utilizator/inv_password.html", {
+                        "inv": inv, "error": "Parolă incorectă."
+                    })
+            else:
+                return render(request, "utilizator/inv_password.html", {"inv": inv})
+
+    # ── Track anonymous view (GET only, skip bots/editors) ───────────────
+    if request.method == "GET":
+        ua = request.META.get("HTTP_USER_AGENT", "")
+        is_bot = any(b in ua.lower() for b in ("bot", "crawl", "spider", "python", "curl"))
+        is_owner = request.user.is_authenticated and getattr(inv, "owner_id", None) == request.user.id
+        if not is_bot and not is_owner:
+            ip = (
+                request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
+                or request.META.get("REMOTE_ADDR", "")
+            )
+            ip_hash = hashlib.sha256(ip.encode()).hexdigest()
+            device = "mobile" if "mobile" in ua.lower() else (
+                "tablet" if "tablet" in ua.lower() else "desktop"
+            )
+            is_first_view = not InvitatieView.objects.filter(invitatie=inv).exists()
+            InvitatieView.objects.create(
+                invitatie=inv, ip_hash=ip_hash, device=device
+            )
+            if is_first_view:
+                from core.emails import send_first_view_notification
+                try:
+                    send_first_view_notification(inv)
+                except Exception:
+                    pass
+
+    # ── RSVP status ───────────────────────────────────────────────────────
     rsvp_closed = False
-    rsvp_deadline_passed = False
     if inv.rsvp_deadline and inv.rsvp_deadline < _date.today():
-        rsvp_deadline_passed = True
-    if not inv.rsvp_activ or rsvp_deadline_passed:
+        rsvp_closed = True
+    if not inv.rsvp_activ:
         rsvp_closed = True
 
-    if request.method == "POST" and rsvp_closed:
+    if request.method == "POST" and rsvp_closed and not request.POST.get("_pw_check"):
         from django.contrib import messages as _messages
         _messages.error(request, "Ne pare rău, perioada de confirmare s-a încheiat.")
         return redirect("inv_publica", slug_or_id=slug_or_id)
@@ -345,6 +437,8 @@ def invitatie_publica_by_slug(request, slug_or_id: str):
         if session_token
         else ""
     )
+    from django.conf import settings as _settings
+    site_url = getattr(_settings, "SITE_URL", "http://localhost:8000").rstrip("/")
     return render(
         request,
         template_url,
@@ -354,5 +448,75 @@ def invitatie_publica_by_slug(request, slug_or_id: str):
             "gallery_access_url": gallery_access_url,
             "is_preview": False,
             "rsvp_closed": rsvp_closed,
+            "is_public": inv.is_public,
+            "site_url": site_url,
         },
     )
+
+
+# ── Text-only fields safe to autosave (no images, no owner FK) ───────────────
+_AUTOSAVE_TEXT = [
+    "intro_miri", "gand_miri", "oras",
+    "nume_mireasa", "prenume_mireasa", "nume_mire", "prenume_mire",
+    "gand_nasi", "nume_nas", "nume_nasa",
+    "gand_parinti_mireasa", "nume_mama_mireasa", "nume_tata_mireasa",
+    "gand_parinti_mire", "nume_mama_mire", "nume_tata_mire",
+    "civila_nume_locatie", "civila_ora", "civila_link_maps",
+    "biserica_nume", "ora_biserica", "religioasa_link_maps",
+    "locatie_eveniment", "ora_locatie", "petrecere_link_maps",
+    "gallery_guest_message",
+]
+_AUTOSAVE_DATE = {"data_nunti", "rsvp_deadline", "expiry_date"}
+_AUTOSAVE_INT  = {"total_guests_expected"}
+_AUTOSAVE_BOOL = {"rsvp_activ", "is_public"}
+_AUTOSAVE_LINK = {"link_personalizat"}
+_ALL_AUTOSAVE  = set(_AUTOSAVE_TEXT) | _AUTOSAVE_DATE | _AUTOSAVE_INT | _AUTOSAVE_BOOL | _AUTOSAVE_LINK
+
+
+@login_required
+@require_POST
+def invitatie_autosave(request):
+    invitation_id = request.POST.get("inv")
+    if not invitation_id:
+        return JsonResponse({"ok": False, "error": "Missing inv"}, status=400)
+
+    accessible = _get_accessible_events(request.user)
+    try:
+        obj = accessible.get(pk=invitation_id)
+    except Exception:
+        return JsonResponse({"ok": False, "error": "Not found"}, status=404)
+
+    if not user_has_perm(request.user, obj, "edit_event"):
+        return JsonResponse({"ok": False, "error": "Permission denied"}, status=403)
+
+    updated = []
+    for field in _ALL_AUTOSAVE:
+        if field not in request.POST:
+            continue
+        # Slug is locked once the invitation is live
+        if field == "link_personalizat" and obj.rsvp_activ and obj.link_personalizat:
+            continue
+        raw = request.POST[field]
+        try:
+            if field in _AUTOSAVE_DATE:
+                val = _dt.strptime(raw, "%Y-%m-%d").date() if raw else None
+            elif field in _AUTOSAVE_INT:
+                val = int(raw) if raw else 0
+            elif field in _AUTOSAVE_BOOL:
+                val = raw in ("true", "1", "on")
+            else:
+                val = raw
+        except (ValueError, TypeError):
+            continue
+        setattr(obj, field, val)
+        updated.append(field)
+
+    if not updated:
+        return JsonResponse({"ok": True, "saved_at": None, "fields": []})
+
+    try:
+        obj.save(update_fields=updated)
+    except Exception as exc:
+        return JsonResponse({"ok": False, "error": str(exc)}, status=500)
+
+    return JsonResponse({"ok": True, "saved_at": timezone.now().isoformat(), "fields": updated})

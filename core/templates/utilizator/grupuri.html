@@ -1,0 +1,171 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Fiori Uniti — Grupuri & Etichete{% endblock %}
+{% block topbar_title %}Grupuri & Etichete{% endblock %}
+{% block page_class %}grupuri-page{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/grupuri.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Grupuri & Etichete</span></li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div class="title-wrap">
+    <h1 class="title">Grupuri & Etichete</h1>
+    <p class="subtitle">Organizează invitații pe grupuri — filtrează, analizează și comunică targetat</p>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="openCreateBtn" type="button">+ Grup nou</button>
+  </div>
+</header>
+
+{% if grupuri %}
+<section class="grupuri-grid">
+  {% for g in grupuri %}
+  <article class="grup-card">
+    <div class="grup-card__header">
+      <span class="grup-dot" style="background:{{ g.culoare }}"></span>
+      <h2 class="grup-card__name">{{ g.nume }}</h2>
+      <span class="grup-card__inv muted">{{ g.invitatie }}</span>
+      <div class="grup-card__actions">
+        <button type="button" class="btn-icon btn-rename"
+          data-pk="{{ g.pk }}"
+          data-nume="{{ g.nume }}"
+          data-culoare="{{ g.culoare }}"
+          title="Redenumește">✎</button>
+        <form method="post" action="{% url 'grupuri_dashboard' %}" class="inline-form" data-confirm="Ștergi grupul «{{ g.nume }}»? Membrii NU vor fi șterși.">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="grup_pk" value="{{ g.pk }}">
+          <button type="submit" class="btn-icon btn-delete-grup" title="Șterge grup">✕</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grup-card__stats">
+      <span class="grup-stat">
+        <strong>{{ g.total_membri }}</strong> <em>membri</em>
+      </span>
+      <span class="grup-stat grup-stat--ok">
+        <strong>{{ g.confirmati }}</strong> <em>confirmați</em>
+      </span>
+      {% if g.nu_vin %}
+      <span class="grup-stat grup-stat--warn">
+        <strong>{{ g.nu_vin }}</strong> <em>nu vin</em>
+      </span>
+      {% endif %}
+      {% if g.poate %}
+      <span class="grup-stat grup-stat--maybe">
+        <strong>{{ g.poate }}</strong> <em>poate</em>
+      </span>
+      {% endif %}
+    </div>
+
+    {% if g.total_membri %}
+    <div class="grup-card__bar">
+      <div class="grup-bar-fill" style="width:{% widthratio g.confirmati g.total_membri 100 %}%; background:{{ g.culoare }}"></div>
+    </div>
+    <p class="grup-card__pct muted">{% widthratio g.confirmati g.total_membri 100 %}% confirmați</p>
+    {% endif %}
+
+    <a class="grup-card__link" href="{% url 'grup_detail' g.pk %}">Vezi membrii →</a>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<div class="grupuri-empty">
+  <p>Niciun grup creat încă.</p>
+  <p class="muted">Grupează invitații după familie, prieteni, colegi sau orice altă categorie.</p>
+</div>
+{% endif %}
+
+<!-- ── Create / Rename Modal ──────────────────────────────────────────────── -->
+<div class="grup-modal-overlay" id="grupModalOverlay" hidden role="dialog" aria-modal="true">
+  <div class="grup-modal">
+    <button class="grup-modal-close" id="grupModalClose" type="button">×</button>
+    <h3 class="grup-modal-title" id="grupModalTitle">Grup nou</h3>
+    <form method="post" action="{% url 'grupuri_dashboard' %}" id="grupForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" id="grupAction" value="create">
+      <input type="hidden" name="grup_pk" id="grupPk" value="">
+      <div class="grup-modal-field">
+        <label for="grupNume">Nume grup *</label>
+        <input type="text" id="grupNume" name="nume" required placeholder="ex: Familia miresei" maxlength="100">
+      </div>
+      <div class="grup-modal-field grup-modal-field--row">
+        <div>
+          <label for="grupCuloare">Culoare etichetă</label>
+          <input type="color" id="grupCuloare" name="culoare" value="#172a1e">
+        </div>
+        {% if invitatii|length > 1 %}
+        <div>
+          <label for="grupInv">Invitație</label>
+          <select id="grupInv" name="invitatie_id">
+            {% for inv in invitatii %}
+              <option value="{{ inv.id }}">{{ inv }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% else %}
+        <input type="hidden" name="invitatie_id" value="{{ invitatii.0.id }}">
+        {% endif %}
+      </div>
+      <div class="grup-modal-actions">
+        <button type="button" class="btn ghost" id="grupModalCancel">Anulează</button>
+        <button type="submit" class="btn primary" id="grupModalSubmit">Creează</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const overlay  = document.getElementById('grupModalOverlay');
+const titleEl  = document.getElementById('grupModalTitle');
+const submitEl = document.getElementById('grupModalSubmit');
+const actionEl = document.getElementById('grupAction');
+const pkEl     = document.getElementById('grupPk');
+const numeEl   = document.getElementById('grupNume');
+const culEl    = document.getElementById('grupCuloare');
+
+function openModal(mode, pk, nume, culoare) {
+  actionEl.value = mode === 'rename' ? 'rename' : 'create';
+  pkEl.value     = pk || '';
+  numeEl.value   = nume || '';
+  if (culoare && culEl) culEl.value = culoare;
+  titleEl.textContent  = mode === 'rename' ? 'Redenumește grup' : 'Grup nou';
+  submitEl.textContent = mode === 'rename' ? 'Salvează' : 'Creează';
+  overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  numeEl.focus();
+}
+function closeModal() {
+  overlay.hidden = true;
+  document.body.style.overflow = '';
+}
+
+document.getElementById('openCreateBtn').addEventListener('click', () => openModal('create'));
+document.getElementById('grupModalClose').addEventListener('click', closeModal);
+document.getElementById('grupModalCancel').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) closeModal(); });
+
+document.querySelectorAll('.btn-rename').forEach(btn => {
+  btn.addEventListener('click', () => openModal('rename', btn.dataset.pk, btn.dataset.nume, btn.dataset.culoare));
+});
+
+document.querySelectorAll('.inline-form[data-confirm]').forEach(form => {
+  form.addEventListener('submit', e => {
+    if (!confirm(form.dataset.confirm)) e.preventDefault();
+  });
+});
+</script>
+{% endblock %}

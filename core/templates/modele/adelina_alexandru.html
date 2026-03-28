@@ -10,9 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Updock&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'preview_templates_css/adelina_alexandru.css' %}">
+  {% include 'modele/_public_head.html' %}
 </head>
 {% with data=obj|default:detalii %}
 <body{% if is_preview %} data-preview-mobile-max="640" data-preview-tablet-max="1024"{% endif %}>
+  {% include 'modele/_public_nav.html' %}
   <main id="content">
     {% with bride_first=data.prenume_mireasa|default:data.nume_mireasa bride_last=data.nume_mireasa groom_first=data.prenume_mire|default:data.nume_mire groom_last=data.nume_mire %}
     <header class="hero"{% if data.imagine_coperta %} style="--hero-image: url('{{ data.imagine_coperta.url }}');"{% endif %}>

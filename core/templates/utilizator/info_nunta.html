@@ -2,13 +2,21 @@
 {% load static %}
 
 {% block page_title %}
-  {% if is_create_view %}La Te Invit – Creează invitația{% else %}La Te Invit – Editează invitația{% endif %}
+  {% if is_create_view %}Fiori Uniti – Creează invitația{% else %}Fiori Uniti – Editează invitația{% endif %}
 {% endblock %}
 {% block topbar_title %}
-  {% if is_create_view %}Nysa - Creează invitația{% else %}Nysa - Editează invitația{% endif %}
+  {% if is_create_view %}Fiori Uniti - Creează invitația{% else %}Fiori Uniti - Editează invitația{% endif %}
 {% endblock %}
 {% block extra_css %}
   <link rel='stylesheet' href="{% static 'styles_utilizator/info_nunta.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><a href="{% url 'invitatiile_mele' %}">Invitațiile mele</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">{% if is_create_view %}Creare invitație{% else %}Editează invitația{% endif %}</span></li>
+</ol>
 {% endblock %}
 
 {% block content %}
@@ -61,7 +69,16 @@
 
           <p id="saveState" class="hint" hidden>Modificările se salveaza atunci cand apesi "Salvează".</p>
 
-          <div class="form-section" id="section-general">
+          <!-- ── Editor Tab Navigation ── -->
+          <nav class="editor-tabs-nav" role="tablist" aria-label="Secțiuni editor">
+            <button type="button" class="etab etab--active" data-tab="general"      role="tab" aria-selected="true">Cuplu & Text</button>
+            <button type="button" class="etab"              data-tab="media"        role="tab" aria-selected="false">Media</button>
+            <button type="button" class="etab"              data-tab="nasi-parinti" role="tab" aria-selected="false">Nași & Părinți</button>
+            <button type="button" class="etab"              data-tab="locatii"      role="tab" aria-selected="false">Locații</button>
+            <button type="button" class="etab"              data-tab="rsvp"         role="tab" aria-selected="false">RSVP & Setări</button>
+          </nav>
+
+          <div class="form-section" id="section-general" data-tab-panel="general">
             <!-- Intro -->
             <div class="field" id="sec-general">
               <label class="label" for="id_intro_miri">Text introducere</label>
@@ -117,53 +134,71 @@
             <!-- Link public -->
             <div class="field">
               <label class="label" for="id_link_personalizat">Link personalizat (public)</label>
-              {{ form.link_personalizat }}
-              {% if form.link_personalizat.errors %}<div class="error">{{ form.link_personalizat.errors.0 }}</div>{% endif %}
-              <div class="hint">Public: lateinvit.ro/<strong id="publicLinkPreview">—</strong></div>
-            </div>
-
-            <!-- Imagini principale -->
-            <div class="field" id="sec-imagini">
-              <label class="label">Imagini principale</label>
-              <div class="media">
-                <div class="fields">
-                  <div class="field">
-                    <label class="label" for="id_imagine_coperta">Coperta</label>
-                    <div class="file-ghost file-uploader">
-                      <button class="btn secondary" type="button">Alege fișier</button>
-                      <span class="file-name">Niciun fișier selectat</span>
-                      {{ form.imagine_coperta }}
-                    </div>
-                    <div class="hint">PNG/JPG, recomandat 1600×900.</div>
-                    {% if form.imagine_coperta.errors %}<div class="error">{{ form.imagine_coperta.errors.0 }}</div>{% endif %}
-                    <div id="coverPh" class="cover-ph"></div>
-                  </div>
-                  <div class="field inline">
-                    <div>
-                      <label class="label" for="id_mireasa_poza">Poza mireasa</label>
-                      <div class="file-ghost file-uploader">
-                        <button class="btn secondary" type="button">Alege fișier</button>
-                        <span class="file-name">Niciun fișier selectat</span>
-                        {{ form.mireasa_poza }}
-                      </div>
-                      {% if form.mireasa_poza.errors %}<div class="error">{{ form.mireasa_poza.errors.0 }}</div>{% endif %}
-                    </div>
-                    <div>
-                      <label class="label" for="id_mire_poza">Poza mire</label>
-                      <div class="file-ghost file-uploader">
-                        <button class="btn secondary" type="button">Alege fișier</button>
-                        <span class="file-name">Niciun fișier selectat</span>
-                        {{ form.mire_poza }}
-                      </div>
-                      {% if form.mire_poza.errors %}<div class="error">{{ form.mire_poza.errors.0 }}</div>{% endif %}
-                    </div>
-                  </div>
+              {% if current_invitation.rsvp_activ %}
+                <div class="alert warning" style="margin-bottom:8px;font-size:13px">
+                  ⚠️ <strong>Link blocat</strong> — invitația este <em>live</em>. Schimbarea acestui link ar strica toate link-urile deja distribuite invitaților.
                 </div>
+                <input type="text"
+                       id="id_link_personalizat"
+                       value="{{ current_invitation.link_personalizat|default:'' }}"
+                       readonly
+                       style="opacity:.6;cursor:not-allowed;background:var(--surface-high)"
+                       aria-describedby="linkHint">
+                {# Trimite valoarea originală în form, ignorând orice schimbare #}
+                <input type="hidden" name="link_personalizat" value="{{ current_invitation.link_personalizat|default:'' }}">
+              {% else %}
+                {{ form.link_personalizat }}
+                {% if form.link_personalizat.errors %}<div class="error">{{ form.link_personalizat.errors.0 }}</div>{% endif %}
+              {% endif %}
+              <div class="hint" id="linkHint">
+                {% if current_invitation.rsvp_activ %}
+                  🔒 fioriuniti.ro/<strong>{{ current_invitation.link_personalizat|default:current_invitation.id }}</strong>
+                {% else %}
+                  fioriuniti.ro/<strong id="publicLinkPreview">—</strong>
+                  <span style="color:var(--muted)"> · se va bloca la prima publicare</span>
+                {% endif %}
               </div>
             </div>
 
           </div>
-          <div class="form-section" id="section-nasi">
+
+          <!-- ── Tab: Media ── -->
+          <div class="form-section" id="section-media" data-tab-panel="media" hidden>
+            <h3 class="form-section-title">Imagini principale</h3>
+            <div class="field">
+              <label class="label" for="id_imagine_coperta">Copertă invitație</label>
+              <div class="file-ghost file-uploader">
+                <button class="btn secondary" type="button">Alege fișier</button>
+                <span class="file-name">Niciun fișier selectat</span>
+                {{ form.imagine_coperta }}
+              </div>
+              <div class="hint">PNG/JPG, recomandat 1600×900px. Apare ca imagine principală în invitație.</div>
+              {% if form.imagine_coperta.errors %}<div class="error">{{ form.imagine_coperta.errors.0 }}</div>{% endif %}
+              <div id="coverPh" class="cover-ph"></div>
+            </div>
+            <div class="field inline">
+              <div class="field">
+                <label class="label" for="id_mireasa_poza">Poza mireasă</label>
+                <div class="file-ghost file-uploader">
+                  <button class="btn secondary" type="button">Alege fișier</button>
+                  <span class="file-name">Niciun fișier selectat</span>
+                  {{ form.mireasa_poza }}
+                </div>
+                {% if form.mireasa_poza.errors %}<div class="error">{{ form.mireasa_poza.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="field">
+                <label class="label" for="id_mire_poza">Poza mire</label>
+                <div class="file-ghost file-uploader">
+                  <button class="btn secondary" type="button">Alege fișier</button>
+                  <span class="file-name">Niciun fișier selectat</span>
+                  {{ form.mire_poza }}
+                </div>
+                {% if form.mire_poza.errors %}<div class="error">{{ form.mire_poza.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section" id="section-nasi" data-tab-panel="nasi-parinti" hidden>
             <h3 class="form-section-title">Nasii</h3>
             <div class="field" id="sec-nasi">
               <label class="label">Nasi</label>
@@ -196,7 +231,7 @@
             </div>
 
           </div>
-          <div class="form-section" id="section-parinti">
+          <div class="form-section" id="section-parinti" data-tab-panel="nasi-parinti" hidden>
             <h3 class="form-section-title">Parinti</h3>
             <h4 class="form-subsection-title">Parintii miresei</h4>
             <div class="field" id="sec-parinti">
@@ -255,7 +290,7 @@
             </div>
 
           </div>
-          <div class="form-section" id="section-locatii">
+          <div class="form-section" id="section-locatii" data-tab-panel="locatii" hidden>
             <h3 class="form-section-title">Locatii si ore</h3>
             <div class="field" id="sec-locatii">
               <label class="label">Locatii & ore</label>
@@ -337,7 +372,7 @@
             </div>
 
           </div>
-          <div class="form-section" id="section-rsvp">
+          <div class="form-section" id="section-rsvp" data-tab-panel="rsvp" hidden>
             <h3 class="form-section-title">RSVP</h3>
             <div class="field inline" id="sec-rsvp">
               <label class="chip">
@@ -351,44 +386,55 @@
               {% if form.rsvp_deadline.errors %}<div class="error">{{ form.rsvp_deadline.errors.0 }}</div>{% endif %}
             </div>
 
-            <div class="form-actions">
-              {% if not is_create_view and current_invitation %}
-                {% if current_invitation.rsvp_activ %}
-                  <span class="status-badge status-live" id="statusBadge">● LIVE</span>
-                {% else %}
-                  <span class="status-badge status-draft" id="statusBadge">● DRAFT</span>
-                {% endif %}
-              {% endif %}
-              <button class="btn secondary" id="previewBtn" type="button">Previzualizează</button>
-              {% if not is_create_view and inv_public_url %}
-                <a class="btn ghost" href="{{ inv_public_url }}" target="_blank" rel="noopener" id="previewTabBtn">Preview în tab</a>
-              {% endif %}
-              <button class="btn ghost" id="saveDraftBtn" type="button" name="_action" value="save_draft">Salvează draft</button>
-              <button class="btn primary" id="publishBtn" type="button" name="_action" value="publish">Publică</button>
-              <input type="hidden" id="actionField" name="_action" value="save">
+            <h3 class="form-section-title" style="margin-top:1.5rem">Vizibilitate</h3>
+            <div class="field">
+              <label class="chip">
+                {{ form.is_public }} Invitație publică (indexabilă în Google)
+              </label>
+              <div class="hint">Dacă dezactivezi, pagina primește <code>noindex</code> și nu apare în motoarele de căutare.</div>
             </div>
-            <style>
-              .status-badge { font-size:.75rem; font-weight:700; padding:.25rem .75rem; border-radius:9999px; letter-spacing:.03em; }
-              .status-live { background:#dcfce7; color:#15803d; }
-              .status-draft { background:#fef9c3; color:#92400e; }
-            </style>
-            <script>
-              (function(){
-                var form = document.getElementById('form');
-                var actionField = document.getElementById('actionField');
-                var draftBtn = document.getElementById('saveDraftBtn');
-                var publishBtn = document.getElementById('publishBtn');
-                if (!form || !actionField) return;
-                if (draftBtn) draftBtn.addEventListener('click', function(){
-                  actionField.value = 'save_draft';
-                  form.submit();
-                });
-                if (publishBtn) publishBtn.addEventListener('click', function(){
-                  actionField.value = 'publish';
-                  form.submit();
-                });
-              })();
-            </script>
+
+            <div class="field" style="margin-top:1rem">
+              <label class="label" for="id_expiry_date">Dată expirare (opțional)</label>
+              {{ form.expiry_date }}
+              <div class="hint">După această dată, invitații vor vedea un mesaj că invitația a expirat.</div>
+              {% if form.expiry_date.errors %}<div class="error">{{ form.expiry_date.errors.0 }}</div>{% endif %}
+            </div>
+
+            <h3 class="form-section-title" style="margin-top:1.5rem">Protecție cu parolă</h3>
+            <div class="field">
+              <label class="label" for="id_access_password">Parolă acces invitație</label>
+              {% if current_invitation.access_password %}
+                <div class="hint" style="color:var(--success);font-weight:600;margin-bottom:6px">✓ Parolă setată</div>
+              {% endif %}
+              <input type="password" name="access_password" id="id_access_password"
+                     placeholder="{% if current_invitation.access_password %}Lasă gol ca să nu o schimbi{% else %}Lasă gol pentru acces liber{% endif %}"
+                     autocomplete="new-password">
+              <div class="hint">Dacă setezi o parolă, invitații vor trebui să o introducă. Lasă gol ca să păstrezi parola existentă.</div>
+            </div>
+
+          </div>
+
+          <!-- ── Form actions (always visible) ── -->
+          <div class="form-actions editor-form-actions">
+            {% if not is_create_view and current_invitation %}
+              {% if current_invitation.rsvp_activ %}
+                <span class="status-badge status-live" id="statusBadge">● LIVE</span>
+              {% else %}
+                <span class="status-badge status-draft" id="statusBadge">● DRAFT</span>
+              {% endif %}
+            {% endif %}
+            <button class="btn secondary" id="previewBtn" type="button">Previzualizează</button>
+            {% if not is_create_view and inv_public_url %}
+              <a class="btn ghost" href="{{ inv_public_url }}" target="_blank" rel="noopener" id="previewTabBtn">Preview în tab</a>
+            {% endif %}
+            <button class="btn ghost" id="saveDraftBtn" type="button">Salvează draft</button>
+            <button class="btn primary" id="publishBtn" type="button">Publică</button>
+            {% if not is_create_view and inv_id %}
+              <a class="btn ghost" href="{% url 'export_jpg' inv_id %}" title="Descarcă JPG pentru WhatsApp">↓ JPG</a>
+              <a class="btn ghost" href="{% url 'export_pdf' inv_id %}" title="Descarcă PDF printabil">↓ PDF</a>
+            {% endif %}
+            <input type="hidden" id="actionField" name="_action" value="save">
           </div>
           </form>
         </section>
@@ -416,7 +462,7 @@
             </div>
           </div>
           <div class="chip-row row-spaced">
-            <span class="chip">URL: <span id="pLink">lateinvit.ro/-</span></span>
+            <span class="chip">URL: <span id="pLink">fioriuniti.ro/-</span></span>
             <span class="chip" id="pTpl">Template: —</span>
           </div>
         </section>
@@ -450,20 +496,42 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // -------------------------------------------
-  // Public link preview (poti pune si server-side)
-// SERVER-SIDE: poti randa `lateinvit.ro/<slug>` direct in template.
+  // Public link preview + auto-generate slug
   // -------------------------------------------
   const linkInput = $('#link_personalizat');
+
+  function toSlug(s) {
+    return s.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // remove diacritics
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim().replace(/\s+/g, '-')
+      .replace(/-+/g, '-').slice(0, 60);
+  }
+
+  function autoFillSlug() {
+    if (!linkInput || linkInput.value.trim()) return; // don't overwrite manual input
+    const mireasa = ($('#id_prenume_mireasa')?.value || $('#id_nume_mireasa')?.value || '').trim();
+    const mire    = ($('#id_prenume_mire')?.value    || $('#id_nume_mire')?.value    || '').trim();
+    if (!mireasa && !mire) return;
+    const slug = toSlug((mireasa && mire) ? `${mireasa}-si-${mire}` : (mireasa || mire));
+    if (slug) { linkInput.value = slug; updatePublicLink(); }
+  }
+
   function updatePublicLink() {
     const v = (linkInput?.value || '').trim() || '—';
     const preview = $('#publicLinkPreview');
     const chip    = $('#pLink');
     if (preview) preview.textContent = v;
-    if (chip) chip.textContent = 'lateinvit.ro/' + v;
+    if (chip) chip.textContent = 'fioriuniti.ro/' + v;
   }
+
   if (linkInput) {
     linkInput.addEventListener('input', updatePublicLink);
     updatePublicLink();
+    // Auto-fill on name blur (only if slug still empty)
+    ['id_prenume_mireasa','id_nume_mireasa','id_prenume_mire','id_nume_mire'].forEach(id => {
+      document.getElementById(id)?.addEventListener('blur', autoFillSlug);
+    });
   }
 
   // -------------------------------------------
@@ -479,77 +547,87 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // -------------------------------------------
-  // Builder URL previzualizare (query params)
+  // Iframe preview — foloseste URL-ul real al invitatiei
   // -------------------------------------------
-  function fullName(prenume, nume) {
-    const p = (prenume || '').trim();
-    const n = (nume    || '').trim();
-    return [p, n].filter(Boolean).join(' ');
-  }
-
-  function buildPreviewURL(base) {
-    const params  = new URLSearchParams();
-    const mireasa = fullName($('#mireasa_prenume')?.value, $('#mireasa_nume')?.value);
-    const mire    = fullName($('#mire_prenume')?.value,   $('#mire_nume')?.value);
-
-    if (mireasa || mire) params.set('names', `${mireasa || ''} & ${mire || ''}`.trim());
-    const vDate = $('#data_eveniment')?.value;
-    if (vDate) params.set('date', vDate);
-    const vCity = $('#oras')?.value;
-    if (vCity) params.set('city', vCity);
-
-    // civil
-    if ($('#civila_nume_locatie')?.value) params.set('civil_name', $('#civila_nume_locatie').value);
-    if ($('#civila_ora')?.value)          params.set('civil_time', $('#civila_ora').value);
-    if ($('#civila_link_maps')?.value)    params.set('civil_map',  $('#civila_link_maps').value);
-
-    // religioasa
-    if ($('#religioasa_nume_locatie')?.value) params.set('relig_name', $('#religioasa_nume_locatie').value);
-    if ($('#religioasa_ora')?.value)          params.set('relig_time', $('#religioasa_ora').value);
-    if ($('#religioasa_link_maps')?.value)    params.set('relig_map',  $('#religioasa_link_maps').value);
-
-    // petrecere
-    if ($('#petrecere_nume_locatie')?.value) params.set('party_name', $('#petrecere_nume_locatie').value);
-    if ($('#petrecere_ora')?.value)          params.set('party_time', $('#petrecere_ora').value);
-    if ($('#petrecere_link_maps')?.value)    params.set('party_map',  $('#petrecere_link_maps').value);
-
-    const quote = $('#gand_miri')?.value;
-    if (quote) params.set('quote', quote);
-
-    return base + '?' + params.toString();
-  }
-
-  // -------------------------------------------
-  // Templates demo + iframe preview
-  // -------------------------------------------
-  const TEMPLATES = [
-    { id: 'verde-salvie', name: 'Verde Salvie', url: '/t/nunta/verde-salvie' },
-    { id: 'art-deco',     name: 'Art Deco',     url: '/t/nunta/art-deco' }
-  ];
-  let CURRENT = TEMPLATES[0];
+  const INV_PUBLIC_URL = '{{ inv_public_url|default:"" }}';
+  const INV_ID         = '{{ inv_id|default:"" }}';
+  const AUTOSAVE_URL   = '{% url "invitatie_autosave" %}';
+  const TEMPLATE_NAME  = '{% if invitation_template %}{{ invitation_template.titlu }}{% else %}—{% endif %}';
 
   const pTpl = $('#pTpl');
-  if (pTpl) pTpl.textContent = 'Template: ' + CURRENT.name;
+  if (pTpl) pTpl.textContent = 'Template: ' + TEMPLATE_NAME;
 
   function updateFrame() {
     const fr = $('#tplFrame');
-    if (!fr) return;
-    fr.src = buildPreviewURL('https://lateinvit.ro' + CURRENT.url);
+    if (!fr || !INV_PUBLIC_URL) return;
+    fr.src = INV_PUBLIC_URL + '?t=' + Date.now();
   }
+
+  // Initial load
+  if (INV_PUBLIC_URL) updateFrame();
 
   $('#refreshPreviewBtn')?.addEventListener('click', updateFrame);
   $('#confirmTplBtn')?.addEventListener('click', () => {
-    alert('Sablonul "' + CURRENT.name + '" a fost confirmat.');
+    const name = pTpl?.textContent?.replace('Template: ', '') || 'selectat';
+    alert('Sablonul "' + name + '" este activ pentru aceasta invitatie.');
   });
   $('#changeTplBtn')?.addEventListener('click', () => {
-    CURRENT = (CURRENT.id === 'verde-salvie') ? TEMPLATES[1] : TEMPLATES[0];
-    if (pTpl) pTpl.textContent = 'Template: ' + CURRENT.name;
-    updateFrame();
+    if (INV_ID) window.location.href = '/catalog/?inv=' + INV_ID;
   });
 
   // -------------------------------------------
-  // Valori implicite pentru date (poti pune server-side)
-// SERVER-SIDE: seteaza valori initiale direct din view/template.
+  // Autosave (debounced 4s, text fields only)
+  // -------------------------------------------
+  let _autosaveTimer = null;
+  let _autosaving    = false;
+
+  function showAutosaveState(msg, cls) {
+    const badge = $('#changedBadge');
+    if (!badge) return;
+    badge.hidden = false;
+    badge.textContent = msg;
+    badge.className = 'badge' + (cls ? ' badge--' + cls : '');
+  }
+
+  async function doAutosave() {
+    if (!INV_ID || !AUTOSAVE_URL || _autosaving) return;
+    _autosaving = true;
+    showAutosaveState('Se salvează…', 'saving');
+    try {
+      const fd = new FormData($('#form'));
+      fd.set('inv', INV_ID);
+      const resp = await fetch(AUTOSAVE_URL, {
+        method: 'POST',
+        body: fd,
+        headers: { 'X-CSRFToken': fd.get('csrfmiddlewaretoken') || '' },
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        showAutosaveState('Salvat automat', 'saved');
+        setTimeout(() => { const b = $('#changedBadge'); if (b) b.hidden = true; }, 2500);
+      } else {
+        showAutosaveState('Eroare la salvare', 'error');
+      }
+    } catch {
+      showAutosaveState('Eroare rețea', 'error');
+    } finally {
+      _autosaving = false;
+    }
+  }
+
+  function scheduleAutosave() {
+    showAutosaveState('Modificări nesalvate', '');
+    clearTimeout(_autosaveTimer);
+    _autosaveTimer = setTimeout(doAutosave, 4000);
+  }
+
+  if (form && INV_ID) {
+    form.addEventListener('input', scheduleAutosave, { passive: true });
+    form.addEventListener('change', scheduleAutosave);
+  }
+
+  // -------------------------------------------
+  // Valori implicite pentru date
   // -------------------------------------------
   (function defaults() {
     const $d = $('#data_eveniment');
@@ -692,6 +770,47 @@ document.addEventListener('DOMContentLoaded', () => {
       if (sidebar.contains(event.target) || burger.contains(event.target)) return;
       toggle(false);
     });
+  })();
+
+  // -------------------------------------------
+  // Editor tabs
+  // -------------------------------------------
+  (function editorTabs() {
+    const tabs   = $$('.etab');
+    const panels = $$('[data-tab-panel]');
+
+    function activateTab(tabName) {
+      tabs.forEach((t) => {
+        const active = t.dataset.tab === tabName;
+        t.classList.toggle('etab--active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        p.hidden = p.dataset.tabPanel !== tabName;
+      });
+      try { sessionStorage.setItem('editorTab', tabName); } catch {}
+    }
+
+    tabs.forEach((t) => t.addEventListener('click', () => activateTab(t.dataset.tab)));
+
+    // Restore last tab on page reload
+    try {
+      const saved = sessionStorage.getItem('editorTab');
+      if (saved && tabs.some((t) => t.dataset.tab === saved)) activateTab(saved);
+    } catch {}
+  })();
+
+  // -------------------------------------------
+  // Form action buttons (Save draft / Publish)
+  // -------------------------------------------
+  (function formActions() {
+    const frm         = $('#form');
+    const actionField = $('#actionField');
+    const draftBtn    = $('#saveDraftBtn');
+    const publishBtn  = $('#publishBtn');
+    if (!frm || !actionField) return;
+    if (draftBtn) draftBtn.addEventListener('click', () => { actionField.value = 'save_draft'; frm.submit(); });
+    if (publishBtn) publishBtn.addEventListener('click', () => { actionField.value = 'publish'; frm.submit(); });
   })();
 });
 </script>

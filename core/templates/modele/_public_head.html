@@ -1,0 +1,14 @@
+{% load static %}{% if not is_preview %}{% with bride=obj.prenume_mireasa|default:obj.nume_mireasa|default:"Mireasa" groom=obj.prenume_mire|default:obj.nume_mire|default:"Mirele" %}
+<!-- ── OG / Social meta ──────────────────────────────────────────────── -->
+<meta property="og:type"        content="website">
+<meta property="og:title"       content="{{ bride }} &amp; {{ groom }}{% if obj.data_nunti %} • {{ obj.data_nunti|date:'d F Y' }}{% endif %}{% if obj.oras %} • {{ obj.oras }}{% endif %}">
+<meta property="og:description" content="Suntem bucuroși să vă invităm la evenimentul nostru{% if obj.data_nunti %} din data de {{ obj.data_nunti|date:'d F Y' }}{% endif %}{% if obj.oras %}, {{ obj.oras }}{% endif %}.">
+{% if obj.imagine_coperta %}<meta property="og:image" content="{{ site_url }}{{ obj.imagine_coperta.url }}">{% endif %}
+<meta property="og:url"         content="{{ site_url }}/inv/{{ obj.link_personalizat|default:obj.id }}/">
+<meta property="og:locale"      content="ro_RO">
+<meta property="og:site_name"   content="Fiori Uniti">
+<meta name="twitter:card"       content="summary_large_image">
+<meta name="twitter:title"      content="{{ bride }} &amp; {{ groom }}">
+{% if obj.imagine_coperta %}<meta name="twitter:image" content="{{ site_url }}{{ obj.imagine_coperta.url }}">{% endif %}
+<link rel="canonical"           href="{{ site_url }}/inv/{{ obj.link_personalizat|default:obj.id }}/">
+{% endwith %}{% endif %}

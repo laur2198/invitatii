@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Invitație expirată — Fiori Uniti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      background: #fbf9f4;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: #374151;
+    }
+    .card {
+      max-width: 420px; width: 90%;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.06);
+      padding: 48px 40px;
+      text-align: center;
+    }
+    .icon { font-size: 40px; margin-bottom: 20px; }
+    h1 {
+      font-family: "Noto Serif", serif;
+      font-size: 1.6rem; font-weight: 600;
+      color: #111827; margin: 0 0 12px;
+    }
+    p { margin: 0 0 8px; font-size: 15px; line-height: 1.6; color: #6b7280; }
+    .brand {
+      margin-top: 32px; padding-top: 20px;
+      border-top: 1px solid #f0ede9;
+      font-size: 12px; color: #9ca3af;
+    }
+    .brand a { color: #172a1e; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🕰️</div>
+    <h1>Această invitație a expirat</h1>
+    <p>
+      Invitația
+      {% if inv.prenume_mireasa or inv.prenume_mire %}
+        <strong>{{ inv.prenume_mireasa|default:'' }} &amp; {{ inv.prenume_mire|default:'' }}</strong>
+      {% endif %}
+      nu mai este disponibilă.
+    </p>
+    {% if inv.expiry_date %}
+      <p>Data expirării: <strong>{{ inv.expiry_date|date:"d F Y" }}</strong></p>
+    {% endif %}
+    <div class="brand">
+      Creat cu <a href="https://fioriuniti.ro">Fiori Uniti</a>
+    </div>
+  </div>
+</body>
+</html>

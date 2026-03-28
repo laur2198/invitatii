@@ -1,0 +1,257 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--surface:#fbf9f4;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.ck-page{max-width:760px;margin:0 auto;padding:32px 16px 80px}
+.ck-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.ck-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
+.ck-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
+.ck-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+
+/* Progress */
+.ck-progress-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
+.ck-progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ck-progress-label{font-weight:700;font-size:.9375rem;color:var(--primary)}
+.ck-progress-pct{font-weight:700;font-size:1.25rem;color:var(--secondary)}
+.ck-bar-track{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.ck-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:999px;transition:width .4s ease}
+.ck-counts{display:flex;gap:16px;margin-top:10px;font-size:.8125rem;color:var(--muted)}
+
+/* Task list */
+.ck-list{display:grid;gap:8px}
+.ck-task{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:opacity .2s}
+.ck-task.done{opacity:.6}
+.ck-task.done .ck-task-title{text-decoration:line-through;color:var(--muted)}
+.ck-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:2px;transition:background .15s,border-color .15s}
+.ck-check.checked{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.ck-task-body{flex:1;min-width:0}
+.ck-task-title{font-weight:600;font-size:.9375rem;color:var(--primary)}
+.ck-task-deadline{font-size:.75rem;color:var(--muted);margin-top:4px}
+.ck-task-deadline.overdue{color:#ba1a1a;font-weight:600}
+.ck-task-assignee{font-size:.75rem;color:var(--secondary);margin-top:3px}
+.ck-task-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.ck-task:hover .ck-task-actions{opacity:1}
+.ck-task-btn{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.75rem;cursor:pointer;color:var(--muted)}
+.ck-task-btn.del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+
+/* Add form */
+.ck-add-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.ck-add-form h3{font-size:.9375rem;font-weight:700;margin:0 0 12px;color:var(--primary)}
+.ck-add-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
+.ck-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;font-size:.9375rem;outline:none;background:#fafaf9}
+.ck-input:focus{border-color:var(--secondary)}
+.ck-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
+.empty-state{text-align:center;padding:48px 16px;color:var(--muted);font-style:italic}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ck-page">
+
+  <!-- Header -->
+  <div class="ck-header">
+    <div>
+      <div class="ck-title">Checklist organizare</div>
+      <div class="ck-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
+    </div>
+    <div class="ck-actions">
+      <button class="btn-ghost" id="btnSuggestii">✨ Taskuri sugerate</button>
+      <button class="btn-primary" id="btnAdauga">+ Adaugă task</button>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="ck-progress-wrap">
+    <div class="ck-progress-header">
+      <span class="ck-progress-label">Progres organizare</span>
+      <span class="ck-progress-pct" id="pct">{{ percent }}%</span>
+    </div>
+    <div class="ck-bar-track"><div class="ck-bar" id="bar" style="width:{{ percent }}%"></div></div>
+    <div class="ck-counts">
+      <span id="cntDone">{{ done }} finalizate</span>
+      <span>din {{ total }} total</span>
+    </div>
+  </div>
+
+  <!-- Task list -->
+  <div class="ck-list" id="taskList">
+    {% for task in tasks %}
+    <div class="ck-task {% if task.completed %}done{% endif %}" data-id="{{ task.id }}">
+      <div class="ck-check {% if task.completed %}checked{% endif %}" onclick="toggleTask({{ task.id }}, this)">
+        {% if task.completed %}✓{% endif %}
+      </div>
+      <div class="ck-task-body">
+        <div class="ck-task-title">{{ task.titlu }}</div>
+        {% if task.deadline %}
+        <div class="ck-task-deadline {% if task.deadline < today and not task.completed %}overdue{% endif %}">
+          📅 {{ task.deadline|date:"d M Y" }}{% if task.deadline < today and not task.completed %} — depășit{% endif %}
+        </div>
+        {% endif %}
+        {% if task.assignee_name %}
+        <div class="ck-task-assignee">👤 {{ task.assignee_name }}</div>
+        {% endif %}
+      </div>
+      <div class="ck-task-actions">
+        <button class="ck-task-btn del" onclick="deleteTask({{ task.id }}, this)">✕</button>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" id="emptyState">
+      Niciun task adăugat. Apasă "Taskuri sugerate" sau adaugă unul manual.
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Add form (hidden by default) -->
+  <div class="ck-add-form" id="addForm" style="display:none">
+    <h3>Task nou</h3>
+    <div style="margin-bottom:10px">
+      <label class="ck-label">Titlu *</label>
+      <input type="text" id="newTitlu" class="ck-input" placeholder="Ex: Contactează fotograful" maxlength="300">
+    </div>
+    <div class="ck-add-row">
+      <div>
+        <label class="ck-label">Dată limită</label>
+        <input type="date" id="newDeadline" class="ck-input">
+      </div>
+      <div>
+        <label class="ck-label">Responsabil</label>
+        <input type="text" id="newAssignee" class="ck-input" placeholder="Ex: Ana, Fotograf" maxlength="200">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn-primary" onclick="addTask()">Adaugă</button>
+      <button class="btn-ghost" onclick="document.getElementById('addForm').style.display='none'">Anulează</button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const API_BASE = "{% url 'checklist_task_create' %}";
+const SUGGESTIONS_URL = "{% url 'checklist_suggestions' %}";
+const CSRF = "{{ csrf_token }}";
+const INV_ID = "{{ invitation.id }}";
+let total = {{ total }};
+let done = {{ done }};
+
+function updateProgress() {
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('bar').style.width = pct + '%';
+  document.getElementById('cntDone').textContent = done + ' finalizate';
+  const empty = document.getElementById('emptyState');
+  if (empty) empty.style.display = total > 0 ? 'none' : '';
+}
+
+async function toggleTask(id, el) {
+  const taskEl = el.closest('.ck-task');
+  const wasCompleted = taskEl.classList.contains('done');
+  const resp = await fetch(`{% url 'checklist_task_edit' task_id=0 %}`.replace('/0/', `/${id}/`), {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({completed: !wasCompleted}),
+  });
+  if (!resp.ok) return;
+  const data = await resp.json();
+  taskEl.classList.toggle('done', data.completed);
+  el.classList.toggle('checked', data.completed);
+  el.textContent = data.completed ? '✓' : '';
+  taskEl.querySelector('.ck-task-title').style.textDecoration = data.completed ? 'line-through' : '';
+  done += data.completed ? 1 : -1;
+  updateProgress();
+}
+
+async function deleteTask(id, btn) {
+  if (!confirm('Ștergi acest task?')) return;
+  const taskEl = btn.closest('.ck-task');
+  const resp = await fetch(`{% url 'checklist_task_edit' task_id=0 %}`.replace('/0/', `/${id}/`), {
+    method: 'DELETE',
+    headers: {'X-CSRFToken': CSRF},
+  });
+  if (!resp.ok) return;
+  const wasDone = taskEl.classList.contains('done');
+  taskEl.remove();
+  total -= 1;
+  if (wasDone) done -= 1;
+  updateProgress();
+}
+
+async function addTask() {
+  const titlu = document.getElementById('newTitlu').value.trim();
+  const deadline = document.getElementById('newDeadline').value;
+  if (!titlu) { alert('Scrie titlul taskului.'); return; }
+  const assignee = document.getElementById('newAssignee').value.trim();
+  const resp = await fetch(API_BASE, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({inv: INV_ID, titlu, deadline: deadline || null, assignee_name: assignee}),
+  });
+  if (!resp.ok) return;
+  const task = await resp.json();
+  appendTask(task);
+  document.getElementById('newTitlu').value = '';
+  document.getElementById('newDeadline').value = '';
+  document.getElementById('newAssignee').value = '';
+  total += 1;
+  updateProgress();
+}
+
+function appendTask(task) {
+  const list = document.getElementById('taskList');
+  const empty = document.getElementById('emptyState');
+  if (empty) empty.style.display = 'none';
+  const div = document.createElement('div');
+  div.className = 'ck-task';
+  div.dataset.id = task.id;
+  div.innerHTML = `
+    <div class="ck-check" onclick="toggleTask(${task.id}, this)"></div>
+    <div class="ck-task-body">
+      <div class="ck-task-title">${escHtml(task.titlu)}</div>
+      ${task.deadline ? `<div class="ck-task-deadline">📅 ${task.deadline}</div>` : ''}
+      ${task.assignee_name ? `<div class="ck-task-assignee">👤 ${escHtml(task.assignee_name)}</div>` : ''}
+    </div>
+    <div class="ck-task-actions">
+      <button class="ck-task-btn del" onclick="deleteTask(${task.id}, this)">✕</button>
+    </div>`;
+  list.appendChild(div);
+}
+
+async function generateSuggestions() {
+  const btn = document.getElementById('btnSuggestii');
+  btn.disabled = true; btn.textContent = 'Se generează…';
+  const resp = await fetch(SUGGESTIONS_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({inv: INV_ID}),
+  });
+  btn.disabled = false; btn.textContent = '✨ Taskuri sugerate';
+  if (!resp.ok) {
+    const d = await resp.json().catch(() => ({}));
+    alert(d.error || 'Eroare. Asigură-te că ai setată data evenimentului.');
+    return;
+  }
+  const data = await resp.json();
+  data.tasks.forEach(appendTask);
+  total += data.created;
+  updateProgress();
+  if (data.created === 0) alert('Toate taskurile sugerate există deja!');
+}
+
+document.getElementById('btnAdauga').onclick = () => {
+  const f = document.getElementById('addForm');
+  f.style.display = f.style.display === 'none' ? '' : 'none';
+};
+document.getElementById('btnSuggestii').onclick = generateSuggestions;
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+{% endblock %}

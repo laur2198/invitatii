@@ -12,9 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'preview_templates_css/belvedere_nocturn.css' %}">
+  {% include 'modele/_public_head.html' %}
 </head>
 <body{% if is_preview %} data-preview-mobile-max="640" data-preview-tablet-max="1024"{% endif %}>
-
+{% include 'modele/_public_nav.html' %}
 <main id="content">
   {% if messages %}
   <div class="flash-wrap" style="max-width:900px;margin:16px auto;padding:0 16px">

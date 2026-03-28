@@ -1,0 +1,163 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Fiori Uniti — Generator WhatsApp{% endblock %}
+{% block topbar_title %}Generator mesaje WhatsApp{% endblock %}
+{% block page_class %}whatsapp-page{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/whatsapp.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Generator WhatsApp</span></li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div class="title-wrap">
+    <h1 class="title">Generator mesaje WhatsApp</h1>
+    <p class="subtitle">Mesaje personalizate per invitat — tu trimiți, noi generăm</p>
+  </div>
+</header>
+
+<!-- ── Filters ── -->
+<form class="wa-filters" method="get" action="">
+  {% if invitatii|length > 1 %}
+  <div class="wa-filter-field">
+    <label for="wa-inv">Invitație</label>
+    <select id="wa-inv" name="inv" onchange="this.form.submit()">
+      <option value="">— alege —</option>
+      {% for i in invitatii %}
+        <option value="{{ i.id }}" {% if inv and inv.id == i.id %}selected{% endif %}>{{ i }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% else %}
+    <input type="hidden" name="inv" value="{{ invitatii.0.id }}">
+  {% endif %}
+
+  <div class="wa-filter-field">
+    <label for="wa-tip">Tip mesaj</label>
+    <select id="wa-tip" name="tip">
+      {% for val, label in tipuri.items %}
+        <option value="{{ val }}" {% if tip == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {% if grupuri %}
+  <div class="wa-filter-field">
+    <label for="wa-grup">Grup</label>
+    <select id="wa-grup" name="grup">
+      <option value="">Toți invitații</option>
+      {% for g in grupuri %}
+        <option value="{{ g.pk }}" {% if grup_id == g.pk|stringformat:'s' %}selected{% endif %}>{{ g.nume }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="wa-filter-field">
+    <label for="wa-status">Filtrează după răspuns</label>
+    <select id="wa-status" name="status">
+      <option value="" {% if not status_f %}selected{% endif %}>Toți</option>
+      <option value="da" {% if status_f == 'da' %}selected{% endif %}>Da, vin ✓</option>
+      <option value="neconfirmati" {% if status_f == 'neconfirmati' %}selected{% endif %}>Neconfirmați</option>
+      <option value="poate" {% if status_f == 'poate' %}selected{% endif %}>Poate vin</option>
+      <option value="nu" {% if status_f == 'nu' %}selected{% endif %}>Nu vin</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn primary">Generează</button>
+</form>
+
+{% if inv %}
+  {% if mesaje %}
+  <!-- ── Bulk actions ── -->
+  <div class="wa-bulk">
+    <span class="wa-bulk__count">{{ mesaje|length }} mesaj{% if mesaje|length != 1 %}e{% endif %} generate</span>
+    <button type="button" class="btn ghost" id="copyAllBtn">Copiază toate</button>
+  </div>
+
+  <!-- ── Message list ── -->
+  <div class="wa-list">
+    {% for item in mesaje %}
+    <article class="wa-card">
+      <div class="wa-card__head">
+        <div>
+          <strong class="wa-card__name">{{ item.guest.prenume }} {{ item.guest.nume }}</strong>
+          {% if item.guest.raspuns == 'da' %}<span class="badge badge--ok">da ✓</span>
+          {% elif item.guest.raspuns == 'nu' %}<span class="badge badge--warn">nu vine</span>
+          {% elif item.guest.raspuns == 'poate' %}<span class="badge badge--maybe">poate</span>
+          {% else %}<span class="badge">—</span>{% endif %}
+        </div>
+        <div class="wa-card__btns">
+          <button type="button" class="btn-wa-copy" data-mesaj="{{ item.mesaj }}" title="Copiază mesajul">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiază
+          </button>
+          <a class="btn-wa-send"
+             href="https://wa.me/?text={{ item.mesaj|urlencode }}"
+             target="_blank" rel="noopener"
+             title="Deschide WhatsApp Web">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+      </div>
+      <pre class="wa-card__text">{{ item.mesaj }}</pre>
+    </article>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="wa-empty">
+    <p>Niciun invitat nu corespunde filtrelor selectate.</p>
+  </div>
+  {% endif %}
+
+{% elif not inv and invitatii|length > 1 %}
+<div class="wa-empty">
+  <p>Selectează o invitație pentru a genera mesaje.</p>
+</div>
+{% endif %}
+
+<div class="toast" id="toast" aria-live="polite">Copiat!</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const toast = document.getElementById('toast');
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Mesaj copiat!');
+  } catch {
+    showToast('Nu am putut copia');
+  }
+}
+
+document.querySelectorAll('.btn-wa-copy').forEach(btn => {
+  btn.addEventListener('click', () => copyText(btn.dataset.mesaj));
+});
+
+const copyAllBtn = document.getElementById('copyAllBtn');
+if (copyAllBtn) {
+  copyAllBtn.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('.btn-wa-copy')]
+      .map(b => b.dataset.mesaj)
+      .join('\n\n---\n\n');
+    copyText(all);
+  });
+}
+</script>
+{% endblock %}

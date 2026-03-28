@@ -4,11 +4,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block page_title %}Nysa Dashboard{% endblock %}</title>
+  <title>{% block page_title %}Fiori Uniti Dashboard{% endblock %}</title>
   {% block extra_head %}{% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'styles_utilizator/base_dashboard.css' %}">
   <link rel="stylesheet" href="{% static 'styles_utilizator/dashboard.css' %}">
   {% block extra_css %}{% endblock %}
@@ -20,7 +20,7 @@
     <div class="topbar-inner">
       <div class="topbar-left">
         <button class="burger" id="burger" type="button" aria-label="Deschide meniul">&#9776;</button>
-        <div class="brand">{% block topbar_title %}Nysa Dashboard{% endblock %}</div>
+        <div class="brand">{% block topbar_title %}Fiori Uniti Dashboard{% endblock %}</div>
       </div>
       <div class="topbar-actions">
         {% block topbar_actions %}
@@ -43,41 +43,81 @@
 
     <main id="main" class="main {% block main_class %}{% endblock %}" tabindex="-1">
       <div class="page {% block page_class %}{% endblock %}">
+        {% block breadcrumb %}{% endblock %}
         {% block content %}{% endblock %}
       </div>
     </main>
   </div>
   <div class="drawer-overlay" id="drawerOverlay" hidden aria-hidden="true"></div>
-  <div class="toast global-toast" id="globalToast" role="status" aria-live="polite"></div>
+  <div id="toastContainer" aria-live="polite" aria-atomic="false"></div>
 
-  {% if messages %}
-  <script>
-    (function(){
-      const toast = document.getElementById('globalToast');
-      if(!toast) return;
-      const queue = [];
-      {% for message in messages %}
-        queue.push({ body: "{{ message|escapejs }}", level: "{{ message.tags|default:'info'|escapejs }}" });
-      {% endfor %}
-      const showNext = () => {
-        if(!queue.length){
-          return;
-        }
-        const item = queue.shift();
-        const level = (item.level || '').split(' ')[0] || 'info';
-        toast.dataset.level = level;
-        toast.textContent = item.body;
-        toast.classList.add('show');
-        setTimeout(() => {
-          toast.classList.remove('show');
-          toast.dataset.level = '';
-          setTimeout(showNext, 250);
-        }, 3200);
-      };
-      showNext();
-    })();
-  </script>
+  {% if request.user.is_authenticated %}
+  <nav class="bottom-nav" aria-label="Navigare rapidă">
+    <a class="bottom-nav__item" href="{% url 'dashboard' %}" data-route="{% url 'dashboard' %}" aria-label="Dashboard">
+      <span class="bottom-nav__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 12v8h14v-8"/></svg>
+      </span>
+      <span class="bottom-nav__label">Acasă</span>
+    </a>
+    <a class="bottom-nav__item" href="{% url 'raspunsurile_mele' %}" data-route="{% url 'raspunsurile_mele' %}" aria-label="Răspunsuri RSVP">
+      <span class="bottom-nav__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </span>
+      <span class="bottom-nav__label">RSVP</span>
+    </a>
+    <a class="bottom-nav__item" href="{% url 'galerie_foto' %}" data-route="{% url 'galerie_foto' %}" aria-label="Galerie foto">
+      <span class="bottom-nav__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5-6.5 6.5"/></svg>
+      </span>
+      <span class="bottom-nav__label">Galerie</span>
+    </a>
+    <a class="bottom-nav__item" href="{% url 'budget_summary' %}" data-route="{% url 'budget_summary' %}" aria-label="Budget">
+      <span class="bottom-nav__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </span>
+      <span class="bottom-nav__label">Buget</span>
+    </a>
+    <button class="bottom-nav__item" id="bottomNavMenu" type="button" aria-label="Deschide meniul">
+      <span class="bottom-nav__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </span>
+      <span class="bottom-nav__label">Meniu</span>
+    </button>
+  </nav>
   {% endif %}
+
+  <script>
+  /* ── Global toast system ─────────────────────────────────────────────── */
+  (function () {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    window.toast = function (message, type) {
+      const t = document.createElement('div');
+      t.className = 'toast-item toast-item--' + (type || 'info');
+      t.setAttribute('role', 'status');
+
+      const icons = { success: '✓', error: '✕', warning: '!', info: 'i' };
+      t.innerHTML =
+        '<span class="toast-icon">' + (icons[type] || icons.info) + '</span>' +
+        '<span class="toast-body">' + message + '</span>' +
+        '<button class="toast-close" aria-label="Închide" onclick="this.closest(\'.toast-item\').remove()">×</button>';
+
+      container.appendChild(t);
+      requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
+
+      setTimeout(() => {
+        t.classList.remove('show');
+        setTimeout(() => t.remove(), 320);
+      }, 3800);
+    };
+
+    /* Flush Django messages */
+    {% for message in messages %}
+    window.toast("{{ message|escapejs }}", "{{ message.tags|default:'info'|escapejs }}".split(' ')[0]);
+    {% endfor %}
+  })();
+  </script>
   {% block extra_js %}{% endblock %}
   <script>
   (function () {
@@ -115,6 +155,129 @@
   })();
   </script>
 
+  {% if request.user.is_authenticated %}
+  <script>
+  /* ── Bottom nav active state ─────────────────────────────────────── */
+  (function () {
+    const route = location.pathname.replace(/\/$/, '');
+    document.querySelectorAll('.bottom-nav__item[data-route]').forEach(function (el) {
+      const target = (el.getAttribute('data-route') || '').replace(/\/$/, '');
+      if (target && route.startsWith(target)) el.classList.add('active');
+    });
+    const menuBtn = document.getElementById('bottomNavMenu');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('drawerOverlay');
+    if (menuBtn && sidebar) {
+      menuBtn.addEventListener('click', function () {
+        const open = !sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', open);
+        if (overlay) { overlay.hidden = !open; overlay.setAttribute('aria-hidden', open ? 'false' : 'true'); }
+        document.body.classList.toggle('nav-open', open);
+      });
+    }
+  })();
+  </script>
+  {% endif %}
+
+  <!-- ── Onboarding wizard ──────────────────────────────────────────────── -->
+  {% if request.user.is_authenticated %}
+  {% with profile=request.user.profile %}
+  {% if not profile.onboarding_done %}
+  <div class="onboard-backdrop" id="onboardBackdrop" role="dialog" aria-modal="true" aria-label="Ghid de pornire">
+    <div class="onboard-card">
+      <div class="onboard-progress">
+        <div class="onboard-progress__fill" id="onboardFill" style="width:20%"></div>
+      </div>
+      <div class="onboard-body" id="onboardBody">
+        <!-- populated by JS -->
+      </div>
+      <div class="onboard-foot">
+        <button class="onboard-skip" id="onboardSkip" type="button">Sari peste</button>
+        <div class="onboard-nav">
+          <button class="btn ghost btn-xs" id="onboardPrev" type="button" hidden>Înapoi</button>
+          <button class="btn primary btn-xs" id="onboardNext" type="button">Continuă →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    const STEPS = [
+      {
+        icon: '👋',
+        title: 'Bun venit pe Fiori Uniti!',
+        desc: 'Platforma ta pentru invitații digitale elegante. Îți arătăm în câteva secunde cum funcționează totul.'
+      },
+      {
+        icon: '✉️',
+        title: 'Creează prima ta invitație',
+        desc: 'Alege un template, personalizează-l cu datele evenimentului tău și trimite linkul invitaților.'
+      },
+      {
+        icon: '✅',
+        title: 'Gestionează răspunsurile RSVP',
+        desc: 'Urmărește în timp real cine confirmă, câte persoane vin și exportă lista oricând ai nevoie.'
+      },
+      {
+        icon: '📸',
+        title: 'Galeria foto a evenimentului',
+        desc: 'Invitații uploadează amintiri direct din browser. Tu le moderezi și le păstrezi la loc sigur.'
+      },
+      {
+        icon: '🎉',
+        title: 'Ești gata de lansare!',
+        desc: 'Dashboard-ul tău e pregătit. Creează primul eveniment și bucură-te de fiecare moment.'
+      }
+    ];
+    const total = STEPS.length;
+    let current = 0;
+
+    const backdrop = document.getElementById('onboardBackdrop');
+    const body    = document.getElementById('onboardBody');
+    const fill    = document.getElementById('onboardFill');
+    const prev    = document.getElementById('onboardPrev');
+    const next    = document.getElementById('onboardNext');
+    const skip    = document.getElementById('onboardSkip');
+
+    function render() {
+      const s = STEPS[current];
+      body.innerHTML =
+        '<div class="onboard-icon">' + s.icon + '</div>' +
+        '<span class="onboard-step">Pasul ' + (current + 1) + ' din ' + total + '</span>' +
+        '<h2 class="onboard-title">' + s.title + '</h2>' +
+        '<p class="onboard-desc">' + s.desc + '</p>';
+      fill.style.width = ((current + 1) / total * 100) + '%';
+      prev.hidden = current === 0;
+      next.textContent = current === total - 1 ? 'Începe acum →' : 'Continuă →';
+    }
+
+    function finish() {
+      backdrop.hidden = true;
+      fetch('{% url "onboarding_done" %}', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+      });
+    }
+
+    next.addEventListener('click', function () {
+      if (current < total - 1) { current++; render(); }
+      else finish();
+    });
+    prev.addEventListener('click', function () {
+      if (current > 0) { current--; render(); }
+    });
+    skip.addEventListener('click', finish);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') finish();
+    });
+
+    render();
+  })();
+  </script>
+  {% endif %}
+  {% endwith %}
+  {% endif %}
+
   <!-- ── Cookie consent ─────────────────────────────────────────────────── -->
   {% if not request.COOKIES.cookie_consent %}
   <div id="cookieBanner" class="cookie-banner" role="dialog" aria-label="Cookie consent">
@@ -127,14 +290,6 @@
       <button id="cookieDecline" class="cookie-btn cookie-btn--decline">Doar esențiale</button>
     </div>
   </div>
-  <style>
-    .cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; background: #1e1b4b; color: #e0e7ff; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; z-index: 9999; flex-wrap: wrap; font-size: .875rem; }
-    .cookie-banner__text a { color: #a5b4fc; }
-    .cookie-banner__actions { display: flex; gap: .75rem; flex-shrink: 0; }
-    .cookie-btn { padding: .45rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: .8rem; font-weight: 600; }
-    .cookie-btn--accept { background: #6366f1; color: #fff; }
-    .cookie-btn--decline { background: rgba(255,255,255,.1); color: #e0e7ff; }
-  </style>
   <script>
     (function(){
       function setCookie(name, val, days) {

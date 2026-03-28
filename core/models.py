@@ -92,8 +92,26 @@ class Invitatie(models.Model):
     )
 
     gallery_guest_message = models.TextField(blank=True, default="")
+    gallery_auto_approve = models.BooleanField(
+        default=False,
+        help_text="Dacă e True, uploadurile invitaților sunt aprobate automat.",
+    )
     currency = models.CharField(
         max_length=3, choices=CURRENCY_CHOICES, default=CURRENCY_RON
+    )
+
+    # Access control
+    access_password = models.CharField(
+        max_length=255, blank=True, default="",
+        help_text="Hashed. Lasă gol pentru acces liber.",
+    )
+    is_public = models.BooleanField(
+        default=True,
+        help_text="Dacă e False, pagina primește meta noindex și nu apare în rezultate de căutare.",
+    )
+    expiry_date = models.DateField(
+        blank=True, null=True,
+        help_text="Opțional. După această dată invitația afișează un mesaj de expirare.",
     )
 
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
@@ -210,6 +228,8 @@ class GalleryMedia(models.Model):
     width = models.PositiveIntegerField(blank=True, null=True)
     height = models.PositiveIntegerField(blank=True, null=True)
     duration_seconds = models.FloatField(blank=True, null=True)
+    uploader_name = models.CharField(max_length=255, blank=True, default="")
+    uploader_email = models.EmailField(blank=True, default="")
     approved = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -283,6 +303,62 @@ class GalleryAccessToken(models.Model):
         return f"GalleryAccessToken({self.invitation_id}, {self.token}, {self.status})"
 
 
+class GuestbookMessage(models.Model):
+    invitation = models.ForeignKey(
+        Invitatie, on_delete=models.CASCADE, related_name="guestbook_messages"
+    )
+    autor_nume = models.CharField(max_length=255)
+    autor_email = models.EmailField(blank=True, default="")
+    mesaj = models.TextField(max_length=500)
+    approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"GuestbookMessage({self.invitation_id}, {self.autor_nume})"
+
+
+class CerereStergere(models.Model):
+    MOTIV_POZA_URATA = "poza_urata"
+    MOTIV_INADECVAT = "inadecvat"
+    MOTIV_GRESIT = "gresit"
+    MOTIV_ALTUL = "altul"
+    MOTIV_CHOICES = [
+        (MOTIV_POZA_URATA, "Poză urâtă de mine"),
+        (MOTIV_INADECVAT, "Conținut inadecvat"),
+        (MOTIV_GRESIT, "Greșit uploadat"),
+        (MOTIV_ALTUL, "Altul"),
+    ]
+    STATUS_PENDING = "pending"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "În așteptare"),
+        (STATUS_APPROVED, "Aprobat"),
+        (STATUS_REJECTED, "Respins"),
+    ]
+
+    item_galerie = models.ForeignKey(
+        GalleryMedia, on_delete=models.CASCADE, related_name="cereri_stergere"
+    )
+    solicitat_de_nume = models.CharField(max_length=100)
+    solicitat_de_email = models.EmailField(blank=True, default="")
+    motiv_cod = models.CharField(max_length=50, choices=MOTIV_CHOICES, default=MOTIV_ALTUL)
+    motiv_text = models.TextField(blank=True, default="")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    data_cerere = models.DateTimeField(auto_now_add=True)
+    data_decizie = models.DateTimeField(null=True, blank=True)
+    mesaj_organizator = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["-data_cerere"]
+
+    def __str__(self):
+        return f"CerereStergere({self.item_galerie_id}, {self.solicitat_de_nume}, {self.status})"
+
+
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, blank=True, null=True)
     nume = models.CharField(max_length=255, blank=True)
@@ -302,7 +378,40 @@ class Profile(models.Model):
         return None
 
 
+class GrupInvitati(models.Model):
+    invitatie = models.ForeignKey(Invitatie, on_delete=models.CASCADE, related_name="grupuri")
+    nume = models.CharField(max_length=100)
+    culoare = models.CharField(max_length=7, default="#172a1e", help_text="Culoare hex (#rrggbb)")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("invitatie", "nume")
+        ordering = ["nume"]
+
+    def __str__(self):
+        return self.nume
+
+
 class Raspunsuri(models.Model):
+    RASPUNS_DA    = "da"
+    RASPUNS_NU    = "nu"
+    RASPUNS_POATE = "poate"
+    RASPUNS_CHOICES = [
+        (RASPUNS_DA,    "Da, vin!"),
+        (RASPUNS_NU,    "Nu pot veni"),
+        (RASPUNS_POATE, "Poate vin"),
+    ]
+    MENIU_STANDARD   = "standard"
+    MENIU_VEGETARIAN = "vegetarian"
+    MENIU_VEGAN      = "vegan"
+    MENIU_FARA_GLUTEN = "fara_gluten"
+    MENIU_CHOICES = [
+        (MENIU_STANDARD,    "Standard"),
+        (MENIU_VEGETARIAN,  "Vegetarian"),
+        (MENIU_VEGAN,       "Vegan"),
+        (MENIU_FARA_GLUTEN, "Fără gluten"),
+    ]
+
     invitatie = models.ForeignKey(Invitatie, on_delete=models.CASCADE, related_name="raspunsuri")
     gallery_access_token = models.ForeignKey(
         GalleryAccessToken,
@@ -311,11 +420,21 @@ class Raspunsuri(models.Model):
         blank=True,
         null=True,
     )
+    # Legacy boolean kept for aggregation queries; set from `raspuns`
     confirmare = models.BooleanField()
+    raspuns = models.CharField(
+        max_length=10, choices=RASPUNS_CHOICES, default=RASPUNS_DA,
+        help_text="Da / Nu / Poate"
+    )
     nume = models.CharField(max_length=255, blank=True)
     prenume = models.CharField(max_length=255, blank=True)
+    email = models.EmailField(blank=True, default="")
     numar_persoane = models.IntegerField()
+    meniu = models.CharField(max_length=20, choices=MENIU_CHOICES, blank=True, default="")
+    alergii = models.CharField(max_length=500, blank=True, default="")
     mesaj = models.CharField(max_length=1255, blank=True)
+    is_present = models.BooleanField(default=False, help_text="Marcat prezent fizic în ziua evenimentului")
+    grupuri = models.ManyToManyField(GrupInvitati, blank=True, related_name="membri")
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -393,19 +512,27 @@ class EventCollaborator(models.Model):
     Ceilalți sunt invitați prin email și primesc un token de acceptare.
     """
 
-    ROLE_OWNER     = 'owner'
-    ROLE_ADMIN     = 'admin'
-    ROLE_ORGANIZER = 'organizer'
-    ROLE_VIEWER    = 'viewer'
+    ROLE_OWNER        = 'owner'
+    ROLE_ADMIN        = 'admin'          # alias Co-organizator
+    ROLE_ORGANIZER    = 'organizer'
+    ROLE_NAS          = 'nas'            # Naș/Nașă
+    ROLE_EVENT_PLANNER = 'event_planner' # Event Planner
+    ROLE_FOTOGRAF     = 'fotograf'       # Fotograf
+    ROLE_VIEWER       = 'viewer'
+    ROLE_CUSTOM       = 'custom'         # Permisiuni complet manuale
 
     ROLE_CHOICES = [
-        (ROLE_OWNER,     'Proprietar'),
-        (ROLE_ADMIN,     'Admin'),
-        (ROLE_ORGANIZER, 'Organizator'),
-        (ROLE_VIEWER,    'Vizualizator'),
+        (ROLE_OWNER,         'Proprietar'),
+        (ROLE_ADMIN,         'Co-organizator'),
+        (ROLE_ORGANIZER,     'Organizator'),
+        (ROLE_NAS,           'Naș / Nașă'),
+        (ROLE_EVENT_PLANNER, 'Event Planner'),
+        (ROLE_FOTOGRAF,      'Fotograf'),
+        (ROLE_VIEWER,        'Vizualizator'),
+        (ROLE_CUSTOM,        'Personalizat'),
     ]
 
-    # Ce poate face fiecare rol
+    # Ce poate face fiecare rol (perm granulare override când nu e None)
     ROLE_PERMISSIONS = {
         ROLE_OWNER: {
             'edit_event', 'delete_event', 'billing',
@@ -414,6 +541,7 @@ class EventCollaborator(models.Model):
             'manage_guests', 'gallery',
         },
         ROLE_ADMIN: {
+            # Acces complet fără ștergere eveniment și plăți
             'edit_event',
             'manage_collaborators',
             'view_budget', 'edit_budget',
@@ -424,9 +552,37 @@ class EventCollaborator(models.Model):
             'view_budget', 'edit_budget',
             'manage_guests', 'gallery',
         },
+        ROLE_NAS: {
+            # Invitați + plan mese + galerie; NU buget
+            'manage_guests', 'gallery',
+        },
+        ROLE_EVENT_PLANNER: {
+            # Totul editabil; NU plăți/pachete
+            'edit_event',
+            'view_budget', 'edit_budget',
+            'manage_collaborators',
+            'manage_guests', 'gallery',
+        },
+        ROLE_FOTOGRAF: {
+            # Doar upload galerie + download
+            'gallery',
+        },
         ROLE_VIEWER: {
             'view_budget', 'gallery',
         },
+        ROLE_CUSTOM: set(),  # Definit exclusiv prin perm_* granulare
+    }
+
+    # Descriere rol pentru UI
+    ROLE_DESCRIPTIONS = {
+        ROLE_OWNER:         'Acces complet + ștergere eveniment + plăți',
+        ROLE_ADMIN:         'Acces complet, fără ștergere eveniment și plăți',
+        ROLE_ORGANIZER:     'Editare eveniment + invitați + buget + galerie',
+        ROLE_NAS:           'Invitați + plan mese + galerie — fără buget',
+        ROLE_EVENT_PLANNER: 'Totul editabil — fără schimbare pachete/plăți',
+        ROLE_FOTOGRAF:      'Upload galerie + download — nimic altceva',
+        ROLE_VIEWER:        'Read-only complet: buget și galerie',
+        ROLE_CUSTOM:        'Permisiuni setate manual prin toggle-uri',
     }
 
     invitation  = models.ForeignKey(
@@ -446,6 +602,15 @@ class EventCollaborator(models.Model):
     accepted    = models.BooleanField(default=False)
     accepted_at = models.DateTimeField(blank=True, null=True)
     created_at  = models.DateTimeField(auto_now_add=True)
+
+    # 6.2 Permisiuni granulare — override per colaborator (None = urmează rolul)
+    perm_invitati        = models.BooleanField(null=True, blank=True, help_text="Vede/editează invitați (None=rol)")
+    perm_buget           = models.BooleanField(null=True, blank=True, help_text="Vede/editează buget")
+    perm_galerie         = models.BooleanField(null=True, blank=True, help_text="Moderează galeria")
+    perm_plan_mese       = models.BooleanField(null=True, blank=True, help_text="Editează plan mese")
+    perm_statistici      = models.BooleanField(null=True, blank=True, help_text="Vede statistici")
+    perm_checklist       = models.BooleanField(null=True, blank=True, help_text="Editează checklist")
+    perm_minisite        = models.BooleanField(null=True, blank=True, help_text="Editează mini-site")
 
     class Meta:
         unique_together = ('invitation', 'email')
@@ -625,3 +790,244 @@ class SupportArticle(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class InvitatieView(models.Model):
+    """Anonymized page-view tracking for public invitation pages."""
+    DEVICE_MOBILE  = "mobile"
+    DEVICE_DESKTOP = "desktop"
+    DEVICE_TABLET  = "tablet"
+    DEVICE_CHOICES = [
+        (DEVICE_MOBILE,  "Mobile"),
+        (DEVICE_DESKTOP, "Desktop"),
+        (DEVICE_TABLET,  "Tablet"),
+    ]
+
+    invitatie  = models.ForeignKey(
+        Invitatie, on_delete=models.CASCADE, related_name="views"
+    )
+    ip_hash    = models.CharField(max_length=64)   # SHA-256(IP), never raw IP
+    device     = models.CharField(
+        max_length=10, choices=DEVICE_CHOICES, blank=True, default=""
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+# ─── Faza 5.3 — Checklist organizare ─────────────────────────────────────────
+
+class ChecklistTask(models.Model):
+    """Task din checklist-ul de organizare al unui eveniment."""
+    invitation   = models.ForeignKey(Invitatie, on_delete=models.CASCADE, related_name="checklist_tasks")
+    titlu        = models.CharField(max_length=300)
+    deadline     = models.DateField(null=True, blank=True)
+    completed    = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    order        = models.PositiveIntegerField(default=0)
+    created_at   = models.DateTimeField(auto_now_add=True)
+    assignee_name = models.CharField(max_length=200, blank=True, default="")
+
+    class Meta:
+        ordering = ["order", "created_at"]
+
+    def __str__(self):
+        return self.titlu
+
+
+# ─── Faza 5.4 — Timeline / Desfășurător ──────────────────────────────────────
+
+class MomentEveniment(models.Model):
+    """Un moment din desfășurătorul evenimentului."""
+    invitation  = models.ForeignKey(Invitatie, on_delete=models.CASCADE, related_name="momente")
+    titlu       = models.CharField(max_length=200)
+    ora         = models.TimeField()
+    descriere   = models.TextField(blank=True)
+    responsabil = models.CharField(max_length=200, blank=True)
+    order       = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ora", "order"]
+
+    def __str__(self):
+        return f"{self.ora} — {self.titlu}"
+
+
+# ─── Faza 7.1 — DJ Playlist colaborativ ──────────────────────────────────────
+
+class MelodieSugerate(models.Model):
+    """Melodie sugerată de un invitat pentru DJ."""
+    invitation  = models.ForeignKey(Invitatie, on_delete=models.CASCADE, related_name="melodii_sugerate")
+    titlu       = models.CharField(max_length=300)
+    artist      = models.CharField(max_length=300)
+    mesaj_dj    = models.TextField(blank=True, max_length=500)
+    sugerat_de  = models.CharField(max_length=255)
+    votes       = models.PositiveIntegerField(default=0)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-votes", "created_at"]
+
+    def __str__(self):
+        return f"{self.artist} — {self.titlu}"
+
+
+class VotMelodie(models.Model):
+    """Un vot al unui invitat pe o melodie. Unicat per sesiune."""
+    melodie     = models.ForeignKey(MelodieSugerate, on_delete=models.CASCADE, related_name="voturi")
+    session_key = models.CharField(max_length=100)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("melodie", "session_key")
+
+
+# ─── Faza 7.2 — Sondaje & Votare ─────────────────────────────────────────────
+
+class Sondaj(models.Model):
+    TIP_CHOICES = [
+        ("simpla",   "Alegere simplă"),
+        ("multipla", "Alegere multiplă"),
+        ("rating",   "Rating 1–5"),
+        ("text",     "Text liber"),
+    ]
+    invitation  = models.ForeignKey(Invitatie, on_delete=models.CASCADE, related_name="sondaje")
+    intrebare   = models.CharField(max_length=500)
+    tip         = models.CharField(max_length=20, choices=TIP_CHOICES, default="simpla")
+    activ       = models.BooleanField(default=True)
+    expira_la   = models.DateTimeField(null=True, blank=True)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.intrebare
+
+
+class OptiuneSondaj(models.Model):
+    sondaj = models.ForeignKey(Sondaj, on_delete=models.CASCADE, related_name="optiuni")
+    text   = models.CharField(max_length=300)
+    order  = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order"]
+
+
+class RaspunsSondaj(models.Model):
+    sondaj       = models.ForeignKey(Sondaj, on_delete=models.CASCADE, related_name="raspunsuri_sondaj")
+    optiune      = models.ForeignKey(OptiuneSondaj, on_delete=models.CASCADE, null=True, blank=True, related_name="raspunsuri")
+    raspuns_text = models.TextField(blank=True)
+    rating       = models.PositiveSmallIntegerField(null=True, blank=True)
+    session_key  = models.CharField(max_length=100)
+    created_at   = models.DateTimeField(auto_now_add=True)
+
+
+# ─── Faza 7.5 — Wishlist / Listă cadouri ─────────────────────────────────────
+
+class ProdusWishlist(models.Model):
+    invitation       = models.ForeignKey(Invitatie, on_delete=models.CASCADE, related_name="wishlist")
+    titlu            = models.CharField(max_length=300)
+    link             = models.URLField(blank=True)
+    pret_estimativ   = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    imagine_url      = models.URLField(blank=True)
+    rezervat         = models.BooleanField(default=False)
+    rezervat_de      = models.CharField(max_length=255, blank=True)  # hidden from guests
+    order            = models.PositiveIntegerField(default=0)
+    created_at       = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "created_at"]
+
+    def __str__(self):
+        return self.titlu
+
+
+# ─── Faza 5.5 — Transport & Cazare ───────────────────────────────────────────
+
+class TransportInfo(models.Model):
+    """Informații logistice pentru un eveniment (shuttle, parcare, hoteluri)."""
+    invitation       = models.OneToOneField(Invitatie, on_delete=models.CASCADE, related_name="transport_info")
+    # Shuttle
+    shuttle_activ    = models.BooleanField(default=False)
+    shuttle_detalii  = models.TextField(blank=True, help_text="Ore plecare, punct plecare, capacitate etc.")
+    # Parcare
+    parcare_activ    = models.BooleanField(default=False)
+    parcare_detalii  = models.TextField(blank=True)
+    parcare_maps_url = models.URLField(blank=True)
+    parcare_gratuita = models.BooleanField(default=True)
+    parcare_locuri   = models.PositiveIntegerField(null=True, blank=True)
+    # Info general
+    info_general     = models.TextField(blank=True, help_text="Info suplimentar afișat în mini-site.")
+
+    def __str__(self):
+        return f"Transport — {self.invitation}"
+
+
+class HotelRecomandat(models.Model):
+    """Hotel recomandat invitaților pentru un eveniment."""
+    transport_info    = models.ForeignKey(TransportInfo, on_delete=models.CASCADE, related_name="hoteluri")
+    nume             = models.CharField(max_length=200)
+    adresa           = models.CharField(max_length=300, blank=True)
+    distanta_km      = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+    link_rezervare   = models.URLField(blank=True)
+    pret_estimativ   = models.CharField(max_length=100, blank=True, help_text="Ex: de la 250 lei/noapte")
+    order            = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order"]
+
+    def __str__(self):
+        return self.nume
+
+
+# ─── Faza 6.4 — Log activitate colaboratori ──────────────────────────────────
+
+class ActivityLog(models.Model):
+    """Înregistrare acțiune efectuată de un utilizator pe un eveniment."""
+
+    ACTION_RSVP_ADDED      = 'rsvp_added'
+    ACTION_RSVP_DELETED    = 'rsvp_deleted'
+    ACTION_RSVP_PRESENT    = 'rsvp_present'
+    ACTION_PHOTO_APPROVED  = 'photo_approved'
+    ACTION_PHOTO_REJECTED  = 'photo_rejected'
+    ACTION_PHOTO_DELETED   = 'photo_deleted'
+    ACTION_CHECKLIST_DONE  = 'checklist_done'
+    ACTION_COLLAB_ADDED    = 'collab_added'
+    ACTION_COLLAB_REMOVED  = 'collab_removed'
+    ACTION_BUDGET_ITEM     = 'budget_item'
+    ACTION_GENERAL         = 'general'
+
+    ACTION_LABELS = {
+        ACTION_RSVP_ADDED:     'A adăugat invitat',
+        ACTION_RSVP_DELETED:   'A șters invitat',
+        ACTION_RSVP_PRESENT:   'A marcat prezent',
+        ACTION_PHOTO_APPROVED: 'A aprobat poze',
+        ACTION_PHOTO_REJECTED: 'A respins poze',
+        ACTION_PHOTO_DELETED:  'A șters poze',
+        ACTION_CHECKLIST_DONE: 'Task finalizat',
+        ACTION_COLLAB_ADDED:   'A adăugat colaborator',
+        ACTION_COLLAB_REMOVED: 'A eliminat colaborator',
+        ACTION_BUDGET_ITEM:    'Modificare buget',
+        ACTION_GENERAL:        'Acțiune generală',
+    }
+
+    invitation = models.ForeignKey(
+        Invitatie, on_delete=models.CASCADE, related_name="activity_logs"
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="activity_logs",
+    )
+    user_name  = models.CharField(max_length=200, blank=True, help_text="Snapshot nume la momentul acțiunii")
+    action     = models.CharField(max_length=50, default=ACTION_GENERAL)
+    detail     = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.created_at:%d.%m.%Y %H:%M} · {self.user_name} · {self.action}"
+
+    @property
+    def action_label(self):
+        return self.ACTION_LABELS.get(self.action, self.action)

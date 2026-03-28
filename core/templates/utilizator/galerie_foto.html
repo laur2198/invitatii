@@ -1,10 +1,17 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Nysa Events Planner – Galerie foto{% endblock %}
-{% block topbar_title %}Nysa - Galerie foto{% endblock %}
+{% block page_title %}Fiori Uniti – Galerie foto{% endblock %}
+{% block topbar_title %}Fiori Uniti - Galerie foto{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'styles_utilizator/galerie_foto.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Galerie foto</span></li>
+</ol>
 {% endblock %}
 
 {% block content %}
@@ -72,6 +79,7 @@
                     <a class="btn btn-xs" href="{{ album.preview_url }}">Previzualizează</a>
                     <a class="btn btn-xs btn-outline" href="{{ album.public_url }}" target="_blank" rel="noopener">Link public</a>
                     <a class="btn btn-xs btn-ghost" href="{{ album.edit_url }}">Editează invitația</a>
+                    <a class="btn btn-xs btn-ghost" href="{{ album.stats_url }}">Statistici &amp; Moderare</a>
                   </div>
                 </div>
               </article>

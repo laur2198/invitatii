@@ -1,8 +1,8 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
-{% block page_title %}Nysa — Dashboard{% endblock %}
-{% block topbar_title %}Nysa Events Planner{% endblock %}
+{% block page_title %}Fiori Uniti — Dashboard{% endblock %}
+{% block topbar_title %}Fiori Uniti{% endblock %}
 {% block sidebar_active %}dashboard{% endblock %}
 
 {% block extra_css %}
@@ -116,7 +116,7 @@
   {% if show_onboarding %}
   <div class="onboarding">
     <div class="onboarding-head">
-      <h2>Bun venit la Nysa Events Planner</h2>
+      <h2>Bun venit la Fiori Uniti</h2>
       <p>Ești la un pas de prima ta invitație digitală. Urmează pașii de mai jos.</p>
     </div>
     <div class="onboarding-steps">
@@ -173,7 +173,54 @@
       <div class="value">{{ kpis.occupancy_pct }}%</div>
       <div class="hint">{{ kpis.confirmed_people }} persoane confirmate</div>
     </article>
+    <article class="kpi-card">
+      <div class="label">Vizualizări invitații</div>
+      <div class="value">{{ kpis.total_views }}</div>
+      <div class="hint">+{{ kpis.views_last_7 }} în ultimele 7 zile</div>
+    </article>
   </section>
+
+  {# ── Checklist "Pornit bine" ──────────────────────────────────────────── #}
+  {% if checklist.done_count < 5 %}
+  <section class="card" style="padding:1.5rem" aria-label="Pornit bine">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;flex-wrap:wrap">
+      <div>
+        <h2 style="font-family:'Noto Serif',Georgia,serif;font-size:1rem;font-weight:600;margin:0 0 .2rem">Pornit bine — {{ checklist.done_count }}/5</h2>
+        <p style="margin:0;font-size:.8125rem;color:var(--muted)">Urmează pașii pentru a lansa prima invitație.</p>
+      </div>
+      <div style="height:6px;flex:1;min-width:120px;background:var(--surface-high);border-radius:999px;overflow:hidden">
+        <div style="height:100%;width:{{ checklist.done_count|floatformat:0 }}0%;background:linear-gradient(90deg,var(--primary),var(--primary-container));border-radius:999px;transition:width .4s ease"></div>
+      </div>
+    </div>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem">
+      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_invitation %}var(--success-bg){% else %}var(--surface-low){% endif %}">
+        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_invitation %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_invitation %}✓{% else %}1{% endif %}</span>
+        <span style="flex:1;font-size:.875rem;{% if checklist.has_invitation %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Creează prima invitație</span>
+        {% if not checklist.has_invitation %}<a href="{% url 'creare_invitatie' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Creare</a>{% endif %}
+      </li>
+      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_template %}var(--success-bg){% else %}var(--surface-low){% endif %}">
+        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_template %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_template %}✓{% else %}2{% endif %}</span>
+        <span style="flex:1;font-size:.875rem;{% if checklist.has_template %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Alege un șablon</span>
+        {% if not checklist.has_template %}<a href="{% url 'catalog' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Catalog</a>{% endif %}
+      </li>
+      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_photo %}var(--success-bg){% else %}var(--surface-low){% endif %}">
+        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_photo %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_photo %}✓{% else %}3{% endif %}</span>
+        <span style="flex:1;font-size:.875rem;{% if checklist.has_photo %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Adaugă poza copertă</span>
+        {% if not checklist.has_photo %}<a href="{% url 'edit' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Editor</a>{% endif %}
+      </li>
+      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_rsvp %}var(--success-bg){% else %}var(--surface-low){% endif %}">
+        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_rsvp %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_rsvp %}✓{% else %}4{% endif %}</span>
+        <span style="flex:1;font-size:.875rem;{% if checklist.has_rsvp %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Activează RSVP</span>
+        {% if not checklist.has_rsvp %}<a href="{% url 'edit' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Editor</a>{% endif %}
+      </li>
+      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_response %}var(--success-bg){% else %}var(--surface-low){% endif %}">
+        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_response %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_response %}✓{% else %}5{% endif %}</span>
+        <span style="flex:1;font-size:.875rem;{% if checklist.has_response %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Primești primul RSVP</span>
+        {% if not checklist.has_response %}<span style="font-size:.75rem;color:var(--muted)">Distribuie invitația</span>{% endif %}
+      </li>
+    </ul>
+  </section>
+  {% endif %}
 
   {# ── Activity + Shortcuts ────────────────────────────────────────────── #}
   <div class="grid">
@@ -229,7 +276,11 @@
               <tr>
                 <td colspan="4">
                   <div class="empty-state" style="padding:2rem">
-                    Încă nu ai răspunsuri înregistrate.
+                    <div class="empty-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <h3>Niciun răspuns încă</h3>
+                    <p>Răspunsurile invitaților vor apărea aici după ce distribui invitația.</p>
                   </div>
                 </td>
               </tr>

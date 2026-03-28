@@ -1,9 +1,16 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Nysa — Setări cont{% endblock %}
+{% block page_title %}Fiori Uniti — Setări cont{% endblock %}
 {% block topbar_title %}Setări cont{% endblock %}
 {% block main_class %}setari-main{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Setări cont</span></li>
+</ol>
+{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -129,7 +136,7 @@
 
 .avatar-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
 .avatar-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #e5e7eb; }
-.avatar-placeholder { width: 72px; height: 72px; border-radius: 50%; background: #6366f1; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 700; flex-shrink: 0; }
+.avatar-placeholder { width: 72px; height: 72px; border-radius: 50%; background: #172a1e; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 700; flex-shrink: 0; }
 .avatar-upload { display: flex; flex-direction: column; gap: .4rem; }
 #id_avatar { display: none; }
 
@@ -139,14 +146,14 @@
 .field { margin-bottom: 1rem; }
 .field label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .375rem; color: #374151; }
 .field input, .field select { width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .875rem; box-sizing: border-box; }
-.field input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+.field input:focus { outline: none; border-color: #172a1e; box-shadow: 0 0 0 3px rgba(23,42,30,.15); }
 .field-error { color: #b91c1c; font-size: .8rem; margin-top: .25rem; }
 
 .hint { color: #9ca3af; font-size: .8rem; }
 .section-head { margin-bottom: 1.5rem; }
 .section-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
 
-.btn-primary { background: #6366f1; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; }
+.btn-primary { background: #172a1e; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; }
 .btn-primary:hover { background: #4f46e5; }
 .btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 8px; padding: .5rem 1rem; font-size: .875rem; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-block; }
 .btn-secondary:hover { background: #e5e7eb; }

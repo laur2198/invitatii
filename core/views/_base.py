@@ -2,6 +2,7 @@
 Shared helpers, constants, and permission utilities used across all view modules.
 """
 import csv
+import io
 import json
 import secrets
 from decimal import Decimal
@@ -63,10 +64,12 @@ from core.forms import (
 from core.models import (
     BudgetCategory,
     BudgetItem,
+    CerereStergere,
     ContactRequest,
     EventCollaborator,
     GalleryAccessToken,
     GalleryMedia,
+    GuestbookMessage,
     Invitatie,
     Plan,
     Purchase,
@@ -150,6 +153,8 @@ GALLERY_ALLOWED_VIDEO_EXTENSIONS = {
 GALLERY_ALLOWED_EXTENSIONS = GALLERY_ALLOWED_IMAGE_EXTENSIONS | GALLERY_ALLOWED_VIDEO_EXTENSIONS
 GALLERY_MAX_MEDIA_PER_INVITATION = 500
 
+GALLERY_MAX_MP = 2_000_000  # 2 megapixeli pentru galerie web
+
 ACCESS_STATE_ALLOWED = "ALLOWED"
 ACCESS_STATE_MISSING_TOKEN = "MISSING_TOKEN"
 ACCESS_STATE_INVALID = "INVALID"
@@ -158,6 +163,51 @@ ACCESS_STATE_NOT_PRESENT = GalleryAccessToken.STATUS_NOT_PRESENT
 ACCESS_STATE_REVOKED = GalleryAccessToken.STATUS_REVOKED
 
 GALLERY_SESSION_PREFIX = "gallery_token_"
+
+
+def _compress_gallery_image(media: "GalleryMedia") -> None:
+    """Comprimă in-place o fotografie la max 2MP (JPEG 85%). Nu face nimic la video/erori."""
+    if media.media_type != "photo":
+        return
+    try:
+        from PIL import Image
+        from django.core.files.base import ContentFile
+
+        with media.file.open("rb") as f:
+            img = Image.open(f)
+            img.load()
+
+        w, h = img.size
+        if w * h <= GALLERY_MAX_MP:
+            # Actualizăm doar dimensiunile dacă nu știm
+            if not media.width or not media.height:
+                media.width = w
+                media.height = h
+                media.save(update_fields=["width", "height"])
+            return
+
+        ratio = (GALLERY_MAX_MP / (w * h)) ** 0.5
+        new_w, new_h = int(w * ratio), int(h * ratio)
+        img = img.resize((new_w, new_h), Image.LANCZOS)
+
+        if img.mode in ("RGBA", "P"):
+            img = img.convert("RGB")
+
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=85, optimize=True)
+        new_size = buf.tell()
+        buf.seek(0)
+
+        original_name = media.file.name.split("/")[-1]
+        # Forțăm extensia .jpg după compresie
+        stem = original_name.rsplit(".", 1)[0]
+        media.file.save(f"{stem}.jpg", ContentFile(buf.read()), save=False)
+        media.size = new_size
+        media.width = new_w
+        media.height = new_h
+        media.save(update_fields=["file", "size", "width", "height"])
+    except Exception:
+        pass  # Nu blocăm upload-ul dacă compresia eșuează
 
 
 def _gallery_session_key(invitation_id):
@@ -256,6 +306,8 @@ def _resolve_invitation(slug_or_id: str):
 
 def _serialize_gallery_media(media: GalleryMedia, invitation: Invitatie):
     base_url = media.file.url if media.file else ""
+    is_host = media.owner_id == (invitation.owner_id or 0)
+    uploader = media.uploader_name or (media.owner.get_full_name() if is_host else "") or ""
     return {
         "id": str(media.id),
         "album_id": str(invitation.id),
@@ -265,9 +317,8 @@ def _serialize_gallery_media(media: GalleryMedia, invitation: Invitatie):
         "caption": media.caption or "",
         "tags": media.media_type or "",
         "likes_count": 0,
-        "uploaded_by_role": "host"
-        if media.owner_id == (invitation.owner_id or 0)
-        else "guest",
+        "uploaded_by_role": "host" if is_host else "guest",
+        "uploader_name": uploader,
         "status": "approved" if media.approved else "pending",
         "created_at": media.created_at.isoformat(),
         "media_type": media.media_type,
@@ -299,8 +350,16 @@ def _serialize_fallback_asset(asset: dict, invitation: Invitatie, index: int):
     }
 
 
-def _get_gallery_media_page(invitation: Invitatie, page: int, page_size: int = GALLERY_MEDIA_PAGE_SIZE):
-    qs = GalleryMedia.objects.filter(invitation=invitation, approved=True).order_by("-created_at")
+def _get_gallery_media_page(
+    invitation: Invitatie,
+    page: int,
+    page_size: int = GALLERY_MEDIA_PAGE_SIZE,
+    include_pending: bool = False,
+):
+    qs = GalleryMedia.objects.filter(invitation=invitation)
+    if not include_pending:
+        qs = qs.filter(approved=True)
+    qs = qs.order_by("-created_at")
     total = qs.count()
     if total:
         paginator = Paginator(qs, page_size)
@@ -387,24 +446,37 @@ def _parse_positive_int(value, default=1, minimum=1, *, strict=False):
 def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
     if request.method != "POST":
         return None
-    confirmare = _parse_confirmare(request.POST.get("confirmare"))
+    raspuns_raw = (request.POST.get("raspuns") or "").strip().lower()
+    valid_raspunsuri = {Raspunsuri.RASPUNS_DA, Raspunsuri.RASPUNS_NU, Raspunsuri.RASPUNS_POATE}
+    # Backward-compat: accept old "confirmare" bool field too
+    if raspuns_raw not in valid_raspunsuri:
+        legacy = _parse_confirmare(request.POST.get("confirmare"))
+        if legacy is True:
+            raspuns_raw = Raspunsuri.RASPUNS_DA
+        elif legacy is False:
+            raspuns_raw = Raspunsuri.RASPUNS_NU
+        else:
+            raspuns_raw = None
 
-    nume = (request.POST.get("nume") or "").strip()
+    confirmare = raspuns_raw == Raspunsuri.RASPUNS_DA
+
+    nume    = (request.POST.get("nume")    or "").strip()
     prenume = (request.POST.get("prenume") or "").strip()
-    nr_raw = (request.POST.get("numar_persoane") or "").strip()
-    mesaj = (request.POST.get("mesaj") or "").strip()
+    email   = (request.POST.get("email")   or "").strip()
+    nr_raw  = (request.POST.get("numar_persoane") or "1").strip()
+    mesaj   = (request.POST.get("mesaj")   or "").strip()
+    meniu   = (request.POST.get("meniu")   or "").strip()
+    alergii = (request.POST.get("alergii") or "").strip()
 
     errors = []
-    if confirmare is None:
-        errors.append("Alege dacă poți veni (Da/Nu).")
-    if not nume:
-        errors.append("Completează numele.")
+    if raspuns_raw is None:
+        errors.append("Alege dacă poți veni.")
     if not prenume:
         errors.append("Completează prenumele.")
+    if not nume:
+        errors.append("Completează numele.")
 
-    numar_persoane = _parse_positive_int(nr_raw, default=None, strict=True)
-    if numar_persoane is None:
-        errors.append("Numărul de persoane trebuie să fie un număr întreg.")
+    numar_persoane = _parse_positive_int(nr_raw, default=1)
 
     if errors:
         for error in errors:
@@ -414,9 +486,13 @@ def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=
     response = Raspunsuri.objects.create(
         invitatie=invitatie,
         confirmare=confirmare,
+        raspuns=raspuns_raw,
         nume=nume,
         prenume=prenume,
+        email=email,
         numar_persoane=numar_persoane,
+        meniu=meniu,
+        alergii=alergii,
         mesaj=mesaj,
     )
     session_key = _gallery_session_key(invitatie.id)

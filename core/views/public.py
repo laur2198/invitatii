@@ -11,11 +11,16 @@ from django.shortcuts import render
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
-from core.models import ContactRequest
+from core.models import ContactRequest, GalleryMedia, Invitatie
 
 
 def home_viewer(request):
-    return render(request, "index.html")
+    total_events  = Invitatie.objects.count()
+    total_photos  = GalleryMedia.objects.filter(media_type="photo").count()
+    return render(request, "index.html", {
+        "total_events": total_events,
+        "total_photos": total_photos,
+    })
 
 
 def terms_viewer(request):

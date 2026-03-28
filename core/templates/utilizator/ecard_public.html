@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ invitation.titlu_eveniment|default:"Mulțumim!" }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      min-height:100vh;
+      display:flex;align-items:center;justify-content:center;
+      background:#1b1c19;
+      font-family:'Plus Jakarta Sans',sans-serif;
+      padding:24px;
+    }
+    .card{
+      width:min(520px,100%);
+      background:#fbf9f4;
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 40px 80px rgba(0,0,0,.4);
+    }
+    .card-hero{
+      position:relative;
+      height:220px;
+      background:linear-gradient(135deg,#172a1e,#566342);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+    }
+    .card-hero img{
+      position:absolute;inset:0;width:100%;height:100%;
+      object-fit:cover;opacity:.35;
+    }
+    .card-hero-text{
+      position:relative;z-index:2;text-align:center;color:#fff;padding:16px;
+    }
+    .card-hero-ornament{font-size:1.2rem;letter-spacing:.5rem;opacity:.7;margin-bottom:8px}
+    .card-hero-title{
+      font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;
+      line-height:1.2;
+    }
+    .card-body{padding:32px 28px;text-align:center}
+    .card-msg{
+      font-family:'Noto Serif',serif;font-style:italic;font-size:1.1rem;
+      line-height:1.7;color:#2d2e2a;margin-bottom:20px;
+    }
+    .card-sig{font-size:.9375rem;font-weight:600;color:#566342;margin-bottom:24px}
+    .card-divider{width:48px;height:2px;background:#566342;margin:0 auto 24px;border-radius:999px}
+    .card-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .btn{
+      display:inline-flex;align-items:center;gap:.4rem;
+      padding:.65rem 1.25rem;border-radius:999px;
+      font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;
+      text-decoration:none;border:none;
+    }
+    .btn-primary{background:#172a1e;color:#fff}
+    .btn-ghost{background:transparent;color:#172a1e;border:1px solid rgba(27,28,25,.2)}
+    .card-footer{text-align:center;padding:16px;font-size:.75rem;color:#8a8b87;border-top:1px solid rgba(27,28,25,.08)}
+    @media print{
+      body{background:#fff;padding:0}
+      .card{box-shadow:none;border-radius:0;max-width:100%}
+      .card-actions,.card-footer{display:none}
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="card-hero">
+    {% if config.photo_url %}
+    <img src="{{ config.photo_url }}" alt="">
+    {% endif %}
+    <div class="card-hero-text">
+      <div class="card-hero-ornament">✦ ✦ ✦</div>
+      <div class="card-hero-title">{{ invitation.titlu_eveniment|default:"Mulțumim!" }}</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <p class="card-msg">{{ config.mesaj }}</p>
+    <div class="card-divider"></div>
+    <div class="card-sig">{{ config.semnaturi }}</div>
+    <div class="card-actions">
+      <button class="btn btn-primary" onclick="window.print()">🖨 Printează / Salvează</button>
+      <button class="btn btn-ghost" onclick="
+        if(navigator.share){navigator.share({title:'{{ invitation.titlu_eveniment|default:"Mulțumim"|escapejs }}',url:location.href})}
+        else{navigator.clipboard.writeText(location.href);alert('Link copiat!')}
+      ">📋 Partajează</button>
+    </div>
+  </div>
+  <div class="card-footer">Creat cu Fiori Uniti</div>
+</div>
+</body>
+</html>

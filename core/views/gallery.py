@@ -1,19 +1,29 @@
 """
 Gallery views: authenticated gallery, public gallery, and related APIs.
 """
+import io
 import json
+import zipfile
 from types import SimpleNamespace
 
+import qrcode
 from django.contrib.auth.decorators import login_required
 from django.core.serializers.json import DjangoJSONEncoder
-from django.http import JsonResponse
+from django.db.models import Count, Q, Sum
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
 from core.emails import send_gallery_upload_notification
-from core.models import GalleryAccessToken, GalleryMedia, Invitatie
+from core.models import (
+    CerereStergere,
+    GalleryAccessToken,
+    GalleryMedia,
+    GuestbookMessage,
+    Invitatie,
+)
 
 from ._base import (
     ACCESS_STATE_ALLOWED,
@@ -25,7 +35,9 @@ from ._base import (
     GALLERY_ALLOWED_VIDEO_TYPES,
     GALLERY_MAX_FILE_SIZE,
     GALLERY_MAX_FILES_PER_REQUEST,
+    GALLERY_MAX_MEDIA_PER_INVITATION,
     _build_gallery_access_url,
+    _compress_gallery_image,
     _gallery_session_key,
     _gather_invitation_media,
     _get_accessible_events,
@@ -56,6 +68,7 @@ def galerie_foto_viewer(request):
                     "public_url": public_url,
                     "preview_url": f"{public_url}?preview=1",
                     "edit_url": f"{reverse('edit')}?inv={invitatie.id}",
+                    "stats_url": reverse("galerie_statistici", kwargs={"pk": str(invitatie.id)}),
                 }
             )
             for asset in assets:
@@ -162,6 +175,17 @@ def galerie_publica_viewer(request, slug_or_id: str):
         )
     album_payload["allow_guest_upload"] = bool(upload_endpoint)
 
+    guest_upload_endpoint = reverse(
+        "galerie_publica_guest_upload", kwargs={"slug_or_id": slug_public}
+    )
+    guestbook_endpoint = reverse(
+        "galerie_guestbook", kwargs={"slug_or_id": slug_public}
+    )
+    cerere_stergere_endpoint = reverse(
+        "galerie_cerere_stergere", kwargs={"slug_or_id": slug_public}
+    )
+    album_payload["gallery_auto_approve"] = invitatie.gallery_auto_approve
+
     initial_page = 1 if initial_items else 0
 
     context = {
@@ -176,6 +200,9 @@ def galerie_publica_viewer(request, slug_or_id: str):
         "gallery_access_url": gallery_access_url,
         "media_endpoint": media_endpoint,
         "upload_endpoint": upload_endpoint,
+        "guest_upload_endpoint": guest_upload_endpoint,
+        "guestbook_endpoint": guestbook_endpoint,
+        "cerere_stergere_endpoint": cerere_stergere_endpoint,
     }
     return render(request, "public/gallery_public.html", context)
 
@@ -376,6 +403,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
             caption="",
             size=size,
         )
+        _compress_gallery_image(media)
         saved_items.append(_serialize_gallery_media(media, invitation))
 
     status_code = 200 if saved_items else 400
@@ -392,3 +420,672 @@ def galerie_publica_upload_api(request, slug_or_id: str):
         status=status_code,
         json_dumps_params={"cls": DjangoJSONEncoder},
     )
+
+
+# ---------------------------------------------------------------------------
+# 4.3 Upload invitat (cu token, fără login)
+# ---------------------------------------------------------------------------
+
+@require_POST
+def galerie_publica_guest_upload_api(request, slug_or_id: str):
+    """Invitatul uploadează fișiere folosind tokenul de acces din sesiune."""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    # Organizatorul sau staff → delegat la upload-ul existent (login required)
+    if request.user.is_authenticated and (
+        request.user.is_staff or invitation.owner_id == request.user.id
+    ):
+        return JsonResponse({"error": "Foloseste endpoint-ul de upload owner."}, status=400)
+
+    # Verifică tokenul din sesiune sau body
+    try:
+        payload_json = json.loads(request.body.decode("utf-8") or "{}") if not request.FILES else {}
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        payload_json = {}
+
+    token = (
+        request.session.get(_gallery_session_key(invitation.id), "")
+        or (payload_json.get("token") or "").strip()
+        or (request.POST.get("token") or "").strip()
+    )
+
+    token_obj = None
+    if token:
+        token_obj = GalleryAccessToken.objects.filter(
+            invitation=invitation, token=token, status=GalleryAccessToken.STATUS_ALLOWED
+        ).first()
+
+    if not token_obj or not token_obj.allow_upload:
+        return JsonResponse({"error": "Nu ai permisiunea să încarci fișiere."}, status=403)
+
+    files = request.FILES.getlist("files") or request.FILES.getlist("file")
+    if not files:
+        return JsonResponse({"error": "Nu ai selectat fisiere."}, status=400)
+
+    if len(files) > GALLERY_MAX_FILES_PER_REQUEST:
+        return JsonResponse(
+            {"error": f"Se pot incarca cel mult {GALLERY_MAX_FILES_PER_REQUEST} fisiere simultan."},
+            status=400,
+        )
+
+    current_count = GalleryMedia.objects.filter(invitation=invitation).count()
+    if current_count >= GALLERY_MAX_MEDIA_PER_INVITATION:
+        return JsonResponse({"error": "Galeria a atins limita maximă de fișiere."}, status=400)
+
+    guest_name = token_obj.guest_name or ""
+    uploader_name_field = (request.POST.get("uploader_name") or guest_name).strip()[:255]
+    auto_approve = invitation.gallery_auto_approve
+
+    saved_items = []
+    errors = []
+
+    # Folosim owner-ul invitatiei pentru câmpul obligatoriu ForeignKey
+    owner = invitation.owner
+
+    for uploaded in files:
+        size = getattr(uploaded, "size", 0) or 0
+        if size > GALLERY_MAX_FILE_SIZE:
+            errors.append(f"{uploaded.name}: fisierul depaseste limita de 25 MB.")
+            continue
+
+        content_type = (uploaded.content_type or "").lower()
+        if content_type not in GALLERY_ALLOWED_TYPES:
+            errors.append(f"{uploaded.name}: format neacceptat ({content_type or 'necunoscut'}).")
+            continue
+
+        media_type = (
+            GalleryMedia.TYPE_VIDEO
+            if content_type in GALLERY_ALLOWED_VIDEO_TYPES
+            else GalleryMedia.TYPE_PHOTO
+        )
+
+        media = GalleryMedia.objects.create(
+            invitation=invitation,
+            owner=owner,
+            file=uploaded,
+            original_name=(uploaded.name or "")[:255],
+            media_type=media_type,
+            caption=(request.POST.get("caption") or "").strip()[:255],
+            size=size,
+            uploader_name=uploader_name_field,
+            approved=auto_approve,
+        )
+        _compress_gallery_image(media)
+        saved_items.append(_serialize_gallery_media(media, invitation))
+
+    status_code = 200 if saved_items else 400
+    response_payload = {"items": saved_items}
+    if errors:
+        response_payload["errors"] = errors
+
+    if saved_items:
+        send_gallery_upload_notification(invitation, uploader_name_field or "Invitat")
+
+    return JsonResponse(
+        response_payload,
+        status=status_code,
+        json_dumps_params={"cls": DjangoJSONEncoder},
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4.4 Moderare — aprobare / respingere per item (owner only)
+# ---------------------------------------------------------------------------
+
+@login_required
+@require_POST
+def galerie_moderare_api(request, slug_or_id: str):
+    """Aprobă sau respinge un item din galerie. Payload: {media_id, action: 'approve'|'reject'}"""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        return JsonResponse({"error": "Nu ai voie sa faci aceasta actiune"}, status=403)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Payload JSON invalid"}, status=400)
+
+    media_id = payload.get("media_id")
+    action = (payload.get("action") or "").strip().lower()
+
+    if action not in ("approve", "reject"):
+        return JsonResponse({"error": "Actiune invalida. Foloseste 'approve' sau 'reject'."}, status=400)
+
+    try:
+        media = GalleryMedia.objects.get(id=media_id, invitation=invitation)
+    except (GalleryMedia.DoesNotExist, ValueError):
+        return JsonResponse({"error": "Item-ul nu a fost gasit."}, status=404)
+
+    if action == "approve":
+        media.approved = True
+        media.save(update_fields=["approved"])
+        from ._log import log_activity
+        from core.models import ActivityLog
+        log_activity(invitation, request.user, ActivityLog.ACTION_PHOTO_APPROVED,
+                     f"Aprobat: {media.original_name or str(media.id)}")
+        return JsonResponse({"ok": True, "status": "approved", "id": str(media.id)})
+    else:
+        from ._log import log_activity
+        from core.models import ActivityLog
+        log_activity(invitation, request.user, ActivityLog.ACTION_PHOTO_REJECTED,
+                     f"Respins: {media.original_name or str(media_id)}")
+        media.delete()
+        return JsonResponse({"ok": True, "status": "deleted", "id": str(media_id)})
+
+
+@login_required
+@require_POST
+def galerie_auto_approve_api(request, slug_or_id: str):
+    """Toggle auto-aprobare galerie. Payload: {enabled: true|false}"""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        return JsonResponse({"error": "Nu ai voie sa faci aceasta actiune"}, status=403)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Payload JSON invalid"}, status=400)
+
+    enabled = bool(payload.get("enabled", False))
+    invitation.gallery_auto_approve = enabled
+    invitation.save(update_fields=["gallery_auto_approve"])
+    return JsonResponse({"ok": True, "gallery_auto_approve": enabled})
+
+
+@login_required
+@require_GET
+def galerie_pending_api(request, slug_or_id: str):
+    """Returnează itemele în așteptare (pending) pentru organizator."""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        return JsonResponse({"error": "Nu ai voie sa faci aceasta actiune"}, status=403)
+
+    pending_qs = GalleryMedia.objects.filter(invitation=invitation, approved=False).order_by("created_at")
+    items = [_serialize_gallery_media(m, invitation) for m in pending_qs]
+    return JsonResponse(
+        {"items": items, "count": len(items)},
+        json_dumps_params={"cls": DjangoJSONEncoder},
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4.5 Cerere ștergere
+# ---------------------------------------------------------------------------
+
+@require_POST
+def galerie_cerere_stergere_api(request, slug_or_id: str):
+    """Invitatul creează o cerere de ștergere pentru un item."""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Payload JSON invalid"}, status=400)
+
+    media_id = payload.get("media_id")
+    try:
+        media = GalleryMedia.objects.get(id=media_id, invitation=invitation, approved=True)
+    except (GalleryMedia.DoesNotExist, ValueError):
+        return JsonResponse({"error": "Item-ul nu a fost gasit."}, status=404)
+
+    solicitat_de_nume = (payload.get("nume") or "").strip()[:100]
+    if not solicitat_de_nume:
+        return JsonResponse({"error": "Numele solicitantului este obligatoriu."}, status=400)
+
+    motiv_cod = (payload.get("motiv_cod") or CerereStergere.MOTIV_ALTUL).strip()
+    if motiv_cod not in dict(CerereStergere.MOTIV_CHOICES):
+        motiv_cod = CerereStergere.MOTIV_ALTUL
+
+    cerere = CerereStergere.objects.create(
+        item_galerie=media,
+        solicitat_de_nume=solicitat_de_nume,
+        solicitat_de_email=(payload.get("email") or "").strip()[:254],
+        motiv_cod=motiv_cod,
+        motiv_text=(payload.get("motiv_text") or "").strip()[:500],
+    )
+    return JsonResponse({"ok": True, "cerere_id": cerere.id})
+
+
+@login_required
+@require_POST
+def galerie_cerere_stergere_procesa_api(request, slug_or_id: str, cerere_pk: int):
+    """Organizatorul aprobă sau respinge o cerere de ștergere."""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        return JsonResponse({"error": "Nu ai voie sa faci aceasta actiune"}, status=403)
+
+    try:
+        cerere = CerereStergere.objects.get(
+            pk=cerere_pk, item_galerie__invitation=invitation, status=CerereStergere.STATUS_PENDING
+        )
+    except CerereStergere.DoesNotExist:
+        return JsonResponse({"error": "Cererea nu a fost gasita."}, status=404)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Payload JSON invalid"}, status=400)
+
+    action = (payload.get("action") or "").strip().lower()
+    if action not in ("approve", "reject"):
+        return JsonResponse({"error": "Actiune invalida."}, status=400)
+
+    now = timezone.now()
+    cerere.data_decizie = now
+    cerere.mesaj_organizator = (payload.get("mesaj") or "").strip()[:500]
+
+    if action == "approve":
+        cerere.status = CerereStergere.STATUS_APPROVED
+        cerere.save(update_fields=["status", "data_decizie", "mesaj_organizator"])
+        cerere.item_galerie.delete()
+        return JsonResponse({"ok": True, "status": "approved", "item_sters": True})
+    else:
+        cerere.status = CerereStergere.STATUS_REJECTED
+        cerere.save(update_fields=["status", "data_decizie", "mesaj_organizator"])
+        return JsonResponse({"ok": True, "status": "rejected", "item_sters": False})
+
+
+@login_required
+@require_GET
+def galerie_cereri_stergere_list_api(request, slug_or_id: str):
+    """Listează cererile de ștergere pending pentru un eveniment."""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        return JsonResponse({"error": "Nu ai voie sa faci aceasta actiune"}, status=403)
+
+    cereri = CerereStergere.objects.filter(
+        item_galerie__invitation=invitation
+    ).select_related("item_galerie").order_by("-data_cerere")
+
+    status_filter = request.GET.get("status")
+    if status_filter in (CerereStergere.STATUS_PENDING, CerereStergere.STATUS_APPROVED, CerereStergere.STATUS_REJECTED):
+        cereri = cereri.filter(status=status_filter)
+
+    data = [
+        {
+            "id": c.id,
+            "media_id": str(c.item_galerie_id),
+            "media_url": c.item_galerie.file.url if c.item_galerie.file else "",
+            "solicitat_de_nume": c.solicitat_de_nume,
+            "motiv_cod": c.motiv_cod,
+            "motiv_text": c.motiv_text,
+            "status": c.status,
+            "data_cerere": c.data_cerere.isoformat(),
+        }
+        for c in cereri
+    ]
+    return JsonResponse(
+        {"cereri": data, "count": len(data)},
+        json_dumps_params={"cls": DjangoJSONEncoder},
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4.6 Guestbook
+# ---------------------------------------------------------------------------
+
+@require_http_methods(["GET", "POST"])
+def galerie_guestbook_api(request, slug_or_id: str):
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    if request.method == "GET":
+        is_owner = request.user.is_authenticated and (
+            request.user.is_staff or invitation.owner_id == request.user.id
+        )
+        qs = GuestbookMessage.objects.filter(invitation=invitation)
+        if not is_owner:
+            qs = qs.filter(approved=True)
+        qs = qs.order_by("created_at")
+        data = [
+            {
+                "id": m.id,
+                "autor_nume": m.autor_nume,
+                "mesaj": m.mesaj,
+                "approved": m.approved,
+                "created_at": m.created_at.isoformat(),
+            }
+            for m in qs
+        ]
+        pending_count = GuestbookMessage.objects.filter(invitation=invitation, approved=False).count() if is_owner else 0
+        return JsonResponse(
+            {"mesaje": data, "count": len(data), "pending_count": pending_count},
+            json_dumps_params={"cls": DjangoJSONEncoder},
+        )
+
+    # POST — adaugă mesaj nou
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Payload JSON invalid"}, status=400)
+
+    autor_nume = (payload.get("autor_nume") or "").strip()[:255]
+    mesaj = (payload.get("mesaj") or "").strip()[:500]
+
+    if not autor_nume:
+        return JsonResponse({"error": "Numele este obligatoriu."}, status=400)
+    if not mesaj:
+        return JsonResponse({"error": "Mesajul nu poate fi gol."}, status=400)
+
+    msg = GuestbookMessage.objects.create(
+        invitation=invitation,
+        autor_nume=autor_nume,
+        autor_email=(payload.get("autor_email") or "").strip()[:254],
+        mesaj=mesaj,
+        approved=False,
+    )
+    return JsonResponse({"ok": True, "id": msg.id})
+
+
+@login_required
+@require_POST
+def galerie_guestbook_modereaza_api(request, slug_or_id: str, mesaj_pk: int):
+    """Organizatorul aprobă sau șterge un mesaj din guestbook."""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        return JsonResponse({"error": "Nu ai voie sa faci aceasta actiune"}, status=403)
+
+    try:
+        msg = GuestbookMessage.objects.get(pk=mesaj_pk, invitation=invitation)
+    except GuestbookMessage.DoesNotExist:
+        return JsonResponse({"error": "Mesajul nu a fost gasit."}, status=404)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "Payload JSON invalid"}, status=400)
+
+    action = (payload.get("action") or "").strip().lower()
+    if action == "approve":
+        msg.approved = True
+        msg.save(update_fields=["approved"])
+        return JsonResponse({"ok": True, "status": "approved"})
+    elif action == "delete":
+        msg.delete()
+        return JsonResponse({"ok": True, "status": "deleted"})
+    return JsonResponse({"error": "Actiune invalida. Foloseste 'approve' sau 'delete'."}, status=400)
+
+
+# ---------------------------------------------------------------------------
+# 4.9 QR Code
+# ---------------------------------------------------------------------------
+
+@login_required
+@require_GET
+def galerie_qr_view(request, pk):
+    """Generează QR code PNG pentru galeria publică a unui eveniment."""
+    try:
+        invitation = Invitatie.objects.get(pk=pk)
+    except Invitatie.DoesNotExist:
+        from django.http import Http404
+        raise Http404
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        from django.http import Http404
+        raise Http404
+
+    slug_public = invitation.link_personalizat or str(invitation.id)
+    gallery_url = request.build_absolute_uri(
+        reverse("galerie_publica", kwargs={"slug_or_id": slug_public})
+    )
+
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=10,
+        border=4,
+    )
+    qr.add_data(gallery_url)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="#172a1e", back_color="#fbf9f4")
+
+    buffer = io.BytesIO()
+    img.save(buffer, format="PNG")
+    buffer.seek(0)
+
+    filename = f"qr-galerie-{slug_public}.png"
+    response = HttpResponse(buffer.read(), content_type="image/png")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+# ---------------------------------------------------------------------------
+# 4.10 Statistici galerie
+# ---------------------------------------------------------------------------
+
+@login_required
+@require_GET
+def galerie_statistici_view(request, pk):
+    """Pagina de statistici live pentru galeria unui eveniment."""
+    try:
+        invitation = Invitatie.objects.get(pk=pk)
+    except Invitatie.DoesNotExist:
+        from django.http import Http404
+        raise Http404
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        from django.http import Http404
+        raise Http404
+
+    media_qs = GalleryMedia.objects.filter(invitation=invitation)
+    total_media = media_qs.count()
+    total_poze = media_qs.filter(media_type=GalleryMedia.TYPE_PHOTO).count()
+    total_video = media_qs.filter(media_type=GalleryMedia.TYPE_VIDEO).count()
+    total_pending = media_qs.filter(approved=False).count()
+    total_approved = media_qs.filter(approved=True).count()
+
+    # Contribuitori unici (după uploader_name, ignorând goale)
+    contributori = (
+        media_qs.filter(approved=True)
+        .exclude(uploader_name="")
+        .values("uploader_name")
+        .annotate(cnt=Count("id"))
+        .order_by("-cnt")
+    )
+    total_contributori = contributori.count()
+    top_contributor = contributori.first()
+
+    # Storage total (bytes)
+    storage_bytes = media_qs.aggregate(total=Sum("size"))["total"] or 0
+    storage_mb = round(storage_bytes / (1024 * 1024), 2)
+
+    # Guestbook
+    guestbook_qs = GuestbookMessage.objects.filter(invitation=invitation)
+    total_mesaje_aprobate = guestbook_qs.filter(approved=True).count()
+    total_mesaje_pending = guestbook_qs.filter(approved=False).count()
+
+    # Cereri ștergere
+    cereri_pending = CerereStergere.objects.filter(
+        item_galerie__invitation=invitation, status=CerereStergere.STATUS_PENDING
+    ).count()
+
+    slug_public = invitation.link_personalizat or str(invitation.id)
+    qr_url = reverse("galerie_qr", kwargs={"pk": str(invitation.id)})
+    gallery_public_url = request.build_absolute_uri(
+        reverse("galerie_publica", kwargs={"slug_or_id": slug_public})
+    )
+
+    context = {
+        "sidebar_active": "galerie_foto",
+        "invitation": invitation,
+        "total_media": total_media,
+        "total_poze": total_poze,
+        "total_video": total_video,
+        "total_pending": total_pending,
+        "total_approved": total_approved,
+        "total_contributori": total_contributori,
+        "top_contributor": top_contributor,
+        "storage_mb": storage_mb,
+        "total_mesaje_aprobate": total_mesaje_aprobate,
+        "total_mesaje_pending": total_mesaje_pending,
+        "cereri_pending": cereri_pending,
+        "qr_url": qr_url,
+        "gallery_public_url": gallery_public_url,
+        "gallery_auto_approve": invitation.gallery_auto_approve,
+        "slug_public": slug_public,
+        "pending_items": list(
+            media_qs.filter(approved=False).order_by("created_at")[:20].values(
+                "id", "original_name", "uploader_name", "media_type", "created_at"
+            )
+        ),
+    }
+    return render(request, "utilizator/statistici_galerie.html", context)
+
+
+# ---------------------------------------------------------------------------
+# 4.8 Download ZIP
+# ---------------------------------------------------------------------------
+
+@login_required
+@require_GET
+def galerie_download_zip_owner(request, pk):
+    """Organizatorul descarcă toate pozele aprobate ale evenimentului ca ZIP."""
+    try:
+        invitation = Invitatie.objects.get(pk=pk)
+    except Invitatie.DoesNotExist:
+        from django.http import Http404
+        raise Http404
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        from django.http import Http404
+        raise Http404
+
+    media_qs = (
+        GalleryMedia.objects.filter(invitation=invitation, approved=True)
+        .order_by("created_at")
+    )
+
+    slug = invitation.link_personalizat or str(invitation.id)
+    filename = f"galerie-{slug}.zip"
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for media in media_qs:
+            try:
+                ext = (
+                    media.original_name.rsplit(".", 1)[-1].lower()
+                    if "." in media.original_name
+                    else "jpg"
+                )
+                uploader = (media.uploader_name or "invitat").replace(" ", "_")[:30]
+                ts = media.created_at.strftime("%Y%m%d_%H%M%S")
+                arc_name = f"{ts}_{uploader}_{media.pk}.{ext}"
+                with media.file.open("rb") as f:
+                    zf.writestr(arc_name, f.read())
+            except Exception:
+                continue
+    buf.seek(0)
+
+    response = HttpResponse(buf.read(), content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@require_GET
+def galerie_download_zip_guest(request, slug_or_id: str):
+    """Invitatul descarcă propriile poze (identificat prin token) ca ZIP."""
+    invitation = _resolve_invitation(slug_or_id)
+    if not invitation:
+        from django.http import Http404
+        raise Http404
+
+    token = (request.GET.get("token") or "").strip()
+    if not token:
+        return JsonResponse({"error": "Token lipsă."}, status=403)
+
+    token_obj = GalleryAccessToken.objects.filter(
+        invitation=invitation, token=token, status=GalleryAccessToken.STATUS_ALLOWED
+    ).first()
+    if not token_obj:
+        return JsonResponse({"error": "Token invalid sau acces revocat."}, status=403)
+
+    guest_name = token_obj.guest_name or ""
+    if not guest_name:
+        return JsonResponse({"error": "Nu se poate identifica uploadatorul."}, status=400)
+
+    media_qs = GalleryMedia.objects.filter(
+        invitation=invitation,
+        approved=True,
+        uploader_name__iexact=guest_name,
+    ).order_by("created_at")
+
+    if not media_qs.exists():
+        return JsonResponse({"error": "Nu ai poze uploadate în această galerie."}, status=404)
+
+    slug = invitation.link_personalizat or str(invitation.id)
+    safe_name = guest_name.replace(" ", "_")[:30]
+    filename = f"pozele-mele-{slug}-{safe_name}.zip"
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for media in media_qs:
+            try:
+                ext = (
+                    media.original_name.rsplit(".", 1)[-1].lower()
+                    if "." in media.original_name
+                    else "jpg"
+                )
+                ts = media.created_at.strftime("%Y%m%d_%H%M%S")
+                arc_name = f"{ts}_{media.pk}.{ext}"
+                with media.file.open("rb") as f:
+                    zf.writestr(arc_name, f.read())
+            except Exception:
+                continue
+    buf.seek(0)
+
+    response = HttpResponse(buf.read(), content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+# ---------------------------------------------------------------------------
+# 4.6 Guestbook — print / PDF
+# ---------------------------------------------------------------------------
+
+@login_required
+@require_GET
+def galerie_guestbook_print(request, pk):
+    """Pagină printabilă a guestbook-ului (organizator → File → Print → Save as PDF)."""
+    try:
+        invitation = Invitatie.objects.get(pk=pk)
+    except Invitatie.DoesNotExist:
+        from django.http import Http404
+        raise Http404
+
+    if not (request.user.is_staff or invitation.owner_id == request.user.id):
+        from django.http import Http404
+        raise Http404
+
+    mesaje = (
+        GuestbookMessage.objects.filter(invitation=invitation, approved=True)
+        .order_by("created_at")
+    )
+    context = {
+        "invitation": invitation,
+        "mesaje": mesaje,
+        "total": mesaje.count(),
+    }
+    return render(request, "utilizator/guestbook_print.html", context)

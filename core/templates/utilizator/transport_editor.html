@@ -1,0 +1,234 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.tr-page{max-width:860px;margin:0 auto;padding:32px 16px 80px}
+.tr-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary);margin-bottom:4px}
+.tr-subtitle{font-size:.875rem;color:var(--muted);margin-bottom:28px}
+.tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:680px){.tr-grid{grid-template-columns:1fr}}
+.tr-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.tr-section h3{font-weight:700;font-size:1rem;margin:0 0 14px;color:var(--primary)}
+.tr-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
+.tr-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;outline:none;background:#fafaf9;margin-bottom:10px}
+.tr-input:focus{border-color:var(--secondary)}
+.tr-textarea{min-height:72px;resize:vertical}
+.tr-toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tr-toggle-row label{font-size:.875rem;color:var(--primary)}
+.tr-toggle{accent-color:var(--secondary);width:16px;height:16px;cursor:pointer}
+.tr-sub{padding-left:26px}
+
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:10px 20px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:9px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+
+/* Hotels */
+.hotel-list{margin-top:8px;display:grid;gap:10px}
+.hotel-card{background:#fafaf9;border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative}
+.hotel-card-title{font-weight:700;font-size:.9rem;color:var(--primary)}
+.hotel-card-meta{font-size:.8125rem;color:var(--muted);margin-top:2px}
+.hotel-card-del{position:absolute;top:8px;right:8px;background:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:.75rem;cursor:pointer;color:var(--muted)}
+.hotel-card-del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+
+.hotel-form{background:#f0f7ed;border:1px solid #c3dab0;border-radius:10px;padding:14px;margin-top:10px;display:none}
+.hotel-form h4{font-weight:700;font-size:.875rem;margin:0 0 10px;color:var(--primary)}
+.hotel-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hotel-form-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+
+.tr-public-link{background:#f0f7ed;border:1px solid #c3dab0;border-radius:10px;padding:12px 14px;font-size:.8125rem;color:#2d5016;word-break:break-all;margin-top:16px}
+.tr-public-link strong{display:block;margin-bottom:4px}
+.empty-state{text-align:center;padding:32px;color:var(--muted);font-style:italic;font-size:.875rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tr-page">
+  <div class="tr-title">Transport & Cazare</div>
+  <div class="tr-subtitle">Informații pentru invitații tăi despre transport și cazare.</div>
+
+  <div class="tr-grid">
+
+    <!-- Transport -->
+    <div>
+      <div class="tr-section" style="margin-bottom:20px">
+        <h3>Naveta (shuttle)</h3>
+        <div class="tr-toggle-row">
+          <input type="checkbox" class="tr-toggle" id="shuttleActiv" {% if transport.shuttle_activ %}checked{% endif %}>
+          <label for="shuttleActiv">Naveta disponibilă</label>
+        </div>
+        <div class="tr-sub" id="shuttleSub" style="display:{% if transport.shuttle_activ %}block{% else %}none{% endif %}">
+          <label class="tr-label">Detalii naveta</label>
+          <textarea id="shuttleDetalii" class="tr-input tr-textarea" placeholder="Plecare din Piața Unirii la ora 18:30...">{{ transport.shuttle_detalii }}</textarea>
+        </div>
+      </div>
+
+      <div class="tr-section" style="margin-bottom:20px">
+        <h3>Parcare</h3>
+        <div class="tr-toggle-row">
+          <input type="checkbox" class="tr-toggle" id="parcareActiv" {% if transport.parcare_activ %}checked{% endif %}>
+          <label for="parcareActiv">Parcare disponibilă</label>
+        </div>
+        <div class="tr-sub" id="parcareSub" style="display:{% if transport.parcare_activ %}block{% else %}none{% endif %}">
+          <div class="tr-toggle-row">
+            <input type="checkbox" class="tr-toggle" id="parcareGratuita" {% if transport.parcare_gratuita %}checked{% endif %}>
+            <label for="parcareGratuita">Parcare gratuită</label>
+          </div>
+          <label class="tr-label">Număr locuri (opțional)</label>
+          <input type="number" id="parcareLocuri" class="tr-input" min="0" value="{{ transport.parcare_locuri|default:'' }}" placeholder="50">
+          <label class="tr-label">Link Google Maps</label>
+          <input type="url" id="parcareMap" class="tr-input" placeholder="https://maps.google.com/..." value="{{ transport.parcare_maps_url }}">
+          <label class="tr-label">Detalii parcare</label>
+          <textarea id="parcareDetalii" class="tr-input tr-textarea" placeholder="Parcare subterană strada...">{{ transport.parcare_detalii }}</textarea>
+        </div>
+      </div>
+
+      <div class="tr-section">
+        <h3>Informații generale transport</h3>
+        <textarea id="infoGeneral" class="tr-input tr-textarea" style="min-height:90px" placeholder="Ex: Cel mai apropiat metrou este…">{{ transport.info_general }}</textarea>
+      </div>
+
+      <button class="btn-primary" style="margin-top:16px;width:100%" onclick="saveTransport()">💾 Salvează informații transport</button>
+
+      <div class="tr-public-link">
+        <strong>Link partajabil pentru invitați:</strong>
+        /inv/{{ invitation.link_personalizat|default:invitation.id }}/transport/
+      </div>
+    </div>
+
+    <!-- Hotels -->
+    <div class="tr-section" style="align-self:start">
+      <h3>Hoteluri recomandate</h3>
+
+      <div class="hotel-list" id="hotelList">
+        {% for h in hoteluri %}
+        <div class="hotel-card" data-id="{{ h.id }}">
+          <div class="hotel-card-title">{{ h.nume }}</div>
+          <div class="hotel-card-meta">
+            {% if h.adresa %}{{ h.adresa }}{% endif %}
+            {% if h.distanta_km %} · {{ h.distanta_km }} km{% endif %}
+            {% if h.pret_estimativ %} · {{ h.pret_estimativ }}{% endif %}
+          </div>
+          {% if h.link_rezervare %}<div class="hotel-card-meta"><a href="{{ h.link_rezervare }}" target="_blank" rel="noopener" style="color:var(--secondary)">Rezervă online</a></div>{% endif %}
+          <button class="hotel-card-del" onclick="deleteHotel({{ h.id }}, this)">✕</button>
+        </div>
+        {% empty %}
+        <div class="empty-state" id="hotelEmpty">Niciun hotel adăugat.</div>
+        {% endfor %}
+      </div>
+
+      <button class="btn-ghost" style="margin-top:12px;width:100%" onclick="document.getElementById('hotelForm').style.display='block'">+ Adaugă hotel</button>
+
+      <div class="hotel-form" id="hotelForm">
+        <h4>Hotel nou</h4>
+        <label class="tr-label">Nume hotel *</label>
+        <input type="text" id="hNume" class="tr-input" placeholder="Hotel Central" maxlength="200">
+        <div class="hotel-form-grid">
+          <div>
+            <label class="tr-label">Adresă</label>
+            <input type="text" id="hAdresa" class="tr-input" placeholder="Str. Exemplu 1" maxlength="300">
+          </div>
+          <div>
+            <label class="tr-label">Distanță (km)</label>
+            <input type="number" id="hDistanta" class="tr-input" min="0" step="0.1" placeholder="2.5">
+          </div>
+        </div>
+        <div class="hotel-form-grid">
+          <div>
+            <label class="tr-label">Preț estimativ</label>
+            <input type="text" id="hPret" class="tr-input" placeholder="300 lei/noapte" maxlength="100">
+          </div>
+          <div>
+            <label class="tr-label">Link rezervare</label>
+            <input type="url" id="hLink" class="tr-input" placeholder="https://booking.com/...">
+          </div>
+        </div>
+        <div class="hotel-form-actions">
+          <button class="btn-ghost" onclick="document.getElementById('hotelForm').style.display='none'">Anulează</button>
+          <button class="btn-primary" onclick="addHotel()">Adaugă</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CSRF = "{{ csrf_token }}";
+const INV_ID = "{{ invitation.id }}";
+const API_TRANSPORT = "{% url 'transport_save' %}";
+const API_HOTEL_CREATE = "{% url 'hotel_create' %}";
+
+// Toggle visibility
+document.getElementById('shuttleActiv').onchange = function() {
+  document.getElementById('shuttleSub').style.display = this.checked ? 'block' : 'none';
+};
+document.getElementById('parcareActiv').onchange = function() {
+  document.getElementById('parcareSub').style.display = this.checked ? 'block' : 'none';
+};
+
+async function saveTransport() {
+  const resp = await fetch(API_TRANSPORT, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({
+      inv: INV_ID,
+      shuttle_activ: document.getElementById('shuttleActiv').checked,
+      shuttle_detalii: document.getElementById('shuttleDetalii').value,
+      parcare_activ: document.getElementById('parcareActiv').checked,
+      parcare_gratuita: document.getElementById('parcareGratuita').checked,
+      parcare_locuri: document.getElementById('parcareLocuri').value || null,
+      parcare_maps_url: document.getElementById('parcareMap').value,
+      parcare_detalii: document.getElementById('parcareDetalii').value,
+      info_general: document.getElementById('infoGeneral').value,
+    }),
+  });
+  if (resp.ok) alert('Salvat!');
+}
+
+async function addHotel() {
+  const nume = document.getElementById('hNume').value.trim();
+  if (!nume) { alert('Numele hotelului este obligatoriu.'); return; }
+  const resp = await fetch(API_HOTEL_CREATE, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({
+      inv: INV_ID,
+      nume,
+      adresa: document.getElementById('hAdresa').value.trim(),
+      distanta_km: document.getElementById('hDistanta').value || null,
+      pret_estimativ: document.getElementById('hPret').value.trim(),
+      link_rezervare: document.getElementById('hLink').value.trim(),
+    }),
+  });
+  if (!resp.ok) return;
+  const data = await resp.json();
+
+  const empty = document.getElementById('hotelEmpty');
+  if (empty) empty.remove();
+
+  const card = document.createElement('div');
+  card.className = 'hotel-card';
+  card.dataset.id = data.id;
+  card.innerHTML = `
+    <div class="hotel-card-title">${data.nume}</div>
+    <div class="hotel-card-meta">${[data.adresa, data.distanta_km ? data.distanta_km + ' km' : '', data.pret_estimativ].filter(Boolean).join(' · ')}</div>
+    ${data.link_rezervare ? `<div class="hotel-card-meta"><a href="${data.link_rezervare}" target="_blank" rel="noopener" style="color:var(--secondary)">Rezervă online</a></div>` : ''}
+    <button class="hotel-card-del" onclick="deleteHotel(${data.id}, this)">✕</button>
+  `;
+  document.getElementById('hotelList').appendChild(card);
+  document.getElementById('hotelForm').style.display = 'none';
+  // reset form
+  ['hNume','hAdresa','hDistanta','hPret','hLink'].forEach(id => document.getElementById(id).value = '');
+}
+
+async function deleteHotel(id, btn) {
+  if (!confirm('Ștergi hotelul?')) return;
+  const url = `{% url 'hotel_edit' hotel_id=0 %}`.replace('/0/', `/${id}/`);
+  const resp = await fetch(url, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+  if (resp.ok) btn.closest('.hotel-card').remove();
+}
+</script>
+{% endblock %}

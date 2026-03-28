@@ -3,10 +3,17 @@
 {% load budget %}
 
 {% block page_title %}Budget Tracker{% endblock %}
-{% block topbar_title %}Nysa - Budget Tracker{% endblock %}
+{% block topbar_title %}Fiori Uniti - Budget Tracker{% endblock %}
 {% block page_class %}budget-page{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Budget Tracker</span></li>
+</ol>
 {% endblock %}
 
 {% block content %}
@@ -28,6 +35,7 @@
       </div>
       <a class="btn btn-xs" href="{% url 'budget_category_create' %}?{{ inv_query }}">New category</a>
       <a class="btn btn-xs" href="{% url 'budget_export_summary' %}?{{ inv_query }}">Export CSV</a>
+      <a class="btn btn-xs" href="{% url 'budget_export_pdf' %}?{{ inv_query }}">Export PDF</a>
       <form class="budget-currency-form" method="post">
         {% csrf_token %}
         <input type="hidden" name="inv" value="{{ current_invitation.id }}">
@@ -81,6 +89,20 @@
       </div>
     </div>
   </section>
+
+  {% if donut_json %}
+  <section class="card">
+    <div class="card-body">
+      <h3 class="budget-section-title">Distribuție cheltuieli reale</h3>
+      <div style="display:flex;align-items:center;gap:32px;flex-wrap:wrap">
+        <div style="position:relative;width:200px;height:200px;flex-shrink:0">
+          <canvas id="donutChart" width="200" height="200"></canvas>
+        </div>
+        <div id="donutLegend" style="display:grid;gap:6px;font-size:.875rem;flex:1;min-width:160px"></div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
 
   <section class="card">
     <div class="card-body">
@@ -147,6 +169,50 @@
 {% endblock %}
 
 {% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+  <script>
+  {% if donut_json %}
+  (function() {
+    const d = {{ donut_json|safe }};
+    if (!d.data.length) return;
+    const ctx = document.getElementById('donutChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: d.labels,
+        datasets: [{
+          data: d.data,
+          backgroundColor: d.colors,
+          borderWidth: 0,
+          hoverOffset: 6,
+        }]
+      },
+      options: {
+        cutout: '65%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ${ctx.parsed.toLocaleString('ro-RO', {minimumFractionDigits:2})}`,
+            }
+          }
+        }
+      }
+    });
+    const legend = document.getElementById('donutLegend');
+    const total = d.data.reduce((s, v) => s + v, 0);
+    d.labels.forEach((lbl, i) => {
+      const pct = total > 0 ? ((d.data[i] / total) * 100).toFixed(1) : '0.0';
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;align-items:center;gap:8px';
+      div.innerHTML = `<span style="width:12px;height:12px;border-radius:3px;background:${d.colors[i]};flex-shrink:0"></span>
+        <span style="color:#5b5c5c">${lbl}</span>
+        <span style="margin-left:auto;font-weight:600;color:#172a1e">${pct}%</span>`;
+      legend.appendChild(div);
+    });
+  })();
+  {% endif %}
+  </script>
   <script>
     (function () {
       const select = document.getElementById('budgetEventSelect');

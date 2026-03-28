@@ -1,5 +1,5 @@
 """
-Nysa Events Planner — email helpers centralizate
+Fiori Uniti — email helpers centralizate
 Toate email-urile trimise din aplicație trec prin funcțiile de aici.
 """
 import logging
@@ -38,7 +38,7 @@ def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
 def send_welcome_email(user) -> bool:
     """Email de bun venit după înregistrare."""
     return _send(
-        subject="Bun venit la Nysa Events Planner!",
+        subject="Bun venit la Fiori Uniti!",
         template="emails/welcome.html",
         context={"user": user},
         recipient=user.email,
@@ -91,12 +91,31 @@ def send_payment_receipt(purchase, user) -> bool:
     )
 
 
+def send_first_view_notification(invitation) -> bool:
+    """Notificare organizator: invitația a fost deschisă pentru prima dată."""
+    owner = invitation.owner
+    if not owner.email:
+        return False
+    slug = invitation.link_personalizat or str(invitation.id)
+    return _send(
+        subject="Invitația ta a fost deschisă pentru prima dată!",
+        template="emails/first_view_notification.html",
+        context={
+            "invitation": invitation,
+            "owner": owner,
+            "public_url": f"/inv/{slug}/",
+            "stats_url": f"/invitatie/{invitation.id}/statistici/",
+        },
+        recipient=owner.email,
+    )
+
+
 def send_account_deletion_confirmation(user) -> bool:
     """Confirmare că datele au fost șterse."""
     if not user.email:
         return False
     return _send(
-        subject="Contul tău Nysa a fost șters",
+        subject="Contul tău Fiori Uniti a fost șters",
         template="emails/account_deleted.html",
         context={"user": user},
         recipient=user.email,

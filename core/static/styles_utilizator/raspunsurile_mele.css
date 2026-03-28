@@ -211,6 +211,11 @@
   color:#b91c1c;
 }
 
+.badge--maybe{
+  background:rgba(245,158,11,.18);
+  color:#92400e;
+}
+
 .ellipsis{
   max-width:220px;
   white-space:nowrap;
@@ -332,4 +337,169 @@
   .responses-form .form-grid{
     grid-template-columns:1fr;
   }
+}
+
+/* ── Action buttons ─────────────────────────────────────────────────────── */
+.actions-cell{
+  display:flex;
+  gap:6px;
+  align-items:center;
+}
+.inline-form{
+  display:inline;
+}
+.btn-action{
+  border:none;
+  border-radius:8px;
+  padding:4px 10px;
+  font:inherit;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:opacity .15s;
+  white-space:nowrap;
+}
+.btn-action:hover{ opacity:.78; }
+.btn-edit{
+  background:rgba(23,42,30,.08);
+  color:#172a1e;
+}
+.btn-delete{
+  background:rgba(239,68,68,.12);
+  color:#b91c1c;
+}
+
+/* Present toggle */
+.btn-present{
+  border:1.5px solid #d1d5db;
+  border-radius:8px;
+  width:32px;
+  height:32px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  color:#9ca3af;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:border-color .15s, background .15s, color .15s;
+}
+.btn-present:hover{
+  border-color:#172a1e;
+  color:#172a1e;
+}
+.btn-present.is-present{
+  border-color:#059669;
+  background:rgba(5,150,105,.1);
+  color:#059669;
+}
+
+/* Mobile actions row */
+.mobile-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  padding-top:4px;
+  border-top:1px solid var(--line);
+}
+.mobile-actions .btn-present{
+  width:auto;
+  padding:4px 10px;
+  font-size:12px;
+  border-radius:8px;
+}
+
+/* ── Edit Modal ─────────────────────────────────────────────────────────── */
+.rm-edit-overlay{
+  position:fixed;
+  inset:0;
+  z-index:1100;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+}
+.rm-edit-modal{
+  background:#fff;
+  border-radius:20px;
+  box-shadow:0 8px 40px rgba(23,42,30,.15);
+  padding:2rem 1.75rem;
+  width:100%;
+  max-width:520px;
+  max-height:90dvh;
+  overflow-y:auto;
+  position:relative;
+  animation:slideUp .3s ease both;
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:none}
+}
+.rm-edit-close{
+  position:absolute;
+  top:1rem;
+  right:1rem;
+  background:none;
+  border:none;
+  font-size:1.4rem;
+  color:#6b7280;
+  cursor:pointer;
+  line-height:1;
+  padding:4px 8px;
+}
+.rm-edit-close:hover{ color:#111; }
+.rm-edit-title{
+  margin:0 0 1.25rem;
+  font-family:"Noto Serif",serif;
+  font-size:1.2rem;
+  font-weight:600;
+  color:#172a1e;
+}
+.rm-edit-modal .form-grid{
+  display:grid;
+  gap:14px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin-bottom:14px;
+}
+.rm-edit-modal .field{
+  display:grid;
+  gap:5px;
+}
+.rm-edit-modal label{
+  font-size:12px;
+  font-weight:600;
+  color:#6b7280;
+}
+.rm-edit-modal input,
+.rm-edit-modal select,
+.rm-edit-modal textarea{
+  border:1px solid #d1d5db;
+  border-radius:10px;
+  padding:.55rem .875rem;
+  font:inherit;
+  font-size:.875rem;
+  background:#fff;
+  color:#111;
+  width:100%;
+  transition:border-color .15s,box-shadow .15s;
+}
+.rm-edit-modal input:focus,
+.rm-edit-modal select:focus,
+.rm-edit-modal textarea:focus{
+  outline:none;
+  border-color:#172a1e;
+  box-shadow:0 0 0 3px rgba(23,42,30,.1);
+}
+.rm-edit-modal .form-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:1rem;
+}
+@media(max-width:480px){
+  .rm-edit-modal .form-grid{ grid-template-columns:1fr; }
 }

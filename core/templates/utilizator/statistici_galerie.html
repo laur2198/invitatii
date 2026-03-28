@@ -1,0 +1,252 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Statistici Galerie — {{ invitation }}{% endblock %}
+{% block topbar_title %}Statistici Galerie{% endblock %}
+
+{% block extra_css %}
+<style>
+.sg-page { max-width: 960px; margin: 0 auto; padding: 0 1rem 3rem; }
+.sg-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.sg-header h1 { margin: 0; font-size: clamp(1.1rem, 2.5vw, 1.5rem); }
+.sg-header p { margin: 4px 0 0; font-size: 0.8125rem; color: var(--on-surface-muted); }
+.sg-header .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+.sg-kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+.sg-kpi-card { background: var(--surface-card); border-radius: 0.75rem; padding: 1.25rem 1rem; box-shadow: 0 6px 24px rgba(27,28,25,.05); text-align: center; }
+.sg-kpi-card .kpi-val { font-size: 2rem; font-weight: 700; color: var(--primary); line-height: 1; }
+.sg-kpi-card .kpi-lbl { font-size: 0.75rem; color: var(--on-surface-muted); margin-top: 4px; }
+.sg-kpi-card.accent-green .kpi-val { color: var(--success); }
+.sg-kpi-card.accent-warn .kpi-val { color: var(--warning); }
+.sg-kpi-card.accent-err .kpi-val { color: var(--error); }
+
+.sg-section { background: var(--surface-card); border-radius: 0.75rem; padding: 1.5rem; box-shadow: 0 6px 24px rgba(27,28,25,.05); margin-bottom: 1.5rem; }
+.sg-section h2 { font-size: 1rem; margin: 0 0 1.2rem; color: var(--on-surface); }
+
+.sg-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.sg-table th { text-align: left; color: var(--on-surface-muted); font-weight: 600; font-size: 0.75rem; letter-spacing: .04em; text-transform: uppercase; padding: 0 0 0.5rem; border-bottom: 1px solid var(--outline-ghost); }
+.sg-table td { padding: 0.6rem 0; border-bottom: 1px solid var(--outline-ghost); vertical-align: middle; }
+.sg-table tr:last-child td { border-bottom: none; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 0.7rem; font-weight: 600; }
+.badge-pending { background: rgba(125, 87, 0, 0.12); color: var(--warning); }
+.badge-approved { background: rgba(26, 107, 60, 0.1); color: var(--success); }
+.badge-video { background: rgba(23, 42, 30, 0.08); color: var(--primary); }
+.badge-photo { background: rgba(86, 99, 66, 0.1); color: var(--secondary); }
+
+.sg-auto-approve { display: flex; align-items: center; gap: 0.75rem; }
+.toggle-switch { position: relative; width: 44px; height: 24px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--surface-high); border-radius: 24px; cursor: pointer; transition: background .2s; }
+.toggle-slider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform .2s; }
+.toggle-switch input:checked + .toggle-slider { background: var(--success); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+.sg-qr-section { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.sg-qr-section .qr-info { flex: 1; min-width: 200px; }
+.sg-qr-section .qr-info p { font-size: 0.875rem; color: var(--on-surface-muted); margin: 0 0 0.75rem; }
+.sg-qr-section .gallery-link { font-size: 0.8125rem; color: var(--primary); word-break: break-all; }
+
+.pending-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--outline-ghost); }
+.pending-item:last-child { border-bottom: none; }
+.pending-item .pi-name { flex: 1; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pending-item .pi-uploader { font-size: 0.75rem; color: var(--on-surface-muted); }
+.pending-item .pi-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.btn-approve { background: var(--success); color: white; border: none; border-radius: 0.375rem; padding: 4px 12px; font-size: 0.75rem; cursor: pointer; }
+.btn-reject { background: transparent; color: var(--error); border: 1px solid var(--error); border-radius: 0.375rem; padding: 4px 10px; font-size: 0.75rem; cursor: pointer; }
+.btn-approve:hover { opacity: .9; }
+.btn-reject:hover { background: rgba(186, 26, 26, 0.06); }
+
+.sg-empty { text-align: center; padding: 2rem 0; color: var(--on-surface-faint); font-size: 0.875rem; }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><a href="{% url 'galerie_foto' %}">Galeria mea</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Statistici galerie</span></li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="sg-page">
+
+  <!-- Header -->
+  <div class="sg-header">
+    <div>
+      <h1>{{ invitation }} — Statistici Galerie</h1>
+      <p>Date live · actualizate la fiecare vizită</p>
+    </div>
+    <div class="actions">
+      <a href="{{ gallery_public_url }}" target="_blank" class="btn-secondary" style="text-decoration:none;padding:6px 14px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.8125rem;color:var(--on-surface)">
+        Deschide galeria
+      </a>
+      <a href="{% url 'galerie_qr' pk=invitation.id %}" class="btn-primary" style="text-decoration:none;padding:6px 14px;background:var(--primary);color:#fff;border-radius:.5rem;font-size:.8125rem">
+        Descarcă QR
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI grid -->
+  <div class="sg-kpi-grid">
+    <div class="sg-kpi-card">
+      <div class="kpi-val">{{ total_media }}</div>
+      <div class="kpi-lbl">Total fișiere</div>
+    </div>
+    <div class="sg-kpi-card accent-green">
+      <div class="kpi-val">{{ total_approved }}</div>
+      <div class="kpi-lbl">Aprobate</div>
+    </div>
+    <div class="sg-kpi-card accent-warn">
+      <div class="kpi-val">{{ total_pending }}</div>
+      <div class="kpi-lbl">În așteptare</div>
+    </div>
+    <div class="sg-kpi-card">
+      <div class="kpi-val">{{ total_poze }}</div>
+      <div class="kpi-lbl">Poze</div>
+    </div>
+    <div class="sg-kpi-card">
+      <div class="kpi-val">{{ total_video }}</div>
+      <div class="kpi-lbl">Videoclipuri</div>
+    </div>
+    <div class="sg-kpi-card">
+      <div class="kpi-val">{{ total_contributori }}</div>
+      <div class="kpi-lbl">Contribuitori</div>
+    </div>
+    <div class="sg-kpi-card">
+      <div class="kpi-val">{{ storage_mb }} MB</div>
+      <div class="kpi-lbl">Storage folosit</div>
+    </div>
+    <div class="sg-kpi-card accent-green">
+      <div class="kpi-val">{{ total_mesaje_aprobate }}</div>
+      <div class="kpi-lbl">Mesaje guestbook</div>
+    </div>
+    <div class="sg-kpi-card accent-err">
+      <div class="kpi-val">{{ cereri_pending }}</div>
+      <div class="kpi-lbl">Cereri ștergere</div>
+    </div>
+  </div>
+
+  <!-- Setări moderare -->
+  <div class="sg-section">
+    <h2>Moderare automată</h2>
+    <div class="sg-auto-approve">
+      <label class="toggle-switch" title="Auto-aprobare">
+        <input type="checkbox" id="autoApproveToggle" {% if gallery_auto_approve %}checked{% endif %}>
+        <span class="toggle-slider"></span>
+      </label>
+      <div>
+        <strong style="font-size:.875rem">Auto-aprobare activată</strong>
+        <p style="margin:2px 0 0;font-size:.8125rem;color:var(--on-surface-muted)">
+          Când e activă, uploadurile invitaților sunt vizibile imediat, fără să trebuiască să le aprobi manual.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Items în așteptare -->
+  <div class="sg-section">
+    <h2>Fișiere în așteptare <span style="font-size:.8rem;font-weight:400;color:var(--on-surface-muted)">({{ total_pending }})</span></h2>
+    {% if pending_items %}
+      <div id="pendingList">
+        {% for item in pending_items %}
+        <div class="pending-item" id="pending-{{ item.id }}">
+          <span class="badge badge-{{ item.media_type }}">{{ item.media_type }}</span>
+          <div class="pi-name">
+            {{ item.original_name|default:"fișier" }}
+            <span class="pi-uploader">de {{ item.uploader_name|default:"invitat" }}</span>
+          </div>
+          <div class="pi-actions">
+            <button class="btn-approve" onclick="moderateItem('{{ item.id }}', 'approve')">Aprobă</button>
+            <button class="btn-reject" onclick="moderateItem('{{ item.id }}', 'reject')">Respinge</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if total_pending > 20 %}
+      <p style="font-size:.8125rem;color:var(--on-surface-muted);margin-top:.75rem">
+        Se afișează primele 20 din {{ total_pending }} fișiere.
+      </p>
+      {% endif %}
+    {% else %}
+      <div class="sg-empty">Niciun fișier în așteptare. Totul e aprobat!</div>
+    {% endif %}
+  </div>
+
+  <!-- Top contributor -->
+  {% if top_contributor %}
+  <div class="sg-section">
+    <h2>Top contributor</h2>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--secondary-container);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:var(--on-secondary)">
+        {{ top_contributor.uploader_name|slice:":1"|upper }}
+      </div>
+      <div>
+        <strong>{{ top_contributor.uploader_name }}</strong>
+        <p style="margin:2px 0 0;font-size:.8125rem;color:var(--on-surface-muted)">{{ top_contributor.cnt }} fișiere uploadate</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- QR Code -->
+  <div class="sg-section">
+    <h2>QR Code galerie</h2>
+    <div class="sg-qr-section">
+      <div class="qr-info">
+        <p>Printează acest QR și pune-l pe mesele din sală. Invitații îl scanează și ajung direct la galeria foto.</p>
+        <div class="gallery-link">{{ gallery_public_url }}</div>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+          <a href="{% url 'galerie_qr' pk=invitation.id %}" class="btn-primary" style="text-decoration:none;padding:8px 18px;background:var(--primary);color:#fff;border-radius:.5rem;font-size:.875rem">
+            Descarcă QR PNG
+          </a>
+          <a href="{{ gallery_public_url }}" target="_blank" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
+            Deschide galeria
+          </a>
+          <a href="{% url 'galerie_download_zip' pk=invitation.id %}" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
+            ↓ Descarcă toate pozele (ZIP)
+          </a>
+          <a href="{% url 'galerie_guestbook_print' pk=invitation.id %}" target="_blank" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
+            🖨 Printează Guestbook
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SLUG = "{{ slug_public }}";
+const CSRFTOKEN = "{{ csrf_token }}";
+
+document.getElementById("autoApproveToggle").addEventListener("change", function() {
+  fetch(`/galerie-publica/${SLUG}/auto-aprobare/`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-CSRFToken": CSRFTOKEN},
+    body: JSON.stringify({enabled: this.checked}),
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.ok) this.checked = !this.checked;
+  })
+  .catch(() => { this.checked = !this.checked; });
+});
+
+function moderateItem(mediaId, action) {
+  fetch(`/galerie-publica/${SLUG}/modereaza/`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-CSRFToken": CSRFTOKEN},
+    body: JSON.stringify({media_id: mediaId, action: action}),
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      const el = document.getElementById(`pending-${mediaId}`);
+      if (el) el.remove();
+    }
+  });
+}
+</script>
+{% endblock %}

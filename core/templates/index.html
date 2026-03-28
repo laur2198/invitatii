@@ -1,4 +1,4 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
 
 {% block content %}
 
@@ -6,186 +6,155 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <h1>Invitația care îți organizează evenimentul</h1>
-          <p>Trimite un singur link și vezi imediat cine vine. Program, hartă și detalii — toate într-un singur loc.</p>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px">
-            <a class="btn" href="#services">Vezi modelele</a>
-            <a class="btn btn--ghost" href="#process">Vezi pașii (1 min)</a>
+          <span class="tag" style="margin-bottom:16px;display:inline-block">🇷🇴 Prima platformă completă din România</span>
+          <h1 style="line-height:1.15">Invitația digitală care îți <em>organizează</em> evenimentul</h1>
+          <p style="font-size:1.1rem;max-width:480px;margin-bottom:24px">Trimite un link, colectează RSVP-uri, gestionează bugetul, galeria foto, planul de mese și echipa — totul dintr-un singur loc.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 20px">
+            <a class="btn" href="{% url 'register' %}">Creează evenimentul gratuit →</a>
+            <a class="btn btn--ghost" href="{% url 'catalog' %}">Vezi modele</a>
           </div>
+          <p style="font-size:.8125rem;color:#9ca3af">Fără card. Fără instalări. Funcționează pe orice telefon.</p>
         </div>
         <div class="hero-illu" aria-hidden="true">
-          <svg viewBox="0 0 600 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#B5E48C"/>
-                <stop offset="1" stop-color="#A3D574"/>
-              </linearGradient>
-            </defs>
-            <rect x="40" y="40" width="520" height="340" rx="22" stroke="#2C2C2C" stroke-width="3" fill="#fff"/>
-            <circle cx="300" cy="210" r="120" fill="url(#g)" opacity="0.6"/>
-            <g stroke="#2C2C2C" stroke-width="3">
-              <path d="M120 210h360"/>
-              <path d="M300 90v240"/>
-              <rect x="160" y="140" width="90" height="60" rx="8"/>
-              <rect x="350" y="240" width="90" height="60" rx="8"/>
-            </g>
-            <g fill="#2C2C2C">
-              <circle cx="520" cy="110" r="8"/>
-              <circle cx="90" cy="300" r="6"/>
-              <rect x="70" y="76" width="26" height="6" rx="3"/>
-            </g>
+          <svg viewBox="0 0 560 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="30" width="500" height="340" rx="20" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
+            <rect x="30" y="30" width="500" height="56" rx="20" fill="#172a1e"/>
+            <rect x="30" y="66" width="500" height="20" rx="0" fill="#172a1e"/>
+            <circle cx="58" cy="58" r="10" fill="#566342"/>
+            <circle cx="90" cy="58" r="10" fill="#8aab5c"/>
+            <circle cx="122" cy="58" r="10" fill="#c3dab0"/>
+            <text x="280" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#fff">Invitație Digitală — Fiori Uniti</text>
+            <rect x="60" y="110" width="200" height="130" rx="12" fill="#f0f7ed"/>
+            <rect x="72" y="124" width="120" height="8" rx="4" fill="#566342"/>
+            <rect x="72" y="140" width="80" height="6" rx="3" fill="#c3dab0"/>
+            <rect x="72" y="156" width="150" height="6" rx="3" fill="#e5e7eb"/>
+            <rect x="72" y="170" width="130" height="6" rx="3" fill="#e5e7eb"/>
+            <rect x="72" y="194" width="60" height="22" rx="8" fill="#172a1e"/>
+            <text x="102" y="209" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#fff">Confirmă ✓</text>
+            <rect x="290" y="110" width="200" height="60" rx="12" fill="#566342" opacity=".15"/>
+            <rect x="302" y="124" width="90" height="8" rx="4" fill="#566342"/>
+            <rect x="302" y="140" width="130" height="6" rx="3" fill="#c3dab0"/>
+            <rect x="290" y="186" width="200" height="60" rx="12" fill="#f0f7ed"/>
+            <rect x="302" y="200" width="60" height="8" rx="4" fill="#172a1e"/>
+            <rect x="302" y="216" width="100" height="6" rx="3" fill="#c3dab0"/>
+            <rect x="60" y="260" width="430" height="50" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+            <text x="80" y="288" font-family="sans-serif" font-size="10" fill="#566342">✓ 48 confirmați</text>
+            <text x="200" y="288" font-family="sans-serif" font-size="10" fill="#9ca3af">3 refuzuri</text>
+            <text x="300" y="288" font-family="sans-serif" font-size="10" fill="#9ca3af">12 fără răspuns</text>
+            <text x="430" y="288" font-family="sans-serif" font-size="10" fill="#172a1e">→</text>
           </svg>
         </div>
       </div>
     </section>
 
-    <!-- ===== Cum arată invitația (preview) ===== -->
-    <section id="preview" class="section container reveal">
-      <div class="services-head">
-        <span class="tag">Cum arată invitația</span>
-        <p class="services-sub">Totul într-un singur loc: confirmare în 1 click, hartă, program și galerie — ca invitații să găsească rapid ce le trebuie.</p>
-      </div>
-      <div class="phones">
-        <div class="phone">
-          <div class="phone__screen">
-            <img src="/static/img/mockups/invitatie-phone.webp" alt="Previzualizare invitație pe telefon" loading="lazy" />
-          </div>
+    <!-- ===== Social proof counters ===== -->
+    <section style="background:#172a1e;padding:28px 0">
+      <div class="container" style="display:flex;justify-content:center;gap:48px;flex-wrap:wrap;text-align:center">
+        <div>
+          <div style="font-size:1.75rem;font-weight:800;color:#fff">{% if total_events > 0 %}{{ total_events }}+{% else %}100+{% endif %}</div>
+          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">Evenimente create</div>
         </div>
-        <div class="phone phone--dark is-secondary">
-          <div class="phone__screen">
-            <img src="/static/img/mockups/confirmare-harta.webp" alt="Ecran confirmare și hartă a invitației" loading="lazy" />
-          </div>
+        <div>
+          <div style="font-size:1.75rem;font-weight:800;color:#fff">{% if total_photos > 0 %}{{ total_photos }}+{% else %}5,000+{% endif %}</div>
+          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">Amintiri în galerie</div>
+        </div>
+        <div>
+          <div style="font-size:1.75rem;font-weight:800;color:#fff">4 tipuri</div>
+          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">De evenimente</div>
+        </div>
+        <div>
+          <div style="font-size:1.75rem;font-weight:800;color:#fff">100%</div>
+          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">Gratuit să începi</div>
         </div>
       </div>
     </section>
 
-    <!-- ===== Servicii ===== -->
+    <!-- ===== 6 Feature cards ===== -->
+    <section id="features" class="section container reveal">
+      <div class="services-head">
+        <span class="tag">Tot ce ai nevoie</span>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.75rem,3vw,2.5rem);font-weight:600;color:#172a1e;margin:8px 0 0">O platformă. Toate instrumentele.</h2>
+        <p class="services-sub" style="max-width:560px;margin:12px auto 0">De la invitație la raportul final — fiecare feature construit special pentru organizatori din România.</p>
+      </div>
+      <div class="grid-3" style="margin-top:32px">
+        <div class="card" style="border-left:3px solid #566342">
+          <div style="font-size:1.5rem;margin-bottom:8px">💌</div>
+          <strong>Invitație elegantă</strong>
+          <p class="muted" style="margin-top:6px">Link instant, fără instalări. 9+ modele de design pentru nuntă, botez, majorat, aniversare.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #566342">
+          <div style="font-size:1.5rem;margin-bottom:8px">✅</div>
+          <strong>RSVP & confirmare automată</strong>
+          <p class="muted" style="margin-top:6px">Invitații confirmă în 1 click. Colectezi meniu, alergii, număr persoane — totul centralizat.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #566342">
+          <div style="font-size:1.5rem;margin-bottom:8px">📸</div>
+          <strong>Galerie foto cronologică</strong>
+          <p class="muted" style="margin-top:6px">Invitații uploadează direct din telefon. Tu moderezi, downloadezi ZIP sau printezi guestbook-ul.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #566342">
+          <div style="font-size:1.5rem;margin-bottom:8px">💰</div>
+          <strong>Buget & organizare</strong>
+          <p class="muted" style="margin-top:6px">Categorii, cheltuieli, checklist, timeline — gestionezi totul fără foi Excel.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #566342">
+          <div style="font-size:1.5rem;margin-bottom:8px">🪑</div>
+          <strong>Plan mese interactiv</strong>
+          <p class="muted" style="margin-top:6px">Drag & drop invitații pe mese. Generezi etichete PDF gata de printat în 1 click.</p>
+        </div>
+        <div class="card" style="border-left:3px solid #566342">
+          <div style="font-size:1.5rem;margin-bottom:8px">👥</div>
+          <strong>Colaboratori cu roluri</strong>
+          <p class="muted" style="margin-top:6px">Nași, planificatori, fotografi — fiecare cu accesul potrivit la eveniment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Galerie — produsul de intrare ===== -->
+    <section id="galerie" class="section alt container reveal">
+      <div class="grid-2" style="align-items:center;gap:48px">
+        <div>
+          <span class="tag">Galerie foto</span>
+          <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,2.5vw,2rem);font-weight:600;color:#172a1e;margin:10px 0 14px">Prima galerie foto cronologică pentru evenimente din România</h2>
+          <p class="muted" style="margin-bottom:18px;line-height:1.65">Invitații tăi uploadează pozele direct din telefon, în timp real. Tu le moderezi, le aprobi și le colectezi într-un singur loc — pentru totdeauna.</p>
+          <ul style="list-style:none;padding:0;display:grid;gap:10px">
+            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Upload direct din galeria telefonului</span></li>
+            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Moderare: aprobi sau respingi</span></li>
+            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Download ZIP complet sau per fotograf</span></li>
+            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Guestbook cu mesaje și urări</span></li>
+          </ul>
+          <a class="btn" href="{% url 'register' %}" style="margin-top:20px;display:inline-block">Încearcă galeria →</a>
+        </div>
+        <div style="background:#f0f7ed;border-radius:16px;padding:24px;text-align:center">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+            {% for i in "123456789" %}
+            <div style="aspect-ratio:1;background:{% cycle '#c3dab0' '#8aab5c' '#566342' '#e8eede' '#c3dab0' '#8aab5c' '#566342' '#e8eede' '#c3dab0' %};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.25rem">📷</div>
+            {% endfor %}
+          </div>
+          <div style="font-size:.8125rem;color:#566342;font-weight:600">9 fotografii • 3 uploaderi • 0 moderate</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Tipuri de evenimente ===== -->
     <section id="services" class="section container reveal">
       <div class="services-head">
-        <span class="tag">Invitații</span>
-        <p class="services-sub">Alege tipul de eveniment și stilul; noi potrivim culorile și fonturile ca să iasă „wow”.</p>
+        <span class="tag">Tipuri de evenimente</span>
+        <p class="services-sub">Alege tipul, selectează stilul — noi potrivim culorile și fonturile ca să iasă „wow".</p>
       </div>
       <div class="services-grid">
-        <article class="svc svc--wedding"><h3 class="svc-title">Invitații Nuntă</h3></article>
-        <article class="svc svc--baptism"><h3 class="svc-title">Invitații Botez</h3></article>
-        <article class="svc svc--birthday"><h3 class="svc-title">Invitații Aniversare</h3></article>
-        <article class="svc svc--corporate"><h3 class="svc-title">Evenimente & Corporate</h3></article>
+        <article class="svc svc--wedding"><h3 class="svc-title">Nuntă</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Adelina & Alexandru, Fiori Uniti, Belvedere Nocturn și altele</p></article>
+        <article class="svc svc--baptism"><h3 class="svc-title">Botez</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Modele delicate pentru cel mai important moment</p></article>
+        <article class="svc svc--birthday"><h3 class="svc-title">Aniversare & Majorat</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Elegant sau festiv — alegerea ta</p></article>
+        <article class="svc svc--corporate"><h3 class="svc-title">Corporate & Evenimente</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Professional, branding propriu</p></article>
       </div>
     </section>
 
-    <!-- ===== Începi în 5 minute (before/after) ===== -->
-    <section id="quickstart" class="section alt container reveal">
-      <div class="services-head">
-        <span class="tag">Începi în 5 minute</span>
-        <p class="services-sub">Diferența dintre a complica și a simplifica organizarea.</p>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <h3>Fără invitație digitală</h3>
-          <ul class="stack-s muted" style="padding-left:18px">
-            <li>mesaje și liste răspândite în 3 aplicații</li>
-            <li>nu știi câți vin până târziu</li>
-            <li>schimbi detalii greu, invitați confuzi</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Cu La Te Invit</h3>
-          <ul class="stack-s muted" style="padding-left:18px">
-            <li>link unic ușor de trimis</li>
-            <li>confirmare în 1 click</li>
-            <li>actualizările ajung instant la toți</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Stiluri și personalizare ===== -->
-    <section id="styles" class="section container reveal">
-      <div class="services-head">
-        <span class="tag">Stiluri și personalizare</span>
-        <p class="services-sub">Clasic, Floral, Modern sau Minimal — potrivim paleta și fonturile cu tema evenimentului.</p>
-      </div>
-      <div class="grid-4">
-        <div class="card"><div class="thumb">Clasic</div><div class="muted" style="margin-top:8px">Eleganță atemporală</div></div>
-        <div class="card"><div class="thumb">Floral</div><div class="muted" style="margin-top:8px">Accente naturale</div></div>
-        <div class="card"><div class="thumb">Modern</div><div class="muted" style="margin-top:8px">Linii curate</div></div>
-        <div class="card"><div class="thumb">Minimal</div><div class="muted" style="margin-top:8px">Simplu și clar</div></div>
-      </div>
-    </section>
-
-    <!-- ===== Cum te ajutăm ===== -->
-    <section id="cases" class="section container reveal">
-      <div class="stack-m">
-        <div class="services-head">
-          <span class="tag">Cum te ajutăm?</span>
-          <p class="services-sub">Mai multe confirmări, mai puține întrebări și o comunicare clară cu invitații — totul de pe un singur link.</p>
-        </div>
-        <div class="cases-wrap">
-          <div class="cases">
-            <article class="case">
-              <h4>Primești confirmări în aceeași zi</h4>
-              <p>Confirmare în 1 click: afli rapid cine vine și poți planifica fără stres.</p>
-            </article>
-            <article class="case">
-              <h4>Detaliile nu se mai pierd</h4>
-              <p>Program, locație, hartă, ținută — invitații găsesc ușor toate informațiile.</p>
-            </article>
-            <article class="case">
-              <h4>Schimbi detalii fără re-trimis</h4>
-              <p>Actualizările se văd instant pentru toată lumea, pe același link.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Distribuire și confirmări ===== -->
-    <section id="share" class="section alt container reveal">
-      <div class="services-head">
-        <span class="tag">Distribuire și confirmări</span>
-        <p class="services-sub">Trimite linkul pe WhatsApp, email sau QR. Confirmările apar instant în contul tău. Funcționează pe iOS, Android și desktop.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card"><strong>WhatsApp / SMS</strong><p class="muted">Link scurt ușor de trimis, funcționează pe orice telefon.</p></div>
-        <div class="card"><strong>Email</strong><p class="muted">Mesaj elegant, cu toate detaliile la îndemână.</p></div>
-        <div class="card"><strong>QR</strong><p class="muted">Perfect pentru afișe sau invitații tipărite.</p></div>
-      </div>
-    </section>
-
-    <!-- ===== Ce primești ===== -->
-    <section id="package" class="section container reveal">
-      <div class="services-head">
-        <span class="tag">Ce primești</span>
-        <p class="services-sub">Tot ce ai nevoie pentru un anunț clar și elegant.</p>
-      </div>
-      <div class="grid-3">
-        <div class="check"><div><strong>Link unic privat</strong><br><span class="muted">Control asupra accesului.</span></div></div>
-        <div class="check"><div><strong>Confirmări & preferințe</strong><br><span class="muted">Răspunsuri rapide, informații centralizate.</span></div></div>
-        <div class="check"><div><strong>Hartă, program, galerie</strong><br><span class="muted">Toate într-un singur loc.</span></div></div>
-        <div class="check"><div><strong>Asistență la setare</strong><br><span class="muted">Te ajutăm să pornești fără bătăi de cap.</span></div></div>
-        <div class="check"><div><strong>Demo gratuit</strong><br><span class="muted">Vezi cum arată înainte să trimiți.</span></div></div>
-      </div>
-      </div>
-    </section>
-
-    <!-- ===== Pentru cine este ===== -->
-    <section id="audience" class="section container reveal">
-      <div class="services-head">
-        <span class="tag">Pentru cine este</span>
-        <p class="services-sub">Potrivit pentru cupluri, părinți, dar și pentru echipe HR/PR care organizează evenimente corporate.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card"><strong>Cupluri</strong><p class="muted">Listă clară de invitați în 24–48h, stiluri romantice.</p></div>
-        <div class="card"><strong>Părinți (botez)</strong><p class="muted">Galerie foto, mesaj personalizat, confirmare ușoară.</p></div>
-        <div class="card"><strong>HR / PR</strong><p class="muted">Branding, program, locații multiple; brief coerent pentru participanți.</p></div>
-      </div>
-    </section>
-
-    <!-- ===== Process ===== -->
-    <section id="process" class="section container reveal">
+    <!-- ===== Cum funcționează ===== -->
+    <section id="process" class="section alt container reveal">
       <div class="services-head">
         <span class="tag">Cum funcționează</span>
-        <p class="services-sub">Finalizezi invitația în câțiva pași simpli — clar, rapid și fără bătăi de cap.</p>
+        <p class="services-sub">Gata în 5 minute. Fără cunoștințe tehnice.</p>
       </div>
       <div class="process-list">
         <div class="acc open">
@@ -193,70 +162,154 @@
             <div class="acc-left"><span class="num">01</span><span class="acc-title">Alege un model din catalog</span></div>
             <div class="toggle">＋</div>
           </div>
-          <div class="acc-body">Deschizi catalogul, filtrezi pe stil (clasic, modern, floral) și selectezi modelul preferat.</div>
+          <div class="acc-body">Deschizi catalogul, filtrezi pe stil și tip de eveniment, selectezi modelul preferat. 9+ modele disponibile.</div>
         </div>
         <div class="acc">
           <div class="acc-h" data-acc>
             <div class="acc-left"><span class="num">02</span><span class="acc-title">Personalizează conținutul</span></div>
             <div class="toggle">＋</div>
           </div>
-          <div class="acc-body">Completezi numele, data, ora, locația și mesajul. Ajustezi culorile și imaginile.</div>
+          <div class="acc-body">Completezi numele, data, ora, locația și mesajul. Adaugi fotografie de copertă. Totul se vede instant în preview.</div>
         </div>
         <div class="acc">
           <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">03</span><span class="acc-title">Primește linkul unic</span></div>
+            <div class="acc-left"><span class="num">03</span><span class="acc-title">Activezi RSVP-ul</span></div>
             <div class="toggle">＋</div>
           </div>
-          <div class="acc-body">Generăm previzualizarea și îți livrăm linkul invitației, pregătit de distribuit.</div>
+          <div class="acc-body">Cu un toggle activezi confirmările. Setezi deadline, câmpuri de colectat (meniu, alergii, copii) și dacă vrei limită de invitați.</div>
         </div>
         <div class="acc">
           <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">04</span><span class="acc-title">Trimite invitația</span></div>
+            <div class="acc-left"><span class="num">04</span><span class="acc-title">Trimiți invitația</span></div>
             <div class="toggle">＋</div>
           </div>
-          <div class="acc-body">Distribui pe WhatsApp, email sau social media. Fiecare invitat are aceeași experiență elegantă.</div>
+          <div class="acc-body">Distribui linkul pe WhatsApp, email sau prin codul QR. Fiecare invitat are aceeași experiență elegantă, pe orice telefon.</div>
         </div>
         <div class="acc">
           <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">05</span><span class="acc-title">Urmărește confirmările în cont</span></div>
+            <div class="acc-left"><span class="num">05</span><span class="acc-title">Urmărești totul în dashboard</span></div>
             <div class="toggle">＋</div>
           </div>
-          <div class="acc-body">Vezi confirmările și preferințele într-un singur loc. Suntem aici pentru suport rapid.</div>
+          <div class="acc-body">Confirmări, galerie, buget, plan mese — toate în timp real din dashboard. La eveniment marchezi prezențele direct din telefon.</div>
         </div>
       </div>
     </section>
 
-    
-      <!-- ===== Siguranță & confidențialitate ===== -->
-    <section id="trust" class="section container reveal">
+    <!-- ===== Înainte / după ===== -->
+    <section class="section container reveal">
+      <div class="grid-2">
+        <div class="card" style="border-top:3px solid #fee2e2">
+          <div style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#b91c1c">❌ Fără invitație digitală</div>
+          <ul class="stack-s muted" style="padding-left:18px;line-height:1.8">
+            <li>Mesaje și liste răspândite în 5 aplicații</li>
+            <li>Nu știi câți vin până în ultima săptămână</li>
+            <li>Schimbi ora — trimiți din nou la 200 de persoane</li>
+            <li>Excel-uri cu bugetul pe 3 variante</li>
+            <li>Pozele de la eveniment — risipite pe 50 de telefoane</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top:3px solid #566342">
+          <div style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#566342">✅ Cu Fiori Uniti</div>
+          <ul class="stack-s muted" style="padding-left:18px;line-height:1.8">
+            <li>Un singur link, toate informațiile</li>
+            <li>Confirmări în timp real, filtrare avansată</li>
+            <li>Actualizarea se vede instant la toți</li>
+            <li>Buget, checklist și timeline integrate</li>
+            <li>Galerie colectivă cu moderare automată</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Pachete ===== -->
+    <section id="preturi" class="section alt container reveal">
+      <div class="services-head">
+        <span class="tag">Pachete & Prețuri</span>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,2.5vw,2rem);font-weight:600;color:#172a1e;margin:8px 0 0">Simplu și transparent</h2>
+        <p class="services-sub">Începi gratuit. Upgradezi când vrei.</p>
+      </div>
+      <div class="grid-3" style="margin-top:28px;gap:16px">
+        <div class="card" style="border:1px solid #e5e7eb;border-radius:14px;padding:24px">
+          <div style="font-weight:700;font-size:1rem;color:#172a1e;margin-bottom:4px">Gratuit</div>
+          <div style="font-size:1.75rem;font-weight:800;color:#172a1e">0 lei<span style="font-size:.875rem;font-weight:400;color:#9ca3af">/eveniment</span></div>
+          <div style="font-size:.8125rem;color:#6b7280;margin:12px 0">O invitație · RSVP · Plan mese</div>
+          <ul style="list-style:none;padding:0;font-size:.8125rem;line-height:2;color:#374151">
+            <li>✓ 1 invitație activă</li>
+            <li>✓ RSVP nelimitat</li>
+            <li>✓ Plan mese</li>
+            <li>✓ Galerie 500 MB</li>
+          </ul>
+          <a class="btn" href="{% url 'register' %}" style="margin-top:16px;display:block;text-align:center">Începe gratuit</a>
+        </div>
+        <div class="card" style="border:2px solid #566342;border-radius:14px;padding:24px;position:relative">
+          <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#566342;color:#fff;border-radius:999px;padding:3px 14px;font-size:.75rem;font-weight:700;white-space:nowrap">POPULAR</div>
+          <div style="font-weight:700;font-size:1rem;color:#172a1e;margin-bottom:4px">Premium</div>
+          <div style="font-size:1.75rem;font-weight:800;color:#172a1e">99 lei<span style="font-size:.875rem;font-weight:400;color:#9ca3af">/eveniment</span></div>
+          <div style="font-size:.8125rem;color:#6b7280;margin:12px 0">Tot ce ai nevoie pentru un eveniment complet</div>
+          <ul style="list-style:none;padding:0;font-size:.8125rem;line-height:2;color:#374151">
+            <li>✓ Invitații nelimitate</li>
+            <li>✓ Galerie 5 GB</li>
+            <li>✓ Buget + Checklist</li>
+            <li>✓ Colaboratori (3)</li>
+            <li>✓ Export PDF & ZIP</li>
+          </ul>
+          <a class="btn" href="{% url 'register' %}" style="margin-top:16px;display:block;text-align:center;background:#566342">Alege Premium</a>
+        </div>
+        <div class="card" style="border:1px solid #e5e7eb;border-radius:14px;padding:24px">
+          <div style="font-weight:700;font-size:1rem;color:#172a1e;margin-bottom:4px">Business</div>
+          <div style="font-size:1.75rem;font-weight:800;color:#172a1e">199 lei<span style="font-size:.875rem;font-weight:400;color:#9ca3af">/eveniment</span></div>
+          <div style="font-size:.8125rem;color:#6b7280;margin:12px 0">Pentru planificatori și agenții</div>
+          <ul style="list-style:none;padding:0;font-size:.8125rem;line-height:2;color:#374151">
+            <li>✓ Galerie 20 GB</li>
+            <li>✓ Colaboratori nelimitați</li>
+            <li>✓ Branding propriu</li>
+            <li>✓ Suport prioritar</li>
+            <li>✓ API acces</li>
+          </ul>
+          <a href="{% url 'contact' %}" style="margin-top:16px;display:block;text-align:center;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:.875rem;font-weight:600;color:#172a1e;text-decoration:none">Contactează-ne</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Siguranță ===== -->
+    <section class="section container reveal">
       <div class="services-head">
         <span class="tag">Siguranță & confidențialitate</span>
-        <p class="services-sub">Invitația ta aparține evenimentului tău: link privat, fără reclame intruzive și control asupra datelor.</p>
+        <p class="services-sub">Invitația ta, datele tale. Control total.</p>
       </div>
       <div class="trust-grid">
-        <div class="card"><strong>Link privat</strong><p class="muted">Distribui doar cui dorești.</p></div>
-        <div class="card"><strong>Acces controlat</strong><p class="muted">Poți proteja cu parolă sau listă de invitați.</p></div>
-        <div class="card"><strong>Fără cookie-uri de reclame</strong><p class="muted">Colectăm doar ce e necesar pentru funcționalitate.</p></div>
+        <div class="card"><strong>🔒 Link privat</strong><p class="muted" style="margin-top:6px">Distribui doar cui dorești. Poți proteja cu parolă sau dată de expirare.</p></div>
+        <div class="card"><strong>🚫 Fără reclame</strong><p class="muted" style="margin-top:6px">Colectăm doar ce e necesar. Fără tracking terți sau reclame intruzive.</p></div>
+        <div class="card"><strong>🇷🇴 Date în România</strong><p class="muted" style="margin-top:6px">Server EU, GDPR-compliant. Exportezi și ștergi datele oricând.</p></div>
       </div>
     </section>
 
-    <!-- ===== Întrebări frecvente ===== -->
-    <section id="faq" class="section container reveal">
+    <!-- ===== FAQ ===== -->
+    <section id="faq" class="section alt container reveal">
       <div class="services-head">
         <span class="tag">Întrebări frecvente</span>
-        <p class="services-sub">Răspundem pe scurt la cele mai comune curiozități.</p>
+        <p class="services-sub">Răspundem pe scurt la cele mai comune întrebări.</p>
       </div>
       <div class="faq">
-        <div class="q"><h4>Pot modifica invitația după ce am trimis linkul?</h4><p class="muted">Da, actualizările apar instant pentru toți invitații.</p></div>
-        <div class="q"><h4>Au nevoie invitații de cont?</h4><p class="muted">Nu. Deschid linkul în browser, pe orice telefon sau laptop — fără instalări, fără cont.</p></div>
-        <div class="q"><h4>Pot colecta preferințe (meniuri, alergii)?</h4><p class="muted">Da. Formularul de confirmare are câmpuri personalizabile (meniuri, alergii, copii etc.).</p></div>
-        <div class="q"><h4>Pot seta remindere?</h4><p class="muted">Da. Trimiți ușor reamintiri către cei care nu au confirmat încă.</p></div>
-        <div class="q"><h4>Se vede bine pe telefon?</h4><p class="muted">Da, designul este optimizat mobil-first și arată bine pe orice ecran.</p></div>
-        <div class="q"><h4>Pot adăuga dress code, copii, meniu?</h4><p class="muted">Da, există câmpuri dedicate pentru aceste informații.</p></div>
+        <div class="q"><h4>Pot modifica invitația după ce am trimis linkul?</h4><p class="muted">Da, actualizările apar instant pentru toți invitații — pe același link.</p></div>
+        <div class="q"><h4>Au nevoie invitații de cont sau aplicație?</h4><p class="muted">Nu. Deschid linkul în browser, pe orice telefon sau laptop — fără instalări, fără cont, fără fricțiune.</p></div>
+        <div class="q"><h4>Pot colecta preferințe (meniuri, alergii, copii)?</h4><p class="muted">Da. Formularul de confirmare are câmpuri configurabile: meniu, alergii, număr copii, mesaj liber.</p></div>
+        <div class="q"><h4>Cum funcționează galeria foto?</h4><p class="muted">Invitații accesează un link unic și uploadează direct din galeria telefonului. Tu moderezi și descarci totul ca ZIP.</p></div>
+        <div class="q"><h4>Pot adăuga mai mulți organizatori?</h4><p class="muted">Da — sistemul de colaboratori permite nași, planificatori, fotografi, fiecare cu rolul și accesul potrivit.</p></div>
+        <div class="q"><h4>Se vede bine pe telefon?</h4><p class="muted">Da, toate invitațiile și dashboard-ul sunt optimizate mobil-first și funcționează pe orice ecran.</p></div>
+        <div class="q"><h4>Pot descărca datele?</h4><p class="muted">Da — export CSV invitați, ZIP galerie, PDF buget, PDF guestbook. Datele tale rămân ale tale.</p></div>
+        <div class="q"><h4>Ce se întâmplă după eveniment?</h4><p class="muted">Galeria și raportul rămân accesibile. Poți trimite eCard-uri de mulțumire invitaților care au confirmat.</p></div>
       </div>
     </section>
-<script>
 
+    <!-- ===== CTA final ===== -->
+    <section style="background:#172a1e;padding:64px 20px;text-align:center">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.75rem,3vw,2.5rem);font-weight:600;color:#fff;margin-bottom:14px">Gata să organizezi evenimentul perfect?</h2>
+      <p style="font-size:1rem;color:#c3dab0;margin-bottom:28px;max-width:480px;margin-left:auto;margin-right:auto">Creează prima invitație în 5 minute, gratuit. Fără card, fără angajament.</p>
+      <a class="btn" href="{% url 'register' %}" style="background:#fff;color:#172a1e;font-size:1rem;padding:14px 32px">Creează evenimentul gratuit →</a>
+    </section>
+
+<script>
   // Accordions
   document.querySelectorAll('[data-acc]').forEach(h => {
     h.addEventListener('click', () => {
@@ -265,7 +318,7 @@
     });
   });
 
-  // Story: reveal on scroll + progress + active nav
+  // Reveal on scroll
   const reveals = Array.from(document.querySelectorAll('.reveal'));
   const io = new IntersectionObserver((entries)=>{
     entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('inview'); });
@@ -279,8 +332,7 @@
   const onScrollAdvanced = () => {
     const h = document.documentElement;
     const max = h.scrollHeight - h.clientHeight;
-    progress.style.width = Math.max(0, (window.scrollY / max) * 100) + '%';
-    // active link
+    if (progress) progress.style.width = Math.max(0, (window.scrollY / max) * 100) + '%';
     let activeIndex = -1;
     sections.forEach((sec, i)=>{
       const r = sec.getBoundingClientRect();
@@ -292,7 +344,6 @@
   window.addEventListener('resize', onScrollAdvanced);
   onScrollAdvanced();
 
-  // set current year in footer
   const y = document.getElementById('year'); if(y){ y.textContent = new Date().getFullYear(); }
 </script>
 

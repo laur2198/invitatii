@@ -15,8 +15,13 @@ class InvitatieForm(forms.ModelForm):
     def __init__(self, *args, owner=None, **kwargs):
         super().__init__(*args, **kwargs)
         self._owner = owner
+        # Never show the hash back in the password field
+        self.fields["access_password"].required = False
+        self.fields["access_password"].initial = ""
+        if self.instance and self.instance.pk:
+            self.initial["access_password"] = ""
 
-        
+
 
     class Meta:
         model = Invitatie
@@ -52,6 +57,11 @@ class InvitatieForm(forms.ModelForm):
 
             # — Config RSVP (nu răspunsuri) —
             "rsvp_activ", "rsvp_deadline", "total_guests_expected",
+
+            # — Acces & vizibilitate —
+            "access_password",
+            "is_public",
+            "expiry_date",
         )
 
         widgets = {

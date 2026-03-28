@@ -1,0 +1,102 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.pl-page{max-width:820px;margin:0 auto;padding:32px 16px 80px}
+.pl-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.pl-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
+.pl-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
+.pl-kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.pl-kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;text-align:center}
+.pl-kpi-num{font-weight:800;font-size:1.5rem;color:var(--primary)}
+.pl-kpi-label{font-size:.8125rem;color:var(--muted);margin-top:2px}
+.pl-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pl-table th{padding:12px 16px;text-align:left;font-size:.8125rem;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line);background:#fafaf9}
+.pl-table td{padding:12px 16px;border-bottom:1px solid var(--line);font-size:.9375rem;vertical-align:top}
+.pl-table tr:last-child td{border-bottom:none}
+.pl-votes{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--secondary)}
+.pl-msg{font-size:.8125rem;color:var(--muted);font-style:italic;margin-top:4px}
+.btn-del{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.75rem;cursor:pointer;color:var(--muted)}
+.btn-del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+.empty-state{text-align:center;padding:48px;color:var(--muted);font-style:italic}
+.pl-info{background:#f0f7ed;border:1px solid #c3dab0;border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:.875rem;color:#2d5016}
+.pl-link{font-weight:700;word-break:break-all}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pl-page">
+
+  <div class="pl-header">
+    <div>
+      <div class="pl-title">Playlist colaborativ DJ</div>
+      <div class="pl-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
+    </div>
+  </div>
+
+  <div class="pl-info">
+    Invitații pot sugera melodii și vota prin link-ul public al evenimentului tău.
+    Partajează linkul către mini-site pentru ca ei să acceseze secțiunea Playlist.<br>
+    <span class="pl-link">{% if invitation.link_personalizat %}/inv/{{ invitation.link_personalizat }}/{% else %}/inv/{{ invitation.id }}/{% endif %}</span>
+  </div>
+
+  <div class="pl-kpis">
+    <div class="pl-kpi">
+      <div class="pl-kpi-num">{{ total }}</div>
+      <div class="pl-kpi-label">Melodii sugerate</div>
+    </div>
+    <div class="pl-kpi">
+      <div class="pl-kpi-num">{{ melodii|length }}</div>
+      <div class="pl-kpi-label">Contribuitori</div>
+    </div>
+  </div>
+
+  {% if melodii %}
+  <table class="pl-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Artist — Melodie</th>
+        <th>Sugerat de</th>
+        <th>❤ Voturi</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="plBody">
+      {% for m in melodii %}
+      <tr data-id="{{ m.id }}">
+        <td style="color:var(--muted)">{{ forloop.counter }}</td>
+        <td>
+          <strong>{{ m.artist }}</strong> — {{ m.titlu }}
+          {% if m.mesaj_dj %}<div class="pl-msg">„{{ m.mesaj_dj }}"</div>{% endif %}
+        </td>
+        <td>{{ m.sugerat_de }}</td>
+        <td><span class="pl-votes">❤ {{ m.votes }}</span></td>
+        <td>
+          <button class="btn-del" onclick="deleteMelodie({{ m.id }}, this)">✕</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">Nicio sugestie de melodie încă. Invitații vor putea adăuga prin mini-site.</div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CSRF = "{{ csrf_token }}";
+
+async function deleteMelodie(id, btn) {
+  if (!confirm('Ștergi această melodie?')) return;
+  const url = `{% url 'playlist_sterge' melodie_id=0 %}`.replace('/0/', `/${id}/`);
+  const resp = await fetch(url, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+  if (resp.ok) btn.closest('tr').remove();
+}
+</script>
+{% endblock %}

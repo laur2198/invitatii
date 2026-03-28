@@ -10,7 +10,7 @@ from django.middleware.csrf import get_token
 from django.shortcuts import render
 from django.utils import timezone
 
-from core.models import Invitatie, Raspunsuri
+from core.models import Invitatie, InvitatieView, Raspunsuri
 
 from ._base import (
     _get_accessible_events,
@@ -85,11 +85,31 @@ def dashboard_viewer(request):
     recent_activity = list(raspunsuri_qs[:5])
     latest_invites = list(invitatii[:3])
 
+    # View stats (total across all accessible invitations)
+    total_views = InvitatieView.objects.filter(
+        invitatie_id__in=accessible_ids
+    ).count()
+    views_last_7 = InvitatieView.objects.filter(
+        invitatie_id__in=accessible_ids,
+        created_at__gte=last_7,
+    ).count()
+
     get_token(request)
 
     profile = getattr(request.user, "profile", None)
     show_onboarding = (total_invites == 0)
     can_create, _ = _user_can_create_event(request.user)
+
+    # Checklist "Pornit bine"
+    first_inv = invitatii.first()
+    checklist = {
+        "has_invitation": total_invites > 0,
+        "has_template": bool(first_inv and first_inv.sablon) if first_inv else False,
+        "has_photo": bool(first_inv and first_inv.imagine_coperta) if first_inv else False,
+        "has_rsvp": bool(first_inv and first_inv.rsvp_activ) if first_inv else False,
+        "has_response": confirmed_people > 0,
+    }
+    checklist["done_count"] = sum(checklist.values())
 
     context = {
         "sidebar_active": "dashboard",
@@ -102,10 +122,13 @@ def dashboard_viewer(request):
             "occupancy_pct": occupancy_pct,
             "confirmed_last_7": confirmed_last_7,
             "trend_confirmed": trend_confirmed,
+            "total_views": total_views,
+            "views_last_7": views_last_7,
         },
         "recent_activity": recent_activity,
         "latest_invites": latest_invites,
         "show_onboarding": show_onboarding,
         "can_create_event": can_create,
+        "checklist": checklist,
     }
     return render(request, "utilizator/dashboard.html", context)

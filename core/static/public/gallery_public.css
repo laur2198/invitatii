@@ -13,7 +13,7 @@
 html,body{height:100%}
 body{
   margin:0;
-  font:16px/1.55 "Inter",system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   background:var(--bg);
   color:var(--ink);
 }
@@ -125,3 +125,89 @@ footer{margin:32px 0;color:var(--muted);text-align:center}
   .toolbar{justify-content:center}
   .notice{flex-direction:column;align-items:flex-start}
 }
+
+/* ── Tab nav ── */
+.tab-nav{display:flex;gap:4px;margin-left:auto}
+.tab-btn{padding:.45rem .9rem;border:1px solid var(--border);border-radius:999px;background:var(--panel);font:inherit;font-weight:600;font-size:.875rem;cursor:pointer;position:relative;transition:background .15s,color .15s}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab-badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:.6rem;font-weight:700;border-radius:999px;padding:1px 5px;pointer-events:none}
+
+/* ── Card pending ── */
+.card--pending{opacity:.7}
+.card--pending::after{content:"⏳";position:absolute;top:6px;left:8px;background:rgba(17,24,39,.8);color:#fff;font-size:.7rem;border-radius:999px;padding:2px 7px}
+
+/* ── Delete btn pe card ── */
+.icon-btn--delete{opacity:.7}
+.icon-btn--delete:hover{background:#ef4444;opacity:1}
+
+/* ── Guestbook ── */
+.guestbook-list{display:grid;gap:12px;padding:8px 0}
+.gb-card{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.gb-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#fff;flex-shrink:0}
+.gb-body{flex:1;min-width:0}
+.gb-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.gb-meta strong{font-size:.9375rem}
+.gb-date{font-size:.8rem;color:var(--muted)}
+.gb-text{margin:0;font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;line-height:1.5;color:var(--ink)}
+.gb-empty{text-align:center;padding:24px;color:var(--muted)}
+.gb-loading{text-align:center;padding:16px;color:var(--muted);font-size:.875rem}
+
+/* Form guestbook */
+.gb-form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.gb-form-title{font-size:1rem;font-weight:700;margin:0 0 12px}
+.gb-form-fields{display:grid;gap:8px;margin-bottom:12px}
+.gb-input{width:100%;padding:.6rem .9rem;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:.9375rem;outline:none;background:var(--panel)}
+.gb-input:focus{border-color:var(--accent)}
+.gb-textarea{resize:vertical;min-height:80px}
+.gb-hint{margin:6px 0 0;font-size:.8rem;color:var(--muted)}
+
+/* ── Bottom sheet ── */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:80;backdrop-filter:blur(2px)}
+.bottom-sheet{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--card);
+  border-radius:20px 20px 0 0;
+  box-shadow:0 -8px 32px rgba(0,0,0,.12);
+  z-index:90;
+  padding:12px 16px 32px;
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.32,0,.67,0);
+  max-height:92dvh;
+  overflow-y:auto;
+}
+.bottom-sheet.open{transform:translateY(0);transition-timing-function:cubic-bezier(.34,1.56,.64,1)}
+.sheet-handle{width:36px;height:4px;background:var(--line);border-radius:999px;margin:0 auto 14px}
+.sheet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sheet-title{font-weight:700;font-size:1.1rem;margin:0}
+.sheet-tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sheet-tab{padding:.45rem 1rem;border:1px solid var(--border);border-radius:999px;background:var(--panel);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s}
+.sheet-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sheet-panel{display:flex;flex-direction:column;gap:10px}
+.sheet-name-row{margin-bottom:4px}
+.sheet-submit{width:100%;margin-top:4px;padding:.75rem;justify-content:center}
+
+/* ── Sticky upload btn ── */
+.sticky-upload-btn{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:#fff;
+  border:none;border-radius:999px;
+  padding:.75rem 1.5rem;
+  font:600 1rem/1 "Plus Jakarta Sans",sans-serif;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  z-index:70;
+  display:flex;align-items:center;gap:.5rem;
+  transition:transform .15s,box-shadow .15s;
+}
+.sticky-upload-btn:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.22)}
+@media (min-width:768px){.sticky-upload-btn{display:none!important}}
+
+/* ── Modal cerere ștergere ── */
+.dr-label{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9375rem;cursor:pointer}
+.dr-label:last-child{border-bottom:none}
+.dr-label input{accent-color:var(--accent)}
+
+/* ── Upload progress bar ── */
+.upload-progress-wrap{margin:10px 0 4px}
+.upload-progress-track{height:8px;background:var(--line);border-radius:999px;overflow:hidden;position:relative}
+.upload-progress-track .bar{height:100%;width:0;background:linear-gradient(90deg,#172a1e,#566342);border-radius:999px;transition:width .15s linear;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:.55rem;color:#fff;font-weight:700;white-space:nowrap}

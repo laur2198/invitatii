@@ -1,0 +1,195 @@
+{% load static %}
+{% with detalii=detalii|default:obj %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invitație Aniversare — {{ detalii.prenume_mireasa|default:"Aniversare" }} &amp; {{ detalii.prenume_mire|default:"" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'preview_templates_css/aniversare_garden.css' %}">
+  {% include 'modele/_public_head.html' %}
+</head>
+{% with data=obj|default:detalii %}
+<body>
+{% include 'modele/_public_nav.html' %}
+  <!-- BOTANICAL HERO -->
+  <header class="hero"{% if data.imagine_coperta %} style="--hero-image: url('{{ data.imagine_coperta.url }}');"{% endif %}>
+    <!-- Botanical SVG decorations -->
+    <svg class="botanical-left" viewBox="0 0 120 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M60,400 Q30,320 50,260 Q70,200 40,140 Q20,80 60,20" stroke="#6b8f71" stroke-width="2" fill="none" opacity="0.6"/>
+      <ellipse cx="45" cy="130" rx="28" ry="16" fill="#6b8f71" opacity="0.25" transform="rotate(-30 45 130)"/>
+      <ellipse cx="55" cy="200" rx="32" ry="18" fill="#6b8f71" opacity="0.2" transform="rotate(20 55 200)"/>
+      <ellipse cx="38" cy="270" rx="24" ry="14" fill="#d4a574" opacity="0.2" transform="rotate(-15 38 270)"/>
+      <circle cx="62" cy="48" r="6" fill="#d4a574" opacity="0.4"/>
+      <circle cx="55" cy="80" r="4" fill="#6b8f71" opacity="0.3"/>
+    </svg>
+    <svg class="botanical-right" viewBox="0 0 120 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M60,400 Q90,320 70,260 Q50,200 80,140 Q100,80 60,20" stroke="#6b8f71" stroke-width="2" fill="none" opacity="0.6"/>
+      <ellipse cx="75" cy="130" rx="28" ry="16" fill="#6b8f71" opacity="0.25" transform="rotate(30 75 130)"/>
+      <ellipse cx="65" cy="200" rx="32" ry="18" fill="#6b8f71" opacity="0.2" transform="rotate(-20 65 200)"/>
+      <ellipse cx="82" cy="270" rx="24" ry="14" fill="#d4a574" opacity="0.2" transform="rotate(15 82 270)"/>
+      <circle cx="58" cy="48" r="6" fill="#d4a574" opacity="0.4"/>
+      <circle cx="65" cy="80" r="4" fill="#6b8f71" opacity="0.3"/>
+    </svg>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Aniversare</p>
+      <h1 class="hero-names">
+        {{ data.prenume_mireasa|default:"Ea" }}
+        <span class="hero-amp">&</span>
+        {{ data.prenume_mire|default:"El" }}
+      </h1>
+      {% if data.data_nunti %}
+        <p class="hero-date">{{ data.data_nunti|date:"j F Y" }}</p>
+      {% endif %}
+      {% if data.oras %}
+        <p class="hero-city">{{ data.oras }}</p>
+      {% endif %}
+      {% if data.data_nunti %}
+      <div class="countdown"
+        data-countdown-date="{{ data.data_nunti|date:'Y-m-d' }}"
+        data-countdown-time="{% firstof data.ora_locatie data.ora_biserica '00:00' %}">
+        <div class="time"><span class="value" data-role="days">00</span><span class="label">Zile</span></div>
+        <div class="time"><span class="value" data-role="hours">00</span><span class="label">Ore</span></div>
+        <div class="time"><span class="value" data-role="minutes">00</span><span class="label">Minute</span></div>
+        <div class="time"><span class="value" data-role="seconds">00</span><span class="label">Secunde</span></div>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- INTRO / QUOTE -->
+  <section class="section section-story">
+    <div class="leaf-accent"></div>
+    <h2>Povestea noastră continuă</h2>
+    <p class="story-text">
+      {{ data.intro_miri|default:"Ani la rând am construit împreună amintiri, zâmbete și momente de neuitat. Vă invităm să celebrăm cu noi această aniversare specială." }}
+    </p>
+    {% if data.gand_miri %}
+    <blockquote class="garden-quote">
+      <span class="quote-mark">"</span>{{ data.gand_miri }}<span class="quote-mark">"</span>
+    </blockquote>
+    {% endif %}
+    <div class="terracotta-bar"></div>
+  </section>
+
+  <!-- COUPLE PHOTOS -->
+  {% if data.mireasa_poza or data.mire_poza %}
+  <section class="section section-photos">
+    <div class="photos-grid">
+      {% if data.mireasa_poza %}
+      <div class="photo-frame">
+        <img src="{{ data.mireasa_poza.url }}" alt="{{ data.prenume_mireasa|default:'Ea' }}">
+        <p class="photo-label">{{ data.prenume_mireasa|default:"Ea" }}</p>
+      </div>
+      {% endif %}
+      {% if data.mire_poza %}
+      <div class="photo-frame">
+        <img src="{{ data.mire_poza.url }}" alt="{{ data.prenume_mire|default:'El' }}">
+        <p class="photo-label">{{ data.prenume_mire|default:"El" }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- VENUES -->
+  {% if data.locatie_eveniment or data.petrecere_link_maps %}
+  <section class="section section-venues">
+    <h2>Unde ne întâlnim</h2>
+    <div class="venues-grid">
+      {% if data.civila_nume_locatie or data.civila_link_maps %}
+      <div class="venue-card">
+        <div class="venue-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+        </div>
+        <h3>Cununia Civilă</h3>
+        {% if data.civila_link_maps %}
+          <a href="{{ data.civila_link_maps }}" target="_blank" rel="noopener" class="venue-place">{{ data.civila_nume_locatie|default:"Locație civilă" }}</a>
+        {% else %}
+          <span class="venue-place">{{ data.civila_nume_locatie|default:"Locație civilă" }}</span>
+        {% endif %}
+        {% if data.civila_ora %}<p class="venue-time">ora {{ data.civila_ora }}</p>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if data.locatie_eveniment or data.petrecere_link_maps %}
+      <div class="venue-card featured">
+        <div class="venue-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <h3>Petrecerea</h3>
+        {% if data.petrecere_link_maps %}
+          <a href="{{ data.petrecere_link_maps }}" target="_blank" rel="noopener" class="venue-place">{{ data.locatie_eveniment|default:"Locație petrecere" }}</a>
+        {% else %}
+          <span class="venue-place">{{ data.locatie_eveniment|default:"Locație petrecere" }}</span>
+        {% endif %}
+        {% if data.ora_locatie %}<p class="venue-time">ora {{ data.ora_locatie }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- RSVP -->
+  {% if data.rsvp_activ %}
+  <section class="section section-rsvp">
+    {% include 'modele/partials/rsvp_form.html' %}
+  </section>
+  {% endif %}
+
+  <footer class="footer">
+    <svg class="footer-botanical" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M10,50 Q50,10 100,30 Q150,50 190,15" stroke="#6b8f71" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <circle cx="40" cy="22" r="4" fill="#d4a574" opacity="0.4"/>
+      <circle cx="100" cy="32" r="5" fill="#6b8f71" opacity="0.3"/>
+      <circle cx="160" cy="28" r="4" fill="#d4a574" opacity="0.35"/>
+    </svg>
+    <p class="footer-names">{{ data.prenume_mireasa|default:"Ea" }} &amp; {{ data.prenume_mire|default:"El" }}</p>
+    {% if data.data_nunti %}<p class="footer-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+  </footer>
+
+  <script>
+  (function() {
+    document.querySelectorAll('[data-countdown-date]').forEach(function(el) {
+      var dateStr = el.dataset.countdownDate;
+      var timeStr = el.dataset.countdownTime || '00:00';
+      if (!dateStr) return;
+      var target = new Date(dateStr + 'T' + timeStr + ':00');
+      if (isNaN(target.getTime())) return;
+      function update() {
+        var diff = target - Date.now();
+        if (diff <= 0) {
+          el.setAttribute('data-countdown-inactive', 'true');
+          el.querySelectorAll('.value').forEach(function(v) { v.textContent = '00'; });
+          return;
+        }
+        var d = Math.floor(diff / 86400000);
+        var h = Math.floor((diff % 86400000) / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        var roles = { days: d, hours: h, minutes: m, seconds: s };
+        Object.keys(roles).forEach(function(r) {
+          var v = el.querySelector('[data-role="' + r + '"]');
+          if (v) v.textContent = String(roles[r]).padStart(2, '0');
+        });
+      }
+      update();
+      var iv = setInterval(function() {
+        update();
+        if (el.getAttribute('data-countdown-inactive') === 'true') clearInterval(iv);
+      }, 1000);
+    });
+  })();
+  </script>
+</body>
+{% endwith %}
+</html>
+{% endwith %}

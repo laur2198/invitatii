@@ -1,0 +1,69 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Fiori Uniti — Grup {{ grup.nume }}{% endblock %}
+{% block topbar_title %}Grup: {{ grup.nume }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/grupuri.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><a href="{% url 'grupuri_dashboard' %}">Grupuri</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">{{ grup.nume }}</span></li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div class="title-wrap">
+    <span class="grup-dot" style="background:{{ grup.culoare }};width:18px;height:18px;margin-right:8px;display:inline-block;border-radius:50%"></span>
+    <h1 class="title" style="display:inline">{{ grup.nume }}</h1>
+    <p class="subtitle">{{ grup.invitatie }} · {{ membri|length }} membri</p>
+  </div>
+  <div class="actions">
+    <a class="btn ghost" href="{% url 'raspunsurile_mele' %}?grup={{ grup.pk }}">Filtrează în Răspunsuri</a>
+    <a class="btn ghost" href="{% url 'grupuri_dashboard' %}">← Înapoi</a>
+  </div>
+</header>
+
+{% if membri %}
+<section class="responses-card">
+  <div class="responses-table-wrapper">
+    <table class="responses-table" aria-label="Membri grup">
+      <thead>
+        <tr>
+          <th>Nume</th>
+          <th>Status</th>
+          <th>Persoane</th>
+          <th>Email</th>
+          <th>Meniu</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in membri %}
+        <tr>
+          <td><strong>{{ m.prenume }} {{ m.nume }}</strong></td>
+          <td>
+            {% if m.raspuns == 'da' %}<span class="badge badge--ok">da, vin ✓</span>
+            {% elif m.raspuns == 'nu' %}<span class="badge badge--warn">nu vine</span>
+            {% elif m.raspuns == 'poate' %}<span class="badge badge--maybe">poate vin</span>
+            {% else %}<span class="badge">—</span>{% endif %}
+          </td>
+          <td>{{ m.numar_persoane }}</td>
+          <td>{{ m.email|default:"—" }}</td>
+          <td>{{ m.get_meniu_display|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<div class="grupuri-empty">
+  <p>Niciun invitat în acest grup.</p>
+  <p class="muted">Asignează invitați din pagina <a href="{% url 'raspunsurile_mele' %}">Răspunsuri</a> → Editează.</p>
+</div>
+{% endif %}
+{% endblock %}

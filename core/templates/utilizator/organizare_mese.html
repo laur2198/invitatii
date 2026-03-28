@@ -1,8 +1,8 @@
 ﻿{% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Nysa Events Planner — Așezare la mese{% endblock %}
-{% block topbar_title %}Nysa - Așezare la mese{% endblock %}
+{% block page_title %}Fiori Uniti — Așezare la mese{% endblock %}
+{% block topbar_title %}Fiori Uniti - Așezare la mese{% endblock %}
 {% block main_class %}organize-main{% endblock %}
 {% block extra_css %}
   <link rel='stylesheet' href="{% static 'styles_utilizator/organizare_mese.css' %}">
@@ -39,6 +39,9 @@
           <button class="btn primary" id="savePlan" type="button" disabled>Salvează aranjamentul</button>
           <button class="btn ghost" id="printPlan" type="button"{% if not has_invitation %} disabled{% endif %}>Printează</button>
           <button class="btn ghost" id="exportPlan" type="button"{% if not has_invitation %} disabled{% endif %}>Exportă JSON</button>
+          {% if has_invitation %}
+          <a class="btn ghost" href="{% url 'mese_export_pdf' %}?inv={{ current_invitation_id }}" style="text-decoration:none">PDF Mese</a>
+          {% endif %}
         </div>
       </div>
       <div class="organize-status">

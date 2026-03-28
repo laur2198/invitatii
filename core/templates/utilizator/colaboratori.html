@@ -1,9 +1,16 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Nysa Events Planner — Colaboratori{% endblock %}
+{% block page_title %}Fiori Uniti — Colaboratori{% endblock %}
 {% block topbar_title %}Colaboratori eveniment{% endblock %}
 {% block main_class %}colaboratori-main{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Colaboratori</span></li>
+</ol>
+{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -18,6 +25,7 @@
 
   <header class="section-head">
     <h1>Colaboratori</h1>
+    <a href="{% url 'activitate_log' %}?inv={{ current_invitation.id }}" class="btn" style="background:none;border:1px solid #e5e7eb;border-radius:8px;padding:6px 14px;font-size:.875rem;color:#172a1e;text-decoration:none">📋 Log activitate</a>
     {% if accessible_events.count > 1 %}
     <form class="event-picker-form" method="get" action="">
       <select name="inv" onchange="this.form.submit()" aria-label="Alege eveniment">
@@ -90,11 +98,26 @@
                 {% endif %}
               </td>
               <td>
-                <form method="post" action="{% url 'colaborator_sterge' collab.id %}" class="inline-form" onsubmit="return confirm('Elimini colaboratorul {{ collab.email }}?')">
+                <button class="btn btn-sm" style="background:none;border:1px solid #e5e7eb;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:.8125rem"
+                  onclick="togglePerms({{ collab.id }}, this)">⚙ Permisiuni</button>
+                <form method="post" action="{% url 'colaborator_sterge' collab.id %}" class="inline-form" onsubmit="return confirm('Elimini colaboratorul {{ collab.email }}?')" style="display:inline">
                   {% csrf_token %}
                   <input type="hidden" name="inv" value="{{ current_invitation.id }}">
                   <button type="submit" class="btn btn-danger btn-sm">Elimină</button>
                 </form>
+              </td>
+            </tr>
+            <!-- Granular permissions row (hidden by default) -->
+            <tr id="permsRow{{ collab.id }}" style="display:none;background:#f9fafb"
+              data-perms='{"perm_invitati":{{ collab.perm_invitati|yesno:"true,false,null" }},"perm_buget":{{ collab.perm_buget|yesno:"true,false,null" }},"perm_galerie":{{ collab.perm_galerie|yesno:"true,false,null" }},"perm_plan_mese":{{ collab.perm_plan_mese|yesno:"true,false,null" }},"perm_statistici":{{ collab.perm_statistici|yesno:"true,false,null" }},"perm_checklist":{{ collab.perm_checklist|yesno:"true,false,null" }},"perm_minisite":{{ collab.perm_minisite|yesno:"true,false,null" }}}'>
+              <td colspan="5" style="padding:12px 16px">
+                <div style="font-size:.8125rem;font-weight:600;color:#374151;margin-bottom:8px">Permisiuni granulare — {{ collab.email }}</div>
+                <div class="perm-grid" id="permGrid{{ collab.id }}" style="display:flex;flex-wrap:wrap;gap:10px">
+                  <!-- Populated by JS -->
+                </div>
+                <div style="font-size:.75rem;color:#6b7280;margin-top:6px">
+                  Nebifat = urmează rolul alocat ({{ collab.get_role_display }}). Modificările se salvează automat.
+                </div>
               </td>
             </tr>
             {% endfor %}
@@ -130,9 +153,13 @@
             {% endfor %}
           </select>
           <small class="hint">
-            <strong>Admin</strong> — poate gestiona colaboratori și buget.<br>
-            <strong>Organizator</strong> — poate edita evenimentul și lista de invitați.<br>
-            <strong>Vizualizator</strong> — acces read-only la buget și galerie.
+            <strong>Co-organizator</strong> — acces complet, fără ștergere și plăți.<br>
+            <strong>Organizator</strong> — editare eveniment + invitați + buget + galerie.<br>
+            <strong>Naș / Nașă</strong> — invitați + plan mese + galerie, fără buget.<br>
+            <strong>Event Planner</strong> — totul editabil, fără pachete/plăți.<br>
+            <strong>Fotograf</strong> — doar upload galerie și download.<br>
+            <strong>Vizualizator</strong> — read-only complet.<br>
+            <strong>Personalizat</strong> — permisiunile se setează manual prin toggle-uri.
           </small>
         </div>
 
@@ -176,11 +203,11 @@
 .invite-form .field { margin-bottom: 1rem; }
 .invite-form label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .375rem; }
 .invite-form input, .invite-form select { width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .875rem; box-sizing: border-box; }
-.invite-form input:focus, .invite-form select:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+.invite-form input:focus, .invite-form select:focus { outline: none; border-color: #172a1e; box-shadow: 0 0 0 3px rgba(23,42,30,.15); }
 .hint { display: block; margin-top: .375rem; color: #6b7280; font-size: .8rem; line-height: 1.5; }
 .invite-desc { color: #6b7280; font-size: .875rem; margin: 0 0 1.25rem; }
 
-.btn-primary { background: #6366f1; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; width: 100%; }
+.btn-primary { background: #172a1e; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; width: 100%; }
 .btn-primary:hover { background: #4f46e5; }
 
 .section-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
@@ -194,4 +221,53 @@
 .alert--warning { background: #fef9c3; color: #854d0e; }
 .alert--info { background: #dbeafe; color: #1e40af; }
 </style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CSRF = "{{ csrf_token }}";
+const PERM_NAMES = {
+  perm_invitati:'Invitați', perm_buget:'Buget', perm_galerie:'Galerie',
+  perm_plan_mese:'Plan mese', perm_statistici:'Statistici',
+  perm_checklist:'Checklist', perm_minisite:'Mini-site'
+};
+
+function togglePerms(collabId, btn) {
+  const row = document.getElementById('permsRow' + collabId);
+  if (row.style.display !== 'none') { row.style.display = 'none'; return; }
+
+  const savedPerms = JSON.parse(row.dataset.perms || '{}');
+  const grid = document.getElementById('permGrid' + collabId);
+  if (!grid.children.length) {
+    Object.entries(PERM_NAMES).forEach(([key, name]) => {
+      const val = savedPerms[key]; // true | false | null
+      const label = document.createElement('label');
+      label.style = 'display:flex;align-items:center;gap:6px;font-size:.8125rem;cursor:pointer;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:5px 10px';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.style = 'accent-color:#566342';
+      cb.checked = val === true;
+      cb.dataset.collab = collabId;
+      cb.dataset.perm = key;
+      cb.addEventListener('change', savePerm);
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(name));
+      grid.appendChild(label);
+    });
+  }
+  row.style.display = '';
+}
+
+async function savePerm(e) {
+  const cb = e.target;
+  const collabId = cb.dataset.collab;
+  const perm = cb.dataset.perm;
+  const url = `/colaboratori/${collabId}/perms/`;
+  await fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
+    body: JSON.stringify({[perm]: cb.checked}),
+  });
+}
+</script>
 {% endblock %}

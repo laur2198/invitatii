@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guestbook — {{ invitation }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ivory: #fbf9f4;
+      --green: #172a1e;
+      --olive: #566342;
+      --muted: #5b5c5c;
+      --line: rgba(27,28,25,.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--ivory);
+      color: var(--green);
+      padding: 0;
+    }
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 32px 64px;
+    }
+
+    /* ── Header ── */
+    .gb-header {
+      text-align: center;
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .gb-header .ornament {
+      font-size: 1.5rem;
+      color: var(--olive);
+      letter-spacing: .5rem;
+      margin-bottom: 16px;
+    }
+    .gb-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--green);
+    }
+    .gb-header .subtitle {
+      font-size: .875rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .gb-header .total {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: .8125rem;
+      color: var(--olive);
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Mesaje ── */
+    .gb-list {
+      display: grid;
+      gap: 24px;
+    }
+    .gb-card {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .gb-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .gb-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--olive);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: .9rem;
+      flex-shrink: 0;
+    }
+    .gb-name {
+      font-weight: 600;
+      font-size: .9375rem;
+      color: var(--green);
+    }
+    .gb-date {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .gb-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--green);
+    }
+
+    /* ── Footer ── */
+    .gb-footer {
+      text-align: center;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      font-size: .75rem;
+      color: var(--muted);
+    }
+    .gb-footer strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--olive);
+      font-style: italic;
+    }
+
+    /* ── Print controls (invizibil la print) ── */
+    .print-controls {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+    .print-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font: 600 .875rem 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,.15);
+    }
+    .print-btn.secondary {
+      background: #fff;
+      color: var(--green);
+      border: 1px solid var(--line);
+    }
+
+    /* ── Print media ── */
+    @media print {
+      body { background: #fff; }
+      .page { padding: 16px; max-width: 100%; }
+      .print-controls { display: none; }
+      .gb-card { border: 1px solid #ddd; box-shadow: none; }
+      .gb-header { margin-bottom: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+  <!-- Header -->
+  <div class="gb-header">
+    <div class="ornament">✦ ✦ ✦</div>
+    <h1>Cartea de oaspeți</h1>
+    <p class="subtitle">{{ invitation }}</p>
+    {% if invitation.data_nunti %}
+    <p class="subtitle">{{ invitation.data_nunti|date:"d F Y" }}</p>
+    {% endif %}
+    <span class="total">{{ total }} mesaj{{ total|pluralize:",,e" }}</span>
+  </div>
+
+  <!-- Mesaje -->
+  {% if mesaje %}
+  <div class="gb-list">
+    {% for m in mesaje %}
+    <div class="gb-card">
+      <div class="gb-card-meta">
+        <div class="gb-avatar">{{ m.autor_nume|slice:":2"|upper }}</div>
+        <div>
+          <div class="gb-name">{{ m.autor_nume }}</div>
+          <div class="gb-date">{{ m.created_at|date:"d M Y, H:i" }}</div>
+        </div>
+      </div>
+      <p class="gb-text">{{ m.mesaj }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="text-align:center;color:var(--muted);padding:48px 0;font-style:italic">Niciun mesaj aprobat încă.</p>
+  {% endif %}
+
+  <!-- Footer -->
+  <div class="gb-footer">
+    <strong>Fiori Uniti</strong><br>
+    Cartea de oaspeți generată la {{ "now"|date:"d M Y" }}
+  </div>
+</div>
+
+<!-- Butoane control (dispar la print) -->
+<div class="print-controls">
+  <button class="print-btn secondary" onclick="window.close()">← Înapoi</button>
+  <button class="print-btn" onclick="window.print()">🖨 Printează / Salvează PDF</button>
+</div>
+
+</body>
+</html>

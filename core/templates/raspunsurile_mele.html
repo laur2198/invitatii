@@ -1,12 +1,19 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Nysa — Răspunsurile mele{% endblock %}
-{% block topbar_title %}Nysa - Răspunsurile mele{% endblock %}
+{% block page_title %}Fiori Uniti — Răspunsurile mele{% endblock %}
+{% block topbar_title %}Fiori Uniti - Răspunsurile mele{% endblock %}
 {% block page_class %}responses-page{% endblock %}
 {% block main_class %}responses-main{% endblock %}
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'styles_utilizator/raspunsurile_mele.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Răspunsuri RSVP</span></li>
+</ol>
 {% endblock %}
 
 {% block content %}
@@ -56,9 +63,19 @@
       <span class="hint">{{ declined_count }} răspuns{% if declined_count != 1 %}uri{% endif %} · {{ declined_pct }}%</span>
     </article>
     <article class="responses-kpi">
+      <span class="label">Poate vin</span>
+      <span class="value">{{ poate_people|default:0 }}</span>
+      <span class="hint">{{ poate_count }} răspuns{% if poate_count != 1 %}uri{% endif %}</span>
+    </article>
+    <article class="responses-kpi">
       <span class="label">Răspunsuri în 7 zile</span>
       <span class="value">{{ last7|default:0 }}</span>
       <span class="hint">Activitate recentă</span>
+    </article>
+    <article class="responses-kpi">
+      <span class="label">Prezenți fizic</span>
+      <span class="value">{{ prezenti_count|default:0 }}</span>
+      <span class="hint">Marcați în ziua evenimentului</span>
     </article>
   </section>
 
@@ -76,8 +93,9 @@
         <div class="filter-input">
           <select id="filter-status" name="status">
             <option value="" {% if not request.GET.status %}selected{% endif %}>Toate</option>
-            <option value="confirmat" {% if request.GET.status == 'confirmat' %}selected{% endif %}>Confirmat</option>
+            <option value="confirmat" {% if request.GET.status == 'confirmat' %}selected{% endif %}>Da, vin ✓</option>
             <option value="nu_vine" {% if request.GET.status == 'nu_vine' %}selected{% endif %}>Nu vine</option>
+            <option value="poate" {% if request.GET.status == 'poate' %}selected{% endif %}>Poate vin</option>
           </select>
         </div>
       </div>
@@ -92,6 +110,19 @@
           </select>
         </div>
       </div>
+      {% if grupuri_all %}
+      <div class="filter-field">
+        <label class="filter-label" for="filter-grup">Grup</label>
+        <div class="filter-input">
+          <select id="filter-grup" name="grup">
+            <option value="">Toate grupurile</option>
+            {% for g in grupuri_all %}
+              <option value="{{ g.pk }}" {% if request.GET.grup == g.pk|stringformat:'s' %}selected{% endif %}>{{ g.nume }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      {% endif %}
       <div class="filter-field">
         <label class="filter-label" for="filter-sort">Sortare</label>
         <div class="filter-input">
@@ -121,35 +152,80 @@
             <th>Nume</th>
             <th>Status</th>
             <th>Persoane</th>
-            <th>Mesaj</th>
+            <th>Email</th>
+            <th>Meniu</th>
+            <th>Mesaj / Alergii</th>
             <th>Data</th>
-            <th>Invitație</th>
+            <th>Prezent</th>
+            <th>Acțiuni</th>
           </tr>
         </thead>
         <tbody>
           {% if raspunsuri %}
             {% for r in raspunsuri %}
-              <tr>
+              <tr id="row-{{ r.pk }}">
                 <td>
-                  <strong>{{ r.nume }} {{ r.prenume }}</strong>
-                  <div class="muted">{{ r.created_at|date:"d.m.Y H:i" }}</div>
+                  <strong>{{ r.prenume }} {{ r.nume }}</strong>
+                  <div class="muted">{{ r.invitatie }}</div>
+                  {% if r.grupuri.all %}
+                  <div class="grup-tags">
+                    {% for g in r.grupuri.all %}
+                      <span class="grup-tag" style="border-color:{{ g.culoare }};color:{{ g.culoare }}">{{ g.nume }}</span>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
                 </td>
                 <td>
-                  {% if r.confirmare %}
-                    <span class="badge badge--ok">confirmat</span>
-                  {% else %}
+                  {% if r.raspuns == 'da' %}
+                    <span class="badge badge--ok">da, vin ✓</span>
+                  {% elif r.raspuns == 'nu' %}
                     <span class="badge badge--warn">nu vine</span>
+                  {% elif r.raspuns == 'poate' %}
+                    <span class="badge badge--maybe">poate vin</span>
+                  {% else %}
+                    <span class="badge">—</span>
                   {% endif %}
                 </td>
                 <td>{{ r.numar_persoane }}</td>
-                <td class="ellipsis" title="{{ r.mesaj }}">{{ r.mesaj|default:"(fără mesaj)" }}</td>
+                <td class="ellipsis">{{ r.email|default:"—" }}</td>
+                <td>{{ r.get_meniu_display|default:"—" }}</td>
+                <td class="ellipsis" title="{% if r.alergii %}Alergii: {{ r.alergii }} | {% endif %}{{ r.mesaj }}">
+                  {% if r.alergii %}<span class="muted">Alergii: {{ r.alergii }}</span><br>{% endif %}
+                  {{ r.mesaj|default:"—" }}
+                </td>
                 <td>{{ r.created_at|date:"d.m.Y H:i" }}</td>
-                <td>{{ r.invitatie }}</td>
+                <td>
+                  <button type="button"
+                    class="btn-present {% if r.is_present %}is-present{% endif %}"
+                    data-present-pk="{{ r.pk }}"
+                    data-present-url="{% url 'toggle_present' r.pk %}"
+                    title="{% if r.is_present %}Marchează absent{% else %}Marchează prezent{% endif %}">
+                    {% if r.is_present %}✓{% else %}○{% endif %}
+                  </button>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-action btn-edit"
+                    data-edit-pk="{{ r.pk }}"
+                    data-edit-url="{% url 'edit_raspuns' r.pk %}"
+                    data-prenume="{{ r.prenume }}"
+                    data-nume="{{ r.nume }}"
+                    data-email="{{ r.email }}"
+                    data-raspuns="{{ r.raspuns }}"
+                    data-nr="{{ r.numar_persoane }}"
+                    data-meniu="{{ r.meniu }}"
+                    data-alergii="{{ r.alergii }}"
+                    data-mesaj="{{ r.mesaj }}">Editează</button>
+                  <form method="post" action="{% url 'delete_raspuns' r.pk %}" class="inline-form" data-confirm="Ștergi răspunsul lui {{ r.prenume }} {{ r.nume }}?">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn-action btn-delete">Șterge</button>
+                  </form>
+                </td>
               </tr>
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="6" class="empty-state">Nu există răspunsuri.</td>
+              <td colspan="10" class="empty-state">Nu există răspunsuri.</td>
             </tr>
           {% endif %}
         </tbody>
@@ -161,13 +237,43 @@
         {% for r in raspunsuri %}
           <article class="responses-mobile-card">
             <header>
-              <strong>{{ r.nume }} {{ r.prenume }}</strong>
-              <span class="badge {% if r.confirmare %}badge--ok{% else %}badge--warn{% endif %}">{% if r.confirmare %}confirmat{% else %}nu vine{% endif %}</span>
+              <strong>{{ r.prenume }} {{ r.nume }}</strong>
+              {% if r.raspuns == 'da' %}<span class="badge badge--ok">da, vin ✓</span>
+              {% elif r.raspuns == 'nu' %}<span class="badge badge--warn">nu vine</span>
+              {% elif r.raspuns == 'poate' %}<span class="badge badge--maybe">poate vin</span>
+              {% else %}<span class="badge">—</span>{% endif %}
             </header>
             <div class="row"><span class="muted">Persoane</span><span>{{ r.numar_persoane }}</span></div>
+            {% if r.email %}<div class="row"><span class="muted">Email</span><span>{{ r.email }}</span></div>{% endif %}
+            {% if r.meniu %}<div class="row"><span class="muted">Meniu</span><span>{{ r.get_meniu_display }}</span></div>{% endif %}
+            {% if r.alergii %}<div class="row"><span class="muted">Alergii</span><span>{{ r.alergii }}</span></div>{% endif %}
             <div class="row"><span class="muted">Invitație</span><span>{{ r.invitatie }}</span></div>
-            <div class="row"><span class="muted">Mesaj</span><span>{{ r.mesaj|default:"(fără mesaj)" }}</span></div>
+            {% if r.mesaj %}<div class="row"><span class="muted">Mesaj</span><span>{{ r.mesaj }}</span></div>{% endif %}
             <div class="row"><span class="muted">Data</span><span>{{ r.created_at|date:"d.m.Y H:i" }}</span></div>
+            <div class="mobile-actions">
+              <button type="button"
+                class="btn-present {% if r.is_present %}is-present{% endif %}"
+                data-present-pk="{{ r.pk }}"
+                data-present-url="{% url 'toggle_present' r.pk %}">
+                {% if r.is_present %}✓ Prezent{% else %}Marchează prezent{% endif %}
+              </button>
+              <button type="button" class="btn-action btn-edit"
+                data-edit-pk="{{ r.pk }}"
+                data-edit-url="{% url 'edit_raspuns' r.pk %}"
+                data-prenume="{{ r.prenume }}"
+                data-nume="{{ r.nume }}"
+                data-email="{{ r.email }}"
+                data-raspuns="{{ r.raspuns }}"
+                data-nr="{{ r.numar_persoane }}"
+                data-meniu="{{ r.meniu }}"
+                data-alergii="{{ r.alergii }}"
+                data-mesaj="{{ r.mesaj }}">Editează</button>
+              <form method="post" action="{% url 'delete_raspuns' r.pk %}" class="inline-form" data-confirm="Ștergi răspunsul lui {{ r.prenume }} {{ r.nume }}?">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn-action btn-delete">Șterge</button>
+              </form>
+            </div>
           </article>
         {% endfor %}
       {% else %}
@@ -190,31 +296,54 @@
           </select>
         </div>
         <div class="field">
-          <label for="manual-status">Status</label>
-          <select id="manual-status" name="confirmare">
-            <option value="da">Confirmat</option>
+          <label for="manual-raspuns">Răspuns</label>
+          <select id="manual-raspuns" name="raspuns">
+            <option value="da">Da, vin ✓</option>
             <option value="nu">Nu vine</option>
+            <option value="poate">Poate vin</option>
           </select>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field">
-          <label for="manual-nume">Nume</label>
-          <input id="manual-nume" name="nume" required />
-        </div>
-        <div class="field">
           <label for="manual-prenume">Prenume</label>
           <input id="manual-prenume" name="prenume" required />
+        </div>
+        <div class="field">
+          <label for="manual-nume">Nume</label>
+          <input id="manual-nume" name="nume" required />
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field">
+          <label for="manual-email">Email (opțional)</label>
+          <input id="manual-email" type="email" name="email" placeholder="ana@exemplu.com" />
+        </div>
+        <div class="field">
           <label for="manual-numar">Număr persoane</label>
           <input id="manual-numar" type="number" min="1" name="numar_persoane" value="1" required />
         </div>
+      </div>
+
+      <div class="form-grid">
         <div class="field">
+          <label for="manual-meniu">Meniu</label>
+          <select id="manual-meniu" name="meniu">
+            {% for val, label in meniu_choices %}
+              <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="manual-alergii">Alergii (opțional)</label>
+          <input id="manual-alergii" name="alergii" placeholder="ex: lactoză, nuci" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field" style="grid-column: 1 / -1">
           <label for="manual-mesaj">Mesaj (opțional)</label>
           <input id="manual-mesaj" name="mesaj" placeholder="mesaj (opțional)" />
         </div>
@@ -228,28 +357,202 @@
   </section>
 
   <div class="toast" id="toast" aria-live="polite">Link copiat</div>
+</section>
+
+<!-- ── Edit Modal ────────────────────────────────────────────────────────── -->
+<div class="rm-edit-overlay" id="rmEditOverlay" hidden role="dialog" aria-modal="true" aria-label="Editează răspuns">
+  <div class="rm-edit-modal">
+    <button class="rm-edit-close" id="rmEditClose" type="button" aria-label="Închide">×</button>
+    <h3 class="rm-edit-title">Editează răspuns</h3>
+    <form method="post" id="rmEditForm" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" id="editNext" value="{{ request.get_full_path }}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="editPrenume">Prenume *</label>
+          <input id="editPrenume" name="prenume" required>
+        </div>
+        <div class="field">
+          <label for="editNume">Nume *</label>
+          <input id="editNume" name="nume" required>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="editEmail">Email</label>
+          <input id="editEmail" name="email" type="email">
+        </div>
+        <div class="field">
+          <label for="editRaspuns">Răspuns</label>
+          <select id="editRaspuns" name="raspuns">
+            {% for val, label in raspuns_choices %}
+              <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="editNr">Număr persoane</label>
+          <input id="editNr" name="numar_persoane" type="number" min="1" max="10">
+        </div>
+        <div class="field">
+          <label for="editMeniu">Meniu</label>
+          <select id="editMeniu" name="meniu">
+            {% for val, label in meniu_choices %}
+              <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field" style="grid-column:1/-1">
+          <label for="editAlergii">Alergii</label>
+          <input id="editAlergii" name="alergii" placeholder="ex: lactoză, nuci...">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field" style="grid-column:1/-1">
+          <label for="editMesaj">Mesaj</label>
+          <textarea id="editMesaj" name="mesaj" rows="2"></textarea>
+        </div>
+      </div>
+      <div id="editGrupuriWrap" style="display:none">
+        <div class="field" style="grid-column:1/-1;margin-bottom:14px">
+          <label style="font-size:12px;font-weight:600;color:#6b7280;display:block;margin-bottom:8px">Grupuri</label>
+          <div id="editGrupuriList" class="edit-grupuri-list"></div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="rmEditCancel" class="btn ghost">Anulează</button>
+        <button type="submit" class="btn primary">Salvează</button>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  const toast = document.getElementById('toast');
-  function showToast(msg) {
-    if (!toast) return;
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 1600);
+const toast = document.getElementById('toast');
+function showToast(msg) {
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+// ── Copy link ──
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-copy-link]');
+  if (!button) return;
+  try {
+    await navigator.clipboard.writeText(button.getAttribute('data-link'));
+    showToast('Link copiat');
+  } catch (err) {
+    showToast('Nu am putut copia');
+  }
+});
+
+// ── Delete confirm ──
+document.querySelectorAll('.inline-form[data-confirm]').forEach(form => {
+  form.addEventListener('submit', e => {
+    if (!confirm(form.dataset.confirm)) e.preventDefault();
+  });
+});
+
+// ── Edit modal ──
+const editOverlay = document.getElementById('rmEditOverlay');
+const editForm    = document.getElementById('rmEditForm');
+const editClose   = document.getElementById('rmEditClose');
+const editCancel  = document.getElementById('rmEditCancel');
+
+async function openEdit(btn) {
+  editForm.action = btn.dataset.editUrl;
+  document.getElementById('editPrenume').value = btn.dataset.prenume || '';
+  document.getElementById('editNume').value    = btn.dataset.nume    || '';
+  document.getElementById('editEmail').value   = btn.dataset.email   || '';
+  document.getElementById('editNr').value      = btn.dataset.nr      || '1';
+  document.getElementById('editAlergii').value = btn.dataset.alergii || '';
+  document.getElementById('editMesaj').value   = btn.dataset.mesaj   || '';
+  document.getElementById('editNext').value    = window.location.href;
+  const raspunsEl = document.getElementById('editRaspuns');
+  if (raspunsEl) raspunsEl.value = btn.dataset.raspuns || 'da';
+  const meniuEl = document.getElementById('editMeniu');
+  if (meniuEl) meniuEl.value = btn.dataset.meniu || 'standard';
+
+  // Load groups via AJAX
+  const grupuriWrap = document.getElementById('editGrupuriWrap');
+  const grupuriList = document.getElementById('editGrupuriList');
+  if (grupuriWrap && grupuriList) {
+    grupuriWrap.style.display = 'none';
+    grupuriList.innerHTML = '';
+    try {
+      const res = await fetch(btn.dataset.editUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      const data = await res.json();
+      if (data.grupuri_disponibile && data.grupuri_disponibile.length) {
+        grupuriList.innerHTML = data.grupuri_disponibile.map(g => `
+          <label class="edit-grup-check" style="border-color:${g.culoare}">
+            <input type="checkbox" name="grupuri[]" value="${g.id}"
+              ${data.grupuri_selectate.includes(g.id) ? 'checked' : ''}>
+            <span class="edit-grup-dot" style="background:${g.culoare}"></span>
+            ${g.nume}
+          </label>
+        `).join('');
+        grupuriWrap.style.display = 'block';
+      }
+    } catch {}
   }
 
-  document.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-copy-link]');
-    if (!button) return;
+  editOverlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('editPrenume').focus();
+}
+
+function closeEdit() {
+  editOverlay.hidden = true;
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.btn-edit').forEach(btn => {
+  btn.addEventListener('click', () => openEdit(btn));
+});
+editClose?.addEventListener('click', closeEdit);
+editCancel?.addEventListener('click', closeEdit);
+editOverlay?.addEventListener('click', e => { if (e.target === editOverlay) closeEdit(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && editOverlay && !editOverlay.hidden) closeEdit(); });
+
+// ── Toggle prezent (AJAX) ──
+const csrf = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+document.querySelectorAll('.btn-present').forEach(btn => {
+  btn.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(button.getAttribute('data-link'));
-      showToast('Link copiat');
-    } catch (err) {
-      showToast('Nu am putut copia');
+      const res = await fetch(btn.dataset.presentUrl, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      btn.classList.toggle('is-present', data.is_present);
+      if (btn.textContent.trim().length <= 2) {
+        // table icon version
+        btn.textContent = data.is_present ? '✓' : '○';
+        btn.title = data.is_present ? 'Marchează absent' : 'Marchează prezent';
+      } else {
+        // mobile version
+        btn.textContent = data.is_present ? '✓ Prezent' : 'Marchează prezent';
+      }
+      // Update KPI counter
+      const kpiEl = document.querySelector('.responses-kpi:last-child .value');
+      if (kpiEl) {
+        const current = parseInt(kpiEl.textContent) || 0;
+        kpiEl.textContent = data.is_present ? current + 1 : Math.max(0, current - 1);
+      }
+      showToast(data.is_present ? 'Marcat prezent' : 'Marcat absent');
+    } catch {
+      showToast('Eroare — încearcă din nou');
     }
   });
-
+});
 </script>
 {% endblock %}

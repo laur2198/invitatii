@@ -1,0 +1,255 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Statistici — {{ inv.prenume_mireasa|default:inv.nume_mireasa }} & {{ inv.prenume_mire|default:inv.nume_mire }}{% endblock %}
+{% block topbar_title %}Statistici invitație{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'styles_utilizator/statistici_invitatie.css' %}">
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><a href="{% url 'invitatiile_mele' %}">Invitațiile mele</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Statistici</span></li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="stats-page">
+  <div class="wrap">
+
+    <!-- Page header -->
+    <div class="card page-head-card" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+      <div>
+        <h1 style="margin:0;font-size:clamp(18px,2.2vw,24px)">
+          {{ inv.prenume_mireasa|default:inv.nume_mireasa }} &amp; {{ inv.prenume_mire|default:inv.nume_mire }}
+          <span style="font-size:14px;font-weight:400;color:var(--muted)">— Statistici</span>
+        </h1>
+        <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">
+          Total all-time: <strong>{{ total_all_time }}</strong> vizualizări
+        </p>
+      </div>
+      <a href="{% url 'edit' %}?id={{ inv.id }}" class="btn secondary" style="white-space:nowrap">← Editor</a>
+    </div>
+
+    <!-- Period selector -->
+    <form method="get" id="periodForm">
+      <div class="period-bar">
+        <div class="period-pills" role="group" aria-label="Perioadă">
+          <a href="?period=7"  class="period-pill {% if period == '7'  %}active{% endif %}">7 zile</a>
+          <a href="?period=14" class="period-pill {% if period == '14' %}active{% endif %}">14 zile</a>
+          <a href="?period=30" class="period-pill {% if period == '30' %}active{% endif %}">30 zile</a>
+          <button type="button" class="period-pill {% if period == 'custom' %}active{% endif %}" id="customToggle">Personalizat</button>
+        </div>
+
+        <div class="custom-range" id="customRange" {% if period != 'custom' %}style="display:none"{% endif %}>
+          <label for="startDate">De la</label>
+          <input type="date" name="start" id="startDate"
+                 value="{{ date_start|date:'Y-m-d' }}"
+                 max="{{ date_end|date:'Y-m-d' }}">
+          <label for="endDate">până la</label>
+          <input type="date" name="end" id="endDate"
+                 value="{{ date_end|date:'Y-m-d' }}"
+                 max="{% now 'Y-m-d' %}">
+          <input type="hidden" name="period" value="custom">
+          <button type="submit" class="btn primary">Aplică</button>
+        </div>
+      </div>
+      {% if error_custom %}
+        <p style="color:var(--danger);font-size:13px;margin-top:6px">Dată invalidă — s-au folosit ultimele 7 zile.</p>
+      {% endif %}
+    </form>
+
+    <!-- KPI cards -->
+    <div class="kpi-grid">
+      <!-- Total views -->
+      <div class="kpi-card">
+        <span class="kpi-label">Vizualizări</span>
+        <span class="kpi-value">{{ total_views }}</span>
+        <span class="kpi-trend">
+          {% if trend > 0 %}
+            <span class="up">▲ +{{ trend }}</span>
+          {% elif trend < 0 %}
+            <span class="down">▼ {{ trend }}</span>
+          {% else %}
+            <span class="flat">= față de perioada anterioară</span>
+          {% endif %}
+          {% if trend != 0 %}&nbsp;față de perioada anterioară{% endif %}
+        </span>
+      </div>
+
+      <!-- Unique visitors -->
+      <div class="kpi-card">
+        <span class="kpi-label">Vizitatori unici</span>
+        <span class="kpi-value">{{ unique_visitors }}</span>
+        <span class="kpi-trend flat">IP-uri distincte anonimizate</span>
+      </div>
+
+      <!-- Avg per day -->
+      <div class="kpi-card">
+        <span class="kpi-label">Medie / zi</span>
+        <span class="kpi-value">{{ avg_per_day }}</span>
+        <span class="kpi-trend flat">vizualizări pe zi</span>
+      </div>
+
+      <!-- Previous period -->
+      <div class="kpi-card">
+        <span class="kpi-label">Perioada anterioară</span>
+        <span class="kpi-value">{{ prev_total }}</span>
+        <span class="kpi-trend flat">vizualizări perioadă echivalentă</span>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="charts-row">
+
+      <!-- Daily bar chart -->
+      <div class="chart-card">
+        <h2>Vizualizări pe zile</h2>
+        {% if total_views > 0 %}
+          <div class="chart-wrap">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        {% else %}
+          <div class="chart-empty">
+            <div class="empty-state" style="padding:0;background:none;border:none;box-shadow:none">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <p style="color:var(--muted);font-size:14px;margin:0">Nicio vizualizare în această perioadă.</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Hourly heatmap -->
+      <div class="chart-card">
+        <h2>Activitate pe ore</h2>
+        {% if total_views > 0 %}
+          <div>
+            <div class="heatmap-wrap" id="heatmapBars"></div>
+            <div class="heatmap-labels">
+              {% for h in "000000000000000000000000"|make_list %}
+                <span>{{ forloop.counter0 }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <p style="color:var(--muted);font-size:13px;margin:0">Nicio activitate.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Device breakdown -->
+    <div class="chart-card">
+      <h2>Dispozitive</h2>
+      <div class="device-grid">
+        {% with total_dev=devices.mobile|add:devices.tablet|add:devices.desktop %}
+        <div class="device-card">
+          <span class="device-icon">📱</span>
+          <span class="device-pct">{% if total_dev %}{% widthratio devices.mobile total_dev 100 %}{% else %}0{% endif %}%</span>
+          <span class="device-label">Mobil</span>
+          <span class="device-count">{{ devices.mobile }} vizualizări</span>
+        </div>
+        <div class="device-card">
+          <span class="device-icon">🖥️</span>
+          <span class="device-pct">{% if total_dev %}{% widthratio devices.desktop total_dev 100 %}{% else %}0{% endif %}%</span>
+          <span class="device-label">Desktop</span>
+          <span class="device-count">{{ devices.desktop }} vizualizări</span>
+        </div>
+        <div class="device-card">
+          <span class="device-icon">📟</span>
+          <span class="device-pct">{% if total_dev %}{% widthratio devices.tablet total_dev 100 %}{% else %}0{% endif %}%</span>
+          <span class="device-label">Tabletă</span>
+          <span class="device-count">{{ devices.tablet }} vizualizări</span>
+        </div>
+        {% endwith %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+  const labels   = {{ chart_labels_json }};
+  const data     = {{ chart_data_json }};
+  const hourly   = {{ hourly_data_json }};
+
+  // ── Daily bar chart ──────────────────────────────────────────────────────────
+  const canvas = document.getElementById('dailyChart');
+  if (canvas && data.length) {
+    new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Vizualizări',
+          data,
+          backgroundColor: 'rgba(23,42,30,.75)',
+          borderRadius: 6,
+          borderSkipped: false,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${ctx.parsed.y} vizualizări`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 11 }, color: '#5b5c5c', maxRotation: 45 },
+          },
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 1,
+              font: { size: 11 },
+              color: '#5b5c5c',
+              callback: v => Number.isInteger(v) ? v : '',
+            },
+            grid: { color: 'rgba(0,0,0,.05)' },
+          },
+        },
+      },
+    });
+  }
+
+  // ── Hourly heatmap bars ──────────────────────────────────────────────────────
+  const heatmap = document.getElementById('heatmapBars');
+  if (heatmap && hourly.length) {
+    const maxH = Math.max(...hourly, 1);
+    hourly.forEach(v => {
+      const bar = document.createElement('div');
+      bar.className = 'heatmap-bar' + (v > 0 ? ' has-data' : '');
+      bar.style.height = Math.max((v / maxH) * 100, 4) + '%';
+      bar.title = `${v} vizualizări`;
+      heatmap.appendChild(bar);
+    });
+  }
+
+  // ── Custom range toggle ──────────────────────────────────────────────────────
+  const toggle = document.getElementById('customToggle');
+  const range  = document.getElementById('customRange');
+  if (toggle && range) {
+    toggle.addEventListener('click', () => {
+      const visible = range.style.display !== 'none';
+      range.style.display = visible ? 'none' : 'flex';
+      toggle.classList.toggle('active', !visible);
+    });
+  }
+})();
+</script>
+{% endblock %}

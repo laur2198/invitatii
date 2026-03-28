@@ -1,0 +1,119 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.ec-page{max-width:900px;margin:0 auto;padding:32px 16px 80px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media(max-width:720px){.ec-page{grid-template-columns:1fr}}
+.ec-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary);margin-bottom:4px;grid-column:1/-1}
+.ec-subtitle{font-size:.875rem;color:var(--muted);margin-bottom:24px;grid-column:1/-1}
+.ec-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.ec-section h3{font-weight:700;font-size:1rem;margin:0 0 14px;color:var(--primary)}
+.ec-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
+.ec-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;outline:none;background:#fafaf9;margin-bottom:10px}
+.ec-input:focus{border-color:var(--secondary)}
+.ec-textarea{min-height:80px;resize:vertical}
+
+/* Photo picker */
+.ec-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.ec-photo{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;border:3px solid transparent;transition:border-color .15s}
+.ec-photo.selected{border-color:var(--secondary)}
+
+/* Preview */
+.ec-preview{background:#1b1c19;border-radius:14px;overflow:hidden;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;position:relative}
+.ec-preview-inner{text-align:center;padding:24px;color:#fff;position:relative;z-index:2;width:100%}
+.ec-preview-bg{position:absolute;inset:0;object-fit:cover;opacity:.4;z-index:1}
+.ec-preview-title{font-family:'Noto Serif',serif;font-size:1.1rem;font-weight:600;margin-bottom:12px}
+.ec-preview-msg{font-family:'Noto Serif',serif;font-style:italic;font-size:.9rem;line-height:1.6;margin-bottom:16px}
+.ec-preview-sig{font-size:.8rem;opacity:.8}
+
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:10px 20px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;width:100%;margin-top:8px}
+.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:10px 20px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;width:100%;margin-top:6px}
+.ec-public-link{background:#f0f7ed;border:1px solid #c3dab0;border-radius:10px;padding:12px 14px;font-size:.8125rem;color:#2d5016;word-break:break-all;margin-top:14px}
+.ec-public-link strong{display:block;margin-bottom:4px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ec-page">
+  <div class="ec-title">eCard mulțumire</div>
+  <div class="ec-subtitle">Creează un card de mulțumire elegant pentru invitații tăi.</div>
+
+  <!-- Editor -->
+  <div class="ec-section">
+    <h3>Personalizare</h3>
+    <label class="ec-label">Mesaj de mulțumire</label>
+    <textarea id="ecMesaj" class="ec-input ec-textarea" maxlength="500" placeholder="Vă mulțumim din suflet că ați fost alături de noi!"></textarea>
+    <label class="ec-label">Semnătură</label>
+    <input type="text" id="ecSemnatura" class="ec-input" placeholder="Ex: Alexandru & Maria" maxlength="100">
+
+    {% if photos %}
+    <label class="ec-label" style="margin-top:4px">Fotografie fundal (din galerie)</label>
+    <div class="ec-photos">
+      {% for p in photos %}
+      <img class="ec-photo" src="{{ p.file.url }}" data-url="{{ p.file.url }}" onclick="selectPhoto(this)" alt="">
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <button class="btn-primary" onclick="saveCard()">💾 Salvează & actualizează link-ul public</button>
+    <button class="btn-ghost" onclick="window.open('{% url "ecard_public" slug_or_id=invitation.link_personalizat|default:invitation.id %}', '_blank')">🔗 Deschide card public</button>
+
+    <div class="ec-public-link">
+      <strong>Link partajabil pentru invitați:</strong>
+      /inv/{{ invitation.link_personalizat|default:invitation.id }}/ecard/
+    </div>
+  </div>
+
+  <!-- Preview -->
+  <div class="ec-section">
+    <h3>Previzualizare</h3>
+    <div class="ec-preview" id="preview">
+      <img class="ec-preview-bg" id="previewBg" src="" alt="" style="display:none">
+      <div class="ec-preview-inner">
+        <div class="ec-preview-title">{{ invitation.titlu_eveniment|default:"Evenimentul nostru" }}</div>
+        <div class="ec-preview-msg" id="previewMsg">Vă mulțumim din suflet că ați fost alături de noi!</div>
+        <div class="ec-preview-sig" id="previewSig">Cu drag,</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const API = "{% url 'ecard_save' %}";
+const CSRF = "{{ csrf_token }}";
+let selectedPhotoUrl = '';
+
+document.getElementById('ecMesaj').addEventListener('input', e => {
+  document.getElementById('previewMsg').textContent = e.target.value || 'Mesajul tău...';
+});
+document.getElementById('ecSemnatura').addEventListener('input', e => {
+  document.getElementById('previewSig').textContent = e.target.value || 'Cu drag,';
+});
+
+function selectPhoto(img) {
+  document.querySelectorAll('.ec-photo').forEach(p => p.classList.remove('selected'));
+  img.classList.add('selected');
+  selectedPhotoUrl = img.dataset.url;
+  const bg = document.getElementById('previewBg');
+  bg.src = selectedPhotoUrl;
+  bg.style.display = '';
+}
+
+async function saveCard() {
+  const resp = await fetch(API, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({
+      mesaj: document.getElementById('ecMesaj').value,
+      semnaturi: document.getElementById('ecSemnatura').value,
+      photo_url: selectedPhotoUrl,
+    }),
+  });
+  if (resp.ok) alert('eCard salvat! Invitații pot accesa link-ul public.');
+}
+</script>
+{% endblock %}

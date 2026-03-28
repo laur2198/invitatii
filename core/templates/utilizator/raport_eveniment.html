@@ -1,0 +1,191 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.rp-page{max-width:860px;margin:0 auto;padding:32px 16px 80px}
+.rp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+.rp-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
+.rp-subtitle{font-size:.875rem;color:var(--muted);margin-bottom:28px}
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:9px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+
+/* Pre-event banner */
+.rp-pre-banner{background:#fff8e1;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:.875rem;color:#5a3700}
+.rp-pre-banner strong{display:block;margin-bottom:2px;font-size:.9375rem}
+
+/* Report */
+.rp-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+.rp-section-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.0625rem;color:var(--primary);margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.rp-section-icon{font-size:1.25rem}
+
+.rp-kpi-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.rp-kpi{text-align:center;min-width:80px}
+.rp-kpi-num{font-weight:800;font-size:1.4rem;color:var(--primary)}
+.rp-kpi-label{font-size:.75rem;color:var(--muted);margin-top:2px}
+
+.rp-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:.875rem}
+.rp-row:last-child{border-bottom:none}
+.rp-row-label{color:var(--muted)}
+.rp-row-val{font-weight:600;color:var(--primary)}
+
+/* Timeline */
+.rp-tl{margin:0;padding:0;list-style:none}
+.rp-tl-item{display:flex;gap:12px;margin-bottom:10px;font-size:.875rem}
+.rp-tl-time{font-weight:700;color:var(--secondary);min-width:48px}
+.rp-tl-text{color:var(--primary)}
+
+/* Melodii */
+.rp-melodie{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.875rem}
+.rp-melodie:last-child{border-bottom:none}
+.rp-melodie-rank{font-weight:800;color:var(--secondary);min-width:24px}
+.rp-melodie-title{flex:1;color:var(--primary)}
+.rp-melodie-votes{font-size:.8125rem;color:var(--muted)}
+
+/* Print */
+@media print{
+  .rp-no-print{display:none!important}
+  body{font-size:11pt}
+  .rp-page{padding:0}
+  .rp-section{page-break-inside:avoid}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rp-page">
+
+  <div class="rp-header">
+    <div>
+      <div class="rp-title">Raport eveniment</div>
+      <div class="rp-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}{% if event_date %} · {{ event_date|date:"d F Y" }}{% endif %}</div>
+    </div>
+    <button class="btn-primary rp-no-print" onclick="window.print()">🖨 Printează raportul</button>
+  </div>
+
+  {% if not is_post_event %}
+  <div class="rp-pre-banner">
+    <strong>Evenimentul nu a avut loc încă</strong>
+    Raportul afișează datele curente. Revino după eveniment pentru datele finale.
+  </div>
+  {% endif %}
+
+  <!-- INVITAȚI -->
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">👥</span>Invitați</div>
+    <div class="rp-kpi-row">
+      <div class="rp-kpi"><div class="rp-kpi-num">{{ confirmed }}</div><div class="rp-kpi-label">Confirmați</div></div>
+      <div class="rp-kpi"><div class="rp-kpi-num">{{ confirmed_persons }}</div><div class="rp-kpi-label">Persoane totale</div></div>
+      {% if is_post_event %}
+      <div class="rp-kpi"><div class="rp-kpi-num">{{ prezenti }}</div><div class="rp-kpi-label">Prezenți efectiv</div></div>
+      <div class="rp-kpi"><div class="rp-kpi-num">{{ rata_prezenta }}%</div><div class="rp-kpi-label">Rată prezență</div></div>
+      {% endif %}
+    </div>
+    {% if meniu_breakdown %}
+    <div style="margin-top:8px">
+      <div style="font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:6px">Distribuție meniu:</div>
+      {% for label, cnt in meniu_breakdown %}
+      <div class="rp-row">
+        <span class="rp-row-label">{{ label }}</span>
+        <span class="rp-row-val">{{ cnt }} confirmări</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- GALERIE -->
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">📸</span>Galerie foto/video</div>
+    <div class="rp-kpi-row">
+      <div class="rp-kpi"><div class="rp-kpi-num">{{ photos }}</div><div class="rp-kpi-label">Fotografii</div></div>
+      <div class="rp-kpi"><div class="rp-kpi-num">{{ videos }}</div><div class="rp-kpi-label">Video-uri</div></div>
+      <div class="rp-kpi"><div class="rp-kpi-num">{{ guestbook }}</div><div class="rp-kpi-label">Urări guestbook</div></div>
+    </div>
+  </div>
+
+  <!-- VIZUALIZĂRI -->
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">👁</span>Vizualizări invitație</div>
+    <div class="rp-row"><span class="rp-row-label">Total deschideri</span><span class="rp-row-val">{{ total_views }}</span></div>
+    <div class="rp-row"><span class="rp-row-label">Vizitatori unici (estimat)</span><span class="rp-row-val">{{ unique_views }}</span></div>
+  </div>
+
+  <!-- BUGET -->
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">💰</span>Buget final</div>
+    <div class="rp-row"><span class="rp-row-label">Buget planificat</span><span class="rp-row-val">{{ budget_planificat|floatformat:0 }} lei</span></div>
+    <div class="rp-row"><span class="rp-row-label">Total cheltuit</span><span class="rp-row-val">{{ budget_cheltuit|floatformat:0 }} lei</span></div>
+    <div class="rp-row">
+      <span class="rp-row-label">Sold</span>
+      <span class="rp-row-val" style="color:{% if sold >= 0 %}var(--secondary){% else %}#ba1a1a{% endif %}">
+        {% if sold >= 0 %}+{% endif %}{{ sold|floatformat:0 }} lei
+      </span>
+    </div>
+    {% if budget_rows %}
+    <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:0;font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px">
+        <span>Categorie</span><span style="text-align:right;padding-right:16px">Planificat</span><span style="text-align:right">Cheltuit</span>
+      </div>
+      {% for name, planned, spent in budget_rows %}
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:0;font-size:.875rem;padding:5px 0;border-bottom:1px solid var(--line)">
+        <span>{{ name }}</span>
+        <span style="text-align:right;padding-right:16px;color:var(--muted)">{{ planned|floatformat:0 }}</span>
+        <span style="text-align:right;font-weight:600">{{ spent|floatformat:0 }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- TOP MELODII -->
+  {% if top_melodii %}
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">🎵</span>Top 5 melodii sugerate</div>
+    {% for m in top_melodii %}
+    <div class="rp-melodie">
+      <div class="rp-melodie-rank">#{{ forloop.counter }}</div>
+      <div class="rp-melodie-title">{{ m.titlu }} {% if m.artist %}<span style="color:var(--muted)">— {{ m.artist }}</span>{% endif %}</div>
+      <div class="rp-melodie-votes">{{ m.voturi }} voturi</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- CHECKLIST -->
+  {% if tasks_total %}
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">✅</span>Checklist</div>
+    <div class="rp-row"><span class="rp-row-label">Task-uri completate</span><span class="rp-row-val">{{ tasks_done }} / {{ tasks_total }}</span></div>
+  </div>
+  {% endif %}
+
+  <!-- TIMELINE -->
+  {% if momente %}
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">🕐</span>Desfășurătorul evenimentului</div>
+    <ul class="rp-tl">
+      {% for m in momente %}
+      <li class="rp-tl-item">
+        <span class="rp-tl-time">{{ m.ora|time:"H:i" }}</span>
+        <div>
+          <div class="rp-tl-text" style="font-weight:600">{{ m.titlu }}</div>
+          {% if m.descriere %}<div style="color:var(--muted);font-size:.8125rem;margin-top:2px">{{ m.descriere }}</div>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- WISHLIST -->
+  {% if wishlist_total %}
+  <div class="rp-section">
+    <div class="rp-section-title"><span class="rp-section-icon">🎁</span>Wishlist cadouri</div>
+    <div class="rp-row"><span class="rp-row-label">Total produse</span><span class="rp-row-val">{{ wishlist_total }}</span></div>
+    <div class="rp-row"><span class="rp-row-label">Rezervate de invitați</span><span class="rp-row-val">{{ wishlist_rezervat }}</span></div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
-  <title>Factură #{{ purchase.id }} — Nysa Events Planner</title>
+  <title>Factură #{{ purchase.id }} — Fiori Uniti</title>
   <style>
     body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 13px; color: #111; margin: 0; padding: 32px; }
     .header { display: flex; justify-content: space-between; border-bottom: 2px solid #6366f1; padding-bottom: 16px; margin-bottom: 24px; }
@@ -25,8 +25,8 @@
 <body>
   <div class="header">
     <div>
-      <div class="brand">Nysa Events Planner</div>
-      <div class="brand-sub">nysa.ro</div>
+      <div class="brand">Fiori Uniti</div>
+      <div class="brand-sub">fioriuniti.ro</div>
     </div>
     <div class="invoice-title">
       <h1>Factură</h1>
@@ -38,9 +38,9 @@
   <div class="parties">
     <div class="party">
       <h3>Furnizor</h3>
-      <p><strong>Nysa Events Planner SRL</strong></p>
+      <p><strong>Fiori Uniti SRL</strong></p>
       <p>CUI: RO12345678</p>
-      <p>contact@nysa.ro</p>
+      <p>contact@fioriuniti.ro</p>
     </div>
     <div class="party">
       <h3>Client</h3>
@@ -60,7 +60,7 @@
     <tbody>
       <tr>
         <td>
-          Pachet {{ plan.name }} — Nysa Events Planner<br>
+          Pachet {{ plan.name }} — Fiori Uniti<br>
           <small style="color:#6b7280;">{{ plan.description }}</small>
         </td>
         <td>1</td>
@@ -79,7 +79,7 @@
   <p style="font-size:12px;color:#6b7280;">ID tranzacție: {{ purchase.stripe_payment_intent_id|default:"—" }}</p>
 
   <div class="footer">
-    <p>Nysa Events Planner — nysa.ro · Generat automat, valabil fără semnătură</p>
+    <p>Fiori Uniti — fioriuniti.ro · Generat automat, valabil fără semnătură</p>
   </div>
 </body>
 </html>

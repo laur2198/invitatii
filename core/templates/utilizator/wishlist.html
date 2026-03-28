@@ -1,0 +1,153 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.wl-page{max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.wl-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.wl-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
+.wl-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.wl-kpis{display:flex;gap:12px;margin-bottom:24px}
+.wl-kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;text-align:center}
+.wl-kpi-num{font-weight:800;font-size:1.5rem;color:var(--primary)}
+.wl-kpi-label{font-size:.8125rem;color:var(--muted);margin-top:2px}
+
+.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.wl-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.wl-card.rezervat{opacity:.7}
+.wl-card-img{width:100%;height:160px;object-fit:cover;background:#f0ede8}
+.wl-card-img-placeholder{width:100%;height:160px;background:linear-gradient(135deg,#f0ede8,#e8e4dd);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--muted)}
+.wl-card-body{padding:14px}
+.wl-card-title{font-weight:700;font-size:.9375rem;color:var(--primary);margin-bottom:6px}
+.wl-card-price{font-size:.875rem;color:var(--secondary);font-weight:600;margin-bottom:8px}
+.wl-card-link{font-size:.8125rem;color:var(--muted);word-break:break-all}
+.wl-card-link a{color:var(--secondary)}
+.wl-badge{position:absolute;top:8px;right:8px;background:var(--secondary);color:#fff;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700}
+.wl-badge.pending{background:#e8b84b;color:#5a3700}
+.wl-card-who{font-size:.75rem;color:var(--muted);margin-top:6px;font-style:italic}
+.wl-card-actions{display:flex;gap:6px;padding:0 14px 14px}
+.btn-del{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:.75rem;cursor:pointer;color:var(--muted)}
+.btn-del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+
+.wl-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+.wl-form h3{font-weight:700;margin:0 0 14px;color:var(--primary)}
+.wl-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;outline:none;background:#fafaf9;margin-bottom:8px}
+.wl-input:focus{border-color:var(--secondary)}
+.wl-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
+.wl-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wl-form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.empty-state{text-align:center;padding:48px;color:var(--muted);font-style:italic}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wl-page">
+  <div class="wl-header">
+    <div>
+      <div class="wl-title">Wishlist — Listă cadouri</div>
+      <div class="wl-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
+    </div>
+    <button class="btn-primary" id="btnAdauga">+ Adaugă produs</button>
+  </div>
+
+  <div class="wl-kpis">
+    <div class="wl-kpi"><div class="wl-kpi-num">{{ total }}</div><div class="wl-kpi-label">Produse total</div></div>
+    <div class="wl-kpi"><div class="wl-kpi-num">{{ rezervate }}</div><div class="wl-kpi-label">Rezervate</div></div>
+    <div class="wl-kpi"><div class="wl-kpi-num">{{ total|add:"-"|add:rezervate|default:total }}</div><div class="wl-kpi-label">Disponibile</div></div>
+  </div>
+
+  <div class="wl-grid" id="wlGrid">
+    {% for p in produse %}
+    <div class="wl-card {% if p.rezervat %}rezervat{% endif %}" data-id="{{ p.id }}">
+      {% if p.rezervat %}
+        <div class="wl-badge">✓ Rezervat</div>
+      {% endif %}
+      {% if p.imagine_url %}
+        <img class="wl-card-img" src="{{ p.imagine_url }}" alt="{{ p.titlu }}" onerror="this.style.display='none'">
+      {% else %}
+        <div class="wl-card-img-placeholder">🎁</div>
+      {% endif %}
+      <div class="wl-card-body">
+        <div class="wl-card-title">{{ p.titlu }}</div>
+        {% if p.pret_estimativ %}<div class="wl-card-price">~{{ p.pret_estimativ }} lei</div>{% endif %}
+        {% if p.link %}<div class="wl-card-link"><a href="{{ p.link }}" target="_blank" rel="noopener">{{ p.link|truncatechars:40 }}</a></div>{% endif %}
+        {% if p.rezervat and p.rezervat_de %}<div class="wl-card-who">Rezervat de: {{ p.rezervat_de }}</div>{% endif %}
+      </div>
+      <div class="wl-card-actions">
+        <button class="btn-del" onclick="deleteProdus({{ p.id }}, this)">✕ Șterge</button>
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" id="emptyState" style="grid-column:1/-1">
+      Niciun produs în wishlist. Adaugă produse pe care invitații le pot rezerva.
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Add form -->
+  <div class="wl-form" id="wlForm" style="display:none">
+    <h3>Produs nou</h3>
+    <label class="wl-label">Titlu *</label>
+    <input type="text" id="wlTitlu" class="wl-input" placeholder="Ex: Espressor De'Longhi" maxlength="300">
+    <div class="wl-form-grid">
+      <div>
+        <label class="wl-label">Link produs</label>
+        <input type="url" id="wlLink" class="wl-input" placeholder="https://emag.ro/...">
+      </div>
+      <div>
+        <label class="wl-label">Preț estimativ (lei)</label>
+        <input type="number" id="wlPret" class="wl-input" placeholder="500" min="0" step="1">
+      </div>
+    </div>
+    <label class="wl-label">URL imagine</label>
+    <input type="url" id="wlImagine" class="wl-input" placeholder="https://...">
+    <div class="wl-form-actions">
+      <button class="btn-ghost" onclick="document.getElementById('wlForm').style.display='none'">Anulează</button>
+      <button class="btn-primary" onclick="addProdus()">Adaugă produsul</button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const API = "{% url 'wishlist_produs_create' %}";
+const CSRF = "{{ csrf_token }}";
+const INV_ID = "{{ invitation.id }}";
+
+document.getElementById('btnAdauga').onclick = () => {
+  const f = document.getElementById('wlForm');
+  f.style.display = f.style.display === 'none' ? '' : 'none';
+};
+
+async function addProdus() {
+  const titlu = document.getElementById('wlTitlu').value.trim();
+  if (!titlu) { alert('Titlul este obligatoriu.'); return; }
+
+  const resp = await fetch(API, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    body: JSON.stringify({
+      inv: INV_ID,
+      titlu,
+      link: document.getElementById('wlLink').value.trim(),
+      pret_estimativ: document.getElementById('wlPret').value || null,
+      imagine_url: document.getElementById('wlImagine').value.trim(),
+    }),
+  });
+  if (!resp.ok) return;
+  location.reload();
+}
+
+async function deleteProdus(id, btn) {
+  if (!confirm('Ștergi produsul din wishlist?')) return;
+  const url = `{% url 'wishlist_produs_edit' produs_id=0 %}`.replace('/0/', `/${id}/`);
+  const resp = await fetch(url, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+  if (resp.ok) btn.closest('.wl-card').remove();
+}
+</script>
+{% endblock %}

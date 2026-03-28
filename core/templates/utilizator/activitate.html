@@ -1,0 +1,123 @@
+{% extends "utilizator/base_dashboard.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+:root{--primary:#172a1e;--secondary:#566342;--surface:#fbf9f4;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
+.act-page{max-width:900px;margin:0 auto;padding:32px 16px 80px}
+.act-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.act-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
+.act-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
+.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+
+/* Filters */
+.act-filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.act-filter-group{display:flex;flex-direction:column;gap:4px;min-width:140px}
+.act-filter-label{font-size:.75rem;font-weight:600;color:var(--muted)}
+.act-input{border:1px solid var(--line);border-radius:8px;padding:.45rem .75rem;font:inherit;font-size:.875rem;outline:none;background:#fafaf9;width:100%}
+.act-input:focus{border-color:var(--secondary)}
+
+/* Log table */
+.act-table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.act-table{width:100%;border-collapse:collapse;font-size:.875rem}
+.act-table th{text-align:left;padding:.6rem 1rem;border-bottom:2px solid var(--line);font-size:.75rem;font-weight:700;color:var(--muted);white-space:nowrap;background:#fafaf9}
+.act-table td{padding:.65rem 1rem;border-bottom:1px solid rgba(27,28,25,.05);vertical-align:top}
+.act-table tbody tr:last-child td{border-bottom:none}
+.act-table tbody tr:hover td{background:rgba(27,28,25,.02)}
+
+.act-ts{color:var(--muted);font-size:.8125rem;white-space:nowrap}
+.act-who{font-weight:600;color:var(--primary)}
+.act-action-badge{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--secondary);color:#fff;white-space:nowrap}
+.act-action-badge.rsvp{background:#2d6a4f}
+.act-action-badge.photo{background:#5a4fcf}
+.act-action-badge.checklist{background:#0077b6}
+.act-action-badge.collab{background:#e07a1f}
+.act-detail{color:var(--muted);font-size:.8125rem;max-width:300px;word-break:break-word}
+
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted);font-style:italic}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="act-page">
+
+  <div class="act-header">
+    <div>
+      <div class="act-title">Log activitate</div>
+      <div class="act-subtitle">{{ invitation.titlu_eveniment|default:invitation }}</div>
+    </div>
+    <a class="btn-ghost" href="?{{ inv_query }}&format=pdf{% if filtru_action %}&action={{ filtru_action }}{% endif %}{% if filtru_user %}&user={{ filtru_user }}{% endif %}{% if filtru_zile %}&zile={{ filtru_zile }}{% endif %}">⬇ Export PDF</a>
+  </div>
+
+  <!-- Filtre -->
+  <form class="act-filters" method="get" action="">
+    <input type="hidden" name="inv" value="{{ invitation.id }}">
+
+    <div class="act-filter-group">
+      <label class="act-filter-label">Tip acțiune</label>
+      <select name="action" class="act-input" onchange="this.form.submit()">
+        <option value="">— Toate —</option>
+        {% for code, label in action_choices %}
+          <option value="{{ code }}" {% if filtru_action == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="act-filter-group">
+      <label class="act-filter-label">Colaborator</label>
+      <input type="text" name="user" class="act-input" placeholder="Caută după nume…" value="{{ filtru_user }}">
+    </div>
+
+    <div class="act-filter-group">
+      <label class="act-filter-label">Perioadă</label>
+      <select name="zile" class="act-input" onchange="this.form.submit()">
+        <option value="">Toate timpurile</option>
+        <option value="7"  {% if filtru_zile == '7' %}selected{% endif %}>Ultimele 7 zile</option>
+        <option value="14" {% if filtru_zile == '14' %}selected{% endif %}>Ultimele 14 zile</option>
+        <option value="30" {% if filtru_zile == '30' %}selected{% endif %}>Ultimele 30 de zile</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-primary" style="height:36px">Filtrează</button>
+    <a class="btn-ghost" href="?inv={{ invitation.id }}" style="height:36px;line-height:20px">Reset</a>
+  </form>
+
+  <!-- Tabel log -->
+  {% if logs %}
+  <div class="act-table-wrap">
+    <table class="act-table">
+      <thead>
+        <tr>
+          <th>Dată / Oră</th>
+          <th>Colaborator</th>
+          <th>Acțiune</th>
+          <th>Detaliu</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in logs %}
+        <tr>
+          <td class="act-ts">{{ entry.created_at|date:"d M Y" }}<br><small>{{ entry.created_at|time:"H:i" }}</small></td>
+          <td class="act-who">{{ entry.user_name|default:"—" }}</td>
+          <td>
+            <span class="act-action-badge {% if 'rsvp' in entry.action %}rsvp{% elif 'photo' in entry.action %}photo{% elif 'checklist' in entry.action %}checklist{% elif 'collab' in entry.action %}collab{% endif %}">
+              {{ entry.action_label }}
+            </span>
+          </td>
+          <td class="act-detail">{{ entry.detail|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="act-table-wrap">
+    <div class="empty-state">
+      Nicio activitate înregistrată{% if filtru_action or filtru_user or filtru_zile %} pentru filtrele selectate{% endif %}.
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
