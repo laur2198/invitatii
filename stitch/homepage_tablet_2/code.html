@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "inverse-on-surface": "#f2f1ec",
+              "surface-variant": "#e4e2dd",
+              "on-secondary-container": "#5a6745",
+              "on-primary-fixed-variant": "#374b3e",
+              "secondary-fixed-dim": "#becca3",
+              "on-background": "#1b1c19",
+              "surface-container-low": "#f5f3ee",
+              "primary-container": "#172a1e",
+              "inverse-primary": "#b6ccba",
+              "background": "#fbf9f4",
+              "tertiary-fixed-dim": "#e6bcc0",
+              "outline-variant": "#c3c8c1",
+              "on-secondary-fixed": "#141f05",
+              "on-secondary": "#ffffff",
+              "surface-container-high": "#eae8e3",
+              "surface-tint": "#4f6355",
+              "primary-fixed": "#d1e8d6",
+              "tertiary": "#200b0e",
+              "tertiary-fixed": "#ffd9dc",
+              "primary-fixed-dim": "#b6ccba",
+              "error": "#ba1a1a",
+              "secondary-container": "#d7e5bb",
+              "surface-bright": "#fbf9f4",
+              "surface-dim": "#dbdad5",
+              "surface-container-highest": "#e4e2dd",
+              "surface": "#fbf9f4",
+              "on-error": "#ffffff",
+              "primary": "#03150a",
+              "on-tertiary-fixed": "#2c1518",
+              "inverse-surface": "#30312e",
+              "on-primary-fixed": "#0c1f14",
+              "on-secondary-fixed-variant": "#3f4b2c",
+              "tertiary-container": "#381f22",
+              "outline": "#737873",
+              "on-surface": "#1b1c19",
+              "error-container": "#ffdad6",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "surface-container": "#f0eee9",
+              "on-tertiary-fixed-variant": "#5c3f42",
+              "on-tertiary-container": "#a98487",
+              "on-primary-container": "#7d9282",
+              "secondary-fixed": "#dae8be",
+              "on-surface-variant": "#434843",
+              "secondary": "#566342",
+              "on-primary": "#ffffff",
+              "on-error-container": "#93000a"
+            },
+            fontFamily: {
+              "headline": ["Noto Serif"],
+              "body": ["Plus Jakarta Sans"],
+              "label": ["Plus Jakarta Sans"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .archival-leaf {
+            border-radius: 0.125rem;
+            border-top-right-radius: 100%;
+        }
+        .text-editorial-lg {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#FBF9F4]/85 dark:bg-[#172A1E]/85 backdrop-blur-md">
+<div class="flex justify-between items-center w-full px-8 py-6 max-w-[1920px] mx-auto">
+<div class="text-2xl font-serif tracking-tighter text-[#172A1E] dark:text-[#FBF9F4]">
+                The Editorial Conservatory
+            </div>
+<div class="hidden md:flex space-x-10 items-center">
+<a class="text-[#172A1E] dark:text-[#FBF9F4] border-b-2 border-[#172A1E] dark:border-[#FBF9F4] pb-1 font-label text-[10px] tracking-[0.05rem] uppercase" href="#">Collections</a>
+<a class="text-[#172A1E]/60 dark:text-[#FBF9F4]/60 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors font-label text-[10px] tracking-[0.05rem] uppercase" href="#">Custom Bespoke</a>
+<a class="text-[#172A1E]/60 dark:text-[#FBF9F4]/60 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors font-label text-[10px] tracking-[0.05rem] uppercase" href="#">Journal</a>
+<a class="text-[#172A1E]/60 dark:text-[#FBF9F4]/60 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors font-label text-[10px] tracking-[0.05rem] uppercase" href="#">Our Heritage</a>
+</div>
+<button class="bg-primary-container text-on-primary px-6 py-2 rounded font-label text-[10px] tracking-widest uppercase hover:opacity-80 transition-all active:scale-[0.99]">
+                Start Designing
+            </button>
+</div>
+</nav>
+<main class="pt-24">
+<!-- Hero Section -->
+<section class="relative min-h-[716px] flex items-center px-12 py-20 bg-background overflow-hidden">
+<div class="grid grid-cols-12 gap-8 w-full items-center">
+<div class="col-span-12 md:col-span-7 z-10">
+<span class="font-label text-xs tracking-[0.2em] uppercase text-on-surface-variant mb-6 block">The Digital Atelier</span>
+<h1 class="font-headline text-editorial-lg text-primary mb-8 max-w-xl">
+                        Invitations as <span class="italic font-normal">Living Artifacts</span> of your Legacy.
+                    </h1>
+<p class="font-body text-lg text-on-surface-variant mb-12 max-w-md leading-relaxed">
+                        Where heritage craftsmanship meets digital precision. Create bespoke experiences that linger long after the final toast.
+                    </p>
+<div class="flex items-center space-x-8">
+<button class="bg-primary-container text-on-primary px-8 py-4 rounded-lg font-label text-xs tracking-widest uppercase transition-all hover:shadow-lg">
+                            Begin Your Curation
+                        </button>
+<a class="font-label text-xs tracking-widest uppercase border-b border-outline pb-1 hover:text-primary transition-colors" href="#">View Journal</a>
+</div>
+</div>
+<div class="col-span-12 md:col-span-5 relative mt-12 md:mt-0">
+<div class="archival-leaf w-full aspect-[4/5] overflow-hidden bg-surface-container shadow-2xl">
+<img class="w-full h-full object-cover grayscale-[20%]" data-alt="Elegant close-up of high-quality handmade paper with pressed botanical flowers and gold foil calligraphy in soft natural studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB04Ic9Vt0Fd3PKBl5JhNq0NMYdiEwOdlO-goHwcrZoGndYYZOHSSmkOyPr8O909oEclFthJTJPD8Cv8HNa2bYU32LsoPxsr0A4mwjg8QnE8NSKLmGbfs6leOA74m1K-F8FiryUQQsYrXswVeboWamsHOwX7riMLEatnCNQmQPZ4MPCSJ56t5f1-f9kBBuY04a82kW81kpX-pIgZRtC262YyGcABpABS7_bpgruU56MPZu6rhPMPny4Af-TbSD5CWKvZiw7E57d1xw"/>
+</div>
+<div class="absolute -bottom-8 -left-8 bg-surface-container-highest p-8 max-w-[240px] hidden md:block">
+<p class="font-headline italic text-on-surface text-xl mb-2">"A masterpiece of restraint."</p>
+<p class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant">— The Design Quarterly</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Asymmetrical Feature Grid -->
+<section class="bg-surface-container-low py-32 px-12">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-end mb-20">
+<div class="max-w-xl">
+<h2 class="font-headline text-5xl text-primary mb-6">Curated with Intent.</h2>
+<p class="text-on-surface-variant leading-relaxed">Each digital piece is treated with the same reverence as physical stationery, featuring curated textures and organic movement.</p>
+</div>
+<div class="mt-8 md:mt-0">
+<span class="font-label text-xs tracking-widest text-on-surface-variant italic">Refined Selection / 2024 Collection</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+<!-- Feature Card 1 -->
+<div class="group">
+<div class="aspect-[3/4] bg-surface mb-8 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Detailed texture of deep forest green velvet envelope with custom wax seal and minimalist typography on aged paper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhgOBQ3eYLbF1yyp3XmesuHDpKWQ76gmJDO8VWinXvAxTfqfNfF0_dNxuicCfRDKcKbPac3hW-541sZG5UGdt556nXQH4vZLZv4DxLjr7Rpuo3PbaKGGIZ2LSm5ouINTsQOeKy9P3vELMsjn4PZjuzFW4423jCYRma4-vnOH_HBW32euM_tL_4MQkbsluUGJ6Uoj8f1U9FSG1oLVTfc3mC8Xm5ikcJnrYax-WxuaAxfBE0KUpCe4rTn4v7lFhE7BOFvJSqDAnI_JI"/>
+<div class="absolute top-4 right-4 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-[10px] uppercase font-label text-white tracking-widest">Aurelian Series</div>
+</div>
+<h3 class="font-headline text-2xl mb-4">Textural Resonance</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-6">Digital surfaces that mimic the weight of 600gsm cotton paper and the grain of silk linen.</p>
+<span class="material-symbols-outlined text-primary group-hover:translate-x-2 transition-transform cursor-pointer" data-icon="east">east</span>
+</div>
+<!-- Feature Card 2 (Offset) -->
+<div class="group md:mt-24">
+<div class="aspect-[3/4] bg-surface mb-8 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Artistic composition of botanical sketches and fine line art used for luxury digital invitations on a warm cream background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1c7vJquG_vPuVexJFqZ3f9kW_VqdXRq46z7gVJJoxqYt0B8ZrECsICQrWcOb1zQQ_vIyu_VwHSCWtCvepaFmr4R4P7LG9uJ3dFMSu9842I5jYAaXIsVtfUWWj7ZISXGfOEQBvfDru17g1wRQ5iB2mzBBH5MGQ6ZOJChp9rLHIGXRnSxagcWTBwXGQpI1TsaFtmsi05ycINdxhYXMvv3nt8GJk9rqoqP7qWFHC51x4yuH7vIlVfQrSB6EM4GCH5Phey6SzXHx1wiY"/>
+<div class="absolute top-4 right-4 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-[10px] uppercase font-label text-white tracking-widest">Botanical Archives</div>
+</div>
+<h3 class="font-headline text-2xl mb-4">Organic Ink-flow</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-6">Illustrations that breathe. Hand-drawn botanical elements that subtly react to user presence.</p>
+<span class="material-symbols-outlined text-primary group-hover:translate-x-2 transition-transform cursor-pointer" data-icon="east">east</span>
+</div>
+<!-- Feature Card 3 -->
+<div class="group">
+<div class="aspect-[3/4] bg-surface mb-8 overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Overhead view of antique brass stamps and ink wells on a dark oak desk next to a digital tablet displaying calligraphy" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCv1UW-WSz1dV-oU9vA9sL_Qsdg3ZycRr25Pdc1ZkzTok7Hw2R-WhlC3G6Hqz3vCSJccCHOU0R68-FFzq78URf7pXbvit1pat0jfJuc7f1lErXr_2OOisZga_7a2ByNMR5dW6DfBTpcOwqDRysvAQnSqcxjLr0bL5b1nZR5wU1A30AzPEB1ysoRHCu_Hof2gn_SFC1GsIrxVt66ITGsvo3noPZ6ojr59N02NBUxBZ-ujtgBK2YFrvsilwb0_KAocwjnyfbvxDC659A"/>
+<div class="absolute top-4 right-4 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-[10px] uppercase font-label text-white tracking-widest">Bespoke Studio</div>
+</div>
+<h3 class="font-headline text-2xl mb-4">Heritage Scripts</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed mb-6">Access to exclusive typographic ligatures and variable fonts designed by master calligraphers.</p>
+<span class="material-symbols-outlined text-primary group-hover:translate-x-2 transition-transform cursor-pointer" data-icon="east">east</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Signature Quote / Philosophy -->
+<section class="py-40 px-12 bg-background flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-4xl text-on-secondary-container mb-8" data-icon="eco">eco</span>
+<blockquote class="font-headline text-4xl md:text-6xl text-primary max-w-4xl leading-tight mb-12">
+                "We do not merely send invitations; we <span class="italic">archive moments</span> before they even happen."
+            </blockquote>
+<p class="font-label text-xs tracking-[0.3em] uppercase text-on-surface-variant">Elias Thorne, Creative Director</p>
+</section>
+<!-- Newsletter / Journal Signup (Asymmetric) -->
+<section class="bg-surface-container py-32 px-12 overflow-hidden">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+<div class="relative">
+<div class="w-full aspect-square archival-leaf overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Interior of a classic European library with sunbeams hitting leather bound books and a writing desk with stationery" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArSnw1H_j66lqU0ByyRlKPqzV2_AJ45YJwl_3Z938a_t6SApT0LcCQQBe3j1urIZJN2PpKxSR47F7NnSE_6-UhLmVD5W8m4krBnSTYTJ8o7Daagw03KSqHdtpsFBtreX9zoOOIzWVQ9zOMF5ZT8aO5aFOX8qIAoTqY9Gk2PKBQ3f8fYttEF_MC1unUT7Ggq4AY8ZUfH8NdVScAUlR5ZxpZoZQgx8ehvHzVi7Y6U_xcQXLRBOuKlVzkoHFJM3W1QmgsIW4KZPCOb_A"/>
+</div>
+<div class="absolute -top-10 -right-10 w-48 h-48 border border-outline-variant/30 rounded-full hidden md:flex items-center justify-center text-[10px] font-label tracking-widest uppercase text-center p-8">
+                        The Seasonal Archive Volume IV
+                    </div>
+</div>
+<div>
+<h2 class="font-headline text-4xl text-primary mb-8">Join the Conservatory.</h2>
+<p class="text-on-surface-variant mb-12 max-w-md">Receive early access to seasonal collections, exclusive bridal insights, and heritage design stories delivered to your inbox.</p>
+<form class="space-y-8 max-w-sm">
+<div class="border-b-2 border-surface-variant focus-within:border-primary transition-colors py-2">
+<input class="bg-transparent border-none w-full focus:ring-0 placeholder:text-on-surface-variant/40 font-body" placeholder="Email Address" type="email"/>
+</div>
+<button class="bg-primary text-on-primary w-full py-4 rounded font-label text-xs tracking-widest uppercase hover:bg-primary-container transition-all">
+                            Request Entry
+                        </button>
+</form>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#F5F3EE] dark:bg-[#03150A] w-full py-20 px-12 flex flex-col items-center space-y-12 text-center">
+<div class="text-xl font-serif italic text-[#172A1E] dark:text-[#FBF9F4]">
+            The Editorial Conservatory
+        </div>
+<div class="flex flex-wrap justify-center gap-x-12 gap-y-6">
+<a class="text-[#172A1E]/70 dark:text-[#FBF9F4]/70 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors duration-500 font-label text-xs tracking-wide" href="#">Privacy Policy</a>
+<a class="text-[#172A1E]/70 dark:text-[#FBF9F4]/70 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors duration-500 font-label text-xs tracking-wide" href="#">Terms of Service</a>
+<a class="text-[#172A1E]/70 dark:text-[#FBF9F4]/70 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors duration-500 font-label text-xs tracking-wide" href="#">Shipping &amp; Handling</a>
+<a class="text-[#172A1E]/70 dark:text-[#FBF9F4]/70 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors duration-500 font-label text-xs tracking-wide" href="#">Contact Us</a>
+</div>
+<div class="max-w-md border-t border-outline-variant/20 pt-12">
+<p class="font-headline italic text-[#172A1E] dark:text-[#DAE8BE] text-lg mb-4">Preserving the Art of Celebration.</p>
+<p class="text-[#172A1E]/60 dark:text-[#FBF9F4]/60 font-label text-[10px] tracking-widest uppercase">© 2024 The Editorial Conservatory. All Rights Reserved.</p>
+</div>
+</footer>
+</body></html>

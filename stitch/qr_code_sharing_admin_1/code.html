@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e4e2dd",
+              "inverse-surface": "#30312e",
+              "background": "#fbf9f4",
+              "inverse-primary": "#b6ccba",
+              "primary-fixed-dim": "#b6ccba",
+              "on-tertiary-fixed-variant": "#5c3f42",
+              "error": "#ba1a1a",
+              "primary-container": "#172a1e",
+              "outline-variant": "#c3c8c1",
+              "on-error-container": "#93000a",
+              "secondary-fixed-dim": "#becca3",
+              "tertiary": "#200b0e",
+              "on-surface": "#1b1c19",
+              "surface-dim": "#dbdad5",
+              "tertiary-container": "#381f22",
+              "surface-bright": "#fbf9f4",
+              "primary": "#03150a",
+              "on-secondary-fixed-variant": "#3f4b2c",
+              "surface-tint": "#4f6355",
+              "primary-fixed": "#d1e8d6",
+              "inverse-on-surface": "#f2f1ec",
+              "on-secondary": "#ffffff",
+              "surface-container-high": "#eae8e3",
+              "on-tertiary-container": "#a98487",
+              "on-primary-container": "#7d9282",
+              "outline": "#737873",
+              "secondary": "#566342",
+              "surface-container": "#f0eee9",
+              "on-secondary-fixed": "#141f05",
+              "secondary-container": "#d7e5bb",
+              "tertiary-fixed-dim": "#e6bcc0",
+              "tertiary-fixed": "#ffd9dc",
+              "surface": "#fbf9f4",
+              "secondary-fixed": "#dae8be",
+              "on-error": "#ffffff",
+              "on-tertiary-fixed": "#2c1518",
+              "on-surface-variant": "#434843",
+              "on-primary": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed-variant": "#374b3e",
+              "surface-container-low": "#f5f3ee",
+              "on-secondary-container": "#5a6745",
+              "on-background": "#1b1c19",
+              "surface-container-lowest": "#ffffff",
+              "surface-variant": "#e4e2dd",
+              "on-primary-fixed": "#0c1f14",
+              "error-container": "#ffdad6"
+            },
+            fontFamily: {
+              "headline": ["Noto Serif"],
+              "body": ["Plus Jakarta Sans"],
+              "label": ["Plus Jakarta Sans"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .archival-leaf {
+        border-radius: 0.125rem 0.125rem 0.125rem 9999px;
+      }
+      .custom-qr-mask {
+        mask-image: url('https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=ConservatoryArchive');
+        mask-size: contain;
+        mask-repeat: no-repeat;
+      }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- SideNavBar (Shared Component JSON Mapping) -->
+<nav class="h-screen w-72 fixed left-0 top-0 z-40 bg-surface-container-low dark:bg-[#03150A] flex flex-col h-full py-8 pr-4">
+<div class="px-6 mb-12">
+<h1 class="font-headline text-xl text-primary dark:text-[#FBF9F4]">The Living Archive</h1>
+<p class="font-label text-xs font-medium uppercase tracking-[0.05rem] text-primary/60 dark:text-[#DAE8BE]/60 mt-1">Curator Access</p>
+</div>
+<div class="flex flex-col space-y-2 flex-grow">
+<a class="flex items-center space-x-4 py-3 text-primary/70 dark:text-[#DAE8BE]/70 pl-6 hover:bg-[#E4E2DD]/50 transition-all font-label text-sm font-medium uppercase tracking-[0.05rem]" href="#">
+<span class="material-symbols-outlined" data-icon="photo_library">photo_library</span>
+<span>Gallery</span>
+</a>
+<a class="flex items-center space-x-4 py-3 text-primary/70 dark:text-[#DAE8BE]/70 pl-6 hover:bg-[#E4E2DD]/50 transition-all font-label text-sm font-medium uppercase tracking-[0.05rem]" href="#">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+<span>Moderation</span>
+</a>
+<!-- Active State: QR Sharing -->
+<a class="flex items-center space-x-4 py-3 bg-surface-container-highest dark:bg-[#172A1E] text-primary dark:text-[#DAE8BE] rounded-r-full font-bold pl-6 font-label text-sm font-medium uppercase tracking-[0.05rem]" href="#">
+<span class="material-symbols-outlined" data-icon="qr_code">qr_code</span>
+<span>QR Sharing</span>
+</a>
+<a class="flex items-center space-x-4 py-3 text-primary/70 dark:text-[#DAE8BE]/70 pl-6 hover:bg-[#E4E2DD]/50 transition-all font-label text-sm font-medium uppercase tracking-[0.05rem]" href="#">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span>Statistics</span>
+</a>
+</div>
+<button class="mx-6 mb-8 py-3 px-4 bg-primary-container text-on-primary rounded-lg font-label text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+            New Collection
+        </button>
+<div class="border-t border-outline-variant/10 pt-6 flex flex-col space-y-2">
+<a class="flex items-center space-x-4 py-2 text-primary/70 dark:text-[#DAE8BE]/70 pl-6 hover:bg-[#E4E2DD]/50 transition-all font-label text-xs uppercase tracking-[0.05rem]" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="inventory_2">inventory_2</span>
+<span>Archived</span>
+</a>
+<a class="flex items-center space-x-4 py-2 text-primary/70 dark:text-[#DAE8BE]/70 pl-6 hover:bg-[#E4E2DD]/50 transition-all font-label text-xs uppercase tracking-[0.05rem]" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="help_outline">help_outline</span>
+<span>Help</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="ml-72 min-h-screen p-12 lg:p-20">
+<!-- Header -->
+<header class="max-w-6xl mx-auto mb-16 flex justify-between items-end">
+<div>
+<h2 class="font-headline text-5xl tracking-wide text-primary mb-4">Share the Archive</h2>
+<nav class="flex gap-4 font-label text-xs uppercase tracking-widest text-on-surface-variant">
+<span class="opacity-50">Admin</span>
+<span class="opacity-50">/</span>
+<span class="text-primary font-bold">QR Access Management</span>
+</nav>
+</div>
+<div class="flex gap-4">
+<button class="p-3 rounded-full bg-surface-container hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="settings">settings</span>
+</button>
+<button class="p-3 rounded-full bg-surface-container hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Content Grid: Asymmetric Layout -->
+<div class="max-w-6xl mx-auto grid grid-cols-12 gap-12">
+<!-- Left Column: QR Generator Card -->
+<section class="col-span-12 lg:col-span-7">
+<div class="bg-surface-container-low rounded-xl p-12 flex flex-col items-center justify-center relative overflow-hidden">
+<!-- Subtle Background Decoration -->
+<div class="absolute -top-12 -right-12 w-48 h-48 opacity-5">
+<span class="material-symbols-outlined text-[12rem]" data-icon="eco">eco</span>
+</div>
+<!-- The QR Code Container -->
+<div class="relative group">
+<div class="bg-surface p-8 rounded-xl shadow-sm border border-outline-variant/10 mb-8 transition-transform group-hover:scale-[1.02] duration-500">
+<!-- Visual placeholder for a high-end QR code -->
+<div class="w-64 h-64 bg-primary flex items-center justify-center rounded-lg">
+<img alt="QR Code" class="w-56 h-56" data-alt="a clean high contrast qr code for a digital archive minimalist forest green and white palette" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8MT64X9tGSvy4pUpvgWxJxrt2qcQ8St0yCEVWeyeJ0cYbVFXchG9pgPucE03eA7OYSdp2DUeHkouN9f_hIs6lqOWjR-iz50c8i7Xd4wMy8Fj5xQWW7S5lmWrAd8HUTXgI-lGfic48O-hcD5NKy45w-siHmM30jzYnGfGENju-JwJehdkzaYyf4QxeaJxnC71TxogsHruSnh3gcKE35IRueeU9RAJkhIRsvI9anhxdX_9v5P0Wmj-ihFA69bfThUWhUZDSOZ8kZ8U"/>
+</div>
+</div>
+<!-- Archival Leaf Badge -->
+<div class="absolute -bottom-4 -right-4 bg-secondary-fixed text-on-secondary-fixed px-4 py-2 archival-leaf font-label text-[10px] font-bold uppercase tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-xs" data-icon="verified">verified</span>
+                            Official Archive
+                        </div>
+</div>
+<div class="text-center max-w-sm">
+<h3 class="font-headline text-2xl text-primary mb-2">Scan to Upload &amp; View</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed mb-8">Generated for the Winter Collection 2024. Directs guests to the private guestbook and contribution portal.</p>
+<!-- Print Actions -->
+<div class="grid grid-cols-1 gap-3 w-full">
+<button class="flex items-center justify-between px-6 py-4 bg-primary-container text-on-primary rounded-lg font-label text-sm font-bold uppercase tracking-widest hover:brightness-110 transition-all">
+<span>Download for Print</span>
+<span class="material-symbols-outlined" data-icon="download">download</span>
+</button>
+<div class="grid grid-cols-2 gap-3">
+<button class="flex items-center justify-center gap-2 px-6 py-4 bg-surface-container-highest text-primary rounded-lg font-label text-[11px] font-bold uppercase tracking-widest hover:bg-outline-variant/30 transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="picture_as_pdf">picture_as_pdf</span>
+                                    Export PDF
+                                </button>
+<button class="flex items-center justify-center gap-2 px-6 py-4 bg-surface-container-highest text-primary rounded-lg font-label text-[11px] font-bold uppercase tracking-widest hover:bg-outline-variant/30 transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="local_shipping">local_shipping</span>
+                                    Order Signage
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Mockup & Stats -->
+<aside class="col-span-12 lg:col-span-5 space-y-12">
+<!-- Mockup Preview -->
+<div class="relative group">
+<div class="absolute -inset-1 bg-gradient-to-tr from-secondary/10 to-transparent rounded-2xl blur-xl transition-all group-hover:blur-2xl"></div>
+<div class="relative bg-surface p-6 rounded-2xl border border-outline-variant/20">
+<p class="font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/60 mb-6">Live In-Situ Preview</p>
+<div class="aspect-[4/5] overflow-hidden rounded-xl relative">
+<img alt="QR Preview" class="w-full h-full object-cover" data-alt="a professional close-up of a small elegant wooden tabletop sign in a lush botanical garden conservatory displaying a qr code" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXV29S5ISRssTG1vsVs0sPjtEu5MZghKGQ2DA9Tf86iOY94juDmujBBxRYA01xM85-mhO_bEwaWyQCl4mQhpZtpNN7hnl9bslsfqMg9M16E4QoEMYR6u6PDc2csRawdip7VYIjI80hzthY9D2Hu4cShMJL6zPg3Mg69RslxzggVKVTxiJ8PiratrxR0tUykbukYiEe6-q6jBf46OwM7I9kp8xRTF9Jxs82T9aEuGEZwOd7-ORGxcSiL819UZVVEx92jrvHUeJkF_g"/>
+<!-- Overlay Mockup Label -->
+<div class="absolute inset-0 bg-black/10 flex items-end p-6">
+<div class="bg-surface/90 backdrop-blur-md p-4 w-full rounded-lg">
+<p class="font-headline text-lg text-primary italic">"A seamless portal for your visitors."</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Customization Module -->
+<div class="bg-surface-container p-8 rounded-2xl">
+<h4 class="font-label text-xs font-bold uppercase tracking-widest text-primary mb-6">QR Customization</h4>
+<div class="space-y-6">
+<div class="flex justify-between items-center pb-4 border-b border-outline-variant/20">
+<span class="text-sm font-medium">Botanical Frame</span>
+<div class="w-10 h-6 bg-secondary-fixed rounded-full relative p-1 cursor-pointer">
+<div class="w-4 h-4 bg-on-secondary rounded-full absolute right-1"></div>
+</div>
+</div>
+<div class="flex justify-between items-center pb-4 border-b border-outline-variant/20">
+<span class="text-sm font-medium">Archival Logo Center</span>
+<div class="w-10 h-6 bg-surface-container-highest rounded-full relative p-1 cursor-pointer">
+<div class="w-4 h-4 bg-white rounded-full absolute left-1"></div>
+</div>
+</div>
+<div class="space-y-3">
+<span class="text-xs font-bold uppercase tracking-widest text-on-surface-variant/60">Paper Stock Selection</span>
+<div class="flex gap-2">
+<div class="w-8 h-8 rounded-full border-2 border-primary bg-[#FBF9F4] cursor-pointer" title="Cream Parchment"></div>
+<div class="w-8 h-8 rounded-full bg-[#FFFFFF] border border-outline-variant cursor-pointer" title="Optic White"></div>
+<div class="w-8 h-8 rounded-full bg-[#E4E2DD] border border-outline-variant cursor-pointer" title="Raw Linen"></div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Secondary Section: Usage History -->
+<section class="max-w-6xl mx-auto mt-24">
+<h4 class="font-headline text-2xl text-primary mb-8">Recent Activity</h4>
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container text-on-surface-variant font-label text-[10px] font-bold uppercase tracking-widest">
+<tr>
+<th class="px-8 py-4">Location</th>
+<th class="px-8 py-4">Format</th>
+<th class="px-8 py-4">Total Scans</th>
+<th class="px-8 py-4">Last Interaction</th>
+</tr>
+</thead>
+<tbody class="text-sm">
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-8 py-6 border-b border-outline-variant/10">Main Conservatory Entrance</td>
+<td class="px-8 py-6 border-b border-outline-variant/10">A4 Acrylic Stand</td>
+<td class="px-8 py-6 border-b border-outline-variant/10">1,204</td>
+<td class="px-8 py-6 border-b border-outline-variant/10 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                                4 mins ago
+                            </td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-8 py-6 border-b border-outline-variant/10">Fern House Reading Nook</td>
+<td class="px-8 py-6 border-b border-outline-variant/10">Postcard (Recycled)</td>
+<td class="px-8 py-6 border-b border-outline-variant/10">458</td>
+<td class="px-8 py-6 border-b border-outline-variant/10 flex items-center gap-2 text-on-surface-variant/60">
+                                2 hours ago
+                            </td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-8 py-6">Orchid Gallery Exit</td>
+<td class="px-8 py-6">Engraved Brass Plate</td>
+<td class="px-8 py-6">892</td>
+<td class="px-8 py-6 flex items-center gap-2 text-on-surface-variant/60">
+                                Yesterday, 16:40
+                            </td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- FAB for Quick Actions (Suppressed on Admin Detail screens, but kept here for "New Collection" as specified by shared logic context) -->
+<button class="fixed bottom-12 right-12 w-16 h-16 bg-primary-container text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-50">
+<span class="material-symbols-outlined text-3xl" data-icon="add_a_photo">add_a_photo</span>
+</button>
+</body></html>

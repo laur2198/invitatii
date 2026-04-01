@@ -125,6 +125,7 @@
             <span>{{ data.civila_nume_locatie|default:"Locație civilă" }}</span>
           {% endif %}
           {% if data.civila_ora %}<p class="venue-time">ora {{ data.civila_ora }}</p>{% endif %}
+          {% if data.civila_poza_locatie %}<div class="loc-photo"><img src="{{ data.civila_poza_locatie.url }}" alt="Cununie civilă" loading="lazy"></div>{% endif %}
         </div>
       </div>
       {% endif %}
@@ -140,6 +141,7 @@
             <span>{{ data.biserica_nume|default:"Locație religioasă" }}</span>
           {% endif %}
           {% if data.ora_biserica %}<p class="venue-time">ora {{ data.ora_biserica }}</p>{% endif %}
+          {% if data.religioasa_poza_locatie %}<div class="loc-photo"><img src="{{ data.religioasa_poza_locatie.url }}" alt="Biserică" loading="lazy"></div>{% endif %}
         </div>
       </div>
       {% endif %}
@@ -155,6 +157,7 @@
             <span>{{ data.locatie_eveniment|default:"Locație petrecere" }}</span>
           {% endif %}
           {% if data.ora_locatie %}<p class="venue-time">ora {{ data.ora_locatie }}</p>{% endif %}
+          {% if data.petrecere_poza_locatie %}<div class="loc-photo"><img src="{{ data.petrecere_poza_locatie.url }}" alt="Petrecere" loading="lazy"></div>{% endif %}
         </div>
       </div>
       {% endif %}

@@ -4,52 +4,133 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block page_title %}Fiori Uniti Dashboard{% endblock %}</title>
+  <title>{% block page_title %}Fiori Uniti Events Planner — Dashboard{% endblock %}</title>
   {% block extra_head %}{% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,300;0,400;0,700;1,400&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 24;display:inline-block;line-height:1;text-transform:none;letter-spacing:normal;word-wrap:normal;white-space:nowrap;direction:ltr;}</style>
   <link rel="stylesheet" href="{% static 'styles_utilizator/base_dashboard.css' %}">
-  <link rel="stylesheet" href="{% static 'styles_utilizator/dashboard.css' %}">
   {% block extra_css %}{% endblock %}
+  <style>
+  /* ── Missing token aliases ──────────────────────────────────────── */
+  :root {
+    /* Aliases used by some templates but not in base_dashboard.css */
+    --surface-container: var(--surface-mid);
+    --background:        var(--surface);
+  }
+  /* ── Custom Select (csel) — global ─────────────────────────────── */
+  .csel { position: relative; display: inline-flex; flex-direction: column; }
+  .csel-native { display: none !important; }
+  .csel-trigger {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    border: none; border-bottom: 1.5px solid rgba(23,42,30,.2);
+    background: transparent;
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: .8125rem; color: #172A1E;
+    padding: .375rem .25rem; width: 100%; cursor: pointer; text-align: left;
+    outline: none; transition: border-color .15s; user-select: none;
+  }
+  .csel-trigger:focus, .csel.is-open .csel-trigger { border-bottom-color: #172A1E; }
+  .csel-arrow {
+    font-size: .875rem; color: rgba(23,42,30,.35); flex-shrink: 0;
+    transition: transform .2s;
+    font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20;
+  }
+  .csel.is-open .csel-arrow { transform: rotate(180deg); }
+  .csel-dropdown {
+    position: absolute; top: calc(100% + .375rem); left: 0; min-width: 100%;
+    background: #FBF9F4;
+    border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+    box-shadow: 0 8px 32px rgba(23,42,30,.12);
+    z-index: 9000; overflow: hidden; display: none;
+    animation: cseldrop .15s ease both; list-style: none; padding: 0; margin: 0;
+  }
+  @keyframes cseldrop { from { opacity:0; transform:translateY(-.5rem); } to { opacity:1; transform:none; } }
+  .csel.is-open .csel-dropdown { display: block; }
+  .csel-option {
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: .8125rem;
+    color: rgba(23,42,30,.65); padding: .625rem 1rem;
+    cursor: pointer; transition: background .1s, color .1s;
+    display: flex; align-items: center; gap: .5rem; white-space: nowrap;
+  }
+  .csel-option:hover { background: #F5F3EE; color: #172A1E; }
+  .csel-option.is-selected { color: #172A1E; font-weight: 700; background: #F0EEE9; }
+  .csel-option.is-disabled { opacity: .4; cursor: not-allowed; }
+  .csel-option .csel-check {
+    font-size: .75rem; color: #172A1E; flex-shrink: 0;
+    font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;
+  }
+  .csel-option:not(.is-selected) .csel-check { opacity: 0; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Sari direct la conținut</a>
 
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <button class="burger" id="burger" type="button" aria-label="Deschide meniul">&#9776;</button>
-        <div class="brand">{% block topbar_title %}Fiori Uniti Dashboard{% endblock %}</div>
-      </div>
-      <div class="topbar-actions">
-        {% block topbar_actions %}
-          {% if request.user.is_authenticated %}
-            <a class="btn" href="{% url 'dashboard' %}">Dashboard</a>
-            <form action="{% url 'logout' %}" method="post" class="topbar-logout">
-              {% csrf_token %}
-              <button class="btn" type="submit">Logout</button>
-            </form>
-          {% else %}
-            <a class="btn" href="{% url 'login' %}">Log in</a>
-            <a class="btn" href="{% url 'register' %}">Creează cont</a>
-          {% endif %}
-        {% endblock %}
-      </div>
-    </div>
-  </div>
   <div class="app">
     {% include 'utilizator/includes/sidebar.html' with sidebar_active=sidebar_active %}
 
     <main id="main" class="main {% block main_class %}{% endblock %}" tabindex="-1">
+
+      <!-- ── Topbar minimal — identic pe toate paginile ──────────────────── -->
+      <header class="topbar" role="banner">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button class="burger" id="burger" type="button" aria-label="Deschide meniul">
+              <span class="material-symbols-outlined">menu</span>
+            </button>
+            <a href="{% url 'dashboard' %}" class="topbar-brand">
+              <span class="topbar-brand__name">Fiori Uniti Events Planner</span>
+            </a>
+          </div>
+          <div class="topbar-actions">
+            <a href="{% url 'checklist' %}" class="topbar-icon-btn" title="Checklist" aria-label="Checklist">
+              <span class="material-symbols-outlined">checklist</span>
+            </a>
+            <a href="{% url 'cont_setari' %}" class="topbar-icon-btn" title="Setări cont" aria-label="Setări cont">
+              <span class="material-symbols-outlined">settings</span>
+            </a>
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'cont_setari' %}" class="topbar-avatar" aria-label="Contul meu">
+              <span class="material-symbols-outlined">person</span>
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </header>
+
+      <!-- ── Page header — injectat de fiecare pagină copil ──────────────── -->
+      {% block page_header %}{% endblock %}
+
       <div class="page {% block page_class %}{% endblock %}">
         {% block breadcrumb %}{% endblock %}
         {% block content %}{% endblock %}
       </div>
+
     </main>
   </div>
   <div class="drawer-overlay" id="drawerOverlay" hidden aria-hidden="true"></div>
   <div id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- ── Buton ajutor contextual ─────────────────────────────────────────── -->
+  {% block page_help_topic %}{% endblock %}
+  <button id="helpBtn" aria-label="Ajutor pagină"
+    style="position:fixed;bottom:80px;right:18px;z-index:900;width:40px;height:40px;border-radius:50%;background:#172a1e;color:#fff;border:none;font-size:1.1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center"
+    onclick="toggleHelpPanel()">?</button>
+  <div id="helpPanel" role="dialog" aria-label="Ajutor" aria-modal="false"
+    style="display:none;position:fixed;bottom:130px;right:14px;z-index:901;width:300px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:hidden">
+    <div style="background:#172a1e;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700;font-size:.9375rem">Ajutor</span>
+      <button onclick="toggleHelpPanel()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.2rem;line-height:1">×</button>
+    </div>
+    <div id="helpPanelBody" style="padding:14px 16px;font-size:.875rem;color:#374151;line-height:1.6">
+      <span id="helpPageText">{% block page_help_text %}Selectează un element marcat cu <strong>?</strong> pentru ajutor contextual.{% endblock %}</span>
+    </div>
+    <div style="padding:10px 16px;border-top:1px solid #f3f4f6;background:#fafaf9">
+      <a href="{% url 'suport' %}" style="font-size:.8125rem;color:#566342;font-weight:600;text-decoration:none">📚 Centre de ajutor →</a>
+    </div>
+  </div>
 
   {% if request.user.is_authenticated %}
   <nav class="bottom-nav" aria-label="Navigare rapidă">
@@ -87,6 +168,57 @@
   {% endif %}
 
   <script>
+  /* ── Help panel ──────────────────────────────────────────────────────── */
+  function toggleHelpPanel() {
+    const p = document.getElementById('helpPanel');
+    p.style.display = p.style.display === 'none' ? '' : 'none';
+  }
+
+  /* Tooltip-uri data-help: hover → popover inline */
+  document.addEventListener('DOMContentLoaded', function () {
+    const tip = document.createElement('div');
+    tip.id = 'helpTip';
+    tip.style.cssText = 'display:none;position:fixed;z-index:9999;background:#172a1e;color:#fff;padding:8px 12px;border-radius:8px;font-size:.8125rem;max-width:240px;line-height:1.5;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.2)';
+    document.body.appendChild(tip);
+
+    document.querySelectorAll('[data-help]').forEach(el => {
+      el.style.cursor = 'help';
+      el.addEventListener('mouseenter', e => {
+        tip.textContent = el.dataset.help;
+        tip.style.display = '';
+        positionTip(e);
+      });
+      el.addEventListener('mousemove', positionTip);
+      el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    });
+
+    function positionTip(e) {
+      const x = Math.min(e.clientX + 12, window.innerWidth - 260);
+      const y = e.clientY + 20;
+      tip.style.left = x + 'px';
+      tip.style.top  = y + 'px';
+    }
+
+    /* Buton ? inline lângă label-uri cu data-help-btn */
+    document.querySelectorAll('[data-help-btn]').forEach(el => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '?';
+      btn.title = el.dataset.helpBtn;
+      btn.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#e5e7eb;color:#6b7280;border:none;font-size:.65rem;font-weight:700;cursor:help;margin-left:4px;vertical-align:middle';
+      btn.addEventListener('mouseenter', e => {
+        tip.textContent = btn.title;
+        tip.style.display = '';
+        positionTip(e);
+      });
+      btn.addEventListener('mousemove', positionTip);
+      btn.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+      el.after(btn);
+    });
+  });
+  </script>
+
+  <script>
   /* ── Global toast system ─────────────────────────────────────────────── */
   (function () {
     const container = document.getElementById('toastContainer');
@@ -119,6 +251,117 @@
   })();
   </script>
   {% block extra_js %}{% endblock %}
+
+  <script>
+  /* ── Custom select auto-converter (.csel) ───────────────────────────────── */
+  (function () {
+    function buildCsel(sel) {
+      if (sel.dataset.noCsel !== undefined) return;
+      if (sel.parentElement && sel.parentElement.classList.contains('csel')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'csel';
+      if (sel.style.width) wrap.style.width = sel.style.width;
+      else if (sel.classList.contains('w-full') || sel.parentElement && getComputedStyle(sel).width === '100%') wrap.style.width = '100%';
+
+      var trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'csel-trigger';
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+
+      var valSpan = document.createElement('span');
+      valSpan.className = 'csel-val';
+      var selectedOpt = sel.options[sel.selectedIndex];
+      valSpan.textContent = selectedOpt ? selectedOpt.text : '';
+
+      var arrow = document.createElement('span');
+      arrow.className = 'material-symbols-outlined csel-arrow';
+      arrow.textContent = 'expand_more';
+      arrow.setAttribute('aria-hidden', 'true');
+
+      trigger.appendChild(valSpan);
+      trigger.appendChild(arrow);
+
+      var list = document.createElement('ul');
+      list.className = 'csel-dropdown';
+      list.setAttribute('role', 'listbox');
+
+      Array.from(sel.options).forEach(function (opt) {
+        var li = document.createElement('li');
+        li.className = 'csel-option' + (opt.selected ? ' is-selected' : '') + (opt.disabled ? ' is-disabled' : '');
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
+        li.dataset.value = opt.value;
+
+        var check = document.createElement('span');
+        check.className = 'material-symbols-outlined csel-check';
+        check.textContent = 'check';
+        check.setAttribute('aria-hidden', 'true');
+
+        li.appendChild(check);
+        li.appendChild(document.createTextNode(opt.text));
+
+        if (!opt.disabled) {
+          li.addEventListener('click', function () {
+            sel.value = opt.value;
+            valSpan.textContent = opt.text;
+            list.querySelectorAll('.csel-option').forEach(function (o) {
+              o.classList.toggle('is-selected', o.dataset.value === opt.value);
+              o.setAttribute('aria-selected', o.dataset.value === opt.value ? 'true' : 'false');
+            });
+            wrap.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+        }
+        list.appendChild(li);
+      });
+
+      trigger.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isOpen = wrap.classList.contains('is-open');
+        document.querySelectorAll('.csel.is-open').forEach(function (w) {
+          w.classList.remove('is-open');
+          w.querySelector('.csel-trigger').setAttribute('aria-expanded', 'false');
+        });
+        if (!isOpen) {
+          wrap.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      sel.classList.add('csel-native');
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      wrap.appendChild(list);
+    }
+
+    window.initCsels = function (root) {
+      (root || document).querySelectorAll('select:not(.csel-native):not([data-no-csel])').forEach(buildCsel);
+    };
+
+    document.addEventListener('DOMContentLoaded', function () { window.initCsels(); });
+
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.csel.is-open').forEach(function (w) {
+        w.classList.remove('is-open');
+        var t = w.querySelector('.csel-trigger');
+        if (t) t.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.csel.is-open').forEach(function (w) {
+          w.classList.remove('is-open');
+          var t = w.querySelector('.csel-trigger');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+  })();
+  </script>
+
   <script>
   (function () {
     /* ── Sidebar toggle ─────────────────────────────────────────── */
@@ -205,7 +448,7 @@
     const STEPS = [
       {
         icon: '👋',
-        title: 'Bun venit pe Fiori Uniti!',
+        title: 'Bun venit pe Fiori Uniti Events Planner!',
         desc: 'Platforma ta pentru invitații digitale elegante. Îți arătăm în câteva secunde cum funcționează totul.'
       },
       {

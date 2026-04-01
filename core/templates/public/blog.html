@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Blog — Sfaturi pentru nuntă, botez și evenimente | Fiori Uniti{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Articole practice despre organizarea nunții, botezului și altor evenimente. Invitații digitale, planificare, tendințe și sfaturi de la Fiori Uniti.">
+<meta property="og:title" content="Blog — Sfaturi pentru nuntă și botez | Fiori Uniti">
+<meta property="og:description" content="Descoperă ghiduri practice, inspirație și tendințe pentru cel mai important eveniment din viața ta.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="/blog/">
+<style>
+/* ── Blog listing ─────────────────────────────────────────────────────── */
+.bl-hero { padding: 6rem 2rem 3.5rem; max-width: 720px; margin: 0 auto; text-align: center; }
+.bl-eyebrow { font-size: .5rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 1rem; }
+.bl-hero h1 { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; font-style: italic; color: #172A1E; line-height: 1.15; margin-bottom: 1rem; }
+.bl-hero-sub { font-size: 1rem; color: rgba(23,42,30,.55); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.7; }
+
+/* Category tabs */
+.bl-cats { padding: 1.5rem 2rem 0; max-width: 1100px; margin: 0 auto; display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+.bl-cat { font-family: 'Plus Jakarta Sans', sans-serif; font-size: .5625rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; padding: .4375rem 1rem; border-radius: 0.125rem 0.125rem 0.375rem 0.125rem; border: 1.5px solid rgba(23,42,30,.15); color: rgba(23,42,30,.5); text-decoration: none; transition: border-color .15s, color .15s, background .15s; }
+.bl-cat:hover, .bl-cat.active { border-color: #172A1E; color: #172A1E; background: rgba(23,42,30,.04); }
+
+/* Grid */
+.bl-wrap { padding: 3rem 2rem 5rem; max-width: 1100px; margin: 0 auto; }
+.bl-featured { margin-bottom: 3rem; }
+.bl-featured-card { background: #F5F3EE; border-radius: 0.125rem 0.125rem 2rem 0.125rem; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 0; text-decoration: none; transition: box-shadow .2s; }
+@media (max-width: 640px) { .bl-featured-card { grid-template-columns: 1fr; } }
+.bl-featured-card:hover { box-shadow: 0 8px 32px rgba(23,42,30,.1); }
+.bl-featured-img { aspect-ratio: 4/3; background: #E8E5DE; overflow: hidden; }
+.bl-featured-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(15%); transition: filter .3s, transform .3s; }
+.bl-featured-card:hover .bl-featured-img img { filter: none; transform: scale(1.03); }
+.bl-featured-body { padding: 2.5rem 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+.bl-tag { display: inline-block; font-size: .5rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .75rem; }
+.bl-featured-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1.5rem; font-weight: 700; font-style: italic; color: #172A1E; line-height: 1.3; margin-bottom: .875rem; }
+.bl-featured-excerpt { font-size: .9rem; color: rgba(23,42,30,.6); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.7; margin-bottom: 1.5rem; }
+.bl-read-more { display: inline-flex; align-items: center; gap: .375rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .5625rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: #172A1E; text-decoration: none; transition: gap .15s; }
+.bl-read-more:hover { gap: .625rem; }
+.bl-read-more .material-symbols-outlined { font-size: .875rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Article grid */
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.bl-card { background: #F5F3EE; border-radius: 0.125rem 0.125rem 1.25rem 0.125rem; overflow: hidden; text-decoration: none; transition: box-shadow .2s; display: flex; flex-direction: column; }
+.bl-card:hover { box-shadow: 0 6px 24px rgba(23,42,30,.1); }
+.bl-card-img { aspect-ratio: 16/9; background: #E8E5DE; overflow: hidden; }
+.bl-card-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(15%); transition: filter .3s, transform .3s; }
+.bl-card:hover .bl-card-img img { filter: none; transform: scale(1.04); }
+.bl-card-body { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
+.bl-card-tag { font-size: .5rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .5rem; }
+.bl-card-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1rem; font-weight: 700; font-style: italic; color: #172A1E; line-height: 1.4; margin-bottom: .625rem; }
+.bl-card-excerpt { font-size: .8125rem; color: rgba(23,42,30,.55); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.65; flex: 1; margin-bottom: 1rem; }
+.bl-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.bl-card-date { font-size: .5rem; color: rgba(23,42,30,.35); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.bl-card-arrow { font-size: 1rem; color: rgba(23,42,30,.35); font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; transition: color .15s; }
+.bl-card:hover .bl-card-arrow { color: #172A1E; }
+
+/* Coming soon banner */
+.bl-soon { background: #F5F3EE; border-radius: 0.125rem 0.125rem 1.5rem 0.125rem; padding: 4rem 2rem; text-align: center; margin-top: 3rem; }
+.bl-soon-icon { font-size: 3rem; color: rgba(23,42,30,.15); margin-bottom: 1.25rem; font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48; }
+.bl-soon-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1.5rem; font-weight: 700; font-style: italic; color: #172A1E; margin-bottom: .75rem; }
+.bl-soon-sub { font-size: .9rem; color: rgba(23,42,30,.5); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.7; max-width: 460px; margin: 0 auto 2rem; }
+.bl-soon-btn { display: inline-flex; align-items: center; gap: .5rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .5625rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; padding: .75rem 1.75rem; border-radius: 0.125rem 0.125rem 0.75rem 0.125rem; background: #172A1E; color: #FBF9F4; text-decoration: none; transition: opacity .15s; }
+.bl-soon-btn:hover { opacity: .85; }
+.bl-soon-btn .material-symbols-outlined { font-size: 1rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="bl-hero">
+  <div class="bl-eyebrow">Fiori Uniti · Blog</div>
+  <h1>Ghiduri și inspirație pentru evenimentul tău</h1>
+  <p class="bl-hero-sub">Sfaturi practice despre organizarea nunții, invitații digitale, tendințe și tot ce ai nevoie să știi.</p>
+</section>
+
+<!-- Category filters -->
+<div class="bl-cats">
+  <a class="bl-cat active" href="/blog/">Toate</a>
+  <a class="bl-cat" href="/blog/?cat=nunta">Nuntă</a>
+  <a class="bl-cat" href="/blog/?cat=botez">Botez</a>
+  <a class="bl-cat" href="/blog/?cat=invitatii">Invitații digitale</a>
+  <a class="bl-cat" href="/blog/?cat=organizare">Organizare</a>
+  <a class="bl-cat" href="/blog/?cat=tendinte">Tendințe</a>
+</div>
+
+<!-- Content -->
+<div class="bl-wrap">
+
+  <!-- Featured article -->
+  {% if featured %}
+  <div class="bl-featured">
+    <a class="bl-featured-card" href="{% url 'blog_articol' featured.slug %}">
+      <div class="bl-featured-img">
+        {% if featured.imagine %}
+          <img src="{{ featured.imagine.url }}" alt="{{ featured.titlu }}" loading="eager">
+        {% else %}
+          <img src="{% static 'img/placeholder-4x3.png' %}" alt="{{ featured.titlu }}" loading="eager">
+        {% endif %}
+      </div>
+      <div class="bl-featured-body">
+        <span class="bl-tag">{{ featured.get_categorie_display_ro }}</span>
+        <h2 class="bl-featured-title">{{ featured.titlu }}</h2>
+        <p class="bl-featured-excerpt">{{ featured.excerpt }}</p>
+        <span class="bl-read-more">
+          Citește articolul
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </span>
+      </div>
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Article grid -->
+  {% if articole %}
+  <div class="bl-grid">
+    {% for a in articole %}
+    <a class="bl-card" href="{% url 'blog_articol' a.slug %}">
+      <div class="bl-card-img">
+        {% if a.imagine %}
+          <img src="{{ a.imagine.url }}" alt="{{ a.titlu }}" loading="lazy">
+        {% else %}
+          <img src="{% static 'img/placeholder-4x3.png' %}" alt="{{ a.titlu }}" loading="lazy">
+        {% endif %}
+      </div>
+      <div class="bl-card-body">
+        <div class="bl-card-tag">{{ a.get_categorie_display_ro }}</div>
+        <h3 class="bl-card-title">{{ a.titlu }}</h3>
+        <p class="bl-card-excerpt">{{ a.excerpt|truncatechars:140 }}</p>
+        <div class="bl-card-footer">
+          <span class="bl-card-date">{{ a.created_at|date:"F Y" }}</span>
+          <span class="material-symbols-outlined bl-card-arrow">arrow_forward</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Coming soon / empty state -->
+  {% if not articole and not featured %}
+  <div class="bl-soon">
+    <div class="material-symbols-outlined bl-soon-icon">edit_note</div>
+    <h2 class="bl-soon-title">Articolele vin curând</h2>
+    <p class="bl-soon-sub">Lucrăm la ghiduri detaliate, studii de caz și inspirație pentru evenimentul tău. Înregistrează-te pentru a fi primul care află.</p>
+    <a class="bl-soon-btn" href="{% url 'register' %}">
+      <span class="material-symbols-outlined">notifications</span>
+      Fii primul care află
+    </a>
+  </div>
+  {% elif not articole %}
+  <div style="margin-top:1.5rem;text-align:center">
+    <a class="bl-soon-btn" href="{% url 'blog' %}" style="background:transparent;border:1.5px solid rgba(23,42,30,.2);color:rgba(23,42,30,.55);font-family:'Plus Jakarta Sans',sans-serif;font-size:.5625rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:.625rem 1.5rem;border-radius:.125rem .125rem .75rem .125rem;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem">
+      <span class="material-symbols-outlined" style="font-size:.875rem">restart_alt</span>
+      Vezi toate categoriile
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

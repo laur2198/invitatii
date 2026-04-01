@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html lang="ro"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Living Archive - Budget Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#e4e2dd",
+                        "on-surface-variant": "#434843",
+                        "on-secondary-fixed-variant": "#3f4b2c",
+                        "tertiary-fixed": "#ffd9dc",
+                        "surface-container": "#f0eee9",
+                        "secondary-container": "#d7e5bb",
+                        "outline": "#737873",
+                        "inverse-primary": "#b6ccba",
+                        "on-primary-fixed-variant": "#374b3e",
+                        "tertiary-fixed-dim": "#e6bcc0",
+                        "inverse-surface": "#30312e",
+                        "surface-bright": "#fbf9f4",
+                        "primary-fixed": "#d1e8d6",
+                        "inverse-on-surface": "#f2f1ec",
+                        "on-tertiary-fixed-variant": "#5c3f42",
+                        "secondary-fixed-dim": "#becca3",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-dim": "#dbdad5",
+                        "surface-container-high": "#eae8e3",
+                        "primary-container": "#172a1e",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e4e2dd",
+                        "primary-fixed-dim": "#b6ccba",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-background": "#1b1c19",
+                        "primary": "#03150a",
+                        "surface-tint": "#4f6355",
+                        "on-secondary-container": "#5a6745",
+                        "surface-container-low": "#f5f3ee",
+                        "tertiary": "#200b0e",
+                        "on-primary-container": "#7d9282",
+                        "on-secondary-fixed": "#141f05",
+                        "on-tertiary-container": "#a98487",
+                        "error-container": "#ffdad6",
+                        "tertiary-container": "#381f22",
+                        "outline-variant": "#c3c8c1",
+                        "background": "#fbf9f4",
+                        "on-surface": "#1b1c19",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#dae8be",
+                        "on-primary-fixed": "#0c1f14",
+                        "on-tertiary-fixed": "#2c1518",
+                        "on-error-container": "#93000a",
+                        "secondary": "#566342",
+                        "surface": "#fbf9f4"
+                    },
+                    fontFamily: {
+                        "headline": ["Noto Serif"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .leaf-shape {
+            border-radius: 0.125rem 0.125rem 9999px 0.125rem;
+        }
+        body {
+            background-color: #FBF9F4;
+            color: #1B1C19;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface selection:bg-secondary-container min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#FBF9F4]/85 dark:bg-[#1B1C19]/85 backdrop-blur-md shadow-[0px_20px_40px_rgba(27,28,25,0.05)] transition-colors duration-300">
+<div class="flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-[#172A1E] dark:text-[#DAE8BE] cursor-pointer active:scale-95 duration-200">menu</span>
+<h1 class="font-['Noto_Serif'] text-lg tracking-[0.2em] text-[#03150A] dark:text-[#FBF9F4]">The Living Archive</h1>
+</div>
+<button class="font-['Noto_Serif'] tracking-wide uppercase text-sm text-[#172A1E] dark:text-[#DAE8BE] hover:opacity-80 transition-opacity active:scale-95 duration-200">
+                RSVP
+            </button>
+</div>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-md mx-auto">
+<!-- Budget Hero Summary -->
+<section class="mb-10">
+<div class="mb-2">
+<span class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">BUGET TOTAL</span>
+</div>
+<div class="flex items-baseline justify-between mb-4">
+<h2 class="font-headline text-4xl text-primary">€24.500</h2>
+<span class="font-body text-sm text-on-surface-variant">din €45.000 planificat</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden mb-8">
+<div class="h-full bg-primary-container w-[54%] transition-all duration-1000"></div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-2 gap-4">
+<div class="p-5 bg-surface-container-low leaf-shape">
+<span class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-1 block">RĂMAS</span>
+<p class="font-headline text-xl text-primary">€20.500</p>
+</div>
+<div class="p-5 bg-secondary-container/30 leaf-shape">
+<span class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-1 block">CHELTUIT</span>
+<p class="font-headline text-xl text-primary">54,4%</p>
+</div>
+</div>
+</section>
+<!-- Category Section -->
+<section class="space-y-6 mb-12">
+<h3 class="font-headline text-2xl text-primary mb-6">Categorii principale</h3>
+<!-- Category: Locație -->
+<div class="group">
+<div class="flex items-center justify-between p-6 bg-surface-container-low hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined">castle</span>
+</div>
+<div>
+<h4 class="font-headline text-lg text-primary">Locație</h4>
+<p class="font-body text-xs text-on-surface-variant">3 articole planificate</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-body font-bold text-primary">€12.000</p>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+</div>
+</div>
+<!-- Expansion items -->
+<div class="mt-4 px-6 space-y-4 border-l border-primary-container/10 ml-6">
+<div class="flex justify-between items-center py-2">
+<span class="font-body text-sm">Rezervare Domeniu</span>
+<span class="font-body text-sm font-semibold">€8.000</span>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="font-body text-sm">Taxă de plută</span>
+<span class="font-body text-sm font-semibold text-error">€1.500</span>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="font-body text-sm">Cazare invitați</span>
+<span class="font-body text-sm font-semibold">€2.500</span>
+</div>
+</div>
+</div>
+<!-- Category: Catering -->
+<div class="group">
+<div class="flex items-center justify-between p-6 bg-surface-container-low hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined">restaurant</span>
+</div>
+<div>
+<h4 class="font-headline text-lg text-primary">Catering</h4>
+<p class="font-body text-xs text-on-surface-variant">Completat 1/2</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-body font-bold text-primary">€8.500</p>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Category: Decor -->
+<div class="group">
+<div class="flex items-center justify-between p-6 bg-surface-container-low hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">local_florist</span>
+</div>
+<div>
+<h4 class="font-headline text-lg text-primary">Decor</h4>
+<p class="font-body text-xs text-on-surface-variant">Așteptare ofertă</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-body font-bold text-primary">€4.000</p>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Pie Chart Simulation -->
+<section class="p-8 bg-surface-container-lowest rounded-xl shadow-[0px_20px_40px_rgba(27,28,25,0.02)] text-center">
+<h3 class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-8 font-bold">ALOCARE RESURSE</h3>
+<div class="relative w-48 h-48 mx-auto mb-10">
+<!-- SVG Semi-real Pie Chart -->
+<svg class="transform -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#172a1e" stroke-dasharray="251.2" stroke-dashoffset="125.6" stroke-width="20"></circle>
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#dae8be" stroke-dasharray="251.2" stroke-dashoffset="200.9" stroke-width="20"></circle>
+<circle cx="50" cy="50" fill="transparent" r="40" stroke="#e4e2dd" stroke-dasharray="251.2" stroke-dashoffset="238.6" stroke-width="20"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline text-2xl text-primary">54%</span>
+<span class="font-body text-[10px] text-on-surface-variant">TOTAL</span>
+</div>
+</div>
+<div class="flex flex-wrap justify-center gap-6">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+<span class="font-body text-xs text-on-surface-variant">Locație (49%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary-fixed"></div>
+<span class="font-body text-xs text-on-surface-variant">Catering (35%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+<span class="font-body text-xs text-on-surface-variant">Altele (16%)</span>
+</div>
+</div>
+</section>
+<!-- Visual Anchor -->
+<div class="mt-12 opacity-80 mix-blend-multiply overflow-hidden rounded-full">
+<img class="w-full h-32 object-cover" data-alt="Soft ethereal close-up of delicate white petals with natural organic morning light and deep green foliage in the background botanical archival style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbtvC70v5727TwHu2Okc101tEHTuzghqMMtWeeBmxjBBPJLmDeXKa1-bMnEhNrtHRHJcpC3CbHFpdifWq3CfLD_C2jBsybtYcrhiuo01rfgOoqw1kKyQcg4gHyVKehABBHiejLYjBXTwE9k18zGXr45WmrU3LmteI16AOsaUY6KZGTFCbmW_rg_fukOmGNVuXSuKot60jCV_CmlhtM90yqYGoavar_FngpWsjFDFsFYunaWI-ErpfwKBbcu27QxSKxU8lolNSzGa0"/>
+</div>
+</main>
+<!-- FAB: Add Expense -->
+<button class="fixed right-6 bottom-28 w-14 h-14 bg-primary-container text-on-primary rounded-full shadow-[0px_20px_40px_rgba(3,21,10,0.2)] flex items-center justify-center active:scale-90 transition-transform z-40">
+<span class="material-symbols-outlined text-2xl">add</span>
+</button>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full rounded-t-[2rem] z-50 bg-[#FBF9F4]/90 dark:bg-[#1B1C19]/90 backdrop-blur-xl border-t-[0.5px] border-[#1B1C19]/10 shadow-[0_-10px_30px_rgba(3,21,10,0.03)]">
+<div class="flex justify-around items-center h-20 pb-safe px-4">
+<div class="flex flex-col items-center justify-center text-[#1B1C19]/40 dark:text-[#FBF9F4]/40 hover:text-[#172A1E] dark:hover:text-[#DAE8BE] tap-highlight-transparent">
+<span class="material-symbols-outlined mb-1" data-icon="dashboard">dashboard</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#1B1C19]/40 dark:text-[#FBF9F4]/40 hover:text-[#172A1E] dark:hover:text-[#DAE8BE] tap-highlight-transparent">
+<span class="material-symbols-outlined mb-1" data-icon="group">group</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Guests</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#172A1E] dark:text-[#DAE8BE] scale-110 transition-transform tap-highlight-transparent">
+<span class="material-symbols-outlined mb-1" data-icon="payments" style="font-variation-settings: 'FILL' 1;">payments</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Budget</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#1B1C19]/40 dark:text-[#FBF9F4]/40 hover:text-[#172A1E] dark:hover:text-[#DAE8BE] tap-highlight-transparent">
+<span class="material-symbols-outlined mb-1" data-icon="auto_stories">auto_stories</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Timeline</span>
+</div>
+</div>
+</nav>
+</body></html>

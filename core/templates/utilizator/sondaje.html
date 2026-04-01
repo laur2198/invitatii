@@ -1,79 +1,436 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
+{% block page_title %}Fiori Uniti Events Planner — Sondaje{% endblock %}
+
 {% block extra_css %}
 <style>
-:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
-.sn-page{max-width:820px;margin:0 auto;padding:32px 16px 80px}
-.sn-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-.sn-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
-.sn-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
-.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+/* ── Page header ───────────────────────────────────────────────── */
+.sn-page-header {
+  padding: 2rem 2rem 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  max-width: 860px;
+  margin: 0 auto;
+}
+.sn-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.sn-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin: 0 0 .25rem;
+}
+.sn-subtitle {
+  font-size: .75rem;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.sn-header-actions { display: flex; gap: .5rem; align-items: center; padding-bottom: .25rem; flex-wrap: wrap; }
 
-.sn-list{display:grid;gap:16px}
-.sn-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.sn-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.sn-intrebare{font-weight:700;font-size:1rem;color:var(--primary);flex:1}
-.sn-tip{font-size:.75rem;background:#f0f7ed;color:#2d5016;border-radius:999px;padding:3px 10px;font-weight:600}
-.sn-activ-toggle{display:flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--muted)}
-.sn-toggle{cursor:pointer;accent-color:var(--secondary)}
-.sn-stats{margin-top:10px}
-.sn-optiune{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.sn-optiune-text{flex:1;font-size:.9rem}
-.sn-bar-track{flex:2;height:8px;background:var(--line);border-radius:999px;overflow:hidden}
-.sn-bar{height:100%;background:var(--secondary);border-radius:999px}
-.sn-count{font-size:.8rem;color:var(--muted);min-width:30px;text-align:right}
-.sn-total{font-size:.8125rem;color:var(--muted);margin-top:8px}
-.sn-actions{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
-.btn-del{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:.8125rem;cursor:pointer;color:var(--muted)}
-.btn-del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+/* ── Shared buttons ────────────────────────────────────────────── */
+.sn-btn-ghost {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.sn-btn-ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.sn-btn-ghost .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.sn-btn-primary {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.sn-btn-primary:hover { opacity: .85; }
+.sn-btn-primary .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
 
-/* Create form */
-.sn-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
-.sn-form h3{font-weight:700;font-size:1rem;margin:0 0 14px;color:var(--primary)}
-.sn-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;font-size:.9375rem;outline:none;background:#fafaf9;margin-bottom:8px}
-.sn-input:focus{border-color:var(--secondary)}
-.sn-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
-.sn-opt-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
-.sn-opt-row input{flex:1}
-.sn-opt-del{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:0 4px}
-.sn-form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-.empty-state{text-align:center;padding:48px;color:var(--muted);font-style:italic}
+/* ── Body ──────────────────────────────────────────────────────── */
+.sn-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 5rem;
+}
+
+/* ── Survey cards ──────────────────────────────────────────────── */
+.sn-list { display: flex; flex-direction: column; gap: .875rem; }
+
+.sn-card {
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.sn-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .875rem;
+}
+.sn-card-header-left { flex: 1; min-width: 0; }
+
+.sn-intrebare {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #172A1E;
+  line-height: 1.35;
+  margin-bottom: .375rem;
+}
+.sn-tip-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .1875rem .625rem;
+  border-radius: 999px;
+  background: rgba(23,42,30,.08);
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.55);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Active toggle switch */
+.sn-toggle-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  flex-shrink: 0;
+}
+.sn-toggle-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.sn-switch {
+  width: 2.25rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: rgba(23,42,30,.15);
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+.sn-switch::after {
+  content: '';
+  position: absolute;
+  width: .875rem;
+  height: .875rem;
+  border-radius: 50%;
+  background: #fff;
+  top: .125rem;
+  left: .125rem;
+  transition: transform .2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,.18);
+}
+.sn-switch.on { background: #172A1E; }
+.sn-switch.on::after { transform: translateX(1.125rem); }
+/* Hidden native checkbox */
+.sn-toggle-native { position: absolute; opacity: 0; width: 0; height: 0; }
+
+/* ── Option bars ───────────────────────────────────────────────── */
+.sn-stats { display: flex; flex-direction: column; gap: .5rem; }
+.sn-optiune {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.sn-optiune-text {
+  font-size: .75rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  min-width: 7rem;
+  max-width: 12rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sn-bar-track {
+  flex: 1;
+  height: 3px;
+  background: rgba(23,42,30,.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.sn-bar {
+  height: 100%;
+  background: #172A1E;
+  border-radius: 999px;
+  transition: width .4s ease;
+}
+.sn-count {
+  font-size: .625rem;
+  font-weight: 700;
+  color: rgba(23,42,30,.45);
+  min-width: 1.5rem;
+  text-align: right;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.sn-total {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .75rem;
+  color: rgba(23,42,30,.38);
+  margin-top: .375rem;
+}
+
+/* ── Card footer ───────────────────────────────────────────────── */
+.sn-card-footer {
+  margin-top: .875rem;
+  padding-top: .75rem;
+  border-top: 1px solid rgba(23,42,30,.06);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.sn-del-btn {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .25rem .625rem;
+  border-radius: 0 0 .25rem 0;
+  border: 1.5px solid rgba(23,42,30,.1);
+  background: none;
+  color: rgba(23,42,30,.4);
+  cursor: pointer;
+  transition: color .12s, border-color .12s, background .12s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.sn-del-btn:hover { color: #ba1a1a; border-color: rgba(186,26,26,.25); background: rgba(186,26,26,.05); }
+.sn-del-btn .material-symbols-outlined {
+  font-size: .75rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Empty state ───────────────────────────────────────────────── */
+.sn-empty {
+  text-align: center;
+  padding: 3.5rem 1rem;
+  color: rgba(23,42,30,.3);
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+}
+
+/* ── Create form ───────────────────────────────────────────────── */
+.sn-form {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+}
+.sn-form-title {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+}
+.sn-field { margin-bottom: 1.125rem; }
+.sn-field-label {
+  display: block;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.sn-form input[type="text"],
+.sn-form select {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+}
+.sn-form input:focus,
+.sn-form select:focus { border-bottom-color: #172A1E; }
+.sn-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23172A1E' stroke-opacity='.4' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .125rem center;
+  padding-right: 1.25rem;
+  cursor: pointer;
+}
+
+/* Options list */
+.sn-opt-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+.sn-opt-row input { flex: 1; }
+.sn-opt-del {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(23,42,30,.3);
+  padding: .125rem;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: color .12s;
+}
+.sn-opt-del:hover { color: #ba1a1a; }
+.sn-opt-del .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.sn-add-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  color: rgba(23,42,30,.45);
+  cursor: pointer;
+  padding: .25rem 0;
+  margin-top: .25rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  transition: color .12s;
+}
+.sn-add-opt-btn:hover { color: #172A1E; }
+.sn-add-opt-btn .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+.sn-form-actions {
+  display: flex;
+  gap: .625rem;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+  padding-top: .875rem;
+  border-top: 1px solid rgba(23,42,30,.07);
+}
 </style>
 {% endblock %}
 
-{% block content %}
-<div class="sn-page">
-
-  <div class="sn-header">
-    <div>
-      <div class="sn-title">Sondaje & Votare</div>
-      <div class="sn-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
-    </div>
-    <button class="btn-primary" id="btnNou">+ Sondaj nou</button>
+{% block page_header %}
+<div class="sn-page-header">
+  <div>
+    <div class="sn-editorial-label">Feedback invitați</div>
+    <h1 class="sn-h1">Sondaje & Votare</h1>
+    <div class="sn-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
   </div>
+  <div class="sn-header-actions">
+    <a href="{% url 'sondaje_export_csv' %}?inv={{ invitation.id }}" class="sn-btn-ghost">
+      <span class="material-symbols-outlined">table_view</span>CSV
+    </a>
+    <a href="{% url 'sondaje_export_pdf' %}?inv={{ invitation.id }}" class="sn-btn-ghost">
+      <span class="material-symbols-outlined">picture_as_pdf</span>PDF
+    </a>
+    <button class="sn-btn-primary" id="btnNou">
+      <span class="material-symbols-outlined">add</span>Sondaj nou
+    </button>
+  </div>
+</div>
+{% endblock %}
 
+{% block content %}
+<div class="sn-body">
+
+  <!-- Survey cards -->
   <div class="sn-list" id="snList">
     {% for s in sondaje %}
     <div class="sn-card" data-id="{{ s.id }}">
+
       <div class="sn-card-header">
-        <div>
+        <div class="sn-card-header-left">
           <div class="sn-intrebare">{{ s.intrebare }}</div>
-          <span class="sn-tip">{{ s.get_tip_display }}</span>
+          <span class="sn-tip-badge">{{ s.get_tip_display }}</span>
         </div>
-        <label class="sn-activ-toggle">
-          <input type="checkbox" class="sn-toggle" {% if s.activ %}checked{% endif %} onchange="toggleActiv({{ s.id }}, this)">
-          Activ
-        </label>
+        <div class="sn-toggle-wrap">
+          <span class="sn-toggle-label">Activ</span>
+          <input type="checkbox" class="sn-toggle-native" id="toggle{{ s.id }}"
+                 {% if s.activ %}checked{% endif %}
+                 onchange="toggleActiv({{ s.id }}, this)">
+          <div class="sn-switch {% if s.activ %}on{% endif %}"
+               onclick="document.getElementById('toggle{{ s.id }}').click()"></div>
+        </div>
       </div>
+
       <div class="sn-stats">
         {% if s.tip in "simpla,multipla" %}
           {% for opt in s.optiuni.all %}
           {% with total_r=s.raspunsuri_sondaj.count votes=opt.raspunsuri.count %}
           <div class="sn-optiune">
             <span class="sn-optiune-text">{{ opt.text }}</span>
-            <div class="sn-bar-track"><div class="sn-bar" style="width:{% if total_r %}{% widthratio votes total_r 100 %}{% else %}0{% endif %}%"></div></div>
+            <div class="sn-bar-track">
+              <div class="sn-bar" style="width:{% if total_r %}{% widthratio votes total_r 100 %}{% else %}0{% endif %}%"></div>
+            </div>
             <span class="sn-count">{{ votes }}</span>
           </div>
           {% endwith %}
@@ -85,40 +442,66 @@
           {% endwith %}
         </div>
       </div>
-      <div class="sn-actions">
-        <button class="btn-del" onclick="deleteSondaj({{ s.id }}, this)">✕ Șterge</button>
+
+      <div class="sn-card-footer">
+        <button class="sn-del-btn" onclick="deleteSondaj({{ s.id }}, this)">
+          <span class="material-symbols-outlined">delete</span>Șterge
+        </button>
       </div>
+
     </div>
     {% empty %}
-    <div class="empty-state" id="emptyState">
-      Niciun sondaj creat. Creează primul sondaj pentru invitații tăi.
+    <div class="sn-empty" id="emptyState">
+      Niciun sondaj creat încă.<br>Creează primul sondaj pentru invitații tăi.
     </div>
     {% endfor %}
   </div>
 
   <!-- Create form -->
   <div class="sn-form" id="snForm" style="display:none">
-    <h3>Sondaj nou</h3>
-    <label class="sn-label">Întrebarea *</label>
-    <input type="text" id="snIntrebare" class="sn-input" placeholder="Ex: Ce meniu preferi?" maxlength="500">
-    <label class="sn-label">Tip răspuns</label>
-    <select id="snTip" class="sn-input" onchange="updateOptiuniVisibility()">
-      <option value="simpla">Alegere simplă (o opțiune)</option>
-      <option value="multipla">Alegere multiplă</option>
-      <option value="rating">Rating 1–5</option>
-      <option value="text">Text liber</option>
-    </select>
-    <div id="snOptiuni">
-      <label class="sn-label" style="margin-top:8px">Opțiuni de răspuns</label>
-      <div id="snOptList">
-        <div class="sn-opt-row"><input type="text" class="sn-input sn-opt-input" placeholder="Opțiunea 1" maxlength="300" style="margin-bottom:0"><button class="sn-opt-del" onclick="removeOpt(this)">✕</button></div>
-        <div class="sn-opt-row"><input type="text" class="sn-input sn-opt-input" placeholder="Opțiunea 2" maxlength="300" style="margin-bottom:0"><button class="sn-opt-del" onclick="removeOpt(this)">✕</button></div>
-      </div>
-      <button class="btn-ghost" style="margin-top:6px;padding:5px 10px;font-size:.8125rem" onclick="addOpt()">+ Adaugă opțiune</button>
+    <div class="sn-form-title">Sondaj nou</div>
+
+    <div class="sn-field">
+      <label class="sn-field-label">Întrebarea *</label>
+      <input type="text" id="snIntrebare" placeholder="Ex: Ce meniu preferi?" maxlength="500">
     </div>
+
+    <div class="sn-field">
+      <label class="sn-field-label">Tip răspuns</label>
+      <select id="snTip" onchange="updateOptiuniVisibility()">
+        <option value="simpla">Alegere simplă (o opțiune)</option>
+        <option value="multipla">Alegere multiplă</option>
+        <option value="rating">Rating 1–5</option>
+        <option value="text">Text liber</option>
+      </select>
+    </div>
+
+    <div id="snOptiuni" class="sn-field">
+      <label class="sn-field-label">Opțiuni de răspuns</label>
+      <div id="snOptList">
+        <div class="sn-opt-row">
+          <input type="text" class="sn-opt-input" placeholder="Opțiunea 1" maxlength="300">
+          <button class="sn-opt-del" onclick="removeOpt(this)">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="sn-opt-row">
+          <input type="text" class="sn-opt-input" placeholder="Opțiunea 2" maxlength="300">
+          <button class="sn-opt-del" onclick="removeOpt(this)">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+      <button class="sn-add-opt-btn" onclick="addOpt()">
+        <span class="material-symbols-outlined">add</span>Adaugă opțiune
+      </button>
+    </div>
+
     <div class="sn-form-actions">
-      <button class="btn-ghost" onclick="document.getElementById('snForm').style.display='none'">Anulează</button>
-      <button class="btn-primary" onclick="createSondaj()">Creează sondajul</button>
+      <button class="sn-btn-ghost" onclick="document.getElementById('snForm').style.display='none'">Anulează</button>
+      <button class="sn-btn-primary" onclick="createSondaj()">
+        <span class="material-symbols-outlined">check</span>Creează sondajul
+      </button>
     </div>
   </div>
 
@@ -127,26 +510,32 @@
 
 {% block extra_js %}
 <script>
-const API = "{% url 'sondaj_create' %}";
-const CSRF = "{{ csrf_token }}";
+const API    = "{% url 'sondaj_create' %}";
+const CSRF   = "{{ csrf_token }}";
 const INV_ID = "{{ invitation.id }}";
 
 document.getElementById('btnNou').onclick = () => {
   const f = document.getElementById('snForm');
   f.style.display = f.style.display === 'none' ? '' : 'none';
+  if (f.style.display !== 'none') document.getElementById('snIntrebare').focus();
 };
 
 function updateOptiuniVisibility() {
   const tip = document.getElementById('snTip').value;
-  document.getElementById('snOptiuni').style.display = (tip === 'simpla' || tip === 'multipla') ? '' : 'none';
+  document.getElementById('snOptiuni').style.display =
+    (tip === 'simpla' || tip === 'multipla') ? '' : 'none';
 }
 
 function addOpt() {
   const list = document.getElementById('snOptList');
-  const row = document.createElement('div');
+  const row  = document.createElement('div');
   row.className = 'sn-opt-row';
-  row.innerHTML = `<input type="text" class="sn-input sn-opt-input" placeholder="Opțiune..." maxlength="300" style="margin-bottom:0"><button class="sn-opt-del" onclick="removeOpt(this)">✕</button>`;
+  row.innerHTML = `<input type="text" class="sn-opt-input" placeholder="Opțiune..." maxlength="300">
+    <button class="sn-opt-del" onclick="removeOpt(this)">
+      <span class="material-symbols-outlined">close</span>
+    </button>`;
   list.appendChild(row);
+  row.querySelector('input').focus();
 }
 
 function removeOpt(btn) {
@@ -156,37 +545,39 @@ function removeOpt(btn) {
 
 async function createSondaj() {
   const intrebare = document.getElementById('snIntrebare').value.trim();
-  const tip = document.getElementById('snTip').value;
+  const tip       = document.getElementById('snTip').value;
   if (!intrebare) { alert('Scrie întrebarea.'); return; }
 
   const optInputs = document.querySelectorAll('.sn-opt-input');
-  const optiuni = Array.from(optInputs).map(i => i.value.trim()).filter(Boolean);
+  const optiuni   = Array.from(optInputs).map(i => i.value.trim()).filter(Boolean);
   if ((tip === 'simpla' || tip === 'multipla') && optiuni.length < 2) {
     alert('Adaugă cel puțin 2 opțiuni.'); return;
   }
 
   const resp = await fetch(API, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-    body: JSON.stringify({inv: INV_ID, intrebare, tip, optiuni}),
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: JSON.stringify({ inv: INV_ID, intrebare, tip, optiuni }),
   });
   if (!resp.ok) return;
   location.reload();
 }
 
 async function toggleActiv(id, el) {
+  const sw  = el.closest('.sn-toggle-wrap').querySelector('.sn-switch');
+  if (sw) sw.classList.toggle('on', el.checked);
   const url = `{% url 'sondaj_edit' sondaj_id=0 %}`.replace('/0/', `/${id}/`);
   await fetch(url, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-    body: JSON.stringify({activ: el.checked}),
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: JSON.stringify({ activ: el.checked }),
   });
 }
 
 async function deleteSondaj(id, btn) {
   if (!confirm('Ștergi sondajul și toate răspunsurile?')) return;
-  const url = `{% url 'sondaj_edit' sondaj_id=0 %}`.replace('/0/', `/${id}/`);
-  const resp = await fetch(url, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+  const url  = `{% url 'sondaj_edit' sondaj_id=0 %}`.replace('/0/', `/${id}/`);
+  const resp = await fetch(url, { method: 'DELETE', headers: { 'X-CSRFToken': CSRF } });
   if (resp.ok) btn.closest('.sn-card').remove();
 }
 </script>

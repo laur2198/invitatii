@@ -1,233 +1,484 @@
-{% with current=sidebar_active|default:'' %}
+{% with current=sidebar_active|default:'' role=current_user_role|default:'' %}
 <aside class="sidebar" id="sidebar" aria-label="Meniu lateral">
+
+  {# ── Brand ── #}
   <div class="brand">
-    <div class="logo">N</div>
+    <div class="sb-logo" aria-hidden="true">N</div>
     <div>
-      <strong>Fiori Uniti</strong><br />
-      <small class="brand-sub">dashboard</small>
+      <strong>Fiori Uniti Events Planner</strong>
     </div>
   </div>
 
+  {# ── Event selector + role badge ── #}
   {% if sidebar_invitations %}
-  {% with active_id=sidebar_active_invitation_id|default:'' %}
-    <div class="sidebar-selector">
-      <label class="sidebar-selector__label" for="sidebarInvSelect">Invitație activă</label>
-      <select id="sidebarInvSelect" class="sidebar-selector__select" aria-label="Alege invitația activă">
-        {% for inv in sidebar_invitations %}
-          <option value="{{ inv.id }}" data-url="{{ inv.edit_url }}"{% if inv.id == active_id %} selected{% endif %}>{{ inv.label }}</option>
-        {% endfor %}
-      </select>
-      <div class="sidebar-selector__actions">
-        <a href="{% url 'creare_invitatie' %}">Creează invitație</a>
-      </div>
+  <div class="sidebar-selector">
+    <div class="sb-selector-row">
+      <label class="sidebar-selector__label" for="sidebarInvSelect">Eveniment activ</label>
+      {% if current_role_display %}
+        <span class="sb-role-badge sb-role-badge--{{ role }}">{{ current_role_display }}</span>
+      {% endif %}
     </div>
-  {% endwith %}
+    <select id="sidebarInvSelect" class="sidebar-selector__select" aria-label="Alege evenimentul activ">
+      {% for inv in sidebar_invitations %}
+        <option value="{{ inv.id }}" data-url="{% url 'dashboard' %}?inv={{ inv.id }}"{% if inv.id == sidebar_active_invitation_id %} selected{% endif %}>
+          {% if not inv.is_owner %}👥 {% endif %}{{ inv.label }}
+        </option>
+      {% endfor %}
+    </select>
+    {% if role == 'owner' or role == 'admin' or role == '' %}
+    <div class="sidebar-selector__actions">
+      <a href="{% url 'creare_invitatie' %}">+ Crează invitație</a>
+    </div>
+    {% endif %}
+  </div>
   {% endif %}
 
-  <nav class="nav" aria-label="Meniu principal">
+  {# ── Navigation groups ── #}
+  <nav class="nav sb-nav" aria-label="Meniu principal">
+
+    {# GROUP 1 — Eveniment #}
+    {# Visible to: owner, admin, organizer, event_planner + custom. Hidden for: nas, fotograf, viewer #}
+    {% if role == 'owner' or role == 'admin' or role == 'organizer' or role == 'event_planner' or role == 'custom' or role == '' %}
+    <details class="sb-group" {% if current == 'dashboard' or current == 'invitatiile_mele' or current == 'edit' or current == 'catalog' %}open{% endif %}>
+      <summary class="sb-group__head">
+        <span class="material-symbols-outlined">celebration</span>
+        <span>Eveniment</span>
+        <span class="sb-chevron material-symbols-outlined">expand_more</span>
+      </summary>
+      <ul class="nav-list sb-group__list">
+        <li>
+          <a class="nav-link{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link{% if current == 'invitatiile_mele' %} active{% endif %}" href="{% url 'invitatiile_mele' %}"{% if current == 'invitatiile_mele' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">mail</span>
+            <span>Invitațiile mele</span>
+          </a>
+        </li>
+        {% if role != 'viewer' %}
+        <li>
+          <a class="nav-link{% if current == 'edit' %} active{% endif %}" href="{% url 'edit' %}"{% if current == 'edit' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">edit_document</span>
+            <span>Editor invitație</span>
+          </a>
+        </li>
+        {% endif %}
+        {% if role == 'owner' or role == 'admin' or role == '' %}
+        <li>
+          <a class="nav-link{% if current == 'catalog' %} active{% endif %}" href="{% url 'catalog' %}"{% if current == 'catalog' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">style</span>
+            <span>Catalog șabloane</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </details>
+    {% else %}
+    {# Dashboard always accessible as standalone link for restricted roles #}
+    <ul class="nav-list" style="margin-bottom:.25rem">
+      <li>
+        <a class="nav-link{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
+          <span class="material-symbols-outlined sb-ico">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+      </li>
+    </ul>
+    {% endif %}
+
+    {# GROUP 2 — Oaspeți #}
+    {# Visible to: owner, admin, organizer, event_planner, nas, custom. Hidden for: fotograf, viewer #}
+    {% if role != 'fotograf' and role != 'viewer' %}
+    <details class="sb-group" {% if current == 'raspunsurile_mele' or current == 'grupuri' or current == 'colaboratori' or current == 'whatsapp' %}open{% endif %}>
+      <summary class="sb-group__head">
+        <span class="material-symbols-outlined">groups</span>
+        <span>Oaspeți</span>
+        <span class="sb-chevron material-symbols-outlined">expand_more</span>
+      </summary>
+      <ul class="nav-list sb-group__list">
+        <li>
+          <a class="nav-link{% if current == 'raspunsurile_mele' %} active{% endif %}" href="{% url 'raspunsurile_mele' %}"{% if current == 'raspunsurile_mele' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">how_to_reg</span>
+            <span>Răspunsuri RSVP</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link{% if current == 'grupuri' %} active{% endif %}" href="{% url 'grupuri_dashboard' %}"{% if current == 'grupuri' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">group_work</span>
+            <span>Grupuri</span>
+          </a>
+        </li>
+        {% if role == 'owner' or role == 'admin' or role == 'event_planner' or role == '' %}
+        <li>
+          <a class="nav-link{% if current == 'colaboratori' %} active{% endif %}" href="{% url 'colaboratori' %}"{% if current == 'colaboratori' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">manage_accounts</span>
+            <span>Colaboratori</span>
+          </a>
+        </li>
+        {% endif %}
+        <li>
+          <a class="nav-link{% if current == 'whatsapp' %} active{% endif %}" href="{% url 'whatsapp_generator' %}"{% if current == 'whatsapp' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">chat</span>
+            <span>WhatsApp</span>
+          </a>
+        </li>
+      </ul>
+    </details>
+    {% endif %}
+
+    {# GROUP 3 — Planificare #}
+    {# Nas sees: organizare_mese only. Others see all. Fotograf/viewer hidden. #}
+    {% if role != 'fotograf' and role != 'viewer' %}
+    <details class="sb-group" {% if current == 'checklist' or current == 'timeline' or current == 'organizare_mese' or current == 'transport' or current == 'etichete' %}open{% endif %}>
+      <summary class="sb-group__head">
+        <span class="material-symbols-outlined">event_note</span>
+        <span>Planificare</span>
+        <span class="sb-chevron material-symbols-outlined">expand_more</span>
+      </summary>
+      <ul class="nav-list sb-group__list">
+        {% if role != 'nas' %}
+        <li>
+          <a class="nav-link{% if current == 'checklist' %} active{% endif %}" href="{% url 'checklist' %}"{% if current == 'checklist' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">checklist</span>
+            <span>Checklist</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link{% if current == 'timeline' %} active{% endif %}" href="{% url 'timeline' %}"{% if current == 'timeline' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">timeline</span>
+            <span>Desfășurător</span>
+          </a>
+        </li>
+        {% endif %}
+        <li>
+          <a class="nav-link{% if current == 'organizare_mese' %} active{% endif %}" href="{% url 'organizare_mese' %}"{% if current == 'organizare_mese' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">restaurant</span>
+            <span>Organizare mese</span>
+          </a>
+        </li>
+        {% if role != 'nas' %}
+        <li>
+          <a class="nav-link{% if current == 'transport' %} active{% endif %}" href="{% url 'transport_editor' %}"{% if current == 'transport' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">directions_bus</span>
+            <span>Transport & Cazare</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link{% if current == 'etichete' %} active{% endif %}" href="{% url 'etichete_preview' %}"{% if current == 'etichete' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">label</span>
+            <span>Etichete invitați</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </details>
+    {% endif %}
+
+    {# GROUP 4 — Conținut #}
+    {# All roles can see this (fotograf = only gallery). #}
+    <details class="sb-group" {% if current == 'galerie_foto' or current == 'playlist' or current == 'sondaje' or current == 'wishlist' or current == 'ecard' %}open{% endif %}>
+      <summary class="sb-group__head">
+        <span class="material-symbols-outlined">perm_media</span>
+        <span>Conținut</span>
+        <span class="sb-chevron material-symbols-outlined">expand_more</span>
+      </summary>
+      <ul class="nav-list sb-group__list">
+        <li>
+          <a class="nav-link{% if current == 'galerie_foto' %} active{% endif %}" href="{% url 'galerie_foto' %}"{% if current == 'galerie_foto' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">photo_library</span>
+            <span>Galerie foto</span>
+          </a>
+        </li>
+        {% if role != 'fotograf' and role != 'viewer' %}
+        <li>
+          <a class="nav-link{% if current == 'playlist' %} active{% endif %}" href="{% url 'playlist_dashboard' %}"{% if current == 'playlist' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">queue_music</span>
+            <span>Playlist DJ</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link{% if current == 'sondaje' %} active{% endif %}" href="{% url 'sondaje_dashboard' %}"{% if current == 'sondaje' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">poll</span>
+            <span>Sondaje</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link{% if current == 'wishlist' %} active{% endif %}" href="{% url 'wishlist_dashboard' %}"{% if current == 'wishlist' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">favorite</span>
+            <span>Wishlist</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link{% if current == 'ecard' %} active{% endif %}" href="{% url 'ecard_editor' %}"{% if current == 'ecard' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">card_giftcard</span>
+            <span>eCard mulțumire</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </details>
+
+    {# GROUP 5 — Finanțe #}
+    {# Visible to: owner, admin, organizer, event_planner, viewer (read-only). Hidden for: nas, fotograf. #}
+    {% if role != 'nas' and role != 'fotograf' %}
+    <details class="sb-group" {% if current == 'budget' or current == 'dar_digital' %}open{% endif %}>
+      <summary class="sb-group__head">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <span>Finanțe</span>
+        <span class="sb-chevron material-symbols-outlined">expand_more</span>
+      </summary>
+      <ul class="nav-list sb-group__list">
+        <li>
+          <a class="nav-link{% if current == 'budget' %} active{% endif %}" href="{% url 'budget_summary' %}"{% if current == 'budget' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">payments</span>
+            <span>Budget eveniment</span>
+          </a>
+        </li>
+        {% if role == 'owner' or role == 'admin' or role == 'organizer' or role == 'event_planner' or role == '' %}
+        <li>
+          <a class="nav-link{% if current == 'dar_digital' %} active{% endif %}" href="{% url 'dar_digital_dashboard' %}"{% if current == 'dar_digital' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">volunteer_activism</span>
+            <span>Dar digital</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </details>
+    {% endif %}
+
+    {# GROUP 6 — Analiză #}
+    {# Hidden for: fotograf, viewer. Nas can see stats (no budget exposed). #}
+    {% if role != 'fotograf' %}
+    <details class="sb-group" {% if current == 'stats' or current == 'raport' %}open{% endif %}>
+      <summary class="sb-group__head">
+        <span class="material-symbols-outlined">bar_chart</span>
+        <span>Analiză</span>
+        <span class="sb-chevron material-symbols-outlined">expand_more</span>
+      </summary>
+      <ul class="nav-list sb-group__list">
+        <li>
+          <a class="nav-link{% if current == 'stats' %} active{% endif %}" href="{% url 'stats_dashboard' %}"{% if current == 'stats' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">insert_chart</span>
+            <span>Statistici</span>
+          </a>
+        </li>
+        {% if role == 'owner' or role == 'admin' or role == 'organizer' or role == 'event_planner' or role == '' %}
+        <li>
+          <a class="nav-link{% if current == 'raport' %} active{% endif %}" href="{% url 'raport_eveniment' %}"{% if current == 'raport' %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined sb-ico">summarize</span>
+            <span>Raport eveniment</span>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </details>
+    {% endif %}
+
+    {# DIVIDER #}
+    <div class="nav-divider" role="separator"></div>
+
+    {# GROUP 7 — Cont (always visible) #}
     <ul class="nav-list">
       <li>
-        <a class="nav-link{% if current == 'dashboard' %} active{% endif %}" data-route="{% url 'dashboard' %}" href="{% url 'dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 12v8h14v-8"/></svg>
-          </span>
-          <span class="label">Dashboard</span>
+        <a class="nav-link{% if current == 'setari' %} active{% endif %}" href="{% url 'cont_setari' %}"{% if current == 'setari' %} aria-current="page"{% endif %}>
+          <span class="material-symbols-outlined sb-ico">manage_accounts</span>
+          <span>Setări cont</span>
         </a>
       </li>
+      {% if role == 'owner' or role == '' %}
       <li>
-        <a class="nav-link{% if current == 'raspunsurile_mele' %} active{% endif %}" data-route="{% url 'raspunsurile_mele' %}" href="{% url 'raspunsurile_mele' %}"{% if current == 'raspunsurile_mele' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </span>
-          <span class="label">Răspunsuri</span>
+        <a class="nav-link{% if current == 'plati' %} active{% endif %}" href="{% url 'plati' %}"{% if current == 'plati' %} aria-current="page"{% endif %}>
+          <span class="material-symbols-outlined sb-ico">credit_card</span>
+          <span>Plăți & Abonament</span>
         </a>
       </li>
+      {% endif %}
       <li>
-        <a class="nav-link{% if current == 'grupuri' %} active{% endif %}" data-route="{% url 'grupuri_dashboard' %}" href="{% url 'grupuri_dashboard' %}"{% if current == 'grupuri' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
-          </span>
-          <span class="label">Grupuri</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'whatsapp' %} active{% endif %}" data-route="{% url 'whatsapp_generator' %}" href="{% url 'whatsapp_generator' %}"{% if current == 'whatsapp' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-          </span>
-          <span class="label">WhatsApp</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'edit' %} active{% endif %}" data-route="{% url 'edit' %}" href="{% url 'edit' %}"{% if current == 'edit' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/><path d="M14.06 4.69l3.75 3.75"/></svg>
-          </span>
-          <span class="label">Editează invitația</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'organizare_mese' %} active{% endif %}" data-route="{% url 'organizare_mese' %}" href="{% url 'organizare_mese' %}"{% if current == 'organizare_mese' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-          </span>
-          <span class="label">Organizare mese</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'budget' %} active{% endif %}" data-route="{% url 'budget_summary' %}" href="{% url 'budget_summary' %}"{% if current == 'budget' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </span>
-          <span class="label">Budget</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'galerie_foto' %} active{% endif %}" data-route="{% url 'galerie_foto' %}" href="{% url 'galerie_foto' %}"{% if current == 'galerie_foto' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5-6.5 6.5"/></svg>
-          </span>
-          <span class="label">Galerie foto</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'checklist' %} active{% endif %}" href="{% url 'checklist' %}"{% if current == 'checklist' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </span>
-          <span class="label">Checklist</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'timeline' %} active{% endif %}" href="{% url 'timeline' %}"{% if current == 'timeline' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
-          </span>
-          <span class="label">Desfășurător</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'playlist' %} active{% endif %}" href="{% url 'playlist_dashboard' %}"{% if current == 'playlist' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </span>
-          <span class="label">Playlist DJ</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'sondaje' %} active{% endif %}" href="{% url 'sondaje_dashboard' %}"{% if current == 'sondaje' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          </span>
-          <span class="label">Sondaje</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'wishlist' %} active{% endif %}" href="{% url 'wishlist_dashboard' %}"{% if current == 'wishlist' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          </span>
-          <span class="label">Wishlist</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'ecard' %} active{% endif %}" href="{% url 'ecard_editor' %}"{% if current == 'ecard' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-          </span>
-          <span class="label">eCard mulțumire</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'transport' %} active{% endif %}" href="{% url 'transport_editor' %}"{% if current == 'transport' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          </span>
-          <span class="label">Transport & Cazare</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'etichete' %} active{% endif %}" href="{% url 'etichete_preview' %}"{% if current == 'etichete' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-          </span>
-          <span class="label">Etichete invitați</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'invitatiile_mele' %} active{% endif %}" data-route="{% url 'invitatiile_mele' %}" href="{% url 'invitatiile_mele' %}"{% if current == 'invitatiile_mele' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M21 10H7"/><path d="M21 6H3"/><path d="M21 14H3"/><path d="M21 18H7"/></svg>
-          </span>
-          <span class="label">Invitațiile mele</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'catalog' %} active{% endif %}" data-route="{% url 'catalog' %}" href="{% url 'catalog' %}"{% if current == 'catalog' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20 7 10 17"/><path d="M4 14 14 4"/></svg>
-          </span>
-          <span class="label">Schimbă invitația</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'plati' %} active{% endif %}" data-route="{% url 'plati' %}" href="{% url 'plati' %}"{% if current == 'plati' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          </span>
-          <span class="label">Plăți</span>
-        </a>
-      </li>
-
-      <li>
-        <a class="nav-link{% if current == 'stats' %} active{% endif %}" href="{% url 'stats_dashboard' %}"{% if current == 'stats' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          </span>
-          <span class="label">Statistici</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'raport' %} active{% endif %}" href="{% url 'raport_eveniment' %}"{% if current == 'raport' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          </span>
-          <span class="label">Raport eveniment</span>
-        </a>
-      </li>
-
-      <li class="nav-divider" role="separator"></li>
-
-      <li>
-        <a class="nav-link" data-route="{% url 'contact' %}" href="{% url 'contact' %}">
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 1 1 5.82 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12" y2="17"/></svg>
-          </span>
-          <span class="label">Suport</span>
-        </a>
-      </li>
-      <li>
-        <a class="nav-link{% if current == 'setari' %} active{% endif %}" data-route="{% url 'cont_setari' %}" href="{% url 'cont_setari' %}"{% if current == 'setari' %} aria-current="page"{% endif %}>
-          <span class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.12a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.12c.36 0 .7-.09 1.02-.23.61-.25 1-.85 1-1.51V9c0-.66-.39-1.26-1-1.51a2 2 0 0 1-1.02-.23H3a2 2 0 1 1 0-4h.12c.36 0 .7-.09 1.02-.23.61-.25 1-.85 1-1.5 0-.04 0-.09-.01-.14A2 2 0 1 1 6.96 1l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.12a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.32.14.66.23 1.02.23H21a2 2 0 1 1 0 4h-.12c-.36 0-.7.09-1.02.23-.61.25-1 .85-1 1.51z"/></svg>
-          </span>
-          <span class="label">Setări</span>
+        <a class="nav-link" href="{% url 'suport' %}">
+          <span class="material-symbols-outlined sb-ico">help_outline</span>
+          <span>Suport</span>
         </a>
       </li>
       <li>
         <form class="nav-form" action="{% url 'logout' %}" method="post">
           {% csrf_token %}
           <button class="logout nav-link" type="submit">
-            <span class="ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M10 17l-5-5 5-5"/><path d="M3 12h12"/><path d="M21 19V5a2 2 0 0 0-2-2h-6"/></svg>
-            </span>
-            <span class="label">Logout</span>
+            <span class="material-symbols-outlined sb-ico">logout</span>
+            <span>Logout</span>
           </button>
         </form>
       </li>
     </ul>
+
   </nav>
+
+  {# ── Collapse toggle ── #}
+  <button class="sb-collapse-btn" id="sidebarCollapseBtn" aria-label="Restrânge meniu" title="Restrânge meniu">
+    <span class="material-symbols-outlined sb-collapse-icon">chevron_left</span>
+  </button>
+
 </aside>
+
+<style>
+/* ── Material Symbols in sidebar ──────────────────────────────── */
+.sb-ico {
+  font-size: 1.125rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ── Brand ─────────────────────────────────────────────────────── */
+.sb-logo {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: grid; place-items: center;
+  font-family: "Noto Serif", Georgia, serif;
+  font-weight: 700; font-size: 1rem;
+  flex-shrink: 0;
+}
+.sidebar .brand strong { font-family: "Noto Serif", Georgia, serif; font-style: italic; }
+
+/* ── Selector row with role badge ──────────────────────────────── */
+.sb-selector-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+.sb-role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.sb-role-badge--owner        { background: #fef3c7; color: #92400e; }
+.sb-role-badge--admin        { background: #dbeafe; color: #1e40af; }
+.sb-role-badge--organizer    { background: #d1fae5; color: #065f46; }
+.sb-role-badge--nas          { background: #ede9fe; color: #5b21b6; }
+.sb-role-badge--event_planner{ background: #e0f2fe; color: #075985; }
+.sb-role-badge--fotograf     { background: #fce7f3; color: #9d174d; }
+.sb-role-badge--viewer       { background: #f3f4f6; color: #6b7280; }
+.sb-role-badge--custom       { background: #f0fdf4; color: #166534; }
+
+/* ── Group headers (details/summary) ──────────────────────────── */
+.sb-group { border: none; }
+.sb-group__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 1rem 0.375rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(23, 42, 30, 0.38);
+  list-style: none;
+  user-select: none;
+  transition: color 0.15s;
+  margin-top: 0.625rem;
+}
+.sb-group__head::-webkit-details-marker { display: none; }
+.sb-group__head:hover { color: rgba(23, 42, 30, 0.6); }
+.sb-group__head .material-symbols-outlined:first-child {
+  font-size: 0.875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.sb-chevron {
+  margin-left: auto;
+  font-size: 0.875rem;
+  transition: transform 0.2s ease;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.sb-group[open] .sb-chevron { transform: rotate(180deg); }
+.sb-group[open] .sb-group__head { color: rgba(23, 42, 30, 0.55); }
+.sb-group__list {
+  padding-left: 0;
+  margin-top: 0.125rem;
+  margin-bottom: 0.25rem;
+}
+
+/* ── Nav links ─────────────────────────────────────────────────── */
+.nav-link .sb-ico {
+  font-size: 1.125rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+.nav-link.active .sb-ico { opacity: 1; }
+.nav-link .ico { display: none; }
+.sb-nav { display: flex; flex-direction: column; gap: 0; }
+
+/* ── Collapse button ─────────────────────────────────────────────── */
+.sb-collapse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: .625rem 1rem;
+  margin-top: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(23,42,30,.3);
+  transition: color .15s, background .15s;
+  flex-shrink: 0;
+}
+.sb-collapse-btn:hover { color: rgba(23,42,30,.6); background: rgba(23,42,30,.04); }
+.sb-collapse-icon {
+  font-size: 1rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  transition: transform .25s ease;
+}
+
+/* ── Collapsed sidebar state ─────────────────────────────────────── */
+.sidebar--collapsed {
+  width: 3.5rem !important;
+  overflow: hidden;
+}
+.sidebar--collapsed .brand > div,
+.sidebar--collapsed .sidebar-selector,
+.sidebar--collapsed .sb-group__head > span:not(.material-symbols-outlined),
+.sidebar--collapsed .sb-group__head .sb-chevron,
+.sidebar--collapsed .nav-link > span:not(.sb-ico),
+.sidebar--collapsed .logout > span:not(.sb-ico),
+.sidebar--collapsed .nav-divider {
+  display: none !important;
+}
+.sidebar--collapsed .sb-group__head {
+  justify-content: center;
+  padding: .375rem .5rem;
+}
+.sidebar--collapsed .nav-link,
+.sidebar--collapsed .logout {
+  justify-content: center;
+  padding: .5rem;
+}
+.sidebar--collapsed .sb-collapse-icon { transform: rotate(180deg); }
+.sidebar--collapsed .sb-group__head > .material-symbols-outlined:first-child {
+  font-size: 1.125rem;
+}
+.sidebar--collapsed .sb-group {
+  pointer-events: none;
+}
+.sidebar--collapsed .sb-group[open] {
+  pointer-events: auto;
+}
+/* Keep groups closed when collapsed */
+.sidebar--collapsed .sb-group:not([open]) .sb-group__list { display: none; }
+</style>
+
 <div class="drawer-overlay" id="drawerOverlay" hidden aria-hidden="true"></div>
 <script>
   (function () {
@@ -237,9 +488,31 @@
       const option = select.options[select.selectedIndex];
       if (!option) return;
       const url = option.getAttribute('data-url');
-      if (url) {
-        window.location.href = url;
-      }
+      if (url) window.location.href = url;
+    });
+  })();
+
+  (function sidebarCollapse() {
+    const sidebar = document.getElementById('sidebar');
+    const btn     = document.getElementById('sidebarCollapseBtn');
+    if (!sidebar || !btn) return;
+    const STORAGE_KEY = 'sb_collapsed';
+
+    function applyCollapsed(collapsed) {
+      sidebar.classList.toggle('sidebar--collapsed', collapsed);
+      document.body.classList.toggle('sidebar-collapsed', collapsed);
+      btn.setAttribute('aria-label', collapsed ? 'Extinde meniu' : 'Restrânge meniu');
+      btn.setAttribute('title',      collapsed ? 'Extinde meniu' : 'Restrânge meniu');
+      try { localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0'); } catch {}
+    }
+
+    // Restore saved state
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === '1') applyCollapsed(true);
+    } catch {}
+
+    btn.addEventListener('click', () => {
+      applyCollapsed(!sidebar.classList.contains('sidebar--collapsed'));
     });
   })();
 </script>

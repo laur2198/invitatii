@@ -1,35 +1,132 @@
 {% extends "base.html" %}
 {% load static %}
+
+{% block page_title %}Plată confirmată — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="robots" content="noindex">
+<style>
+.pay-result {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 4rem 1.5rem;
+}
+.pay-card {
+  max-width: 500px;
+  width: 100%;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 1.5rem 0.125rem;
+  padding: 3rem 2.5rem;
+  text-align: center;
+}
+.pay-icon {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: rgba(42,92,58,.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+.pay-icon .material-symbols-outlined {
+  font-size: 2.5rem;
+  color: #2A5C3A;
+  font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48;
+}
+.pay-eyebrow {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: #2A5C3A;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-bottom: .625rem;
+}
+.pay-h1 {
+  font-family: 'Noto Serif', Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  margin: 0 0 .75rem;
+}
+.pay-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .9rem;
+  color: rgba(23,42,30,.6);
+  line-height: 1.7;
+  margin-bottom: .5rem;
+}
+.pay-body strong { color: #172A1E; }
+.pay-meta {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin: 0 0 2rem;
+}
+.pay-meta strong { color: rgba(23,42,30,.6); }
+.pay-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .625rem 1.25rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity .15s, border-color .15s, color .15s;
+}
+.pay-btn--primary { background: #172A1E; color: #FBF9F4; border: none; }
+.pay-btn--primary:hover { opacity: .85; }
+.pay-btn--ghost { border: 1.5px solid rgba(23,42,30,.15); background: transparent; color: rgba(23,42,30,.55); }
+.pay-btn--ghost:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.pay-btn .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="payment-result">
-  <div class="result-card result-card--success">
-    <div class="result-icon">✅</div>
-    <h1>Plată confirmată!</h1>
+<div class="pay-result">
+  <div class="pay-card">
+    <div class="pay-icon">
+      <span class="material-symbols-outlined">check_circle</span>
+    </div>
+    <div class="pay-eyebrow">Plată confirmată</div>
+    <h1 class="pay-h1">Totul e setat!</h1>
     {% if purchase %}
-      <p>Pachetul <strong>{{ plan.name }}</strong> a fost activat pentru contul tău.</p>
-      <p class="result-meta">Un email de confirmare a fost trimis la <strong>{{ request.user.email }}</strong>.</p>
-      <div class="result-actions">
-        <a href="{% url 'dashboard' %}" class="btn btn-primary">Mergi la dashboard</a>
-        <a href="{% url 'factura_download' purchase.id %}" class="btn btn-secondary">Descarcă factura</a>
+      <p class="pay-body">Pachetul <strong>{{ plan.name }}</strong> a fost activat pentru contul tău.</p>
+      <p class="pay-meta">Un email de confirmare a fost trimis la <strong>{{ request.user.email }}</strong>.</p>
+      <div class="pay-actions">
+        <a href="{% url 'dashboard' %}" class="pay-btn pay-btn--primary">
+          <span class="material-symbols-outlined">dashboard</span>
+          Mergi la dashboard
+        </a>
+        <a href="{% url 'factura_download' purchase.id %}" class="pay-btn pay-btn--ghost">
+          <span class="material-symbols-outlined">receipt_long</span>
+          Descarcă factura
+        </a>
       </div>
     {% else %}
-      <p>Plata ta a fost procesată. Verifică secțiunea Plăți din contul tău.</p>
-      <a href="{% url 'plati' %}" class="btn btn-primary">Vezi plățile</a>
+      <p class="pay-body">Plata ta a fost procesată. Verifică secțiunea Plăți din contul tău.</p>
+      <div class="pay-actions">
+        <a href="{% url 'plati' %}" class="pay-btn pay-btn--primary">
+          <span class="material-symbols-outlined">payments</span>
+          Vezi plățile
+        </a>
+      </div>
     {% endif %}
   </div>
 </div>
-<style>
-.payment-result { display: flex; justify-content: center; padding: 4rem 1rem; }
-.result-card { max-width: 480px; width: 100%; background: #fff; border-radius: 16px; padding: 2.5rem; text-align: center; border: 1px solid #e5e7eb; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
-.result-card--success { border-color: #bbf7d0; }
-.result-icon { font-size: 3rem; margin-bottom: 1rem; }
-.result-card h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 .75rem; }
-.result-card p { color: #4b5563; font-size: .95rem; margin-bottom: .5rem; }
-.result-meta { font-size: .875rem; color: #9ca3af; }
-.result-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
-.btn { padding: .65rem 1.25rem; border-radius: 8px; font-size: .875rem; font-weight: 600; text-decoration: none; display: inline-block; }
-.btn-primary { background: #6366f1; color: #fff; }
-.btn-primary:hover { background: #4f46e5; }
-.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-</style>
 {% endblock %}

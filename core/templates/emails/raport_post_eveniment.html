@@ -1,0 +1,75 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Raport eveniment — {{ invitation.titlu_eveniment }}{% endblock %}
+{% block body %}
+  <h2>Evenimentul tău a avut loc! 🎉</h2>
+  <p>Dragă {{ user.get_full_name|default:user.username }},</p>
+  <p>Iată un rezumat al evenimentului <strong>{{ invitation.titlu_eveniment }}</strong>:</p>
+
+  <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px">
+    <tr style="background:#172a1e;color:#fff">
+      <td colspan="2" style="padding:10px 14px;font-weight:700;font-size:15px">📊 Invitați</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">Confirmați</td>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">{{ confirmed }}</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">Prezenți efectiv</td>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">{{ prezenti }}</td>
+    </tr>
+
+    <tr style="background:#172a1e;color:#fff">
+      <td colspan="2" style="padding:10px 14px;font-weight:700;font-size:15px">📸 Galerie</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">Fotografii aprobate</td>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">{{ photos }}</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">Video-uri</td>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">{{ videos }}</td>
+    </tr>
+
+    <tr style="background:#172a1e;color:#fff">
+      <td colspan="2" style="padding:10px 14px;font-weight:700;font-size:15px">💰 Buget final</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">Planificat</td>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">{{ planificat }} lei</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">Cheltuit efectiv</td>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">{{ cheltuit }} lei</td>
+    </tr>
+
+    {% if tasks_total %}
+    <tr style="background:#172a1e;color:#fff">
+      <td colspan="2" style="padding:10px 14px;font-weight:700;font-size:15px">✅ Checklist</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;color:#6b7280">Taskuri completate</td>
+      <td style="padding:8px 14px;border-bottom:1px solid #f3f4f6;font-weight:600">{{ tasks_done }} / {{ tasks_total }}</td>
+    </tr>
+    {% endif %}
+
+    {% if top_melodii %}
+    <tr style="background:#172a1e;color:#fff">
+      <td colspan="2" style="padding:10px 14px;font-weight:700;font-size:15px">🎵 Top melodii sugerate</td>
+    </tr>
+    {% for m in top_melodii %}
+    <tr>
+      <td style="padding:6px 14px;border-bottom:1px solid #f3f4f6;color:#374151">{{ m.artist }} — {{ m.titlu }}</td>
+      <td style="padding:6px 14px;border-bottom:1px solid #f3f4f6;color:#566342;font-weight:600">❤ {{ m.votes }}</td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+  </table>
+
+  <p style="text-align:center">
+    <a href="{{ SITE_URL }}{{ raport_url }}" class="btn">Vezi raportul complet</a>
+  </p>
+
+  <p style="font-size:13px;color:#6b7280;text-align:center;margin-top:16px">
+    Felicitări pentru evenimentul reușit! Echipa Fiori Uniti Events Planner
+  </p>
+{% endblock %}

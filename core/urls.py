@@ -15,6 +15,10 @@ urlpatterns = [
     path('contact/submit/', views.contact_submit_api, name='contact_submit'),
     path('termeni/', views.terms_viewer, name='terms'),
     path('confidentialitate/', views.privacy_viewer, name='privacy'),
+    path('galerie-foto/', views.galerie_landing, name='galerie_landing'),
+    path('despre/', views.despre_viewer, name='despre'),
+    path('blog/', views.blog_viewer, name='blog'),
+    path('blog/<slug:slug>/', views.blog_articol_viewer, name='blog_articol'),
 
     # ── Autentificare ────────────────────────────────────────────────────────
     path('login/', views.login_viewer, name='login'),
@@ -56,6 +60,7 @@ urlpatterns = [
     path('invitatie/autosave/', views.invitatie_autosave, name='invitatie_autosave'),
     path('invitatie/sterge/<uuid:pk>/', views.InvitatieDeleteView.as_view(), name='sterge_invitatie'),
     path('invitatie/lista/', views.invitatiile_mele, name='invitatiile_mele'),
+    path('invitatie/<uuid:pk>/hub/', views.invitatie_hub, name='invitatie_hub'),
 
     # ── RSVP / Răspunsuri ────────────────────────────────────────────────────
     path('raspunsuri/', views.raspunsurile_mele, name='raspunsurile_mele'),
@@ -109,10 +114,10 @@ urlpatterns = [
 
     # ── Galerie publică (invitați) ────────────────────────────────────────────
     path('galerie-publica/<str:slug_or_id>/', views.galerie_publica_viewer, name='galerie_publica'),
-    path('galerie-publica/<str:slug_or_id>/mesaj/', views.galerie_publica_message_api, name='galerie_publica_mesaj'),
-    path('galerie-publica/<str:slug_or_id>/acces/', views.galerie_publica_access_api, name='galerie_publica_acces'),
-    path('galerie-publica/<str:slug_or_id>/media/', views.galerie_publica_media_api, name='galerie_publica_media'),
-    path('galerie-publica/<str:slug_or_id>/upload/', views.galerie_publica_upload_api, name='galerie_publica_upload'),
+    path('galerie-publica/<str:slug_or_id>/mesaj/', views.galerie_publica_message_api, name='galerie_publica_message_api'),
+    path('galerie-publica/<str:slug_or_id>/acces/', views.galerie_publica_access_api, name='galerie_publica_access_api'),
+    path('galerie-publica/<str:slug_or_id>/media/', views.galerie_publica_media_api, name='galerie_publica_media_api'),
+    path('galerie-publica/<str:slug_or_id>/upload/', views.galerie_publica_upload_api, name='galerie_publica_upload_api'),
     path('galerie-publica/<str:slug_or_id>/upload-guest/', views.galerie_publica_guest_upload_api, name='galerie_publica_guest_upload'),
     path('galerie-publica/<str:slug_or_id>/modereaza/', views.galerie_moderare_api, name='galerie_moderare'),
     path('galerie-publica/<str:slug_or_id>/auto-aprobare/', views.galerie_auto_approve_api, name='galerie_auto_aprobare'),
@@ -146,6 +151,7 @@ urlpatterns = [
     path('cont/export-date/', views.cont_export_date, name='cont_export_date'),
     path('cont/plati/', views.plati_viewer, name='plati'),
     path('cont/plati/<int:purchase_id>/factura/', views.factura_download, name='factura_download'),
+    path('cont/plati/<int:purchase_id>/retrimite-bon/', views.plati_retrimite_bon, name='plati_retrimite_bon'),
 
     # ── Prețuri ───────────────────────────────────────────────────────────────
     path('preturi/', views.preturi_viewer, name='preturi'),
@@ -159,6 +165,7 @@ urlpatterns = [
     # ── Suport / Knowledge base ───────────────────────────────────────────────
     path('suport/', views.suport_viewer, name='suport'),
     path('suport/<slug:slug>/', views.suport_articol, name='suport_articol'),
+    path('suport/<slug:slug>/rating/', views.suport_articol_rating, name='suport_articol_rating'),
 
     # ── SaaS Admin intern ─────────────────────────────────────────────────────
     path('fioriuniti-admin/', views.saas_admin, name='saas_admin'),
@@ -180,6 +187,8 @@ urlpatterns = [
     # ── DJ Playlist (7.1) — dashboard + public ────────────────────────────────
     path('playlist/', views.playlist_dashboard, name='playlist_dashboard'),
     path('playlist/<int:melodie_id>/sterge/', views.playlist_sterge_api, name='playlist_sterge'),
+    path('playlist/export/csv/', views.playlist_export_csv, name='playlist_export_csv'),
+    path('playlist/export/pdf/', views.playlist_export_pdf, name='playlist_export_pdf'),
     path('inv/<str:slug_or_id>/playlist/', views.playlist_public_api, name='playlist_public'),
     path('inv/<str:slug_or_id>/playlist/sugestie/', views.playlist_sugestie_api, name='playlist_sugestie'),
     path('inv/<str:slug_or_id>/playlist/<int:melodie_id>/vot/', views.playlist_vot_api, name='playlist_vot'),
@@ -188,18 +197,29 @@ urlpatterns = [
     path('sondaje/', views.sondaje_dashboard, name='sondaje_dashboard'),
     path('sondaje/api/', views.sondaj_create, name='sondaj_create'),
     path('sondaje/api/<int:sondaj_id>/', views.sondaj_edit, name='sondaj_edit'),
+    path('sondaje/export/csv/', views.sondaje_export_csv, name='sondaje_export_csv'),
+    path('sondaje/export/pdf/', views.sondaje_export_pdf, name='sondaje_export_pdf'),
     path('inv/<str:slug_or_id>/sondaje/', views.sondaj_public_api, name='sondaj_public'),
     path('inv/<str:slug_or_id>/sondaje/<int:sondaj_id>/raspunde/', views.sondaj_raspunde_api, name='sondaj_raspunde'),
 
     # ── eCard mulțumire (7.3) ─────────────────────────────────────────────────
     path('ecard/', views.ecard_editor, name='ecard_editor'),
     path('ecard/api/', views.ecard_save_api, name='ecard_save'),
+    path('ecard/broadcast/', views.ecard_broadcast_api, name='ecard_broadcast'),
     path('inv/<str:slug_or_id>/ecard/', views.ecard_public, name='ecard_public'),
+
+    # ── Dar digital (7.4) ────────────────────────────────────────────────────
+    path('dar-digital/', views.dar_digital_dashboard, name='dar_digital_dashboard'),
+    path('dar-digital/config/', views.dar_digital_config_api, name='dar_digital_config'),
+    path('dar-digital/webhook/', views.dar_digital_webhook, name='dar_digital_webhook'),
+    path('inv/<str:slug_or_id>/dar/', views.dar_digital_public, name='dar_digital_public'),
+    path('inv/<str:slug_or_id>/dar/intent/', views.dar_digital_create_intent, name='dar_digital_intent'),
 
     # ── Wishlist (7.5) ────────────────────────────────────────────────────────
     path('wishlist/', views.wishlist_dashboard, name='wishlist_dashboard'),
     path('wishlist/api/', views.wishlist_produs_create, name='wishlist_produs_create'),
     path('wishlist/api/<int:produs_id>/', views.wishlist_produs_edit, name='wishlist_produs_edit'),
+    path('wishlist/fetch-url/', views.wishlist_fetch_url_api, name='wishlist_fetch_url'),
     path('inv/<str:slug_or_id>/wishlist/', views.wishlist_public_api, name='wishlist_public'),
     path('inv/<str:slug_or_id>/wishlist/<int:produs_id>/rezerva/', views.wishlist_rezerva_api, name='wishlist_rezerva'),
 

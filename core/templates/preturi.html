@@ -1,116 +1,480 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block page_title %}Prețuri — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Prețuri simple și transparente pentru invitații digitale. Plătești o singură dată per eveniment. Planuri Gratuit, Premium și Business.">
+<meta property="og:title" content="Prețuri — Fiori Uniti Events Planner">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://fioriuniti.ro/preturi/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Ce înseamnă „plată o singură dată"?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nu există abonament lunar. Plătești o dată pentru fiecare eveniment pe care îl creezi, și ai acces permanent la toate funcționalitățile pachetului ales."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Pot adăuga mai multe evenimente mai târziu?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Da. La fiecare eveniment nou cumperi un pachet nou, în funcție de nevoile tale."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ce metode de plată acceptați?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Acceptăm toate cardurile de credit și debit (Visa, Mastercard, Amex) prin Stripe — platforma de plăți sigure."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Cum primesc factura?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Factura se trimite automat pe email după confirmarea plății. O poți descărca și din secțiunea „Plăți" din contul tău."
+      }
+    }
+  ]
+}
+</script>
+<style>
+/* ── Page header ───────────────────────────────────────────────── */
+.pr-header {
+  padding: 4rem 2rem 0;
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.pr-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.pr-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  margin-bottom: .875rem;
+}
+.pr-sub {
+  font-size: .9375rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.7;
+}
+
+/* ── Plans grid ────────────────────────────────────────────────── */
+.pr-body {
+  max-width: 1000px;
+  margin: 3rem auto 0;
+  padding: 0 2rem;
+}
+.pr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 4rem;
+}
+@media (max-width: 760px) {
+  .pr-grid { grid-template-columns: 1fr; max-width: 400px; margin-left: auto; margin-right: auto; }
+}
+
+.pr-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2rem 1.75rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.pr-card--featured {
+  background: #172A1E;
+}
+.pr-badge {
+  position: absolute;
+  top: -0.875rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FBF9F4;
+  color: #172A1E;
+  font-size: .4375rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  padding: .25rem .875rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(23,42,30,.12);
+}
+.pr-plan-name {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .625rem;
+}
+.pr-card--featured .pr-plan-name { color: rgba(251,249,244,.4); }
+
+.pr-amount {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #172A1E;
+  line-height: 1;
+  margin-bottom: .25rem;
+}
+.pr-card--featured .pr-amount { color: #FBF9F4; }
+.pr-period {
+  font-size: .625rem;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.pr-card--featured .pr-period { color: rgba(251,249,244,.35); }
+.pr-desc {
+  font-size: .75rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(23,42,30,.08);
+}
+.pr-card--featured .pr-desc {
+  color: rgba(251,249,244,.4);
+  border-bottom-color: rgba(251,249,244,.08);
+}
+
+.pr-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  flex: 1;
+  margin-bottom: 1.75rem;
+}
+.pr-features li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .75rem;
+  color: rgba(23,42,30,.65);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.pr-card--featured .pr-features li { color: rgba(251,249,244,.65); }
+.pr-features li .material-symbols-outlined {
+  font-size: .75rem;
+  flex-shrink: 0;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  color: #172A1E;
+}
+.pr-card--featured .pr-features li .material-symbols-outlined { color: rgba(251,249,244,.7); }
+
+.pr-cta {
+  display: block;
+  text-align: center;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5625rem 1rem;
+  border-radius: 0 0 .3125rem 0;
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  transition: opacity .15s, border-color .15s;
+  border: 1.5px solid rgba(23,42,30,.15);
+  color: rgba(23,42,30,.6);
+  cursor: pointer;
+  background: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.pr-cta:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.pr-card--featured .pr-cta {
+  background: #FBF9F4;
+  color: #172A1E;
+  border-color: transparent;
+}
+.pr-card--featured .pr-cta:hover { opacity: .9; }
+
+/* ── Comparison table ──────────────────────────────────────────── */
+.pr-compare-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.pr-table-wrap { overflow-x: auto; margin-bottom: 4rem; }
+.pr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.pr-table th {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  padding: .375rem .875rem .625rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(23,42,30,.08);
+}
+.pr-table th:not(:first-child) { text-align: center; }
+.pr-table td {
+  padding: .75rem .875rem;
+  font-size: .8125rem;
+  color: #172A1E;
+  border-bottom: 1px solid rgba(23,42,30,.04);
+  vertical-align: middle;
+}
+.pr-table td.center { text-align: center; }
+.pr-table td.muted { color: rgba(23,42,30,.4); }
+.pr-table .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+.pr-table .check { color: #172A1E; }
+.pr-table .dash { color: rgba(23,42,30,.2); }
+.pr-table tr:last-child td { border-bottom: none; }
+.pr-table-row-label { font-weight: 600; }
+
+/* ── FAQ ───────────────────────────────────────────────────────── */
+.pr-faq-wrap {
+  max-width: 680px;
+  margin: 0 auto 5rem;
+}
+.pr-faq-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.pr-faq-item {
+  border-bottom: 1px solid rgba(23,42,30,.07);
+}
+.pr-faq-item:first-of-type { border-top: 1px solid rgba(23,42,30,.07); }
+.pr-faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  cursor: pointer;
+  user-select: none;
+}
+.pr-faq-q span:first-child {
+  font-size: .875rem;
+  font-weight: 700;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  flex: 1;
+}
+.pr-faq-icon .material-symbols-outlined {
+  font-size: .875rem;
+  color: rgba(23,42,30,.3);
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  transition: transform .2s;
+}
+.pr-faq-item.open .pr-faq-icon .material-symbols-outlined { transform: rotate(45deg); color: #172A1E; }
+.pr-faq-a {
+  display: none;
+  padding: 0 0 1rem;
+  font-size: .8125rem;
+  color: rgba(23,42,30,.55);
+  line-height: 1.7;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.pr-faq-item.open .pr-faq-a { display: block; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="pricing-page">
-  <div class="pricing-hero">
-    <h1>Prețuri simple și transparente</h1>
-    <p>Plătești o singură dată, per eveniment. Fără abonament, fără surprize.</p>
-  </div>
 
-  <div class="pricing-grid">
+<div class="pr-header">
+  <div class="pr-eyebrow">Pachete & Prețuri</div>
+  <h1 class="pr-h1">Simplu și transparent</h1>
+  <p class="pr-sub">Plătești o singură dată, per eveniment. Fără abonament, fără surprize.</p>
+</div>
+
+<div class="pr-body">
+
+  {# ── Plans ── #}
+  <div class="pr-grid">
     {% for plan in plans %}
-    <div class="pricing-card{% if plan.slug == 'pro' %} pricing-card--featured{% endif %}">
-      {% if plan.slug == 'pro' %}
-        <div class="pricing-badge">Cel mai popular</div>
-      {% endif %}
-
-      <div class="pricing-card__head">
-        <h2>{{ plan.name }}</h2>
-        <div class="pricing-price">
-          <span class="pricing-amount">{{ plan.price|floatformat:0 }}</span>
-          <span class="pricing-currency">{{ plan.currency }}</span>
-        </div>
-        <p class="pricing-desc">{{ plan.description }}</p>
-      </div>
-
-      <ul class="pricing-features">
+    <div class="pr-card{% if plan.slug == 'pro' %} pr-card--featured{% endif %}">
+      {% if plan.slug == 'pro' %}<div class="pr-badge">Cel mai popular</div>{% endif %}
+      <div class="pr-plan-name">{{ plan.name }}</div>
+      <div class="pr-amount">{{ plan.price|floatformat:0 }} <span style="font-size:1rem;font-weight:400">{{ plan.currency }}</span></div>
+      <div class="pr-period">per eveniment · plată unică</div>
+      <p class="pr-desc">{{ plan.description }}</p>
+      <ul class="pr-features">
         {% for feature in plan.features_json %}
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-            {{ feature }}
-          </li>
+        <li><span class="material-symbols-outlined">check</span>{{ feature }}</li>
         {% endfor %}
       </ul>
-
-      <div class="pricing-card__cta">
+      <div>
         {% if request.user.is_authenticated %}
           <form method="post" action="{% url 'stripe_create_checkout' %}">
             {% csrf_token %}
             <input type="hidden" name="plan_slug" value="{{ plan.slug }}">
-            <button type="submit" class="btn-cta{% if plan.slug == 'pro' %} btn-cta--primary{% endif %}">
-              Cumpără {{ plan.name }}
-            </button>
+            <button type="submit" class="pr-cta">Cumpără {{ plan.name }}</button>
           </form>
         {% else %}
-          <a href="{% url 'register' %}?next={% url 'preturi' %}" class="btn-cta{% if plan.slug == 'pro' %} btn-cta--primary{% endif %}">
-            Încearcă {{ plan.name }}
-          </a>
+          <a href="{% url 'register' %}?next={% url 'preturi' %}" class="pr-cta">Încearcă {{ plan.name }}</a>
         {% endif %}
       </div>
     </div>
     {% endfor %}
   </div>
 
-  <div class="pricing-faq">
-    <h2>Întrebări frecvente</h2>
-    <div class="faq-list">
-      <details class="faq-item">
-        <summary>Ce înseamnă „plată o singură dată"?</summary>
-        <p>Nu există abonament lunar. Plătești o dată pentru fiecare eveniment pe care îl creezi, și ai acces permanent la toate funcționalitățile pachetului ales.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Pot adăuga mai multe evenimente mai târziu?</summary>
-        <p>Da. La fiecare eveniment nou cumperi un pachet nou, în funcție de nevoile tale.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Ce metode de plată acceptați?</summary>
-        <p>Acceptăm toate cardurile de credit și debit (Visa, Mastercard, Amex) prin Stripe — platforma de plăți sigure.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Cum primesc factura?</summary>
-        <p>Factura se trimite automat pe email după confirmarea plății. O poți descărca și din secțiunea „Plăți" din contul tău.</p>
-      </details>
+  {# ── Comparison table ── #}
+  <div class="pr-compare-label">Comparație completă</div>
+  <div class="pr-table-wrap">
+    <table class="pr-table">
+      <thead>
+        <tr>
+          <th>Funcționalitate</th>
+          <th>Gratuit</th>
+          <th>Premium</th>
+          <th>Business</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="pr-table-row-label">Invitații active</td>
+          <td class="center muted">1</td>
+          <td class="center muted">Nelimitat</td>
+          <td class="center muted">Nelimitat</td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">RSVP online</td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">Galerie foto</td>
+          <td class="center muted">500 MB</td>
+          <td class="center muted">5 GB</td>
+          <td class="center muted">20 GB</td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">Plan mese</td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">Buget & Checklist</td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">Colaboratori</td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center muted">3</td>
+          <td class="center muted">Nelimitat</td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">Export PDF & ZIP</td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">Branding propriu</td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">Suport prioritar</td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+        </tr>
+        <tr>
+          <td class="pr-table-row-label">API acces</td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined dash">remove</span></td>
+          <td class="center"><span class="material-symbols-outlined check">check_circle</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {# ── FAQ ── #}
+  <div class="pr-faq-label">Întrebări frecvente</div>
+  <div class="pr-faq-wrap">
+    <div class="pr-faq-item open">
+      <div class="pr-faq-q" data-prfaq>
+        <span>Ce înseamnă „plată o singură dată"?</span>
+        <span class="pr-faq-icon"><span class="material-symbols-outlined">add</span></span>
+      </div>
+      <div class="pr-faq-a">Nu există abonament lunar. Plătești o dată pentru fiecare eveniment pe care îl creezi, și ai acces permanent la toate funcționalitățile pachetului ales.</div>
+    </div>
+    <div class="pr-faq-item">
+      <div class="pr-faq-q" data-prfaq>
+        <span>Pot adăuga mai multe evenimente mai târziu?</span>
+        <span class="pr-faq-icon"><span class="material-symbols-outlined">add</span></span>
+      </div>
+      <div class="pr-faq-a">Da. La fiecare eveniment nou cumperi un pachet nou, în funcție de nevoile tale.</div>
+    </div>
+    <div class="pr-faq-item">
+      <div class="pr-faq-q" data-prfaq>
+        <span>Ce metode de plată acceptați?</span>
+        <span class="pr-faq-icon"><span class="material-symbols-outlined">add</span></span>
+      </div>
+      <div class="pr-faq-a">Acceptăm toate cardurile de credit și debit (Visa, Mastercard, Amex) prin Stripe — platforma de plăți sigure.</div>
+    </div>
+    <div class="pr-faq-item">
+      <div class="pr-faq-q" data-prfaq>
+        <span>Cum primesc factura?</span>
+        <span class="pr-faq-icon"><span class="material-symbols-outlined">add</span></span>
+      </div>
+      <div class="pr-faq-a">Factura se trimite automat pe email după confirmarea plății. O poți descărca și din secțiunea „Plăți" din contul tău.</div>
     </div>
   </div>
+
 </div>
 
-<style>
-.pricing-page { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
-.pricing-hero { text-align: center; margin-bottom: 3rem; }
-.pricing-hero h1 { font-size: 2.25rem; font-weight: 800; margin: 0 0 .75rem; }
-.pricing-hero p { color: #6b7280; font-size: 1.125rem; }
+{% endblock %}
 
-.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
-
-.pricing-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 2rem; position: relative; display: flex; flex-direction: column; }
-.pricing-card--featured { border-color: #6366f1; box-shadow: 0 0 0 2px #6366f1; }
-
-.pricing-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #6366f1; color: #fff; font-size: .75rem; font-weight: 700; padding: .25rem .75rem; border-radius: 9999px; white-space: nowrap; }
-
-.pricing-card__head { margin-bottom: 1.5rem; }
-.pricing-card__head h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 .75rem; }
-.pricing-price { display: flex; align-items: baseline; gap: .375rem; margin-bottom: .5rem; }
-.pricing-amount { font-size: 2.5rem; font-weight: 800; color: #111827; }
-.pricing-currency { font-size: 1rem; font-weight: 600; color: #6b7280; }
-.pricing-desc { color: #6b7280; font-size: .875rem; margin: 0; }
-
-.pricing-features { list-style: none; padding: 0; margin: 0 0 1.5rem; flex: 1; }
-.pricing-features li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; font-size: .9rem; color: #374151; border-bottom: 1px solid #f3f4f6; }
-.pricing-features li svg { color: #10b981; flex-shrink: 0; }
-
-.pricing-card__cta { margin-top: auto; }
-.btn-cta { display: block; width: 100%; text-align: center; padding: .75rem; border-radius: 10px; font-size: .9rem; font-weight: 600; cursor: pointer; text-decoration: none; border: 1px solid #d1d5db; background: #f9fafb; color: #374151; transition: background .15s; box-sizing: border-box; }
-.btn-cta:hover { background: #f3f4f6; }
-.btn-cta--primary { background: #6366f1; color: #fff; border-color: #6366f1; }
-.btn-cta--primary:hover { background: #4f46e5; }
-.btn-cta form, .pricing-card__cta form { width: 100%; }
-
-.pricing-faq { max-width: 680px; margin: 0 auto; }
-.pricing-faq h2 { font-size: 1.5rem; font-weight: 700; text-align: center; margin-bottom: 1.5rem; }
-.faq-item { border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: .75rem; overflow: hidden; }
-.faq-item summary { padding: 1rem 1.25rem; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item p { padding: 0 1.25rem 1rem; color: #6b7280; font-size: .9rem; margin: 0; }
-</style>
+{% block extra_js %}
+<script>
+document.querySelectorAll('[data-prfaq]').forEach(h => {
+  h.addEventListener('click', () => h.closest('.pr-faq-item').classList.toggle('open'));
+});
+</script>
 {% endblock %}

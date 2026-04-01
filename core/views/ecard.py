@@ -20,7 +20,7 @@ def ecard_editor(request):
 
     photos = GalleryMedia.objects.filter(
         invitation=inv, approved=True, media_type="photo"
-    ).order_by("-uploaded_at")[:20]
+    ).order_by("-created_at")[:20]
 
     return render(request, "utilizator/ecard_editor.html", {
         "invitation": inv,
@@ -49,6 +49,22 @@ def ecard_save_api(request):
     }
     request.session[f"ecard_{inv.id}"] = config
     return JsonResponse({"ok": True, "config": config})
+
+
+@login_required
+@require_POST
+def ecard_broadcast_api(request):
+    inv, accessible, found = _get_selected_event(request)
+    if not found or not inv:
+        return JsonResponse({"error": "Invitație invalidă"}, status=400)
+
+    config = request.session.get(f"ecard_{inv.id}", {})
+    if not config.get("mesaj"):
+        return JsonResponse({"error": "Salvează eCard-ul înainte de a trimite."}, status=400)
+
+    from core.emails import send_ecard_broadcast
+    sent = send_ecard_broadcast(inv, config)
+    return JsonResponse({"ok": True, "sent": sent})
 
 
 def ecard_public(request, slug_or_id):

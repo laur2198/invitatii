@@ -2,170 +2,734 @@
 {% load static %}
 {% load budget %}
 
-{% block page_title %}Budget Tracker{% endblock %}
-{% block topbar_title %}Fiori Uniti - Budget Tracker{% endblock %}
-{% block page_class %}budget-page{% endblock %}
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+{% block page_help_text %}
+  <strong>Buget eveniment</strong><br>
+  Adaugă categorii și itemi de cheltuieli. Fiecare item are o sumă estimată și una reală.
+  Diferența apare automat. Exportă bugetul în CSV sau PDF pentru furnizori.
+  <br><a href="{% url 'suport_articol' 'buget-eveniment' %}" style="color:#566342">Află mai mult →</a>
 {% endblock %}
 
-{% block breadcrumb %}
-<ol class="breadcrumb" aria-label="Breadcrumb">
-  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
-  <li><span class="current">Budget Tracker</span></li>
-</ol>
+{% block page_title %}Budget Summary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Budget Summary Page ───────────────────────────────────────────── */
+
+/* Page header */
+.budget-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+.budget-page-header__right {
+  text-align: right;
+}
+.budget-page-header__total-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  display: block;
+  margin-bottom: .25rem;
+}
+.budget-page-header__total-value {
+  font-family: 'Noto Serif', serif;
+  font-size: 2.5rem;
+  color: #172A1E;
+  line-height: 1.1;
+}
+
+/* Event switcher + currency strip */
+.budget-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.budget-controls__label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+}
+.budget-controls select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.15);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+  color: #172A1E;
+  padding: .25rem .5rem .25rem 0;
+  cursor: pointer;
+  outline: none;
+}
+.budget-controls select:focus {
+  border-bottom-color: #172A1E;
+}
+.budget-controls__sep {
+  width: 1px;
+  height: 1rem;
+  background: rgba(23,42,30,.12);
+}
+.budget-btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.6);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  padding: .25rem 0;
+  transition: color .15s;
+}
+.budget-btn:hover { color: #172A1E; }
+.budget-btn--primary {
+  background: #172A1E;
+  color: #FBF9F4;
+  padding: .625rem 1.5rem;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  letter-spacing: .12em;
+}
+.budget-btn--primary:hover {
+  background: #2D4033;
+  color: #FBF9F4;
+}
+
+/* Progress card */
+.budget-progress-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2rem 2.5rem;
+  margin-bottom: 2.5rem;
+}
+.budget-progress-card__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.budget-progress-card__spent {
+  display: flex;
+  align-items: baseline;
+  gap: .625rem;
+}
+.budget-progress-card__amount {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.75rem;
+  color: #172A1E;
+}
+.budget-progress-card__sub {
+  font-size: .8125rem;
+  font-style: italic;
+  color: rgba(23,42,30,.55);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.budget-progress-card__pct {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  color: #172A1E;
+}
+.budget-progress-bar-track {
+  width: 100%;
+  height: 3px;
+  background: #E4E2DD;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.budget-progress-bar-fill {
+  height: 100%;
+  background: #172A1E;
+  border-radius: 999px;
+  transition: width 1s ease;
+}
+.budget-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+}
+
+/* KPI pill row */
+.budget-kpi-row {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+.budget-kpi {
+  flex: 1;
+  min-width: 10rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 1.5rem;
+}
+.budget-kpi__label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+  display: block;
+  margin-bottom: .5rem;
+}
+.budget-kpi__value {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.5rem;
+  color: #172A1E;
+  display: block;
+  line-height: 1.2;
+}
+.budget-kpi__meta {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.5);
+  margin-top: .25rem;
+  display: block;
+}
+
+/* Bento row */
+.budget-bento {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+@media (max-width: 900px) {
+  .budget-bento { grid-template-columns: 1fr; }
+}
+
+/* Donut panel */
+.budget-donut-panel {
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 22rem;
+}
+.budget-donut-panel__title {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.25rem;
+  color: #172A1E;
+  align-self: flex-start;
+  margin-bottom: 2rem;
+}
+.budget-donut-wrap {
+  position: relative;
+  width: 11rem;
+  height: 11rem;
+  flex-shrink: 0;
+}
+#donutChart { display: block; }
+.budget-donut-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .375rem .75rem;
+  margin-top: 1.5rem;
+  width: 100%;
+  font-size: .75rem;
+}
+.budget-donut-legend__item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.budget-donut-legend__dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.budget-donut-legend__name { color: rgba(23,42,30,.65); }
+.budget-donut-legend__pct {
+  margin-left: auto;
+  font-weight: 600;
+  color: #172A1E;
+}
+
+/* Insights panel */
+.budget-insights-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.budget-insight-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.budget-insight-card .material-symbols-outlined {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+  margin-top: .125rem;
+}
+.budget-insight-card--warn .material-symbols-outlined { color: #BA1A1A; }
+.budget-insight-card--ok .material-symbols-outlined { color: #566342; }
+.budget-insight-card__title {
+  font-family: 'Noto Serif', serif;
+  font-size: 1rem;
+  color: #172A1E;
+  margin-bottom: .25rem;
+}
+.budget-insight-card__body {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.6);
+  line-height: 1.6;
+}
+.budget-insights-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(23,42,30,.06);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.budget-insights-footer__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Category list */
+.budget-categories-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.875rem;
+  color: #172A1E;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(23,42,30,.06);
+  margin-bottom: 2rem;
+}
+.budget-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.budget-cat-item { }
+.budget-cat-row {
+  background: #F5F3EE;
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background .15s;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+}
+.budget-cat-row:hover { background: #EAE8E3; }
+.budget-cat-row--expanded { background: #EAE8E3; border-radius: 0.125rem 0.125rem 0 0.125rem; }
+.budget-cat-row__left {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.budget-cat-row__num {
+  font-family: 'Noto Serif', serif;
+  font-size: 2.5rem;
+  font-style: italic;
+  color: rgba(23,42,30,.15);
+  line-height: 1;
+  min-width: 2.5rem;
+}
+.budget-cat-row__name {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.375rem;
+  color: #172A1E;
+}
+.budget-cat-row__status {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+  margin-top: .25rem;
+}
+.budget-cat-row__status--warn {
+  color: #BA1A1A;
+}
+.budget-cat-row__right {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+}
+.budget-cat-row__col {
+  text-align: right;
+  min-width: 5rem;
+}
+.budget-cat-row__col-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  display: block;
+  margin-bottom: .25rem;
+}
+.budget-cat-row__col-value {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: .9375rem;
+  color: #172A1E;
+}
+.budget-cat-row__col-value--ok { color: #566342; }
+.budget-cat-row__col-value--warn { color: #BA1A1A; }
+.budget-cat-row__expand {
+  font-size: 1.25rem;
+  color: rgba(23,42,30,.5);
+  transition: transform .2s;
+  flex-shrink: 0;
+}
+.budget-cat-row--expanded .budget-cat-row__expand {
+  transform: rotate(180deg);
+}
+.budget-cat-actions {
+  background: rgba(23,42,30,.03);
+  border-radius: 0 0 0.75rem 0.125rem;
+  padding: 1rem 2rem 1rem 7rem;
+  display: none;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.budget-cat-actions--open { display: flex; }
+.budget-cat-actions__link {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.55);
+  text-decoration: none;
+  padding: .375rem .75rem;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  transition: background .15s, color .15s;
+}
+.budget-cat-actions__link:hover {
+  background: rgba(23,42,30,.07);
+  color: #172A1E;
+}
+.budget-cat-actions__link--danger:hover {
+  background: rgba(186,26,26,.08);
+  color: #BA1A1A;
+}
+.budget-cat-order {
+  display: flex;
+  gap: .25rem;
+  margin-left: auto;
+}
+
+/* Total row */
+.budget-total-row {
+  margin-top: 1.5rem;
+  background: #172A1E;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #FBF9F4;
+}
+.budget-total-row__label {
+  font-family: 'Noto Serif', serif;
+  font-size: 1rem;
+  font-style: italic;
+}
+.budget-total-row__cols {
+  display: flex;
+  gap: 3rem;
+  align-items: center;
+}
+.budget-total-row__col {
+  text-align: right;
+  min-width: 5rem;
+}
+.budget-total-row__col-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.5);
+  display: block;
+  margin-bottom: .25rem;
+}
+.budget-total-row__col-value {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #FBF9F4;
+}
+.budget-total-row__col-value--warn { color: #FFB4AB; }
+
+/* Empty state */
+.budget-empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+}
+.budget-empty-state p {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  color: rgba(23,42,30,.5);
+  margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header-wrap" style="padding: 2rem 2.5rem 0;">
+  <div class="budget-page-header">
+    <div class="editorial-pair">
+      <span class="editorial-label">Centralizator Financiar</span>
+      <h1 style="font-family:'Noto Serif',serif; font-size:3rem; color:#172A1E; line-height:1.1; margin:0;">Budget Summary</h1>
+    </div>
+    {% if current_invitation %}
+    <div class="budget-page-header__right">
+      <span class="budget-page-header__total-label">Total Planificat</span>
+      <span class="budget-page-header__total-value">{{ overall.estimated|money:currency_code }}</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Controls strip -->
+  <div class="budget-controls">
+    {% if accessible_events %}
+    <span class="budget-controls__label">Eveniment</span>
+    <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
+      {% for event in accessible_events %}
+        <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
+      {% endfor %}
+    </select>
+    <span class="budget-controls__sep"></span>
+    {% endif %}
+    <form class="budget-currency-form" method="post" style="display:flex;align-items:center;gap:.5rem;">
+      {% csrf_token %}
+      <input type="hidden" name="inv" value="{{ current_invitation.id }}">
+      {{ currency_form.currency }}
+      <button class="budget-btn" type="submit">Setează</button>
+    </form>
+  </div>
+</div>
 {% endblock %}
 
 {% block content %}
-  <header class="page-head">
-    <div class="title-wrap">
-      <h1 class="title">Budget Tracker</h1>
-      {% if current_invitation %}
-        <span class="chip">{{ current_invitation }}</span>
-      {% endif %}
-    </div>
-    <div class="actions">
-      <div class="budget-event-switch">
-        <label for="budgetEventSelect">Event</label>
-        <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
-          {% for event in accessible_events %}
-            <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <a class="btn btn-xs" href="{% url 'budget_category_create' %}?{{ inv_query }}">New category</a>
-      <a class="btn btn-xs" href="{% url 'budget_export_summary' %}?{{ inv_query }}">Export CSV</a>
-      <a class="btn btn-xs" href="{% url 'budget_export_pdf' %}?{{ inv_query }}">Export PDF</a>
-      <form class="budget-currency-form" method="post">
-        {% csrf_token %}
-        <input type="hidden" name="inv" value="{{ current_invitation.id }}">
-        {{ currency_form.currency }}
-        <button class="btn btn-xs" type="submit">Set currency</button>
-      </form>
-    </div>
-  </header>
 
-  <section class="card">
-    <div class="card-body">
-      <div class="kpis">
-        <div class="kpi">
-          <span class="label">Total actual</span>
-          <span class="value">{{ overall.actual|money:currency_code }}</span>
-        </div>
-        <div class="kpi">
-          <span class="label">Total estimated</span>
-          <span class="value">{{ overall.estimated|money:currency_code }}</span>
-        </div>
-        <div class="kpi">
-          <span class="label">Progress</span>
-          <span class="value">{{ widgets.progress_pct|floatformat:2 }}%</span>
-        </div>
-        <div class="kpi">
-          <span class="label">Cost per guest</span>
-          <span class="value">{{ widgets.cost_per_guest|money:currency_code }}</span>
-          <span class="muted">{{ widgets.rsvp_yes }} RSVP yes</span>
-        </div>
-      </div>
+<!-- Progress card -->
+{% if current_invitation %}
+<div class="budget-progress-card">
+  <div class="budget-progress-card__top">
+    <div class="budget-progress-card__spent">
+      <span class="budget-progress-card__amount">{{ overall.actual|money:currency_code }}</span>
+      <span class="budget-progress-card__sub">cheltuiți până în prezent</span>
     </div>
-  </section>
+    <span class="budget-progress-card__pct">{{ widgets.progress_pct|floatformat:1 }}%</span>
+  </div>
+  <div class="budget-progress-bar-track">
+    <div class="budget-progress-bar-fill" style="width: {{ widgets.progress_pct|floatformat:2 }}%;"></div>
+  </div>
+  <div class="budget-progress-labels">
+    <span>Punct de start</span>
+    <span>Prag Critic</span>
+    <span>Obiectiv Final</span>
+  </div>
+</div>
+{% endif %}
 
-  <section class="card">
-    <div class="card-body">
-      <h3 class="budget-section-title">Estimated vs Actual</h3>
-      <div class="budget-chart" role="img" aria-label="Estimated vs Actual per category">
-        {% for row in chart_rows %}
-          <div class="budget-chart-row">
-            <div class="budget-chart-label">{{ row.name }}</div>
-            <div class="budget-chart-bars">
-              <div class="budget-bar budget-bar--estimated" style="width: {{ row.estimated_pct|floatformat:2 }}%;">
-                <span>{{ row.estimated|money:currency_code }}</span>
-              </div>
-              <div class="budget-bar budget-bar--actual" style="width: {{ row.actual_pct|floatformat:2 }}%;">
-                <span>{{ row.actual|money:currency_code }}</span>
-              </div>
-            </div>
+<!-- KPI row -->
+<div class="budget-kpi-row">
+  <div class="budget-kpi">
+    <span class="budget-kpi__label">Cheltuit real</span>
+    <span class="budget-kpi__value">{{ overall.actual|money:currency_code }}</span>
+  </div>
+  <div class="budget-kpi">
+    <span class="budget-kpi__label">Estimat total</span>
+    <span class="budget-kpi__value">{{ overall.estimated|money:currency_code }}</span>
+  </div>
+  <div class="budget-kpi">
+    <span class="budget-kpi__label">Cost per invitat</span>
+    <span class="budget-kpi__value">{{ widgets.cost_per_guest|money:currency_code }}</span>
+    <span class="budget-kpi__meta">{{ widgets.rsvp_yes }} confirmați RSVP</span>
+  </div>
+  <div class="budget-kpi">
+    <span class="budget-kpi__label">Diferență</span>
+    <span class="budget-kpi__value">{{ overall.over_under|money:currency_code }}</span>
+    <span class="budget-kpi__meta">față de estimat</span>
+  </div>
+</div>
+
+<!-- Bento row: donut + insights -->
+{% if donut_json %}
+<div class="budget-bento">
+  <!-- Donut panel -->
+  <div class="budget-donut-panel">
+    <h3 class="budget-donut-panel__title">Distribuție Categorii</h3>
+    <div class="budget-donut-wrap">
+      <canvas id="donutChart" width="176" height="176"></canvas>
+    </div>
+    <div class="budget-donut-legend" id="donutLegend"></div>
+  </div>
+
+  <!-- Insights panel -->
+  <div class="budget-insights-panel">
+    <div>
+      {% for category in categories %}
+        {% if category.actual_sum > category.estimated_sum %}
+        <div class="budget-insight-card budget-insight-card--warn" style="margin-bottom:.75rem;">
+          <span class="material-symbols-outlined">warning</span>
+          <div>
+            <p class="budget-insight-card__title">Depășire buget — {{ category.name }}</p>
+            <p class="budget-insight-card__body">Suma reală ({{ category.actual_sum|money:currency_code }}) depășește estimarea ({{ category.estimated_sum|money:currency_code }}) cu {{ category.over_under_sum|money:currency_code }}.</p>
           </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-
-  {% if donut_json %}
-  <section class="card">
-    <div class="card-body">
-      <h3 class="budget-section-title">Distribuție cheltuieli reale</h3>
-      <div style="display:flex;align-items:center;gap:32px;flex-wrap:wrap">
-        <div style="position:relative;width:200px;height:200px;flex-shrink:0">
-          <canvas id="donutChart" width="200" height="200"></canvas>
         </div>
-        <div id="donutLegend" style="display:grid;gap:6px;font-size:.875rem;flex:1;min-width:160px"></div>
-      </div>
-    </div>
-  </section>
-  {% endif %}
+        {% endif %}
+      {% empty %}
+      {% endfor %}
 
-  <section class="card">
-    <div class="card-body">
-      <div class="table-wrap">
-        <table aria-label="Budget summary">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th>Estimated</th>
-              <th>Actual</th>
-              <th>Over/Under</th>
-              <th>Order</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% if categories %}
-              {% for category in categories %}
-                <tr>
-                  <td>
-                    <a href="{% url 'budget_category_detail' category.id %}?{{ inv_query }}">
-                      {{ category.name }}
-                    </a>
-                    {% if category.actual_sum > category.estimated_sum %}
-                      <span class="badge badge--warn">Over budget</span>
-                    {% endif %}
-                  </td>
-                  <td>{{ category.estimated_sum|money:currency_code }}</td>
-                  <td>{{ category.actual_sum|money:currency_code }}</td>
-                  <td>{{ category.over_under_sum|money:currency_code }}</td>
-                  <td>
-                    <a class="btn btn-xs" href="{% url 'budget_category_move_up' category.id %}?{{ inv_query }}">Up</a>
-                    <a class="btn btn-xs" href="{% url 'budget_category_move_down' category.id %}?{{ inv_query }}">Down</a>
-                  </td>
-                  <td>
-                    <a class="btn btn-xs" href="{% url 'budget_category_edit' category.id %}?{{ inv_query }}">Edit</a>
-                    <a class="btn btn-xs" href="{% url 'budget_category_delete' category.id %}?{{ inv_query }}">Delete</a>
-                  </td>
-                </tr>
-              {% endfor %}
-              <tr>
-                <td><strong>Total</strong></td>
-                <td><strong>{{ overall.estimated|money:currency_code }}</strong></td>
-                <td><strong>{{ overall.actual|money:currency_code }}</strong></td>
-                <td><strong>{{ overall.over_under|money:currency_code }}</strong></td>
-                <td></td>
-                <td></td>
-              </tr>
-            {% else %}
-              <tr>
-                <td colspan="6">
-                  <div class="budget-empty">
-                    <p>No categories yet.</p>
-                    <a class="btn primary" href="{% url 'budget_category_create' %}?{{ inv_query }}">Create your first category</a>
-                  </div>
-                </td>
-              </tr>
-            {% endif %}
-          </tbody>
-        </table>
+      <div class="budget-insight-card budget-insight-card--ok">
+        <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">tips_and_updates</span>
+        <div>
+          <p class="budget-insight-card__title">Urmărire în timp real</p>
+          <p class="budget-insight-card__body">Adaugă cheltuieli reale pentru fiecare categorie pentru a monitoriza evoluția față de bugetul planificat.</p>
+        </div>
       </div>
     </div>
-  </section>
+
+    <div class="budget-insights-footer">
+      <div class="budget-insights-footer__actions">
+        <a class="budget-btn" href="{% url 'budget_export_summary' %}?{{ inv_query }}">Export CSV</a>
+        <span class="budget-controls__sep"></span>
+        <a class="budget-btn" href="{% url 'budget_export_pdf' %}?{{ inv_query }}">Export PDF</a>
+      </div>
+      <a class="budget-btn budget-btn--primary" href="{% url 'budget_category_create' %}?{{ inv_query }}">
+        <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.375rem;">add</span>
+        Adaugă Categorie
+      </a>
+    </div>
+  </div>
+</div>
+{% else %}
+<!-- No donut data — simplified actions row -->
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2.5rem; flex-wrap:wrap; gap:1rem;">
+  <div style="display:flex;gap:1rem;align-items:center;">
+    <a class="budget-btn" href="{% url 'budget_export_summary' %}?{{ inv_query }}">Export CSV</a>
+    <span class="budget-controls__sep"></span>
+    <a class="budget-btn" href="{% url 'budget_export_pdf' %}?{{ inv_query }}">Export PDF</a>
+  </div>
+  <a class="budget-btn budget-btn--primary" href="{% url 'budget_category_create' %}?{{ inv_query }}">
+    <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.375rem;">add</span>
+    Adaugă Categorie
+  </a>
+</div>
+{% endif %}
+
+<!-- Category list -->
+<section>
+  <h3 class="budget-categories-title">Detaliere Categorii</h3>
+
+  {% if categories %}
+  <div class="budget-cat-list">
+    {% for category in categories %}
+    <div class="budget-cat-item">
+      <div class="budget-cat-row" onclick="toggleCatActions(this)" role="button" tabindex="0" aria-expanded="false">
+        <div class="budget-cat-row__left">
+          <span class="budget-cat-row__num">{{ forloop.counter|stringformat:"02d" }}</span>
+          <div>
+            <div class="budget-cat-row__name">{{ category.name }}</div>
+            {% if category.actual_sum > category.estimated_sum %}
+              <div class="budget-cat-row__status budget-cat-row__status--warn">Depășit</div>
+            {% elif category.actual_sum > 0 %}
+              <div class="budget-cat-row__status">În desfășurare</div>
+            {% else %}
+              <div class="budget-cat-row__status">Neînceput</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="budget-cat-row__right">
+          <div class="budget-cat-row__col">
+            <span class="budget-cat-row__col-label">Alocat</span>
+            <span class="budget-cat-row__col-value">{{ category.estimated_sum|money:currency_code }}</span>
+          </div>
+          <div class="budget-cat-row__col">
+            <span class="budget-cat-row__col-label">Real</span>
+            <span class="budget-cat-row__col-value {% if category.actual_sum > category.estimated_sum %}budget-cat-row__col-value--warn{% elif category.actual_sum > 0 %}budget-cat-row__col-value--ok{% endif %}">{{ category.actual_sum|money:currency_code }}</span>
+          </div>
+          <div class="budget-cat-row__col">
+            <span class="budget-cat-row__col-label">Diferență</span>
+            <span class="budget-cat-row__col-value {% if category.over_under_sum < 0 %}budget-cat-row__col-value--warn{% endif %}">{{ category.over_under_sum|money:currency_code }}</span>
+          </div>
+          <span class="material-symbols-outlined budget-cat-row__expand">expand_more</span>
+        </div>
+      </div>
+      <div class="budget-cat-actions">
+        <a class="budget-cat-actions__link" href="{% url 'budget_category_detail' category.id %}?{{ inv_query }}">
+          <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.25rem;">visibility</span>
+          Ver detalii
+        </a>
+        <a class="budget-cat-actions__link" href="{% url 'budget_category_edit' category.id %}?{{ inv_query }}">
+          <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.25rem;">edit</span>
+          Editează
+        </a>
+        <a class="budget-cat-actions__link budget-cat-actions__link--danger" href="{% url 'budget_category_delete' category.id %}?{{ inv_query }}">
+          <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.25rem;">delete</span>
+          Șterge
+        </a>
+        <div class="budget-cat-order">
+          <a class="budget-cat-actions__link" href="{% url 'budget_category_move_up' category.id %}?{{ inv_query }}" title="Sus">
+            <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;">arrow_upward</span>
+          </a>
+          <a class="budget-cat-actions__link" href="{% url 'budget_category_move_down' category.id %}?{{ inv_query }}" title="Jos">
+            <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;">arrow_downward</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- Total row -->
+    <div class="budget-total-row">
+      <span class="budget-total-row__label">Total General</span>
+      <div class="budget-total-row__cols">
+        <div class="budget-total-row__col">
+          <span class="budget-total-row__col-label">Alocat</span>
+          <span class="budget-total-row__col-value">{{ overall.estimated|money:currency_code }}</span>
+        </div>
+        <div class="budget-total-row__col">
+          <span class="budget-total-row__col-label">Real</span>
+          <span class="budget-total-row__col-value">{{ overall.actual|money:currency_code }}</span>
+        </div>
+        <div class="budget-total-row__col">
+          <span class="budget-total-row__col-label">Diferență</span>
+          <span class="budget-total-row__col-value {% if overall.over_under < 0 %}budget-total-row__col-value--warn{% endif %}">{{ overall.over_under|money:currency_code }}</span>
+        </div>
+        <span style="width:1.5rem;"></span>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="budget-empty-state">
+    <p>Nicio categorie de buget adăugată încă.</p>
+    <a class="budget-btn budget-btn--primary" href="{% url 'budget_category_create' %}?{{ inv_query }}">Creează prima categorie</a>
+  </div>
+  {% endif %}
+</section>
+
 {% endblock %}
 
 {% block extra_js %}
@@ -203,26 +767,53 @@
     const total = d.data.reduce((s, v) => s + v, 0);
     d.labels.forEach((lbl, i) => {
       const pct = total > 0 ? ((d.data[i] / total) * 100).toFixed(1) : '0.0';
-      const div = document.createElement('div');
-      div.style.cssText = 'display:flex;align-items:center;gap:8px';
-      div.innerHTML = `<span style="width:12px;height:12px;border-radius:3px;background:${d.colors[i]};flex-shrink:0"></span>
-        <span style="color:#5b5c5c">${lbl}</span>
-        <span style="margin-left:auto;font-weight:600;color:#172a1e">${pct}%</span>`;
-      legend.appendChild(div);
+      const item = document.createElement('div');
+      item.className = 'budget-donut-legend__item';
+      item.innerHTML = `
+        <span class="budget-donut-legend__dot" style="background:${d.colors[i]}"></span>
+        <span class="budget-donut-legend__name">${lbl}</span>
+        <span class="budget-donut-legend__pct">${pct}%</span>
+      `;
+      legend.appendChild(item);
     });
   })();
   {% endif %}
-  </script>
-  <script>
-    (function () {
-      const select = document.getElementById('budgetEventSelect');
-      if (!select) return;
-      select.addEventListener('change', function () {
-        const baseUrl = select.getAttribute('data-base-url') || '';
-        const value = select.value;
-        if (!value || !baseUrl) return;
-        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
-      });
-    })();
+
+  // Event switcher
+  (function () {
+    const select = document.getElementById('budgetEventSelect');
+    if (!select) return;
+    select.addEventListener('change', function () {
+      const baseUrl = select.getAttribute('data-base-url') || '';
+      const value = select.value;
+      if (!value || !baseUrl) return;
+      window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+    });
+  })();
+
+  // Category accordion toggle
+  function toggleCatActions(row) {
+    const item = row.closest('.budget-cat-item');
+    const actions = item.querySelector('.budget-cat-actions');
+    const isOpen = actions.classList.contains('budget-cat-actions--open');
+    // close all others
+    document.querySelectorAll('.budget-cat-actions--open').forEach(el => {
+      el.classList.remove('budget-cat-actions--open');
+      el.closest('.budget-cat-item').querySelector('.budget-cat-row').classList.remove('budget-cat-row--expanded');
+      el.closest('.budget-cat-item').querySelector('.budget-cat-row').setAttribute('aria-expanded', 'false');
+    });
+    if (!isOpen) {
+      actions.classList.add('budget-cat-actions--open');
+      row.classList.add('budget-cat-row--expanded');
+      row.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  // Keyboard support for accordion
+  document.querySelectorAll('.budget-cat-row').forEach(row => {
+    row.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCatActions(row); }
+    });
+  });
   </script>
 {% endblock %}

@@ -1,56 +1,186 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Șterge cont{% endblock %}
+{% block page_title %}Fiori Uniti Events Planner — Șterge cont{% endblock %}
 {% block topbar_title %}Șterge cont{% endblock %}
 
+{% block extra_css %}
+<style>
+.cs-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+.cs-card {
+  max-width: 520px;
+  width: 100%;
+  background: rgba(186,26,26,.04);
+  border-radius: 0.125rem 0.125rem 1rem 0.125rem;
+  padding: 2.5rem 2rem;
+}
+.cs-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(186,26,26,.1);
+  border-radius: 50%;
+  margin: 0 auto 1.5rem;
+}
+.cs-icon .material-symbols-outlined {
+  font-size: 1.75rem;
+  color: #BA1A1A;
+  font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 40;
+}
+.cs-title {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #172A1E;
+  text-align: center;
+  margin: 0 0 .875rem;
+}
+.cs-desc {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  color: rgba(23,42,30,.6);
+  margin: 0 0 1rem;
+  line-height: 1.7;
+  text-align: center;
+}
+.cs-desc strong { color: #172A1E; }
+
+.cs-list {
+  background: rgba(23,42,30,.04);
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  padding: 1rem 1.25rem 1rem 2.25rem;
+  margin-bottom: 2rem;
+}
+.cs-list li {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+  color: rgba(23,42,30,.65);
+  padding: .25rem 0;
+  line-height: 1.6;
+}
+
+.cs-field { display: flex; flex-direction: column; gap: .375rem; margin-bottom: 1.5rem; }
+.cs-field label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.cs-field input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(186,26,26,.35);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  color: #172A1E;
+  padding: .5rem .25rem;
+  outline: none;
+  transition: border-color .15s;
+}
+.cs-field input:focus { border-bottom-color: #BA1A1A; }
+
+.cs-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: flex-end;
+}
+.cs-btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  color: rgba(23,42,30,.55);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.cs-btn-cancel:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.cs-btn-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1.25rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  background: #BA1A1A;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.cs-btn-delete:hover { opacity: .85; }
+.cs-btn-delete .material-symbols-outlined,
+.cs-btn-cancel .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><a href="{% url 'cont_setari' %}">Setări cont</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Șterge cont</span></li>
+</ol>
+{% endblock %}
+
 {% block content %}
-<div class="container">
-  <div class="delete-wrap">
-    <div class="delete-card">
-      <div class="delete-icon">⚠️</div>
-      <h1>Ești sigur că vrei să ștergi contul?</h1>
-      <p>Această acțiune este <strong>ireversibilă</strong>. Vor fi șterse permanent:</p>
-      <ul>
-        <li>Contul tău și datele de profil</li>
-        <li>Toate evenimentele și invitațiile create</li>
-        <li>Răspunsurile RSVP primite</li>
-        <li>Fotografiile din galerie</li>
-        <li>Bugetul și categoriile de cheltuieli</li>
-      </ul>
-
-      <form method="post" action="{% url 'cont_sterge' %}">
-        {% csrf_token %}
-        <div class="confirm-field">
-          <label for="confirm_delete">
-            Scrie <strong>{{ request.user.username }}</strong> pentru a confirma:
-          </label>
-          <input type="text" id="confirm_delete" name="confirm_delete" placeholder="{{ request.user.username }}" autocomplete="off" required>
-        </div>
-
-        <div class="delete-actions">
-          <a href="{% url 'cont_setari' %}" class="btn btn-secondary">Anulează</a>
-          <button type="submit" class="btn btn-danger-solid">Șterge contul definitiv</button>
-        </div>
-      </form>
+<div class="cs-wrap">
+  <div class="cs-card">
+    <div class="cs-icon">
+      <span class="material-symbols-outlined">delete_forever</span>
     </div>
+    <h1 class="cs-title">Ești sigur că vrei să ștergi contul?</h1>
+    <p class="cs-desc">Această acțiune este <strong>ireversibilă</strong>. Vor fi șterse permanent:</p>
+
+    <ul class="cs-list">
+      <li>Contul tău și datele de profil</li>
+      <li>Toate evenimentele și invitațiile create</li>
+      <li>Răspunsurile RSVP primite</li>
+      <li>Fotografiile din galerie</li>
+      <li>Bugetul și categoriile de cheltuieli</li>
+    </ul>
+
+    <form method="post" action="{% url 'cont_sterge' %}">
+      {% csrf_token %}
+      <div class="cs-field">
+        <label for="confirm_delete">
+          Scrie <strong style="color:#172A1E;">{{ request.user.username }}</strong> pentru a confirma
+        </label>
+        <input type="text" id="confirm_delete" name="confirm_delete"
+               placeholder="{{ request.user.username }}"
+               autocomplete="off" required>
+      </div>
+      <div class="cs-actions">
+        <a href="{% url 'cont_setari' %}" class="cs-btn-cancel">
+          <span class="material-symbols-outlined">arrow_back</span>
+          Anulează
+        </a>
+        <button type="submit" class="cs-btn-delete">
+          <span class="material-symbols-outlined">delete_forever</span>
+          Șterge definitiv
+        </button>
+      </div>
+    </form>
   </div>
 </div>
-
-<style>
-.delete-wrap { display: flex; justify-content: center; padding: 2rem 0; }
-.delete-card { max-width: 520px; width: 100%; background: #fff; border: 1px solid #fecaca; border-radius: 12px; padding: 2rem; }
-.delete-icon { font-size: 2.5rem; text-align: center; margin-bottom: 1rem; }
-.delete-card h1 { font-size: 1.25rem; font-weight: 700; color: #111827; margin: 0 0 .75rem; text-align: center; }
-.delete-card p { color: #4b5563; font-size: .9rem; margin-bottom: .75rem; }
-.delete-card ul { color: #4b5563; font-size: .875rem; margin: 0 0 1.5rem; padding-left: 1.25rem; line-height: 2; }
-.confirm-field { margin-bottom: 1.5rem; }
-.confirm-field label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .5rem; }
-.confirm-field input { width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .875rem; box-sizing: border-box; }
-.confirm-field input:focus { outline: none; border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
-.delete-actions { display: flex; gap: 1rem; justify-content: flex-end; }
-.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 500; text-decoration: none; display: inline-block; }
-.btn-danger-solid { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; }
-.btn-danger-solid:hover { background: #b91c1c; }
-</style>
 {% endblock %}

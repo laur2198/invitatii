@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conservatory Archive | The Memory Archive</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-highest": "#e4e2dd",
+                        "inverse-surface": "#30312e",
+                        "background": "#fbf9f4",
+                        "inverse-primary": "#b6ccba",
+                        "primary-fixed-dim": "#b6ccba",
+                        "on-tertiary-fixed-variant": "#5c3f42",
+                        "error": "#ba1a1a",
+                        "primary-container": "#172a1e",
+                        "outline-variant": "#c3c8c1",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#becca3",
+                        "tertiary": "#200b0e",
+                        "on-surface": "#1b1c19",
+                        "surface-dim": "#dbdad5",
+                        "tertiary-container": "#381f22",
+                        "surface-bright": "#fbf9f4",
+                        "primary": "#03150a",
+                        "on-secondary-fixed-variant": "#3f4b2c",
+                        "surface-tint": "#4f6355",
+                        "primary-fixed": "#d1e8d6",
+                        "inverse-on-surface": "#f2f1ec",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#eae8e3",
+                        "on-tertiary-container": "#a98487",
+                        "on-primary-container": "#7d9282",
+                        "outline": "#737873",
+                        "secondary": "#566342",
+                        "surface-container": "#f0eee9",
+                        "on-secondary-fixed": "#141f05",
+                        "secondary-container": "#d7e5bb",
+                        "tertiary-fixed-dim": "#e6bcc0",
+                        "tertiary-fixed": "#ffd9dc",
+                        "surface": "#fbf9f4",
+                        "secondary-fixed": "#dae8be",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed": "#2c1518",
+                        "on-surface-variant": "#434843",
+                        "on-primary": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#374b3e",
+                        "surface-container-low": "#f5f3ee",
+                        "on-secondary-container": "#5a6745",
+                        "on-background": "#1b1c19",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e4e2dd",
+                        "on-primary-fixed": "#0c1f14",
+                        "error-container": "#ffdad6"
+                    },
+                    fontFamily: {
+                        "headline": ["Noto Serif"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    },
+                    borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .archival-leaf {
+            border-radius: 8px 8px 9999px 8px;
+            overflow: hidden;
+        }
+        .glass-nav {
+            background-color: rgba(251, 249, 244, 0.85);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface">
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 glass-nav shadow-[0px_20px_40px_rgba(27,28,25,0.05)]">
+<div class="flex justify-between items-center px-8 py-4 w-full max-w-[1920px] mx-auto">
+<div class="font-headline font-bold text-primary dark:text-surface text-2xl uppercase tracking-tighter">Conservatory Archive</div>
+<div class="hidden md:flex items-center space-x-12 font-headline tracking-wide text-lg">
+<a class="text-primary/60 hover:text-primary transition-colors duration-300" href="#">Gallery</a>
+<a class="text-primary border-b-2 border-primary pb-1 transition-colors duration-300" href="#">Guestbook</a>
+<a class="text-primary/60 hover:text-primary transition-colors duration-300" href="#">Print</a>
+</div>
+<div class="flex items-center space-x-6">
+<button class="text-primary/60 hover:text-primary"><span class="material-symbols-outlined">qr_code_2</span></button>
+<button class="text-primary/60 hover:text-primary"><span class="material-symbols-outlined">settings</span></button>
+<button class="text-primary/60 hover:text-primary"><span class="material-symbols-outlined">account_circle</span></button>
+</div>
+</div>
+<div class="bg-surface-container-low h-[1px] w-full"></div>
+</nav>
+<main class="pt-24 pb-32">
+<!-- Hero Section -->
+<section class="px-8 md:px-20 py-16 md:py-32 flex flex-col items-center text-center">
+<div class="max-w-4xl">
+<span class="font-label text-xs uppercase tracking-[0.2em] text-on-primary-fixed-variant mb-6 block">Documenting the Everlasting</span>
+<h1 class="font-headline text-6xl md:text-8xl text-primary leading-tight mb-8">The Memory Archive</h1>
+<p class="font-body text-lg md:text-xl text-on-surface-variant max-w-2xl mx-auto mb-12 leading-relaxed">
+                    A digital conservatory for shared moments. We invite you to contribute your perspective to our living tapestry of memories.
+                </p>
+<button class="bg-primary-container text-on-primary px-10 py-5 rounded-full font-label uppercase tracking-widest text-sm flex items-center mx-auto hover:opacity-90 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined mr-3" data-weight="fill" style="font-variation-settings: 'FILL' 1;">add_a_photo</span>
+                    Upload Your Photos
+                </button>
+</div>
+</section>
+<!-- Asymmetric Gallery Grid -->
+<section class="px-4 md:px-12 mb-32">
+<div class="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
+<!-- Gallery Item 1 -->
+<div class="relative group cursor-pointer archival-leaf">
+<img alt="Sunlight filtering through ferns" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Sunlight filtering through delicate green ferns in a misty botanical garden with soft morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpWm8iVOC2eg7oUbC-9BOrimcQd8sxmRDCjhfPxE8BIyqFKI1Mh-TrlukEFVg4DfxdmCVD7Hg96_LNvPoZof5KU9l5XgPzWsSAWw-PEQ8L2cMczGWMYXbUgskNXtXW4w0fUj34h9rOJGI6Y9pKewRC9EJXpFpeLD-Es8FwPpge8ko5WKM0NFciFnzaG5KSMdugrVgL6dYXwPH7sZHhK2jQIjGLJIkfPXBoC8LFi05uyKTMIB16ItWG-MbZWxA8v2qy3hxwxTB1-FM"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
+<span class="text-white font-headline text-xl italic">Clara M. — June 2024</span>
+</div>
+</div>
+<!-- Gallery Item 2 -->
+<div class="relative group cursor-pointer rounded-xl overflow-hidden shadow-sm">
+<img alt="Rustic table setting" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Rustic outdoor table setting with dried flowers, vintage ceramics, and warm afternoon shadows on linen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDOe_mAAdsQFi0jpbZ1X1I5hGjaYt7FF5T1pe6I1KfaYTuA2uTug7w9DT3CbKfbTZi8F_bHCAxoUQ9HOU9X-D1XR1vPa1hfDMY416a9oCnmEnAJZBLnol1EOWV2v0e7MVAfTPF0nNe4XJ-7EiIv04VbbAf74UnIZ8syExcu2DTKVB1cYI9xQkDN8zF0S89TIQ2DBITAmptIu-2cQdAyTAtfGJ5FM70bga6tsMvvQ9aRydam1mHaR4TaEnR-E_faY-Wj4LTVmSz5jE"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
+<span class="text-white font-headline text-xl italic">The Sterling Family</span>
+</div>
+</div>
+<!-- Gallery Item 3 -->
+<div class="relative group cursor-pointer archival-leaf scale-95 origin-top-left">
+<img alt="Botanical illustration mood" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Close-up of a vintage botanical illustration book resting on an old wooden table with a sprig of dried lavender" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnfL-v6HzOhoRrGs2Cxy6o55_RDwcj273CVRI9cixyLen4RhUiJ7YDyLluOTMqByKmAfB_6Om70TfT_tlrH5p8MOjPS3LRKeh5F5vqQPOVGuF4BQPx5505mJ6d1AcjtY7V1kT0-7iY3XoFduaQh_t44VxHRazoPQ6-AKyDQAO-XUuvCslxQus8LADEmUb43160L9EAF2GO-uvqj6v9WI9unOPT6sAlGiTtttSZAk17DSvpkaC_uqObfZdwKclNxlOi26sbzl_L8gk"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
+<span class="text-white font-headline text-xl italic">Curated Selection</span>
+</div>
+</div>
+<!-- Gallery Item 4 -->
+<div class="relative group cursor-pointer rounded-xl overflow-hidden">
+<img alt="Greenhouse interior" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Interior of a grand Victorian glass greenhouse filled with exotic palms and tropical plants in soft light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdVWtaK8SdoPxqvvXlbLwRjZ1UnpJqyXVTPGtqwQcjbRSh-j4TGNbh3Rtatdm43Svl8hG8FD0qhQ0VrZtmG37iAfNm4mcEzJYY4TAdI5bys2dv-X8R0cdA9Lm9DDtsy8MteaEVWm8acqiBXlUolJC5OeEovCYxvnwcd-AS3E9StgnHSpVdMJkuFrRs9-ZOiC01hMUwCZmIgfzQ7Vo6cLEuqWwTGeN8d-LfQzfdR9rvsJK5C4h0skk8Ad0ImuqrJ9fFLJWMhdyhAKE"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
+<span class="text-white font-headline text-xl italic">Julian Thorne</span>
+</div>
+</div>
+<!-- Gallery Item 5 -->
+<div class="relative group cursor-pointer archival-leaf">
+<img alt="Guestbook close up" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Extreme close-up of ink pen writing on textured cream-colored paper with elegant cursive handwriting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2mulKp12UPQst2fDJ8k1W5ukYDfuBbnRK4dOtoSDzl7HZeMvCVZjFW-FMt4J5u-JD1U5Pgy41taNaS2lZrmmECXRkxok23VrQ1kO41BB1CmhQDvmk2AEszW6klAQyeYLlXeJF_csjFr3A_Gfe2dlUENUr-dUodzO6dhgvHkviGV9Q1Jrnp5VMas5b6IaLplii70oY_fPHR2oSeUoZXhFiAJbGO-djKJ2nUwTDMvK2skUzcKFsVyg5m4SfTn20LHv4BXTZU-DbVBw"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-8">
+<span class="text-white font-headline text-xl italic">Aria V.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Guestbook Section -->
+<section class="bg-surface-container-low py-24 px-8 md:px-20">
+<div class="max-w-[1440px] mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-baseline mb-16 gap-6">
+<div>
+<h2 class="font-headline text-5xl text-primary mb-4">The Guestbook</h2>
+<p class="text-on-surface-variant font-body">Reflections from our botanical community.</p>
+</div>
+<button class="text-primary font-label uppercase tracking-widest text-xs border-b border-primary/30 pb-1 hover:border-primary transition-all">Sign the Book</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+<!-- Guestbook Card 1 -->
+<div class="bg-surface p-10 shadow-[0px_10px_30px_rgba(27,28,25,0.03)] flex flex-col items-start space-y-6">
+<div class="w-16 h-16 archival-leaf bg-surface-container-highest">
+<img alt="Guest thumbnail" class="w-full h-full object-cover" data-alt="Portrait of a woman with a warm smile in soft natural lighting against a neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQdjps67GTs8J1IVKLcnMhwImS6VF5LDuqDmVbzdVRFUL2OZb43poHuHBjepGIdt95OceR0BRbeujcUqkYhb3damtxyPQPfUrhZ7L_1Q1wI7Ilj2TjuiiUKitXrgDxXFkDgVbpgoekf7Pu57cS2Im6SXA1u9QQH4RfJpntoKY_OiiD7bjwlVHjNKp-kKtdNyeX7A5Q53V4Ch_Iiy7ZFctRL0Y05qTpaiHNnNH8BqODxmaXKUcPpAIUtuEceCbAbdLs3Kzbjj4lBlQ"/>
+</div>
+<p class="font-headline text-xl italic text-primary leading-relaxed">
+                            "The light in the conservatory at noon is unlike anything else. Truly a sanctuary for the soul."
+                        </p>
+<div class="flex flex-col">
+<span class="font-label uppercase tracking-wider text-xs font-bold text-primary">Helena Rossi</span>
+<span class="text-[10px] text-on-surface-variant mt-1 italic">June 12, 2024</span>
+</div>
+</div>
+<!-- Guestbook Card 2 -->
+<div class="bg-surface p-10 shadow-[0px_10px_30px_rgba(27,28,25,0.03)] flex flex-col items-start space-y-6">
+<div class="w-16 h-16 archival-leaf bg-surface-container-highest">
+<img alt="Guest thumbnail" class="w-full h-full object-cover" data-alt="Portrait of a man looking thoughtfully to the side with soft cinematic shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeGvH2eU5Gsg4fEltdN0xqTUPlqACuU2_UKsHl0UHVyFxRlVuXrRXTzJ6Mo1mS_rJD23c9pISGIravGIVMgpl6oQV9SU6kirlmAIAK502LQ-gf_bgspaWRetvE1xi5CVbgmUGwp-8NPclKGUl3TZPYCNLR-UfSEt1e8MtCRou-nVEGVq4DnlaTVCg5R2tByt1xFIZ1WI3DJVhF3QhbLeBa3642KBiKYDSxxw4zDN4KUq-yAjHwFOyF7iARclyOdOaM3YvFjPWFayc"/>
+</div>
+<p class="font-headline text-xl italic text-primary leading-relaxed">
+                            "A magnificent collection. The attention to detail in the preservation of these species is breathtaking."
+                        </p>
+<div class="flex flex-col">
+<span class="font-label uppercase tracking-wider text-xs font-bold text-primary">Marcus Thorne</span>
+<span class="text-[10px] text-on-surface-variant mt-1 italic">May 28, 2024</span>
+</div>
+</div>
+<!-- Guestbook Card 3 -->
+<div class="bg-surface p-10 shadow-[0px_10px_30px_rgba(27,28,25,0.03)] flex flex-col items-start space-y-6">
+<div class="w-16 h-16 archival-leaf bg-surface-container-highest">
+<img alt="Guest thumbnail" class="w-full h-full object-cover" data-alt="Close-up portrait of a person with expressive eyes in soft diffused garden lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmymTAlXxf1HNlJ4X3D6k4yRa11930fzPWMT4mkZY9pc9oj6C8RfBepypcNA_XN8RpIIKHL8TgbocGG9SwtU_TmRk9t0YzniRn8ABQmS203SouWi_R3HLb0JNBItYw4n1jJ2_vrA-Zn_6mCwVkYcAZNavmsyanApYssMXT74PmZdRcBQ0fcT5YzbWdcC91zSpy_Qdw4ByAPDpeLZdttlZAw-IFr9i7K2v77j-LWB60PPHpeKEY8n9AL88QRVUEynw6ZPAAqXMUH0c"/>
+</div>
+<p class="font-headline text-xl italic text-primary leading-relaxed">
+                            "I felt like I stepped back in time. Thank you for maintaining such a beautiful piece of history."
+                        </p>
+<div class="flex flex-col">
+<span class="font-label uppercase tracking-wider text-xs font-bold text-primary">Sophia Chen</span>
+<span class="text-[10px] text-on-surface-variant mt-1 italic">May 15, 2024</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Mock Lightbox Modal (Hidden by default, shown for structure) -->
+<div class="hidden fixed inset-0 z-[100] bg-primary/95 flex items-center justify-center p-8">
+<button class="absolute top-8 right-8 text-surface hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl">close</span>
+</button>
+<button class="absolute left-8 top-1/2 -translate-y-1/2 text-surface hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-5xl">chevron_left</span>
+</button>
+<div class="max-w-5xl w-full">
+<img alt="Lightbox Large" class="w-full h-auto object-contain rounded-sm" data-alt="High resolution detailed photo of sunlit green ferns in a misty botanical conservatory" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5oLGVdg0GTKKSnpb1D7b6LAoWeuthw14YCPJmhuvCnFOa2GEGtsUUEiy3M8ohTuzbT7i4ILN1cQ_Dyc3HkdaJ7zYHF1PsIVHcdeAT3-1rwrkkvsVXjDdYDRv1xEOz2CTprF9Om8Zze1iBA3wf7lPw7UcAcuw02LrLcWc-xnCG0f_5Z0cXWvQYJdreE0Qnsm9hVqXxAYbXz5pxdW5AUEUxZf_iOd__1X6crNQd41eSq0FqJm3My3vpIHaIGp7zzZ0fxuqUVG05dZg"/>
+<div class="mt-6 flex justify-between items-center text-surface">
+<div class="flex flex-col">
+<span class="font-headline text-2xl">The Fern Room at Dawn</span>
+<span class="font-label text-xs uppercase tracking-widest mt-1 opacity-60">Photographed by Clara M.</span>
+</div>
+<button class="flex items-center space-x-2 bg-surface/10 px-6 py-3 rounded-full hover:bg-surface/20 transition-all">
+<span class="material-symbols-outlined">download</span>
+<span class="font-label text-xs uppercase tracking-widest">Archive Copy</span>
+</button>
+</div>
+</div>
+<button class="absolute right-8 top-1/2 -translate-y-1/2 text-surface hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-5xl">chevron_right</span>
+</button>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-6 pb-8 pt-4 bg-surface/90 backdrop-blur-xl z-50 rounded-t-[2.5rem] shadow-[0px_-10px_30px_rgba(27,28,25,0.03)]">
+<a class="flex flex-col items-center justify-center text-primary/50" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-label text-[10px] uppercase font-bold tracking-widest mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary/50" href="#">
+<span class="material-symbols-outlined">add_a_photo</span>
+<span class="font-label text-[10px] uppercase font-bold tracking-widest mt-1">Upload</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-surface rounded-[2rem] px-6 py-2 scale-95" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+<span class="font-label text-[10px] uppercase font-bold tracking-widest mt-1">Guestbook</span>
+</a>
+</nav>
+</body></html>

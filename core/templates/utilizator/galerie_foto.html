@@ -1,179 +1,717 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti – Galerie foto{% endblock %}
-{% block topbar_title %}Fiori Uniti - Galerie foto{% endblock %}
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/galerie_foto.css' %}">
+{% block page_help_text %}
+  <strong>Galerie foto/video</strong><br>
+  Pozele uploadate de invitați necesită aprobarea ta înainte să fie vizibile public.
+  Activează auto-aprobare dacă ai încredere în invitați.
+  Generează un QR code pentru a-l afișa la eveniment.
+  <br><a href="{% url 'suport_articol' 'galerie-foto' %}" style="color:#566342">Află mai mult →</a>
 {% endblock %}
 
-{% block breadcrumb %}
-<ol class="breadcrumb" aria-label="Breadcrumb">
-  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
-  <li><span class="current">Galerie foto</span></li>
-</ol>
+{% block page_title %}Fiori Uniti Events Planner – Galerie foto{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Galerie Foto Page ─────────────────────────────────────────────── */
+
+/* Filter bar */
+.gallery-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: .5rem .75rem;
+  flex-wrap: wrap;
+}
+.gallery-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.gallery-search .material-symbols-outlined {
+  position: absolute;
+  left: .625rem;
+  font-size: 1rem;
+  color: rgba(23,42,30,.4);
+  pointer-events: none;
+}
+.gallery-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+  color: #172A1E;
+  padding: .375rem .75rem .375rem 2rem;
+  width: 14rem;
+}
+.gallery-search input::placeholder { color: rgba(23,42,30,.35); }
+.gallery-sep {
+  width: 1px;
+  height: 1.25rem;
+  background: rgba(23,42,30,.12);
+  flex-shrink: 0;
+}
+.gallery-select {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .75rem;
+  color: rgba(23,42,30,.65);
+  cursor: pointer;
+  padding: .25rem .25rem .25rem 0;
+}
+.gallery-filter-btns {
+  display: flex;
+  gap: .25rem;
+}
+.gallery-filter-btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: .375rem .625rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  transition: background .15s, color .15s;
+}
+.gallery-filter-btn:hover { background: rgba(23,42,30,.06); color: #172A1E; }
+.gallery-filter-btn.is-active { background: #172A1E; color: #FBF9F4; }
+.gallery-filter-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+/* KPI row */
+.gallery-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+@media (max-width: 860px) { .gallery-kpi-row { grid-template-columns: repeat(2, 1fr); } }
+.gallery-kpi {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  transition: background .15s;
+}
+.gallery-kpi:hover { background: #EAE8E3; }
+.gallery-kpi__label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+  display: block;
+  margin-bottom: .75rem;
+}
+.gallery-kpi__label--warn { color: #BA1A1A; }
+.gallery-kpi__value {
+  font-family: 'Noto Serif', serif;
+  font-size: 2.25rem;
+  color: #172A1E;
+  line-height: 1;
+}
+.gallery-kpi__value--warn { color: #BA1A1A; }
+.gallery-kpi__badge {
+  font-size: .6875rem;
+  font-weight: 700;
+  color: #566342;
+  margin-left: .5rem;
+}
+.gallery-kpi__bar-track {
+  width: 100%;
+  height: 2px;
+  background: #E4E2DD;
+  border-radius: 999px;
+  margin-top: .75rem;
+  overflow: hidden;
+}
+.gallery-kpi__bar-fill {
+  height: 100%;
+  background: #172A1E;
+  border-radius: 999px;
+}
+
+/* Section title */
+.gallery-section-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.375rem;
+  color: #172A1E;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.gallery-section-action {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  text-decoration: none;
+  transition: color .15s;
+}
+.gallery-section-action:hover { color: #172A1E; }
+
+/* Albums grid */
+.gallery-albums-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+.gallery-album-card {
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  background: #F5F3EE;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+}
+.gallery-album-card:hover { background: #EAE8E3; }
+.gallery-album-cover {
+  background: #2D4033;
+  padding: 2rem 1.5rem 1.25rem;
+  min-height: 7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+.gallery-album-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(23,42,30,.6) 0%, rgba(86,99,66,.4) 100%);
+}
+.gallery-album-cover__title {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.125rem;
+  font-style: italic;
+  color: #FBF9F4;
+  position: relative;
+  z-index: 1;
+}
+.gallery-album-cover__count {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.6);
+  position: relative;
+  z-index: 1;
+  margin-top: .25rem;
+}
+.gallery-album-body {
+  padding: 1rem 1.25rem 1.25rem;
+}
+.gallery-album-meta {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.45);
+  margin-bottom: .875rem;
+  display: flex;
+  gap: .75rem;
+}
+.gallery-album-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+.gallery-album-btn {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.6);
+  background: rgba(23,42,30,.06);
+  border: none;
+  text-decoration: none;
+  padding: .3125rem .625rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.gallery-album-btn:hover { background: rgba(23,42,30,.12); color: #172A1E; }
+.gallery-album-btn--primary {
+  background: #172A1E;
+  color: #FBF9F4;
+}
+.gallery-album-btn--primary:hover { background: #2D4033; color: #FBF9F4; }
+
+/* Dropzone */
+.gallery-dropzone {
+  border: 1.5px dashed rgba(23,42,30,.18);
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 2rem;
+  transition: border-color .2s, background .2s;
+  cursor: pointer;
+}
+.gallery-dropzone:hover {
+  border-color: rgba(23,42,30,.4);
+  background: rgba(23,42,30,.02);
+}
+.gallery-dropzone .material-symbols-outlined {
+  font-size: 2rem;
+  color: rgba(23,42,30,.25);
+  display: block;
+  margin-bottom: .5rem;
+}
+.gallery-dropzone__title {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  color: rgba(23,42,30,.5);
+  font-size: .9375rem;
+  margin-bottom: .25rem;
+}
+.gallery-dropzone__sub {
+  font-size: .75rem;
+  color: rgba(23,42,30,.35);
+}
+.gallery-dropzone__link {
+  color: #566342;
+  text-decoration: none;
+  font-weight: 600;
+}
+.gallery-dropzone__link:hover { text-decoration: underline; }
+
+/* Masonry grid */
+.gallery-masonry {
+  column-count: 4;
+  column-gap: 1rem;
+}
+@media (max-width: 1280px) { .gallery-masonry { column-count: 3; } }
+@media (max-width: 900px)  { .gallery-masonry { column-count: 2; } }
+@media (max-width: 520px)  { .gallery-masonry { column-count: 1; } }
+.gallery-masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+  position: relative;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  overflow: hidden;
+  background: #F0EEE9;
+  cursor: pointer;
+}
+.gallery-masonry-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  filter: grayscale(20%);
+  transform: scale(1);
+  transition: filter .5s, transform .5s;
+}
+.gallery-masonry-item:hover img {
+  filter: grayscale(0%);
+  transform: scale(1.04);
+}
+.gallery-masonry-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(23,42,30,.5);
+  opacity: 0;
+  transition: opacity .25s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: .75rem;
+}
+.gallery-masonry-item:hover .gallery-masonry-overlay { opacity: 1; }
+.gallery-masonry-overlay__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+.gallery-masonry-action-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(251,249,244,.9);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s;
+}
+.gallery-masonry-action-btn .material-symbols-outlined { font-size: .875rem; color: #172A1E; }
+.gallery-masonry-action-btn:hover { background: #fff; }
+.gallery-masonry-action-btn--danger:hover { background: #FFDAD6; }
+.gallery-masonry-action-btn--danger:hover .material-symbols-outlined { color: #BA1A1A; }
+.gallery-masonry-overlay__meta {
+  color: #FBF9F4;
+}
+.gallery-masonry-overlay__ref {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  opacity: .7;
+  display: block;
+  margin-bottom: .125rem;
+}
+.gallery-masonry-overlay__name {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  font-size: .875rem;
+}
+.gallery-masonry-badge {
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  background: rgba(251,249,244,.85);
+  color: #172A1E;
+  padding: .2rem .5rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+}
+
+/* Bulk toolbar */
+.gallery-bulk-toolbar {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(6rem);
+  background: #172A1E;
+  color: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1rem 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  box-shadow: 0 16px 48px rgba(23,42,30,.25);
+  z-index: 100;
+  transition: transform .3s;
+  pointer-events: none;
+  opacity: 0;
+}
+.gallery-bulk-toolbar.is-visible {
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+  opacity: 1;
+}
+.gallery-bulk-toolbar__count {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding-right: 1.5rem;
+  border-right: 1px solid rgba(251,249,244,.15);
+}
+.gallery-bulk-btn {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.75);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  transition: color .15s;
+}
+.gallery-bulk-btn:hover { color: #FBF9F4; }
+.gallery-bulk-btn--danger:hover { color: #FFB4AB; }
+.gallery-bulk-btn .material-symbols-outlined { font-size: .875rem; }
+
+/* Empty state */
+.gallery-empty {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  color: rgba(23,42,30,.45);
+  font-style: italic;
+  font-family: 'Noto Serif', serif;
+}
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header-wrap" style="padding: 2rem 2.5rem 0;">
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+    <div class="editorial-pair">
+      <span class="editorial-label">Biblioteca Vizuală</span>
+      <h1 style="font-family:'Noto Serif',serif; font-size:3rem; color:#172A1E; line-height:1.1; margin:0;">Galerie Foto</h1>
+    </div>
+    <div class="gallery-filter-bar">
+      <div class="gallery-search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" id="gallerySearch" placeholder="Caută fișiere..." autocomplete="off">
+      </div>
+      <span class="gallery-sep"></span>
+      <select class="gallery-select" id="eventDropdown" aria-label="Filtrează după invitație">
+        <option value="all">Toate invitațiile</option>
+        {% for invitatie in invitatii %}
+          <option value="{{ invitatie.id }}">{{ invitatie }}</option>
+        {% empty %}
+          <option value="" disabled>Nicio invitație salvată</option>
+        {% endfor %}
+      </select>
+      <span class="gallery-sep"></span>
+      <div class="gallery-filter-btns" role="group" aria-label="Filtru tip">
+        <button class="gallery-filter-btn is-active" type="button" data-filter="all">Toate</button>
+        <button class="gallery-filter-btn" type="button" data-filter="photos">Foto</button>
+        <button class="gallery-filter-btn" type="button" data-filter="videos" disabled>Video</button>
+      </div>
+      <span class="gallery-sep"></span>
+      <label class="gallery-filter-btn" for="upload" style="cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.25rem;">upload</span>
+        Încarcă
+      </label>
+      <input id="upload" type="file" multiple accept="image/*,video/*" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;">
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block content %}
-  <div class="page-head gallery-head">
-    <div class="title-wrap">
-      <h1 class="title">Galerie foto</h1>
-      <div class="head-meta">
-        <span class="chip">Albume: {{ total_albums }}</span>
-        <span class="chip">Fișiere: {{ total_media }}</span>
-      </div>
-    </div>
-    <div class="actions">
-      <label class="btn primary" for="upload">
-        Încarcă fișiere
-        <input id="upload" type="file" multiple accept="image/*,video/*" class="sr-only">
-      </label>
-      <a class="btn" href="{% url 'invitatiile_mele' %}">Gestionează invitațiile</a>
+
+<!-- KPI row -->
+<div class="gallery-kpi-row">
+  <div class="gallery-kpi">
+    <span class="gallery-kpi__label">Total fișiere</span>
+    <div style="display:flex;align-items:baseline;gap:.5rem;">
+      <span class="gallery-kpi__value">{{ total_media }}</span>
     </div>
   </div>
+  <div class="gallery-kpi">
+    <span class="gallery-kpi__label">Albume</span>
+    <span class="gallery-kpi__value">{{ total_albums }}</span>
+  </div>
+  <div class="gallery-kpi">
+    <span class="gallery-kpi__label">Stocare utilizată</span>
+    <span class="gallery-kpi__value">—</span>
+    <div class="gallery-kpi__bar-track">
+      <div class="gallery-kpi__bar-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="gallery-kpi">
+    <span class="gallery-kpi__label gallery-kpi__label--warn">În așteptare moderare</span>
+    <span class="gallery-kpi__value gallery-kpi__value--warn">0</span>
+  </div>
+</div>
 
-  <section class="card gallery-panel">
-    <div class="card-body">
-      <div class="gallery-toolbar" role="toolbar" aria-label="Filtre galerie">
-        <div class="gallery-filter">
-          <label for="eventDropdown">Invitație</label>
-          <select id="eventDropdown" aria-label="Filtrează după invitație">
-            <option value="all">Toate invitațiile</option>
-            {% for invitatie in invitatii %}
-              <option value="{{ invitatie.id }}">{{ invitatie }}</option>
-            {% empty %}
-              <option value="" disabled>Nu există invitații salvate</option>
-            {% endfor %}
-          </select>
+<!-- Albums section -->
+{% if albums %}
+<div style="margin-bottom:2.5rem;">
+  <h3 class="gallery-section-title">
+    Albumele tale
+    <a class="gallery-section-action" href="{% url 'invitatiile_mele' %}">
+      <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.25rem;">open_in_new</span>
+      Toate invitațiile
+    </a>
+  </h3>
+  <div class="gallery-albums-grid" id="albumsWrap">
+    {% for album in albums %}
+    <article class="gallery-album-card" data-event-id="{{ album.id }}">
+      <div class="gallery-album-cover">
+        <div class="gallery-album-cover__title">{{ album.title }}</div>
+        <div class="gallery-album-cover__count">{{ album.count }} fișiere</div>
+      </div>
+      <div class="gallery-album-body">
+        <div class="gallery-album-meta">
+          <span>Album #{{ album.id }}</span>
+          {% if album.created_at %}<span>{{ album.created_at|date:"d M Y" }}</span>{% endif %}
         </div>
-        <div class="gallery-filter">
-          <span class="filter-group-label">Tip conținut</span>
-          <div class="filter-group" role="group" aria-label="Filtru conținut">
-            <button class="btn btn-xs is-active" type="button" data-filter="all">Toate</button>
-            <button class="btn btn-xs" type="button" data-filter="photos">Foto</button>
-            <button class="btn btn-xs" type="button" data-filter="videos" disabled>Video</button>
-          </div>
-        </div>
-        <div class="gallery-summary">
-          <span class="chip">Albume: <strong>{{ total_albums }}</strong></span>
-          <span class="chip">Fișiere: <strong>{{ total_media }}</strong></span>
+        <div class="gallery-album-actions">
+          <a class="gallery-album-btn gallery-album-btn--primary" href="{{ album.preview_url }}">Previzualizează</a>
+          <a class="gallery-album-btn" href="{{ album.public_url }}" target="_blank" rel="noopener">Link public</a>
+          <a class="gallery-album-btn" href="{% url 'galerie_qr' album.id %}">QR Code</a>
+          <a class="gallery-album-btn" href="{{ album.stats_url }}">Statistici</a>
+          <a class="gallery-album-btn" href="{{ album.edit_url }}">Editează</a>
         </div>
       </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
 
-      <div class="gallery-columns">
-        <div class="albums" aria-label="Albumele tale" id="albumsWrap">
-          {% if albums %}
-            {% for album in albums %}
-              <article class="album-card" data-event-id="{{ album.id }}">
-                <header class="album-cover">
-                  <div class="album-cover__title">{{ album.title }}</div>
-                  <span class="album-cover__count">{{ album.count }} fișiere</span>
-                </header>
-                <div class="album-body">
-                  <h3 class="album-title">{{ album.title }}</h3>
-                  <div class="album-meta">
-                    <span>ID #{{ album.id }}</span>
-                    {% if album.created_at %}<span>Creat: {{ album.created_at|date:"d M" }}</span>{% endif %}
-                  </div>
-                  <div class="album-actions">
-                    <a class="btn btn-xs" href="{{ album.preview_url }}">Previzualizează</a>
-                    <a class="btn btn-xs btn-outline" href="{{ album.public_url }}" target="_blank" rel="noopener">Link public</a>
-                    <a class="btn btn-xs btn-ghost" href="{{ album.edit_url }}">Editează invitația</a>
-                    <a class="btn btn-xs btn-ghost" href="{{ album.stats_url }}">Statistici &amp; Moderare</a>
-                  </div>
-                </div>
-              </article>
-            {% endfor %}
-          {% else %}
-            <p class="meta empty-state">Încă nu ai adăugat imagini în invitațiile tale. Încarcă un fișier pentru a începe.</p>
-          {% endif %}
+<!-- Media section -->
+<h3 class="gallery-section-title">
+  Biblioteca personală
+  <a class="gallery-section-action" href="{% url 'edit' %}">
+    <span class="material-symbols-outlined" style="font-size:.875rem;vertical-align:middle;margin-right:.25rem;">edit</span>
+    Actualizează imagini
+  </a>
+</h3>
+
+<!-- Dropzone -->
+<div class="gallery-dropzone" onclick="document.getElementById('upload').click()">
+  <span class="material-symbols-outlined">add_a_photo</span>
+  <div class="gallery-dropzone__title">Trage și plasează fișierele aici</div>
+  <div class="gallery-dropzone__sub">sau <span class="gallery-dropzone__link">alege din dispozitiv</span></div>
+</div>
+
+<!-- Masonry grid -->
+<div class="gallery-masonry" aria-live="polite" id="mediaGrid">
+  {% if media_items %}
+    {% for item in media_items %}
+    <div class="gallery-masonry-item" data-type="{{ item.type }}" data-invitation-id="{{ item.invitation_id }}" aria-label="{{ item.label }} — {{ item.invitation }}">
+      <span class="gallery-masonry-badge">{{ item.type|capfirst }}</span>
+      <a href="{{ item.url }}" target="_blank" rel="noopener">
+        <img src="{{ item.url }}" alt="{{ item.label }} — {{ item.invitation }}" loading="lazy">
+      </a>
+      <div class="gallery-masonry-overlay">
+        <div class="gallery-masonry-overlay__actions">
+          <button class="gallery-masonry-action-btn" title="Marchează" type="button">
+            <span class="material-symbols-outlined">flag</span>
+          </button>
+          <button class="gallery-masonry-action-btn gallery-masonry-action-btn--danger" title="Șterge" type="button">
+            <span class="material-symbols-outlined">delete</span>
+          </button>
         </div>
-
-        <div class="media">
-          <div class="media-head">
-            <span class="meta">Biblioteca personală</span>
-            <div class="media-actions">
-              <a class="btn btn-xs" href="{% url 'invitatiile_mele' %}">Invitațiile mele</a>
-              <a class="btn btn-xs" href="{% url 'edit' %}">Actualizează imagini</a>
-            </div>
-          </div>
-
-          <div class="dropzone" aria-label="Zonă încărcare">
-            <div class="dz-title">Trage și plasează fișierele aici</div>
-            <div class="dz-sub">sau <label for="upload" class="dz-link">alege din dispozitiv</label></div>
-          </div>
-
-          <div class="grid media-grid" aria-live="polite">
-            {% if media_items %}
-              {% for item in media_items %}
-                <a class="tile" href="{{ item.url }}" target="_blank" rel="noopener" data-type="{{ item.type }}" data-invitation-id="{{ item.invitation_id }}" aria-label="Deschide media pentru {{ item.invitation }}">
-                  <span class="badge">{{ item.type|capfirst }}</span>
-                  <span class="check">✓</span>
-                  <img src="{{ item.url }}" alt="{{ item.label }} — {{ item.invitation }}" loading="lazy">
-                </a>
-              {% endfor %}
-            {% else %}
-              <p class="meta" style="margin:12px 0 0">Nu există fișiere salvate încă. Adaugă imagini în pagina „Editează invitația”.</p>
-            {% endif %}
-          </div>
+        <div class="gallery-masonry-overlay__meta">
+          <span class="gallery-masonry-overlay__ref">{{ item.invitation }}</span>
+          <span class="gallery-masonry-overlay__name">{{ item.label }}</span>
         </div>
       </div>
     </div>
-  </section>
+    {% endfor %}
+  {% else %}
+    <div class="gallery-empty" style="column-span:all;">
+      Niciun fișier salvat încă. Adaugă imagini în pagina „Editează invitația".
+    </div>
+  {% endif %}
+</div>
+
+<!-- Bulk toolbar -->
+<div class="gallery-bulk-toolbar" id="bulkToolbar" role="toolbar" aria-label="Acțiuni selecție">
+  <span class="gallery-bulk-toolbar__count" id="bulkCount">0 selectate</span>
+  <button class="gallery-bulk-btn" type="button" id="selectAllBtn">
+    <span class="material-symbols-outlined">select_all</span>
+    Selectează tot
+  </button>
+  <button class="gallery-bulk-btn" type="button" id="approveBtn">
+    <span class="material-symbols-outlined">done_all</span>
+    Aprobă
+  </button>
+  <button class="gallery-bulk-btn gallery-bulk-btn--danger" type="button" id="deleteSelectedBtn">
+    <span class="material-symbols-outlined">delete_sweep</span>
+    Șterge selectate
+  </button>
+</div>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
+(function () {
   const eventDropdown = document.getElementById('eventDropdown');
-  const albumCards = document.querySelectorAll('#albumsWrap .album-card');
-  const typeButtons = document.querySelectorAll('[data-filter]');
-  const mediaTiles = document.querySelectorAll('.media-grid .tile');
+  const albumCards    = document.querySelectorAll('#albumsWrap .gallery-album-card');
+  const typeButtons   = document.querySelectorAll('[data-filter]');
+  const mediaItems    = document.querySelectorAll('#mediaGrid .gallery-masonry-item');
+  const bulkToolbar   = document.getElementById('bulkToolbar');
+  const bulkCount     = document.getElementById('bulkCount');
+
+  // Init hidden state
+  mediaItems.forEach(el => { el.dataset.eventHidden = '0'; el.dataset.typeHidden = '0'; });
 
   function updateVisibility() {
-    mediaTiles.forEach((tile) => {
-      const hiddenByEvent = tile.dataset.eventHidden === '1';
-      const hiddenByType = tile.dataset.typeHidden === '1';
-      tile.hidden = hiddenByEvent || hiddenByType;
+    mediaItems.forEach(el => {
+      el.hidden = el.dataset.eventHidden === '1' || el.dataset.typeHidden === '1';
     });
   }
 
   function applyEventFilter(value) {
-    const target = value || 'all';
-    albumCards.forEach((card) => {
-      card.hidden = !(target === 'all' || card.dataset.eventId === target);
+    albumCards.forEach(card => {
+      card.hidden = !(value === 'all' || card.dataset.eventId === value);
     });
-    mediaTiles.forEach((tile) => {
-      const matches = target === 'all' || tile.dataset.invitationId === target;
-      tile.dataset.eventHidden = matches ? '0' : '1';
+    mediaItems.forEach(el => {
+      el.dataset.eventHidden = (value === 'all' || el.dataset.invitationId === value) ? '0' : '1';
     });
     updateVisibility();
   }
 
   function applyTypeFilter(value) {
-    const target = value || 'all';
-    mediaTiles.forEach((tile) => {
-      const matches = target === 'all' || tile.dataset.type === target;
-      tile.dataset.typeHidden = matches ? '0' : '1';
+    mediaItems.forEach(el => {
+      el.dataset.typeHidden = (value === 'all' || el.dataset.type === value) ? '0' : '1';
     });
     updateVisibility();
   }
 
-  eventDropdown?.addEventListener('change', (event) => {
-    applyEventFilter(event.target.value);
-  });
+  eventDropdown?.addEventListener('change', e => applyEventFilter(e.target.value));
 
-  typeButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      typeButtons.forEach((btn) => btn.classList.remove('is-active'));
-      button.classList.add('is-active');
-      applyTypeFilter(button.dataset.filter);
+  typeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      typeButtons.forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      applyTypeFilter(btn.dataset.filter);
     });
   });
 
-  mediaTiles.forEach((tile) => {
-    tile.dataset.eventHidden = '0';
-    tile.dataset.typeHidden = '0';
-  });
   applyEventFilter(eventDropdown?.value || 'all');
+
+  // Search filter
+  const searchInput = document.getElementById('gallerySearch');
+  searchInput?.addEventListener('input', function () {
+    const q = this.value.toLowerCase();
+    mediaItems.forEach(el => {
+      const label = (el.getAttribute('aria-label') || '').toLowerCase();
+      el.style.display = (!q || label.includes(q)) ? '' : 'none';
+    });
+  });
+
+  // Selection (basic click-to-select on masonry items)
+  let selected = new Set();
+
+  function updateBulkToolbar() {
+    const n = selected.size;
+    if (n > 0) {
+      bulkToolbar.classList.add('is-visible');
+      bulkCount.textContent = n + ' selectate';
+    } else {
+      bulkToolbar.classList.remove('is-visible');
+    }
+  }
+
+  mediaItems.forEach((el, i) => {
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('a') || e.target.closest('button')) return;
+      el.classList.toggle('selected');
+      if (el.classList.contains('selected')) {
+        el.style.outline = '2px solid #172A1E';
+        selected.add(i);
+      } else {
+        el.style.outline = '';
+        selected.delete(i);
+      }
+      updateBulkToolbar();
+    });
+  });
+
+  document.getElementById('selectAllBtn')?.addEventListener('click', () => {
+    const visible = [...mediaItems].filter(el => !el.hidden && el.style.display !== 'none');
+    const allSelected = visible.every(el => el.classList.contains('selected'));
+    visible.forEach((el, i) => {
+      if (allSelected) {
+        el.classList.remove('selected');
+        el.style.outline = '';
+        selected.delete(i);
+      } else {
+        el.classList.add('selected');
+        el.style.outline = '2px solid #172A1E';
+        selected.add(i);
+      }
+    });
+    updateBulkToolbar();
+  });
+})();
 </script>
 {% endblock %}

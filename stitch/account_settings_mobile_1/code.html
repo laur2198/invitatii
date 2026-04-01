@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Account Settings | The Living Archive</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary": "#ffffff",
+              "surface-container-highest": "#e4e2dd",
+              "on-surface-variant": "#434843",
+              "on-secondary-fixed-variant": "#3f4b2c",
+              "tertiary-fixed": "#ffd9dc",
+              "surface-container": "#f0eee9",
+              "secondary-container": "#d7e5bb",
+              "outline": "#737873",
+              "inverse-primary": "#b6ccba",
+              "on-primary-fixed-variant": "#374b3e",
+              "tertiary-fixed-dim": "#e6bcc0",
+              "inverse-surface": "#30312e",
+              "surface-bright": "#fbf9f4",
+              "primary-fixed": "#d1e8d6",
+              "inverse-on-surface": "#f2f1ec",
+              "on-tertiary-fixed-variant": "#5c3f42",
+              "secondary-fixed-dim": "#becca3",
+              "surface-container-lowest": "#ffffff",
+              "surface-dim": "#dbdad5",
+              "surface-container-high": "#eae8e3",
+              "primary-container": "#172a1e",
+              "on-error": "#ffffff",
+              "surface-variant": "#e4e2dd",
+              "primary-fixed-dim": "#b6ccba",
+              "on-tertiary": "#ffffff",
+              "error": "#ba1a1a",
+              "on-background": "#1b1c19",
+              "primary": "#03150a",
+              "surface-tint": "#4f6355",
+              "on-secondary-container": "#5a6745",
+              "surface-container-low": "#f5f3ee",
+              "tertiary": "#200b0e",
+              "on-primary-container": "#7d9282",
+              "on-secondary-fixed": "#141f05",
+              "on-tertiary-container": "#a98487",
+              "error-container": "#ffdad6",
+              "tertiary-container": "#381f22",
+              "outline-variant": "#c3c8c1",
+              "background": "#fbf9f4",
+              "on-surface": "#1b1c19",
+              "on-secondary": "#ffffff",
+              "secondary-fixed": "#dae8be",
+              "on-primary-fixed": "#0c1f14",
+              "on-tertiary-fixed": "#2c1518",
+              "on-error-container": "#93000a",
+              "secondary": "#566342",
+              "surface": "#fbf9f4"
+            },
+            fontFamily: {
+              "headline": ["Noto Serif"],
+              "body": ["Plus Jakarta Sans"],
+              "label": ["Plus Jakarta Sans"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .leaf-shape {
+            border-radius: 0.5rem 0.5rem 0.5rem 9999px;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-container transition-colors duration-300">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#FBF9F4]/85 dark:bg-[#1B1C19]/85 backdrop-blur-md shadow-[0px_20px_40px_rgba(27,28,25,0.05)] transition-colors duration-300">
+<div class="flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface active:scale-95 duration-200">arrow_back</span>
+<h1 class="font-['Noto_Serif'] text-lg tracking-[0.2em] text-[#03150A] dark:text-[#FBF9F4]">The Living Archive</h1>
+</div>
+<button class="font-['Noto_Serif'] tracking-wide uppercase text-sm text-[#172A1E] dark:text-[#DAE8BE] hover:opacity-80 transition-opacity">SAVE</button>
+</div>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-md mx-auto space-y-12">
+<!-- Profile Section -->
+<section>
+<div class="flex items-center gap-6 mb-8">
+<div class="relative">
+<img class="w-24 h-24 leaf-shape object-cover shadow-sm" data-alt="Close-up portrait of an elegant middle-aged man with salt and pepper hair against a soft beige linen background, studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4D64wSsrEN9O1RtKJfo4ctsc57SmoBHqNZnF6-0ZQXyH7Lm645a3oVAtMEM2DLhWDS-7oir23Ld_5L7wlkSFt16V8ji3EuNv8sKkR_F4aA59RyCfeT7LaKdVZsHXusy2K3-0Df1bSbObI05hGT5K5SVW5wolCUmLIfr9PHuWGSu_XA1zG2C_-L8EhSf-3KJZhiUBgdMw5zgHGPYXg0f0CoWa5GY3mzL-yINVjYxc7Sd8JgH48N7fsMqssy-znB-HBnzuDwO8ZL5g"/>
+<div class="absolute -bottom-2 -right-2 bg-primary-container text-on-primary p-2 rounded-full shadow-lg">
+<span class="material-symbols-outlined text-sm">photo_camera</span>
+</div>
+</div>
+<div>
+<h2 class="font-headline text-2xl tracking-tight text-primary">Julian Thorne</h2>
+<p class="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant opacity-70">Curator Grade IV</p>
+</div>
+</div>
+<div class="space-y-6">
+<div class="relative">
+<label class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-1 block">Legal Full Name</label>
+<input class="w-full bg-transparent border-b-2 border-surface-variant focus:border-primary outline-none py-2 text-sm transition-all duration-300" type="text" value="Julian Alistair Thorne"/>
+</div>
+<div class="relative">
+<label class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-1 block">Email Address</label>
+<input class="w-full bg-transparent border-b-2 border-surface-variant focus:border-primary outline-none py-2 text-sm transition-all duration-300" type="email" value="j.thorne@editorial-conservatory.com"/>
+</div>
+</div>
+</section>
+<!-- Security Section -->
+<section class="space-y-6">
+<h3 class="font-headline text-lg italic text-primary border-l-2 border-secondary-fixed-dim pl-4">Security &amp; Access</h3>
+<div class="bg-surface-container-low p-6 rounded-xl space-y-6">
+<div class="flex justify-between items-center group active:opacity-70 transition-opacity">
+<div>
+<p class="font-medium text-sm">Biometric Authentication</p>
+<p class="text-xs text-on-surface-variant opacity-60">Use FaceID for quick access</p>
+</div>
+<div class="w-12 h-6 bg-secondary-container rounded-full relative p-1 flex items-center justify-end">
+<div class="w-4 h-4 bg-on-secondary-container rounded-full shadow-sm"></div>
+</div>
+</div>
+<div class="flex justify-between items-center border-t border-outline-variant/10 pt-4">
+<div>
+<p class="font-medium text-sm">Change Passphrase</p>
+<p class="text-xs text-on-surface-variant opacity-60">Last updated 4 months ago</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant opacity-40">chevron_right</span>
+</div>
+</div>
+</section>
+<!-- Notifications Section -->
+<section class="space-y-6">
+<h3 class="font-headline text-lg italic text-primary border-l-2 border-secondary-fixed-dim pl-4">Correspondence</h3>
+<div class="space-y-4">
+<div class="flex justify-between items-center py-2">
+<p class="text-sm font-medium tracking-tight">Archive Updates</p>
+<!-- MD3 Toggle -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<div class="flex justify-between items-center py-2">
+<p class="text-sm font-medium tracking-tight">Billing Inquiries</p>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<div class="flex justify-between items-center py-2">
+<p class="text-sm font-medium tracking-tight">Curation Digests</p>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Billing Section -->
+<section class="space-y-6">
+<h3 class="font-headline text-lg italic text-primary border-l-2 border-secondary-fixed-dim pl-4">Ledger &amp; Billing</h3>
+<div class="bg-surface-container-highest/30 rounded-2xl overflow-hidden">
+<div class="p-6 bg-surface-container-highest/50">
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant opacity-70">Current Tier</p>
+<p class="font-headline text-xl text-primary">Master Archivist</p>
+</div>
+<p class="text-sm font-semibold">$48.00<span class="text-xs font-normal opacity-50">/mo</span></p>
+</div>
+</div>
+<div class="p-6 space-y-4">
+<div class="flex items-center gap-4 text-xs font-label uppercase tracking-widest text-on-surface-variant opacity-60 mb-2">
+<span class="flex-grow">Date</span>
+<span class="w-16 text-right">Invoice</span>
+<span class="w-16 text-right">Amount</span>
+</div>
+<!-- Invoice Item -->
+<div class="flex items-center gap-4 text-sm group">
+<span class="flex-grow text-on-surface/80">Oct 12, 2023</span>
+<span class="w-16 text-right font-medium">#8492</span>
+<span class="w-16 text-right text-primary-container font-bold">$48.00</span>
+</div>
+<div class="flex items-center gap-4 text-sm group">
+<span class="flex-grow text-on-surface/80">Sep 12, 2023</span>
+<span class="w-16 text-right font-medium">#8211</span>
+<span class="w-16 text-right text-primary-container font-bold">$48.00</span>
+</div>
+<div class="flex items-center gap-4 text-sm group">
+<span class="flex-grow text-on-surface/80">Aug 12, 2023</span>
+<span class="w-16 text-right font-medium">#7990</span>
+<span class="w-16 text-right text-primary-container font-bold">$48.00</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Danger Zone -->
+<section class="mt-20">
+<div class="bg-error-container/10 p-8 rounded-[2rem] border-t-2 border-error/5 text-center space-y-4">
+<h4 class="font-headline text-error text-lg italic">The Final Seal</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed px-4">Permanent deletion of your archive is irreversible. All botanical records and curatorial notes will be purged from the living collective.</p>
+<button class="w-full py-4 text-xs font-label uppercase tracking-[0.2em] text-error font-bold bg-error-container/20 rounded-xl active:scale-[0.98] transition-all">Deactivate Account</button>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full rounded-t-[2rem] z-50 bg-[#FBF9F4]/90 dark:bg-[#1B1C19]/90 backdrop-blur-xl border-t-[0.5px] border-[#1B1C19]/10 shadow-[0_-10px_30px_rgba(3,21,10,0.03)]">
+<div class="flex justify-around items-center h-20 pb-safe px-4">
+<div class="flex flex-col items-center justify-center text-[#1B1C19]/40 dark:text-[#FBF9F4]/40">
+<span class="material-symbols-outlined mb-1">dashboard</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Dashboard</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#1B1C19]/40 dark:text-[#FBF9F4]/40">
+<span class="material-symbols-outlined mb-1">group</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Guests</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#1B1C19]/40 dark:text-[#FBF9F4]/40">
+<span class="material-symbols-outlined mb-1">payments</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Budget</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#172A1E] dark:text-[#DAE8BE] scale-110 transition-transform">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest font-bold">Timeline</span>
+</div>
+</div>
+</nav>
+</body></html>

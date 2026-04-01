@@ -1,11 +1,335 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Grupuri & Etichete{% endblock %}
+{% block page_title %}Fiori Uniti Events Planner — Grupuri & Etichete{% endblock %}
 {% block topbar_title %}Grupuri & Etichete{% endblock %}
 {% block page_class %}grupuri-page{% endblock %}
+
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/grupuri.css' %}">
+<style>
+.gr-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.gr-title-wrap { display: flex; flex-direction: column; gap: .25rem; }
+.gr-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.gr-h1 {
+  font-family: 'Noto Serif', serif;
+  font-size: 2rem;
+  font-style: italic;
+  color: #172A1E;
+  margin: 0;
+  line-height: 1.1;
+}
+.gr-btn-new {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5625rem 1.125rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity .15s;
+}
+.gr-btn-new:hover { opacity: .85; }
+.gr-btn-new .material-symbols-outlined { font-size: .875rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Grid */
+.gr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+/* Card */
+.gr-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+  transition: background .15s;
+}
+.gr-card:hover { background: #EAE8E3; }
+
+.gr-card-head {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+.gr-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.gr-card-name {
+  font-family: 'Noto Serif', serif;
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 700;
+  color: #172A1E;
+  margin: 0;
+  flex: 1;
+}
+.gr-card-inv {
+  font-size: .625rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 7rem;
+}
+.gr-card-actions {
+  display: flex;
+  gap: .25rem;
+  flex-shrink: 0;
+}
+.gr-icon-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: rgba(23,42,30,.4);
+  transition: background .15s, color .15s;
+}
+.gr-icon-btn:hover { background: rgba(23,42,30,.08); color: #172A1E; }
+.gr-icon-btn--danger:hover { background: rgba(186,26,26,.1); color: #BA1A1A; }
+.gr-icon-btn .material-symbols-outlined { font-size: .875rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Stats */
+.gr-stats {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.gr-stat { display: flex; flex-direction: column; gap: .125rem; }
+.gr-stat__val {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.375rem;
+  color: #172A1E;
+  line-height: 1;
+}
+.gr-stat__val--ok { color: #2A5C3A; }
+.gr-stat__val--warn { color: #BA1A1A; }
+.gr-stat__val--maybe { color: #7A5200; }
+.gr-stat__lbl {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Progress bar */
+.gr-bar-track {
+  height: 2px;
+  background: rgba(23,42,30,.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.gr-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.gr-pct {
+  font-size: .625rem;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.gr-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  text-decoration: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-top: auto;
+  transition: color .15s;
+}
+.gr-card-link:hover { color: #172A1E; }
+.gr-card-link .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Empty */
+.gr-empty {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 3.5rem 2rem;
+  text-align: center;
+}
+.gr-empty .material-symbols-outlined {
+  font-size: 2.5rem;
+  color: rgba(23,42,30,.18);
+  display: block;
+  margin-bottom: .875rem;
+  font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48;
+}
+.gr-empty__title {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  color: rgba(23,42,30,.4);
+  margin-bottom: .5rem;
+}
+.gr-empty__sub {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.35);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Modal */
+.gr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(23,42,30,.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.gr-modal {
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 1rem 0.125rem;
+  box-shadow: 0 24px 64px rgba(23,42,30,.2);
+  padding: 2rem 1.75rem;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  animation: slideUp .25s ease both;
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(1.5rem); } to { opacity:1; transform:none; } }
+.gr-modal-close {
+  position: absolute;
+  top: 1rem; right: 1rem;
+  background: none; border: none;
+  color: rgba(23,42,30,.4);
+  cursor: pointer;
+  padding: .25rem;
+  display: flex;
+  align-items: center;
+  transition: color .15s;
+}
+.gr-modal-close:hover { color: #172A1E; }
+.gr-modal-close .material-symbols-outlined { font-size: 1.25rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+.gr-modal-title {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin: 0 0 1.5rem;
+}
+.gr-field { display: flex; flex-direction: column; gap: .375rem; margin-bottom: 1rem; }
+.gr-field label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.gr-field input[type="text"],
+.gr-field select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  color: #172A1E;
+  padding: .375rem .25rem;
+  outline: none;
+  transition: border-color .15s;
+}
+.gr-field input[type="text"]:focus,
+.gr-field select:focus { border-bottom-color: #172A1E; }
+.gr-field input[type="color"] {
+  width: 2.5rem;
+  height: 2rem;
+  border: 1.5px solid rgba(23,42,30,.15);
+  border-radius: .25rem;
+  cursor: pointer;
+  padding: 2px;
+  background: transparent;
+}
+.gr-field--row {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.gr-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+.gr-modal-cancel {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  background: transparent;
+  border: 1.5px solid rgba(23,42,30,.15);
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.gr-modal-cancel:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.gr-modal-submit {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1.25rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  border: none;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.gr-modal-submit:hover { opacity: .85; }
+</style>
 {% endblock %}
 
 {% block breadcrumb %}
@@ -16,96 +340,117 @@
 {% endblock %}
 
 {% block content %}
-<header class="page-head">
-  <div class="title-wrap">
-    <h1 class="title">Grupuri & Etichete</h1>
-    <p class="subtitle">Organizează invitații pe grupuri — filtrează, analizează și comunică targetat</p>
+
+<div class="gr-header">
+  <div class="gr-title-wrap">
+    <span class="gr-eyebrow">Organizare invitați</span>
+    <h1 class="gr-h1">Grupuri & Etichete</h1>
   </div>
-  <div class="actions">
-    <button class="btn primary" id="openCreateBtn" type="button">+ Grup nou</button>
-  </div>
-</header>
+  <button class="gr-btn-new" id="openCreateBtn" type="button">
+    <span class="material-symbols-outlined">group_add</span>
+    Grup nou
+  </button>
+</div>
 
 {% if grupuri %}
-<section class="grupuri-grid">
+<div class="gr-grid">
   {% for g in grupuri %}
-  <article class="grup-card">
-    <div class="grup-card__header">
-      <span class="grup-dot" style="background:{{ g.culoare }}"></span>
-      <h2 class="grup-card__name">{{ g.nume }}</h2>
-      <span class="grup-card__inv muted">{{ g.invitatie }}</span>
-      <div class="grup-card__actions">
-        <button type="button" class="btn-icon btn-rename"
+  <article class="gr-card">
+    <div class="gr-card-head">
+      <span class="gr-dot" style="background:{{ g.culoare }}"></span>
+      <h2 class="gr-card-name">{{ g.nume }}</h2>
+      <span class="gr-card-inv">{{ g.invitatie }}</span>
+      <div class="gr-card-actions">
+        <button type="button" class="gr-icon-btn" title="Redenumește"
           data-pk="{{ g.pk }}"
           data-nume="{{ g.nume }}"
           data-culoare="{{ g.culoare }}"
-          title="Redenumește">✎</button>
-        <form method="post" action="{% url 'grupuri_dashboard' %}" class="inline-form" data-confirm="Ștergi grupul «{{ g.nume }}»? Membrii NU vor fi șterși.">
+          id="rename-{{ g.pk }}">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <form method="post" action="{% url 'grupuri_dashboard' %}" class="gr-del-form" data-confirm="Ștergi grupul «{{ g.nume }}»? Membrii NU vor fi șterși.">
           {% csrf_token %}
           <input type="hidden" name="action" value="delete">
           <input type="hidden" name="grup_pk" value="{{ g.pk }}">
-          <button type="submit" class="btn-icon btn-delete-grup" title="Șterge grup">✕</button>
+          <button type="submit" class="gr-icon-btn gr-icon-btn--danger" title="Șterge grup">
+            <span class="material-symbols-outlined">delete</span>
+          </button>
         </form>
       </div>
     </div>
 
-    <div class="grup-card__stats">
-      <span class="grup-stat">
-        <strong>{{ g.total_membri }}</strong> <em>membri</em>
-      </span>
-      <span class="grup-stat grup-stat--ok">
-        <strong>{{ g.confirmati }}</strong> <em>confirmați</em>
-      </span>
+    <div class="gr-stats">
+      <div class="gr-stat">
+        <span class="gr-stat__val">{{ g.total_membri }}</span>
+        <span class="gr-stat__lbl">Membri</span>
+      </div>
+      <div class="gr-stat">
+        <span class="gr-stat__val gr-stat__val--ok">{{ g.confirmati }}</span>
+        <span class="gr-stat__lbl">Confirmați</span>
+      </div>
       {% if g.nu_vin %}
-      <span class="grup-stat grup-stat--warn">
-        <strong>{{ g.nu_vin }}</strong> <em>nu vin</em>
-      </span>
+      <div class="gr-stat">
+        <span class="gr-stat__val gr-stat__val--warn">{{ g.nu_vin }}</span>
+        <span class="gr-stat__lbl">Nu vin</span>
+      </div>
       {% endif %}
       {% if g.poate %}
-      <span class="grup-stat grup-stat--maybe">
-        <strong>{{ g.poate }}</strong> <em>poate</em>
-      </span>
+      <div class="gr-stat">
+        <span class="gr-stat__val gr-stat__val--maybe">{{ g.poate }}</span>
+        <span class="gr-stat__lbl">Poate</span>
+      </div>
       {% endif %}
     </div>
 
     {% if g.total_membri %}
-    <div class="grup-card__bar">
-      <div class="grup-bar-fill" style="width:{% widthratio g.confirmati g.total_membri 100 %}%; background:{{ g.culoare }}"></div>
+    <div>
+      <div class="gr-bar-track">
+        <div class="gr-bar-fill" style="width:{% widthratio g.confirmati g.total_membri 100 %}%; background:{{ g.culoare }}"></div>
+      </div>
+      <p class="gr-pct" style="margin:.375rem 0 0;">{% widthratio g.confirmati g.total_membri 100 %}% confirmați</p>
     </div>
-    <p class="grup-card__pct muted">{% widthratio g.confirmati g.total_membri 100 %}% confirmați</p>
     {% endif %}
 
-    <a class="grup-card__link" href="{% url 'grup_detail' g.pk %}">Vezi membrii →</a>
+    <a class="gr-card-link" href="{% url 'grup_detail' g.pk %}">
+      Vezi membrii
+      <span class="material-symbols-outlined">chevron_right</span>
+    </a>
   </article>
   {% endfor %}
-</section>
+</div>
+
 {% else %}
-<div class="grupuri-empty">
-  <p>Niciun grup creat încă.</p>
-  <p class="muted">Grupează invitații după familie, prieteni, colegi sau orice altă categorie.</p>
+<div class="gr-empty">
+  <span class="material-symbols-outlined">group</span>
+  <div class="gr-empty__title">Niciun grup creat încă</div>
+  <p class="gr-empty__sub">Grupează invitații după familie, prieteni, colegi sau orice altă categorie.</p>
 </div>
 {% endif %}
 
-<!-- ── Create / Rename Modal ──────────────────────────────────────────────── -->
-<div class="grup-modal-overlay" id="grupModalOverlay" hidden role="dialog" aria-modal="true">
-  <div class="grup-modal">
-    <button class="grup-modal-close" id="grupModalClose" type="button">×</button>
-    <h3 class="grup-modal-title" id="grupModalTitle">Grup nou</h3>
+<!-- Modal creare / redenumire -->
+<div class="gr-overlay" id="grupModalOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="grupModalTitle">
+  <div class="gr-modal">
+    <button class="gr-modal-close" id="grupModalClose" type="button" aria-label="Închide">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+    <h3 class="gr-modal-title" id="grupModalTitle">Grup nou</h3>
     <form method="post" action="{% url 'grupuri_dashboard' %}" id="grupForm">
       {% csrf_token %}
       <input type="hidden" name="action" id="grupAction" value="create">
       <input type="hidden" name="grup_pk" id="grupPk" value="">
-      <div class="grup-modal-field">
+
+      <div class="gr-field">
         <label for="grupNume">Nume grup *</label>
         <input type="text" id="grupNume" name="nume" required placeholder="ex: Familia miresei" maxlength="100">
       </div>
-      <div class="grup-modal-field grup-modal-field--row">
-        <div>
-          <label for="grupCuloare">Culoare etichetă</label>
+
+      <div class="gr-field gr-field--row">
+        <div class="gr-field" style="margin-bottom:0;">
+          <label for="grupCuloare">Culoare</label>
           <input type="color" id="grupCuloare" name="culoare" value="#172a1e">
         </div>
         {% if invitatii|length > 1 %}
-        <div>
+        <div class="gr-field" style="flex:1; margin-bottom:0;">
           <label for="grupInv">Invitație</label>
           <select id="grupInv" name="invitatie_id">
             {% for inv in invitatii %}
@@ -117,13 +462,15 @@
         <input type="hidden" name="invitatie_id" value="{{ invitatii.0.id }}">
         {% endif %}
       </div>
-      <div class="grup-modal-actions">
-        <button type="button" class="btn ghost" id="grupModalCancel">Anulează</button>
-        <button type="submit" class="btn primary" id="grupModalSubmit">Creează</button>
+
+      <div class="gr-modal-foot">
+        <button type="button" class="gr-modal-cancel" id="grupModalCancel">Anulează</button>
+        <button type="submit" class="gr-modal-submit" id="grupModalSubmit">Creează</button>
       </div>
     </form>
   </div>
 </div>
+
 {% endblock %}
 
 {% block extra_js %}
@@ -158,11 +505,11 @@ document.getElementById('grupModalCancel').addEventListener('click', closeModal)
 overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) closeModal(); });
 
-document.querySelectorAll('.btn-rename').forEach(btn => {
+document.querySelectorAll('[id^="rename-"]').forEach(btn => {
   btn.addEventListener('click', () => openModal('rename', btn.dataset.pk, btn.dataset.nume, btn.dataset.culoare));
 });
 
-document.querySelectorAll('.inline-form[data-confirm]').forEach(form => {
+document.querySelectorAll('.gr-del-form').forEach(form => {
   form.addEventListener('submit', e => {
     if (!confirm(form.dataset.confirm)) e.preventDefault();
   });

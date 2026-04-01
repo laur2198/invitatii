@@ -1,0 +1,255 @@
+/* ── Majorat Elegance ─────────────────────────────────────────────
+   Palette: champagne, warm black, rose gold
+   Fonts: Cormorant Garamond (display), DM Sans (body)
+   Design: editorial luxury, magazine cover, formal 18th birthday
+─────────────────────────────────────────────────────────────── */
+:root {
+  --champagne: #F0DDB8;
+  --rosegold:  #C0806A;
+  --black:     #111010;
+  --offwhite:  #FAF8F4;
+  --ink:       #1C1410;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--offwhite);
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Hero ── */
+.me-hero {
+  background: var(--black);
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  position: relative;
+  overflow: hidden;
+}
+.me-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: .22;
+}
+.me-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17,16,16,.5) 0%, rgba(17,16,16,.8) 100%);
+}
+.me-hero-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 3rem;
+  position: relative;
+}
+.me-hero-eyebrow {
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--champagne);
+  opacity: .65;
+  margin-bottom: 1rem;
+}
+.me-hero-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(7rem, 20vw, 12rem);
+  font-weight: 300;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--champagne);
+  line-height: .85;
+}
+.me-hero-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 600;
+  color: var(--offwhite);
+  letter-spacing: .04em;
+  margin-top: .5rem;
+}
+.me-hero-rule {
+  width: 80px;
+  height: 1px;
+  background: var(--champagne);
+  margin: 1.25rem auto;
+  opacity: .5;
+}
+.me-hero-date {
+  font-size: .875rem;
+  color: rgba(240,221,184,.6);
+  letter-spacing: .06em;
+}
+.me-hero-city {
+  font-size: .75rem;
+  color: rgba(240,221,184,.4);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-top: .375rem;
+}
+
+/* countdown strip */
+.me-countdown-bar {
+  background: var(--champagne);
+  padding: 1.25rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+.me-countdown {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.me-cd-unit { text-align: center; }
+.me-cd-val {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: var(--black);
+  line-height: 1;
+}
+.me-cd-lbl {
+  display: block;
+  font-size: .5rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(17,16,16,.45);
+  margin-top: .25rem;
+}
+
+/* ── Sections ── */
+.me-section {
+  padding: 4.5rem 2rem;
+  text-align: center;
+}
+.me-section-inner { max-width: 720px; margin: 0 auto; }
+.me-section--dark {
+  background: var(--black);
+  color: var(--offwhite);
+}
+.me-label {
+  font-size: .55rem;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--rosegold);
+  margin-bottom: 1rem;
+}
+.me-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 600;
+  color: inherit;
+  margin-bottom: 1.25rem;
+}
+.me-section--dark h2 { color: var(--champagne); }
+.me-intro-text {
+  font-size: .9375rem;
+  line-height: 1.8;
+  color: rgba(28,20,16,.6);
+}
+.me-section--dark .me-intro-text { color: rgba(240,221,184,.55); }
+.me-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--rosegold);
+  margin-top: 1.5rem;
+}
+
+/* ── Venue ── */
+.me-venues-grid { display: grid; gap: 1.25rem; margin-top: 2rem; }
+@media (min-width: 600px) { .me-venues-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
+.me-venue-card {
+  border: 1px solid rgba(192,128,106,.2);
+  border-top: 3px solid var(--champagne);
+  border-radius: 0 0 .75rem .75rem;
+  padding: 1.75rem;
+  text-align: left;
+  background: white;
+}
+.me-venue-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--rosegold);
+  margin-bottom: .5rem;
+}
+.me-venue-name { font-size: .9375rem; color: var(--ink); }
+.me-venue-name a { color: var(--rosegold); text-decoration: none; }
+.me-venue-name a:hover { text-decoration: underline; }
+.me-venue-time { font-size: .8125rem; color: rgba(28,20,16,.45); margin-top: .375rem; }
+.me-loc-photo { margin-top: 1rem; border-radius: .5rem; overflow: hidden; aspect-ratio: 16/7; }
+.me-loc-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── Godparents ── */
+.me-nasi-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--champagne);
+}
+.me-nasi-quote { font-size: .875rem; color: rgba(240,221,184,.5); font-style: italic; margin-top: .625rem; }
+
+/* ── RSVP ── */
+.me-rsvp-section { background: var(--offwhite); }
+.me-rsvp-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  background: white;
+  border: 1px solid rgba(192,128,106,.15);
+  border-top: 4px solid var(--rosegold);
+  border-radius: 0 0 1rem 1rem;
+  padding: 2.5rem;
+  margin-top: 2rem;
+}
+.me-rsvp-wrap h2 { text-align: center; }
+.me-rsvp-sub { font-size: .875rem; color: rgba(28,20,16,.45); text-align: center; margin-bottom: 2rem; margin-top: .375rem; }
+.me-rsvp-wrap input, .me-rsvp-wrap select, .me-rsvp-wrap textarea {
+  border: 1px solid rgba(192,128,106,.2);
+  border-radius: .375rem;
+  background: var(--offwhite);
+  color: var(--ink);
+}
+.me-rsvp-wrap label { color: rgba(28,20,16,.65); }
+.me-rsvp-wrap .btn-submit, .me-rsvp-wrap button[type=submit] {
+  background: var(--rosegold);
+  color: white;
+  border: none;
+  border-radius: .375rem;
+  padding: .875rem 2.5rem;
+  font-size: .9375rem;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.me-rsvp-wrap .btn-submit:hover, .me-rsvp-wrap button[type=submit]:hover { opacity: .88; }
+
+/* ── Footer ── */
+.me-footer {
+  background: var(--black);
+  text-align: center;
+  padding: 3rem 2rem;
+}
+.me-footer-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--champagne);
+}
+.me-footer-date { font-size: .8125rem; color: rgba(240,221,184,.35); margin-top: .5rem; }
+.me-footer-rule { width: 60px; height: 1px; background: rgba(240,221,184,.2); margin: 1rem auto; }
+
+/* ── Reveal ── */
+[data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+[data-reveal].revealed { opacity: 1; transform: none; }

@@ -4,45 +4,99 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Invitație expirată — Fiori Uniti</title>
+  <title>Invitație expirată — Fiori Uniti Events Planner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100dvh;
-      display: flex; align-items: center; justify-content: center;
-      background: #fbf9f4;
-      font-family: "Plus Jakarta Sans", sans-serif;
-      color: #374151;
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #FBF9F4;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: #172A1E;
+      padding: 1.5rem;
     }
     .card {
-      max-width: 420px; width: 90%;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      box-shadow: 0 4px 24px rgba(0,0,0,.06);
-      padding: 48px 40px;
+      max-width: 440px;
+      width: 100%;
+      background: #F5F3EE;
+      border-radius: 0.125rem 0.125rem 1.5rem 0.125rem;
+      padding: 3rem 2.5rem;
       text-align: center;
     }
-    .icon { font-size: 40px; margin-bottom: 20px; }
+    .icon-wrap {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 50%;
+      background: rgba(23,42,30,.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    .icon-wrap .material-symbols-outlined {
+      font-size: 2rem;
+      color: rgba(23,42,30,.45);
+      font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 40;
+    }
     h1 {
-      font-family: "Noto Serif", serif;
-      font-size: 1.6rem; font-weight: 600;
-      color: #111827; margin: 0 0 12px;
+      font-family: "Noto Serif", Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-style: italic;
+      color: #172A1E;
+      margin: 0 0 .75rem;
+      line-height: 1.25;
     }
-    p { margin: 0 0 8px; font-size: 15px; line-height: 1.6; color: #6b7280; }
+    p {
+      font-size: .875rem;
+      color: rgba(23,42,30,.55);
+      line-height: 1.7;
+      margin: 0 0 .5rem;
+    }
+    p strong { color: #172A1E; }
+    .expiry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      font-size: .5rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: .25rem .625rem;
+      border-radius: 999px;
+      background: rgba(23,42,30,.07);
+      color: rgba(23,42,30,.45);
+      margin-top: .5rem;
+    }
+    .expiry-pill .material-symbols-outlined { font-size: .625rem; font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; }
     .brand {
-      margin-top: 32px; padding-top: 20px;
-      border-top: 1px solid #f0ede9;
-      font-size: 12px; color: #9ca3af;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(23,42,30,.07);
+      font-size: .75rem;
+      color: rgba(23,42,30,.35);
     }
-    .brand a { color: #172a1e; text-decoration: none; font-weight: 600; }
+    .brand a {
+      color: #172A1E;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .brand a:hover { opacity: .7; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="icon">🕰️</div>
+    <div class="icon-wrap">
+      <span class="material-symbols-outlined">schedule</span>
+    </div>
     <h1>Această invitație a expirat</h1>
     <p>
       Invitația
@@ -52,10 +106,13 @@
       nu mai este disponibilă.
     </p>
     {% if inv.expiry_date %}
-      <p>Data expirării: <strong>{{ inv.expiry_date|date:"d F Y" }}</strong></p>
+    <span class="expiry-pill">
+      <span class="material-symbols-outlined">event</span>
+      Expirată la {{ inv.expiry_date|date:"d F Y" }}
+    </span>
     {% endif %}
     <div class="brand">
-      Creat cu <a href="https://fioriuniti.ro">Fiori Uniti</a>
+      Creat cu <a href="https://fioriuniti.ro">Fiori Uniti Events Planner</a>
     </div>
   </div>
 </body>

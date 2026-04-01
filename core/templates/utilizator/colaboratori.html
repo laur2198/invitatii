@@ -1,150 +1,552 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Colaboratori{% endblock %}
-{% block topbar_title %}Colaboratori eveniment{% endblock %}
-{% block main_class %}colaboratori-main{% endblock %}
+{% block page_help_text %}
+  <strong>Colaboratori</strong><br>
+  Invită persoane să acceseze evenimentul cu roluri predefinite (naș, fotograf, event planner etc.).
+  Fiecare rol are permisiuni diferite. Poți seta și permisiuni granulare individuale.
+  <br><a href="{% url 'suport_articol' 'colaboratori' %}" style="color:#566342">Află mai mult →</a>
+{% endblock %}
 
-{% block breadcrumb %}
-<ol class="breadcrumb" aria-label="Breadcrumb">
-  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
-  <li><span class="current">Colaboratori</span></li>
-</ol>
+{% block page_title %}Fiori Uniti Events Planner — Colaboratori{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Page header ───────────────────────────────────────────────── */
+.col-page-header {
+  padding: 2rem 2rem 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.col-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.col-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin: 0 0 .25rem;
+}
+.col-header-actions {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding-bottom: .25rem;
+  flex-wrap: wrap;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────── */
+.col-btn-ghost {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.6);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.col-btn-ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.col-btn-primary {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1.25rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  width: 100%;
+  justify-content: center;
+}
+.col-btn-primary:hover { opacity: .85; }
+
+/* ── Body ──────────────────────────────────────────────────────── */
+.col-body {
+  padding: 1.5rem 2rem 4rem;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 900px) { .col-body { grid-template-columns: 1fr; } }
+
+/* ── Alerts ────────────────────────────────────────────────────── */
+.col-alerts { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .375rem; }
+.col-alert {
+  padding: .625rem 1rem;
+  border-radius: 0 0 .5rem 0;
+  font-size: .75rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.col-alert--success { background: #d1fae5; color: #065f46; }
+.col-alert--error   { background: #ffdad6; color: #93000a; }
+.col-alert--warning { background: #fff3cd; color: #7c5c00; }
+.col-alert--info    { background: #dbeafe; color: #1e40af; }
+
+/* ── Event selector ────────────────────────────────────────────── */
+.col-event-selector {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.col-event-selector select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .25rem 1.25rem .25rem 0;
+  font-size: .75rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23172A1E' stroke-opacity='.4' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .125rem center;
+  -webkit-appearance: none;
+}
+.col-event-selector select:focus { border-bottom-color: #172A1E; }
+
+/* ── Members table section ─────────────────────────────────────── */
+.col-section-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+}
+
+.col-table { width: 100%; border-collapse: collapse; }
+.col-table thead th {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  padding: .375rem .75rem .5rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(23,42,30,.06);
+}
+.col-table tbody tr.col-row { transition: background .12s; }
+.col-table tbody tr.col-row:hover > td { background: rgba(23,42,30,.025); }
+.col-table td {
+  padding: .625rem .75rem;
+  font-size: .8125rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  border-bottom: 1px solid rgba(23,42,30,.05);
+  vertical-align: middle;
+}
+.col-row--owner td { background: #F5F3EE; }
+.col-row--owner td:first-child {
+  border-left: 3px solid #172A1E;
+}
+.col-row--pending td { opacity: .75; }
+
+/* Role select inline */
+.col-role-select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.15);
+  border-radius: 0;
+  padding: .125rem .875rem .125rem 0;
+  font-size: .75rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23172A1E' stroke-opacity='.35' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .125rem center;
+}
+.col-role-select:focus { border-bottom-color: #172A1E; }
+
+/* Status & role badges */
+.col-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .1875rem .5rem;
+  border-radius: 999px;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.col-badge--owner    { background: #fef3c7; color: #92400e; }
+.col-badge--accepted { background: #d1fae5; color: #065f46; }
+.col-badge--pending  { background: #fef9c3; color: #854d0e; }
+
+/* Row action buttons */
+.col-row-actions { display: flex; align-items: center; gap: .375rem; flex-wrap: nowrap; }
+.col-act-btn {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .25rem .625rem;
+  border-radius: 0 0 .25rem 0;
+  border: 1.5px solid rgba(23,42,30,.12);
+  background: none;
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  transition: border-color .12s, color .12s, background .12s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.col-act-btn:hover { border-color: rgba(23,42,30,.3); color: #172A1E; }
+.col-act-btn--danger:hover { border-color: rgba(186,26,26,.3); color: #ba1a1a; background: rgba(186,26,26,.05); }
+.col-act-btn .material-symbols-outlined {
+  font-size: .75rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* Empty state */
+.col-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: rgba(23,42,30,.3);
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+}
+
+/* ── Permissions expand row ────────────────────────────────────── */
+.col-perms-row td {
+  padding: .75rem 1rem;
+  background: #F5F3EE;
+  border-bottom: 1px solid rgba(23,42,30,.05);
+}
+.col-perms-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .75rem;
+}
+.col-perms-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+.col-perm-toggle {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3125rem .75rem;
+  background: rgba(23,42,30,.04);
+  border-radius: 0 0 .375rem 0;
+  cursor: pointer;
+  font-size: .6875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  user-select: none;
+  transition: background .12s;
+}
+.col-perm-toggle:hover { background: rgba(23,42,30,.08); }
+/* Toggle switch */
+.col-toggle-switch {
+  width: 2rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: rgba(23,42,30,.15);
+  position: relative;
+  flex-shrink: 0;
+  transition: background .2s;
+  cursor: pointer;
+}
+.col-toggle-switch::after {
+  content: '';
+  position: absolute;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: #fff;
+  top: .125rem;
+  left: .125rem;
+  transition: transform .2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+.col-toggle-switch.on { background: #172A1E; }
+.col-toggle-switch.on::after { transform: translateX(1rem); }
+.col-perms-hint {
+  font-size: .625rem;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* ── Invite form panel ─────────────────────────────────────────── */
+.col-invite-panel {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  position: sticky;
+  top: 5rem;
+}
+.col-invite-title {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.col-invite-h2 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin: 0 0 .5rem;
+}
+.col-invite-desc {
+  font-size: .75rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+.col-invite-form .col-field { margin-bottom: 1.125rem; }
+.col-field-label {
+  display: block;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.col-invite-form input[type="email"],
+.col-invite-form select {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .8125rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+}
+.col-invite-form input:focus,
+.col-invite-form select:focus { border-bottom-color: #172A1E; }
+.col-invite-form select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23172A1E' stroke-opacity='.4' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .125rem center;
+  padding-right: 1.25rem;
+}
+.col-role-hint {
+  margin-top: .625rem;
+  padding: .625rem .875rem;
+  background: rgba(23,42,30,.04);
+  border-radius: 0 0 .5rem 0;
+  font-size: .625rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.7;
+}
+.col-role-hint strong { color: rgba(23,42,30,.7); }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="col-page-header">
+  <div>
+    <div class="col-editorial-label">Gestionare acces</div>
+    <h1 class="col-h1">Colaboratori</h1>
+  </div>
+  <div class="col-header-actions">
+    {% if accessible_events.count > 1 %}
+    <div class="col-event-selector">
+      <form method="get" action="">
+        <select name="inv" onchange="this.form.submit()" aria-label="Alege eveniment">
+          {% for ev in accessible_events %}
+            <option value="{{ ev.id }}" {% if ev.id == current_invitation.id %}selected{% endif %}>
+              {{ ev.titlu_eveniment|default:"(fără titlu)" }}
+            </option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+    {% endif %}
+    <a href="{% url 'activitate_log' %}?inv={{ current_invitation.id }}" class="col-btn-ghost">
+      <span class="material-symbols-outlined" style="font-size:.875rem">history</span>
+      Log activitate
+    </a>
+  </div>
+</div>
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="col-body">
 
   {% if messages %}
-    <div class="messages-wrap">
-      {% for msg in messages %}
-        <div class="alert alert--{{ msg.tags }}">{{ msg }}</div>
-      {% endfor %}
-    </div>
+  <div class="col-alerts">
+    {% for msg in messages %}
+      <div class="col-alert col-alert--{{ msg.tags }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
   {% endif %}
 
-  <header class="section-head">
-    <h1>Colaboratori</h1>
-    <a href="{% url 'activitate_log' %}?inv={{ current_invitation.id }}" class="btn" style="background:none;border:1px solid #e5e7eb;border-radius:8px;padding:6px 14px;font-size:.875rem;color:#172a1e;text-decoration:none">📋 Log activitate</a>
-    {% if accessible_events.count > 1 %}
-    <form class="event-picker-form" method="get" action="">
-      <select name="inv" onchange="this.form.submit()" aria-label="Alege eveniment">
-        {% for ev in accessible_events %}
-          <option value="{{ ev.id }}" {% if ev.id == current_invitation.id %}selected{% endif %}>
-            {{ ev.titlu_eveniment|default:"(fără titlu)" }}
-          </option>
+  {# ── Members table ── #}
+  <section>
+    <div class="col-section-label">Membri echipei</div>
+
+    {% if collaborators %}
+    <table class="col-table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Utilizator</th>
+          <th>Rol</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {# Owner row #}
+        <tr class="col-row col-row--owner">
+          <td>{{ current_invitation.owner.email }}</td>
+          <td>{{ current_invitation.owner.get_full_name|default:current_invitation.owner.username }}</td>
+          <td><span class="col-badge col-badge--owner">Proprietar</span></td>
+          <td><span class="col-badge col-badge--accepted">Activ</span></td>
+          <td>—</td>
+        </tr>
+
+        {% for collab in collaborators %}
+        <tr class="col-row{% if not collab.accepted %} col-row--pending{% endif %}">
+          <td>{{ collab.email }}</td>
+          <td>
+            {% if collab.user %}
+              {{ collab.user.get_full_name|default:collab.user.username }}
+            {% else %}
+              <em style="color:rgba(23,42,30,.3)">—</em>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{% url 'colaborator_schimba_rol' collab.id %}" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="inv" value="{{ current_invitation.id }}">
+              <select class="col-role-select" name="role" onchange="this.form.submit()" aria-label="Rol">
+                {% for val, label in role_choices %}
+                  {% if val != 'owner' %}
+                    <option value="{{ val }}" {% if val == collab.role %}selected{% endif %}>{{ label }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td>
+            {% if collab.accepted %}
+              <span class="col-badge col-badge--accepted">Acceptat</span>
+            {% else %}
+              <span class="col-badge col-badge--pending">În așteptare</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="col-row-actions">
+              <button class="col-act-btn" onclick="togglePerms({{ collab.id }}, this)">
+                <span class="material-symbols-outlined">tune</span>
+                Permisiuni
+              </button>
+              <form method="post" action="{% url 'colaborator_sterge' collab.id %}" style="display:inline"
+                    onsubmit="return confirm('Elimini colaboratorul {{ collab.email }}?')">
+                {% csrf_token %}
+                <input type="hidden" name="inv" value="{{ current_invitation.id }}">
+                <button type="submit" class="col-act-btn col-act-btn--danger">
+                  <span class="material-symbols-outlined">person_remove</span>
+                  Elimină
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+
+        {# Permissions row #}
+        <tr id="permsRow{{ collab.id }}" class="col-perms-row" style="display:none"
+          data-perms='{"perm_invitati":{{ collab.perm_invitati|yesno:"true,false,null" }},"perm_buget":{{ collab.perm_buget|yesno:"true,false,null" }},"perm_galerie":{{ collab.perm_galerie|yesno:"true,false,null" }},"perm_plan_mese":{{ collab.perm_plan_mese|yesno:"true,false,null" }},"perm_statistici":{{ collab.perm_statistici|yesno:"true,false,null" }},"perm_checklist":{{ collab.perm_checklist|yesno:"true,false,null" }},"perm_minisite":{{ collab.perm_minisite|yesno:"true,false,null" }}}'>
+          <td colspan="5">
+            <div class="col-perms-label">Permisiuni granulare — {{ collab.email }}</div>
+            <div class="col-perms-grid" id="permGrid{{ collab.id }}">
+              {# Populated by JS #}
+            </div>
+            <div class="col-perms-hint">
+              Dezactivat = urmează rolul alocat ({{ collab.get_role_display }}). Modificările se salvează automat.
+            </div>
+          </td>
+        </tr>
         {% endfor %}
-      </select>
-    </form>
+
+      </tbody>
+    </table>
+    {% else %}
+      <div class="col-empty">Niciun colaborator adăugat încă.</div>
     {% endif %}
-  </header>
+  </section>
 
-  <div class="collab-layout">
+  {# ── Invite form ── #}
+  <aside>
+    <div class="col-invite-panel">
+      <div class="col-invite-title">Adaugă în echipă</div>
+      <h2 class="col-invite-h2">Invită colaborator</h2>
+      <p class="col-invite-desc">Trimite o invitație pe email. Colaboratorul va primi un link pentru a accepta accesul.</p>
 
-    <!-- ── Tabel colaboratori existenți ── -->
-    <section class="card collab-card" aria-labelledby="collab-list-title">
-      <h2 id="collab-list-title" class="card-title">Membri echipei</h2>
-
-      {% if collaborators %}
-      <div class="collab-table-wrap">
-        <table class="collab-table">
-          <thead>
-            <tr>
-              <th>Email</th>
-              <th>Utilizator</th>
-              <th>Rol</th>
-              <th>Status</th>
-              <th>Acțiuni</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- Owner row (implicit) -->
-            <tr class="collab-row collab-row--owner">
-              <td>{{ current_invitation.owner.email }}</td>
-              <td>{{ current_invitation.owner.get_full_name|default:current_invitation.owner.username }}</td>
-              <td><span class="role-badge role-badge--owner">Proprietar</span></td>
-              <td><span class="status-badge status-badge--accepted">Activ</span></td>
-              <td>—</td>
-            </tr>
-
-            {% for collab in collaborators %}
-            <tr class="collab-row{% if not collab.accepted %} collab-row--pending{% endif %}">
-              <td>{{ collab.email }}</td>
-              <td>
-                {% if collab.user %}
-                  {{ collab.user.get_full_name|default:collab.user.username }}
-                {% else %}
-                  <em class="muted">—</em>
-                {% endif %}
-              </td>
-              <td>
-                <form method="post" action="{% url 'colaborator_schimba_rol' collab.id %}" class="inline-form">
-                  {% csrf_token %}
-                  <input type="hidden" name="inv" value="{{ current_invitation.id }}">
-                  <select name="role" onchange="this.form.submit()" aria-label="Rol colaborator">
-                    {% for val, label in role_choices %}
-                      {% if val != 'owner' %}
-                        <option value="{{ val }}" {% if val == collab.role %}selected{% endif %}>{{ label }}</option>
-                      {% endif %}
-                    {% endfor %}
-                  </select>
-                </form>
-              </td>
-              <td>
-                {% if collab.accepted %}
-                  <span class="status-badge status-badge--accepted">Acceptat</span>
-                {% else %}
-                  <span class="status-badge status-badge--pending">În așteptare</span>
-                {% endif %}
-              </td>
-              <td>
-                <button class="btn btn-sm" style="background:none;border:1px solid #e5e7eb;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:.8125rem"
-                  onclick="togglePerms({{ collab.id }}, this)">⚙ Permisiuni</button>
-                <form method="post" action="{% url 'colaborator_sterge' collab.id %}" class="inline-form" onsubmit="return confirm('Elimini colaboratorul {{ collab.email }}?')" style="display:inline">
-                  {% csrf_token %}
-                  <input type="hidden" name="inv" value="{{ current_invitation.id }}">
-                  <button type="submit" class="btn btn-danger btn-sm">Elimină</button>
-                </form>
-              </td>
-            </tr>
-            <!-- Granular permissions row (hidden by default) -->
-            <tr id="permsRow{{ collab.id }}" style="display:none;background:#f9fafb"
-              data-perms='{"perm_invitati":{{ collab.perm_invitati|yesno:"true,false,null" }},"perm_buget":{{ collab.perm_buget|yesno:"true,false,null" }},"perm_galerie":{{ collab.perm_galerie|yesno:"true,false,null" }},"perm_plan_mese":{{ collab.perm_plan_mese|yesno:"true,false,null" }},"perm_statistici":{{ collab.perm_statistici|yesno:"true,false,null" }},"perm_checklist":{{ collab.perm_checklist|yesno:"true,false,null" }},"perm_minisite":{{ collab.perm_minisite|yesno:"true,false,null" }}}'>
-              <td colspan="5" style="padding:12px 16px">
-                <div style="font-size:.8125rem;font-weight:600;color:#374151;margin-bottom:8px">Permisiuni granulare — {{ collab.email }}</div>
-                <div class="perm-grid" id="permGrid{{ collab.id }}" style="display:flex;flex-wrap:wrap;gap:10px">
-                  <!-- Populated by JS -->
-                </div>
-                <div style="font-size:.75rem;color:#6b7280;margin-top:6px">
-                  Nebifat = urmează rolul alocat ({{ collab.get_role_display }}). Modificările se salvează automat.
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% else %}
-        <p class="empty-state">Niciun colaborator adăugat încă.</p>
-      {% endif %}
-    </section>
-
-    <!-- ── Formular invitare ── -->
-    <section class="card invite-card" aria-labelledby="invite-title">
-      <h2 id="invite-title" class="card-title">Invită colaborator</h2>
-      <p class="invite-desc">Trimite o invitație pe email. Colaboratorul va primi un link pentru a accepta.</p>
-
-      <form method="post" action="{% url 'colaborator_invita' %}" class="invite-form">
+      <form method="post" action="{% url 'colaborator_invita' %}" class="col-invite-form">
         {% csrf_token %}
         <input type="hidden" name="inv" value="{{ current_invitation.id }}">
 
-        <div class="field">
-          <label for="inv-email">Adresă de email</label>
+        <div class="col-field">
+          <label class="col-field-label" for="inv-email">Adresă de email</label>
           <input id="inv-email" type="email" name="email" placeholder="colaborator@exemplu.ro" required autocomplete="email">
         </div>
 
-        <div class="field">
-          <label for="inv-role">Rol</label>
+        <div class="col-field">
+          <label class="col-field-label" for="inv-role">Rol</label>
           <select id="inv-role" name="role">
             {% for val, label in role_choices %}
               {% if val != 'owner' %}
@@ -152,84 +554,39 @@
               {% endif %}
             {% endfor %}
           </select>
-          <small class="hint">
+          <div class="col-role-hint">
             <strong>Co-organizator</strong> — acces complet, fără ștergere și plăți.<br>
             <strong>Organizator</strong> — editare eveniment + invitați + buget + galerie.<br>
             <strong>Naș / Nașă</strong> — invitați + plan mese + galerie, fără buget.<br>
             <strong>Event Planner</strong> — totul editabil, fără pachete/plăți.<br>
             <strong>Fotograf</strong> — doar upload galerie și download.<br>
             <strong>Vizualizator</strong> — read-only complet.<br>
-            <strong>Personalizat</strong> — permisiunile se setează manual prin toggle-uri.
-          </small>
+            <strong>Personalizat</strong> — permisiunile se setează manual.
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">Trimite invitația</button>
+        <button type="submit" class="col-btn-primary">
+          <span class="material-symbols-outlined" style="font-size:.875rem">send</span>
+          Trimite invitația
+        </button>
       </form>
-    </section>
+    </div>
+  </aside>
 
-  </div><!-- /.collab-layout -->
-
-</div><!-- /.container -->
-
-<style>
-.collab-layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
-@media (min-width: 900px) { .collab-layout { grid-template-columns: 1fr 360px; align-items: start; } }
-
-.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; }
-.card-title { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; }
-
-.collab-table-wrap { overflow-x: auto; }
-.collab-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
-.collab-table th { text-align: left; padding: .5rem .75rem; border-bottom: 2px solid #e5e7eb; font-weight: 600; color: #6b7280; white-space: nowrap; }
-.collab-table td { padding: .625rem .75rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
-.collab-row--owner td { background: #f9fafb; }
-.collab-row--pending td { opacity: .8; }
-
-.role-badge, .status-badge { display: inline-block; padding: .2rem .6rem; border-radius: 9999px; font-size: .75rem; font-weight: 600; }
-.role-badge--owner { background: #fef3c7; color: #92400e; }
-.status-badge--accepted { background: #d1fae5; color: #065f46; }
-.status-badge--pending { background: #fef9c3; color: #854d0e; }
-
-.inline-form { display: inline; }
-.inline-form select { padding: .25rem .5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: .8rem; }
-
-.btn-sm { padding: .25rem .6rem; font-size: .8rem; }
-.btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 6px; cursor: pointer; }
-.btn-danger:hover { background: #fca5a5; }
-
-.empty-state { color: #9ca3af; font-size: .875rem; text-align: center; padding: 2rem 0; }
-.muted { color: #9ca3af; }
-
-.invite-form .field { margin-bottom: 1rem; }
-.invite-form label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .375rem; }
-.invite-form input, .invite-form select { width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .875rem; box-sizing: border-box; }
-.invite-form input:focus, .invite-form select:focus { outline: none; border-color: #172a1e; box-shadow: 0 0 0 3px rgba(23,42,30,.15); }
-.hint { display: block; margin-top: .375rem; color: #6b7280; font-size: .8rem; line-height: 1.5; }
-.invite-desc { color: #6b7280; font-size: .875rem; margin: 0 0 1.25rem; }
-
-.btn-primary { background: #172a1e; color: #fff; border: none; border-radius: 8px; padding: .6rem 1.25rem; font-size: .875rem; font-weight: 600; cursor: pointer; width: 100%; }
-.btn-primary:hover { background: #4f46e5; }
-
-.section-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-.section-head h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-.event-picker-form select { padding: .4rem .75rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .875rem; }
-
-.messages-wrap { margin-bottom: 1rem; }
-.alert { padding: .75rem 1rem; border-radius: 8px; font-size: .875rem; margin-bottom: .5rem; }
-.alert--success { background: #d1fae5; color: #065f46; }
-.alert--error { background: #fee2e2; color: #b91c1c; }
-.alert--warning { background: #fef9c3; color: #854d0e; }
-.alert--info { background: #dbeafe; color: #1e40af; }
-</style>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 const CSRF = "{{ csrf_token }}";
 const PERM_NAMES = {
-  perm_invitati:'Invitați', perm_buget:'Buget', perm_galerie:'Galerie',
-  perm_plan_mese:'Plan mese', perm_statistici:'Statistici',
-  perm_checklist:'Checklist', perm_minisite:'Mini-site'
+  perm_invitati: 'Invitați',
+  perm_buget: 'Buget',
+  perm_galerie: 'Galerie',
+  perm_plan_mese: 'Plan mese',
+  perm_statistici: 'Statistici',
+  perm_checklist: 'Checklist',
+  perm_minisite: 'Mini-site'
 };
 
 function togglePerms(collabId, btn) {
@@ -238,19 +595,27 @@ function togglePerms(collabId, btn) {
 
   const savedPerms = JSON.parse(row.dataset.perms || '{}');
   const grid = document.getElementById('permGrid' + collabId);
+
   if (!grid.children.length) {
     Object.entries(PERM_NAMES).forEach(([key, name]) => {
       const val = savedPerms[key]; // true | false | null
       const label = document.createElement('label');
-      label.style = 'display:flex;align-items:center;gap:6px;font-size:.8125rem;cursor:pointer;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:5px 10px';
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.style = 'accent-color:#566342';
-      cb.checked = val === true;
-      cb.dataset.collab = collabId;
-      cb.dataset.perm = key;
-      cb.addEventListener('change', savePerm);
-      label.appendChild(cb);
+      label.className = 'col-perm-toggle';
+
+      const sw = document.createElement('span');
+      sw.className = 'col-toggle-switch' + (val === true ? ' on' : '');
+      sw.dataset.collab = collabId;
+      sw.dataset.perm   = key;
+      sw.dataset.active = val === true ? '1' : '0';
+
+      sw.addEventListener('click', async () => {
+        const isOn = sw.dataset.active === '1';
+        sw.dataset.active = isOn ? '0' : '1';
+        sw.classList.toggle('on', !isOn);
+        await savePerm(collabId, key, !isOn);
+      });
+
+      label.appendChild(sw);
       label.appendChild(document.createTextNode(name));
       grid.appendChild(label);
     });
@@ -258,15 +623,11 @@ function togglePerms(collabId, btn) {
   row.style.display = '';
 }
 
-async function savePerm(e) {
-  const cb = e.target;
-  const collabId = cb.dataset.collab;
-  const perm = cb.dataset.perm;
-  const url = `/colaboratori/${collabId}/perms/`;
-  await fetch(url, {
+async function savePerm(collabId, perm, value) {
+  await fetch(`/colaboratori/${collabId}/perms/`, {
     method: 'POST',
-    headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
-    body: JSON.stringify({[perm]: cb.checked}),
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: JSON.stringify({ [perm]: value }),
   });
 }
 </script>

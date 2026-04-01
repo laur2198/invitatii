@@ -1,167 +1,612 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% load static %}
+
+{% block page_title %}Catalog invitații digitale — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Descoperă colecția de invitații digitale pentru nuntă, botez, aniversare și corporate. Personalizabile, cu RSVP integrat.">
+<meta property="og:title" content="Catalog invitații digitale — Fiori Uniti Events Planner">
+<meta property="og:description" content="Invitații digitale elegante pentru orice eveniment. Alege modelul perfect și personalizează-l în câteva minute.">
+<link rel="canonical" href="https://fioriuniti.ro/catalog/">
+<style>
+/* ── Catalog header ─────────────────────────────────────────────── */
+.cat-header {
+  background: #172A1E;
+  padding: 4rem 2rem 3rem;
+  text-align: center;
+}
+.cat-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.cat-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #FBF9F4;
+  margin: 0 0 .75rem;
+  line-height: 1.15;
+}
+.cat-sub {
+  font-size: .9rem;
+  color: rgba(251,249,244,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* ── Filter bar ─────────────────────────────────────────────────── */
+.cat-filter-shell {
+  background: #FBF9F4;
+  border-bottom: 1px solid rgba(23,42,30,.06);
+  position: sticky;
+  top: 3.5rem;
+  z-index: 20;
+}
+.cat-filters {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: .875rem 2rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.cat-filter {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  flex: 1;
+  min-width: 8rem;
+}
+.cat-filter label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.cat-filter select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.15);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .8125rem;
+  color: #172A1E;
+  padding: .375rem .25rem;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.cat-filter select:focus { border-bottom-color: #172A1E; }
+.cat-filter-count {
+  font-size: .625rem;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  align-self: flex-end;
+  padding-bottom: .375rem;
+}
+.cat-filter-actions { display: flex; gap: .5rem; align-self: flex-end; }
+.cat-btn-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .4375rem .875rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity .15s;
+}
+.cat-btn-apply:hover { opacity: .85; }
+.cat-btn-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .4375rem .875rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  color: rgba(23,42,30,.5);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.cat-btn-reset:hover { border-color: rgba(23,42,30,.3); color: #172A1E; }
+
+/* ── Custom select ──────────────────────────────────────────────── */
+.csel { position: relative; flex: 1; min-width: 8rem; }
+.csel-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  display: block;
+  margin-bottom: .25rem;
+}
+.csel-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .8125rem;
+  color: #172A1E;
+  padding: .375rem .25rem;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  transition: border-color .15s;
+  user-select: none;
+}
+.csel-trigger:focus,
+.csel.is-open .csel-trigger { border-bottom-color: #172A1E; }
+.csel-arrow {
+  font-size: .875rem;
+  color: rgba(23,42,30,.35);
+  flex-shrink: 0;
+  transition: transform .2s;
+  font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20;
+}
+.csel.is-open .csel-arrow { transform: rotate(180deg); }
+.csel-dropdown {
+  position: absolute;
+  top: calc(100% + .375rem);
+  left: 0;
+  min-width: 100%;
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  box-shadow: 0 8px 32px rgba(23,42,30,.12);
+  z-index: 100;
+  overflow: hidden;
+  display: none;
+  animation: cseldrop .15s ease both;
+}
+@keyframes cseldrop { from { opacity:0; transform:translateY(-.5rem); } to { opacity:1; transform:none; } }
+.csel.is-open .csel-dropdown { display: block; }
+.csel-option {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .8125rem;
+  color: rgba(23,42,30,.65);
+  padding: .625rem 1rem;
+  cursor: pointer;
+  transition: background .1s, color .1s;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.csel-option:hover { background: #F5F3EE; color: #172A1E; }
+.csel-option.is-selected { color: #172A1E; font-weight: 700; background: #F0EEE9; }
+.csel-option .material-symbols-outlined { font-size: .75rem; color: #172A1E; font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; }
+.csel-option:not(.is-selected) .material-symbols-outlined { opacity: 0; }
+
+/* ── Catalog body ───────────────────────────────────────────────── */
+.cat-body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+
+/* Section */
+.cat-section { margin-bottom: 3.5rem; }
+.cat-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: .875rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid rgba(23,42,30,.07);
+}
+.cat-section-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin: 0;
+}
+.cat-section-count {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Grid */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+/* Card */
+.cat-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: background .15s;
+}
+.cat-card:hover { background: #EAE8E3; }
+.cat-card__media {
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #2D4033;
+  position: relative;
+}
+.cat-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(15%);
+  transition: filter .4s, transform .4s;
+}
+.cat-card:hover .cat-card__media img {
+  filter: grayscale(0%);
+  transform: scale(1.04);
+}
+.cat-card__media-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(251,249,244,.2);
+}
+.cat-card__media-placeholder .material-symbols-outlined {
+  font-size: 3rem;
+  font-variation-settings: 'FILL' 0,'wght' 100,'GRAD' 0,'opsz' 48;
+}
+.cat-card__badge {
+  position: absolute;
+  top: .75rem;
+  left: .75rem;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background: rgba(251,249,244,.9);
+  color: #172A1E;
+  padding: .2rem .5rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+}
+.cat-card__body {
+  padding: 1rem 1.25rem .75rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+.cat-card__meta {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.cat-card__title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin: 0;
+}
+.cat-card__price {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: .875rem;
+  color: #172A1E;
+  margin-top: .25rem;
+}
+.cat-card__actions {
+  padding: .75rem 1.25rem 1.25rem;
+  display: flex;
+  gap: .5rem;
+}
+.cat-btn-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .375rem .75rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  color: rgba(23,42,30,.55);
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+}
+.cat-btn-preview:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.cat-btn-buy {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .375rem .875rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  text-decoration: none;
+  border: none;
+  transition: opacity .15s;
+}
+.cat-btn-buy:hover { opacity: .85; }
+.cat-btn-preview .material-symbols-outlined,
+.cat-btn-buy .material-symbols-outlined { font-size: .625rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Empty */
+.cat-empty {
+  padding: 4rem 2rem;
+  text-align: center;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+}
+.cat-empty .material-symbols-outlined {
+  font-size: 3rem;
+  color: rgba(23,42,30,.15);
+  display: block;
+  margin-bottom: 1rem;
+  font-variation-settings: 'FILL' 0,'wght' 100,'GRAD' 0,'opsz' 48;
+}
+.cat-empty__title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  color: rgba(23,42,30,.35);
+  margin-bottom: .5rem;
+}
+.cat-empty__sub {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+</style>
+{% endblock %}
 
 {% block content %}
 
-<!-- ============================
-     FILTRE - design final
-============================= -->
-<div class="filters-shell">
-  <div class="container">
-    <form class="filters-card filters--desired" method="get" action="{% url 'catalog' %}">
-      <!-- head -->
-
-      <!-- bar -->
-      <div class="filters-bar" role="group" aria-label="Filtre catalog">
-        <!-- Tip eveniment -->
-        <div class="filter">
-          <label for="event">Tip eveniment</label>
-          <div class="select-wrap">
-            <select id="event" name="event">
-              <option value="all"        {% if event_selectat|default:'all' == 'all' %}selected{% endif %}>Toate</option>
-              <option value="nunta"      {% if event_selectat == 'nunta' %}selected{% endif %}>Nunt&#259;</option>
-              <option value="botez"      {% if event_selectat == 'botez' %}selected{% endif %}>Botez</option>
-              <option value="majorat"    {% if event_selectat == 'majorat' %}selected{% endif %}>Majorat</option>
-              <option value="aniversare" {% if event_selectat == 'aniversare' %}selected{% endif %}>Aniversare</option>
-              <option value="eveniment"  {% if event_selectat == 'eveniment' %}selected{% endif %}>Eveniment</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Stil -->
-        <div class="filter">
-          <label for="stil">Stil</label>
-          <div class="select-wrap">
-            <select id="stil" name="stil">
-              <option value="all"     {% if stil_selectat == 'all' %}selected{% endif %}>Toate stilurile</option>
-              <option value="minimal" {% if stil_selectat == 'minimal' %}selected{% endif %}>Minimal</option>
-              <option value="floral"  {% if stil_selectat == 'floral' %}selected{% endif %}>Floral</option>
-              <option value="modern"  {% if stil_selectat == 'modern' %}selected{% endif %}>Modern</option>
-              <option value="luxury"  {% if stil_selectat == 'luxury' %}selected{% endif %}>Luxury</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Sortare -->
-        <div class="filter">
-          <label for="sort">Sortare</label>
-          <div class="select-wrap">
-            <select id="sort" name="sort">
-              <option value="newest"     {% if sort_selectat == 'newest' %}selected{% endif %}>Cele mai noi</option>
-              <option value="price-asc"  {% if sort_selectat == 'price-asc' %}selected{% endif %}>Pre&#539; cresc&#259;tor</option>
-              <option value="price-desc" {% if sort_selectat == 'price-desc' %}selected{% endif %}>Pre&#539; descresc&#259;tor</option>
-              <option value="title"      {% if sort_selectat == 'title' %}selected{% endif %}>Titlu A-Z</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- head -->
-        <div class="filters-head">
-          <div class="filters-title">
-            <!-- <span class="dot" aria-hidden="true"></span> -->
-            <span>Filtreaz&#259; & sorteaz&#259;</span>
-            <small class="muted">cu {{ valori_dic|length }} rezultate</small>
-          </div>
-          <div class="filters-actions">
-            <button class="btn btn-primary" type="submit">Aplic&#259; filtre</button>
-            <a class="btn btn-ghost" href="{% url 'catalog' %}">Reseteaz&#259;</a>
-          </div>
-        </div>
-
-        <!-- Pre&#539; -->
-        <!-- <div class="filter filter-price">
-          <label for="min">Pre&#539;</label>
-          <div class="price-row">
-            <span class="price-chip" id="priceChip">{{ pret_min|default:0 }} - {{ pret_max|default:600 }} RON</span>
-            <input id="min" name="min" type="range" min="0" max="600" step="10" value="{{ pret_min|default:0 }}" aria-label="Pre&#539; minim">
-            <input id="max" name="max" type="range" min="0" max="600" step="10" value="{{ pret_max|default:600 }}" aria-label="Pre&#539; maxim">
-          </div>
-        </div> -->
-      </div>
-    </form>
-  </div>
+<div class="cat-header">
+  <div class="cat-eyebrow">Colecție</div>
+  <h1 class="cat-h1">Catalog invitații digitale</h1>
+  <p class="cat-sub">Descoperă modelele noastre elegante pentru nuntă, botez, aniversare și corporate.</p>
 </div>
 
-<!-- ============================
-     CATALOG - grupat pe categorii
-============================= -->
-<main class="page-catalog" id="catalog">
+<!-- Filter bar -->
+<div class="cat-filter-shell">
+  <form class="cat-filters" id="catFilterForm" method="get" action="{% url 'catalog' %}">
+
+    <!-- Hidden inputs that get submitted -->
+    <input type="hidden" name="event" id="f_event" value="{{ event_selectat|default:'all' }}">
+    <input type="hidden" name="stil"  id="f_stil"  value="{{ stil_selectat|default:'all' }}">
+    <input type="hidden" name="sort"  id="f_sort"  value="{{ sort_selectat|default:'newest' }}">
+
+    <!-- Custom select: Tip eveniment -->
+    <div class="csel" id="csel_event">
+      <span class="csel-label">Tip eveniment</span>
+      <button type="button" class="csel-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="csel-val">{% if event_selectat == 'nunta' %}Nuntă{% elif event_selectat == 'botez' %}Botez{% elif event_selectat == 'majorat' %}Majorat{% elif event_selectat == 'aniversare' %}Aniversare{% elif event_selectat == 'eveniment' %}Eveniment{% else %}Toate{% endif %}</span>
+        <span class="material-symbols-outlined csel-arrow">expand_more</span>
+      </button>
+      <ul class="csel-dropdown" role="listbox">
+        <li class="csel-option {% if event_selectat|default:'all' == 'all' %}is-selected{% endif %}" data-value="all"><span class="material-symbols-outlined">check</span>Toate</li>
+        <li class="csel-option {% if event_selectat == 'nunta' %}is-selected{% endif %}" data-value="nunta"><span class="material-symbols-outlined">check</span>Nuntă</li>
+        <li class="csel-option {% if event_selectat == 'botez' %}is-selected{% endif %}" data-value="botez"><span class="material-symbols-outlined">check</span>Botez</li>
+        <li class="csel-option {% if event_selectat == 'majorat' %}is-selected{% endif %}" data-value="majorat"><span class="material-symbols-outlined">check</span>Majorat</li>
+        <li class="csel-option {% if event_selectat == 'aniversare' %}is-selected{% endif %}" data-value="aniversare"><span class="material-symbols-outlined">check</span>Aniversare</li>
+        <li class="csel-option {% if event_selectat == 'eveniment' %}is-selected{% endif %}" data-value="eveniment"><span class="material-symbols-outlined">check</span>Eveniment</li>
+      </ul>
+    </div>
+
+    <!-- Custom select: Stil -->
+    <div class="csel" id="csel_stil">
+      <span class="csel-label">Stil</span>
+      <button type="button" class="csel-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="csel-val">{% if stil_selectat == 'minimal' %}Minimal{% elif stil_selectat == 'floral' %}Floral{% elif stil_selectat == 'modern' %}Modern{% elif stil_selectat == 'luxury' %}Luxury{% else %}Toate stilurile{% endif %}</span>
+        <span class="material-symbols-outlined csel-arrow">expand_more</span>
+      </button>
+      <ul class="csel-dropdown" role="listbox">
+        <li class="csel-option {% if stil_selectat|default:'all' == 'all' %}is-selected{% endif %}" data-value="all"><span class="material-symbols-outlined">check</span>Toate stilurile</li>
+        <li class="csel-option {% if stil_selectat == 'minimal' %}is-selected{% endif %}" data-value="minimal"><span class="material-symbols-outlined">check</span>Minimal</li>
+        <li class="csel-option {% if stil_selectat == 'floral' %}is-selected{% endif %}" data-value="floral"><span class="material-symbols-outlined">check</span>Floral</li>
+        <li class="csel-option {% if stil_selectat == 'modern' %}is-selected{% endif %}" data-value="modern"><span class="material-symbols-outlined">check</span>Modern</li>
+        <li class="csel-option {% if stil_selectat == 'luxury' %}is-selected{% endif %}" data-value="luxury"><span class="material-symbols-outlined">check</span>Luxury</li>
+      </ul>
+    </div>
+
+    <!-- Custom select: Sortare -->
+    <div class="csel" id="csel_sort">
+      <span class="csel-label">Sortare</span>
+      <button type="button" class="csel-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="csel-val">{% if sort_selectat == 'price-asc' %}Preț crescător{% elif sort_selectat == 'price-desc' %}Preț descrescător{% elif sort_selectat == 'title' %}Titlu A-Z{% else %}Cele mai noi{% endif %}</span>
+        <span class="material-symbols-outlined csel-arrow">expand_more</span>
+      </button>
+      <ul class="csel-dropdown" role="listbox">
+        <li class="csel-option {% if sort_selectat|default:'newest' == 'newest' %}is-selected{% endif %}" data-value="newest"><span class="material-symbols-outlined">check</span>Cele mai noi</li>
+        <li class="csel-option {% if sort_selectat == 'price-asc' %}is-selected{% endif %}" data-value="price-asc"><span class="material-symbols-outlined">check</span>Preț crescător</li>
+        <li class="csel-option {% if sort_selectat == 'price-desc' %}is-selected{% endif %}" data-value="price-desc"><span class="material-symbols-outlined">check</span>Preț descrescător</li>
+        <li class="csel-option {% if sort_selectat == 'title' %}is-selected{% endif %}" data-value="title"><span class="material-symbols-outlined">check</span>Titlu A-Z</li>
+      </ul>
+    </div>
+
+    <span class="cat-filter-count">{{ valori_dic|length }} model{% if valori_dic|length != 1 %}e{% endif %}</span>
+
+    <div class="cat-filter-actions">
+      <button type="submit" class="cat-btn-apply">Aplică</button>
+      <a class="cat-btn-reset" href="{% url 'catalog' %}">Resetează</a>
+    </div>
+  </form>
+</div>
+
+<!-- Catalog grid -->
+<div class="cat-body" id="catalog">
   {% regroup valori_dic by categorie as grupuri %}
 
   {% if grupuri %}
     {% for g in grupuri %}
-      <section id="cat-{{ g.grouper }}">
-        <div class="section-head">
-          <h2>
-            {% if g.grouper == 'nunta' %}Nunt&#259;{% elif g.grouper == 'botez' %}Botez{% elif g.grouper == 'majorat' %}Majorat{% elif g.grouper == 'aniversare' %}Aniversare{% else %}Eveniment{% endif %}
-            <span class="count">({{ g.list|length }})</span>
-          </h2>
-        </div>
+    <section class="cat-section" id="cat-{{ g.grouper }}">
+      <div class="cat-section-head">
+        <h2 class="cat-section-title">
+          {% if g.grouper == 'nunta' %}Nuntă
+          {% elif g.grouper == 'botez' %}Botez
+          {% elif g.grouper == 'majorat' %}Majorat
+          {% elif g.grouper == 'aniversare' %}Aniversare
+          {% else %}Eveniment{% endif %}
+        </h2>
+        <span class="cat-section-count">{{ g.list|length }} model{% if g.list|length != 1 %}e{% endif %}</span>
+      </div>
 
-        <div class="grid">
-          {% for invitatie in g.list %}
-          <article class="card">
-            <!-- media -->
-            <div class="card-media">
-              <div class="card-img">
-                {% if invitatie.imagine %}
-                  <img src="{{ invitatie.imagine.url }}" alt="{{ invitatie.titlu }}">
-                {% else %}
-                  <img src="{% static 'img/placeholder-4x3.png' %}" alt="{{ invitatie.titlu }}">
-                {% endif %}
+      <div class="cat-grid">
+        {% for invitatie in g.list %}
+        <article class="cat-card">
+          <div class="cat-card__media">
+            {% if invitatie.imagine %}
+              <img src="{{ invitatie.imagine.url }}" alt="{{ invitatie.titlu }}" loading="lazy">
+            {% else %}
+              <div class="cat-card__media-placeholder">
+                <span class="material-symbols-outlined">photo_frame</span>
               </div>
-            </div>
-
-            <div class="card-body">
-              <h3 class="card-title">{{ invitatie.titlu }}</h3>
-              <div class="card-meta">
-                {% if invitatie.categorie == 'nunta' %}Nunt&#259;{% elif invitatie.categorie == 'botez' %}Botez{% elif invitatie.categorie == 'majorat' %}Majorat{% elif invitatie.categorie == 'aniversare' %}Aniversare{% else %}Eveniment{% endif %}
-                &bull; {{ invitatie.get_stil_display|default:invitatie.stil|default:'Personalizat' }}
-              </div>
-              {% if invitatie.pret %}
-              <div class="card-price">{{ invitatie.pret|floatformat:0 }} RON</div>
-              {% endif %}
-            </div>
-
-            <div class="card-actions">
-              <a class="btn btn-xs" href="{% url 'afisare_model' model=invitatie.alias %}">Preview</a>
-              {% if user.is_authenticated %}
-                <a class="btn btn-xs btn-primary" href="{% url 'dashboard' %}">Cump&#259;r&#259;</a>
-              {% else %}
-                <a class="btn btn-xs btn-primary" href="{% url 'register' %}?next={% url 'sablon' sablon=invitatie.alias %}">Cump&#259;r&#259;</a>
-              {% endif %}
-            </div>
-          </article>
-          {% endfor %}
-        </div>
-      </section>
+            {% endif %}
+            <span class="cat-card__badge">
+              {% if g.grouper == 'nunta' %}Nuntă
+              {% elif g.grouper == 'botez' %}Botez
+              {% elif g.grouper == 'majorat' %}Majorat
+              {% elif g.grouper == 'aniversare' %}Aniversare
+              {% else %}Event{% endif %}
+            </span>
+          </div>
+          <div class="cat-card__body">
+            <div class="cat-card__meta">{{ invitatie.get_stil_display|default:invitatie.stil|default:'Personalizat' }}</div>
+            <h3 class="cat-card__title">{{ invitatie.titlu }}</h3>
+            {% if invitatie.pret %}
+            <div class="cat-card__price">{{ invitatie.pret|floatformat:0 }} RON</div>
+            {% endif %}
+          </div>
+          <div class="cat-card__actions">
+            <a class="cat-btn-preview" href="{% url 'afisare_model' model=invitatie.alias %}">
+              <span class="material-symbols-outlined">visibility</span>
+              Preview
+            </a>
+            {% if user.is_authenticated %}
+              <a class="cat-btn-buy" href="{% url 'dashboard' %}">
+                <span class="material-symbols-outlined">shopping_cart</span>
+                Cumpără
+              </a>
+            {% else %}
+              <a class="cat-btn-buy" href="{% url 'register' %}?next={% url 'sablon' sablon=invitatie.alias %}">
+                <span class="material-symbols-outlined">shopping_cart</span>
+                Cumpără
+              </a>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
     {% endfor %}
+
   {% else %}
-    <p>Nu exist&#259; invita&#539;ii care s&#259; corespund&#259; filtrelor selectate.</p>
+  <div class="cat-empty">
+    <span class="material-symbols-outlined">search_off</span>
+    <div class="cat-empty__title">Niciun model găsit</div>
+    <p class="cat-empty__sub">Încearcă să modifici filtrele selectate.</p>
+  </div>
   {% endif %}
-  
-</main>
+</div>
 
-<!-- JS minim pentru chip-ul de pre&#539; (op&#539;ional) -->
+{% endblock %}
+
+{% block extra_js %}
 <script>
-  (function () {
-    const minR = document.getElementById('min');
-    const maxR = document.getElementById('max');
-    const chip = document.getElementById('priceChip');
+(function () {
+  const CSEL_MAP = {
+    'csel_event': 'f_event',
+    'csel_stil':  'f_stil',
+    'csel_sort':  'f_sort',
+  };
 
-    function sync() {
-      if (!minR || !maxR || !chip) return;
-      const a = +minR.value;
-      const b = +maxR.value;
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
-      chip.textContent = `${lo} - ${hi} RON`;
-    }
+  function closeAll(except) {
+    document.querySelectorAll('.csel.is-open').forEach(el => {
+      if (el !== except) {
+        el.classList.remove('is-open');
+        el.querySelector('.csel-trigger').setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
-    sync();
-    if (minR) minR.addEventListener('input', sync);
-    if (maxR) maxR.addEventListener('input', sync);
-  })();
+  Object.keys(CSEL_MAP).forEach(cselId => {
+    const csel    = document.getElementById(cselId);
+    if (!csel) return;
+    const hidden  = document.getElementById(CSEL_MAP[cselId]);
+    const trigger = csel.querySelector('.csel-trigger');
+    const valEl   = csel.querySelector('.csel-val');
+    const options = csel.querySelectorAll('.csel-option');
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const opening = !csel.classList.contains('is-open');
+      closeAll(csel);
+      csel.classList.toggle('is-open', opening);
+      trigger.setAttribute('aria-expanded', String(opening));
+    });
+
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        const value = opt.dataset.value;
+        // Get text without the check icon text
+        const label = opt.childNodes[opt.childNodes.length - 1].textContent.trim();
+        hidden.value = value;
+        valEl.textContent = label;
+        options.forEach(o => o.classList.remove('is-selected'));
+        opt.classList.add('is-selected');
+        csel.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+      });
+    });
+  });
+
+  document.addEventListener('click', () => closeAll(null));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(null); });
+})();
 </script>
-
 {% endblock %}

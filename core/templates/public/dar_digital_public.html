@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dar digital — {{ invitation.titlu_eveniment|default:"Eveniment" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:#fbf9f4;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
+    .wrap{width:100%;max-width:480px}
+    .logo{text-align:center;margin-bottom:32px}
+    .logo h1{font-family:'Noto Serif',serif;font-size:1.6rem;font-weight:600;color:#172a1e}
+    .logo p{font-size:.875rem;color:#5b5c5c;margin-top:4px}
+    .card{background:#fff;border:1px solid rgba(27,28,25,.1);border-radius:16px;padding:28px}
+    .card h2{font-family:'Noto Serif',serif;font-size:1.25rem;color:#172a1e;margin-bottom:10px}
+    .intro{font-size:.9375rem;color:#374151;line-height:1.7;margin-bottom:20px;white-space:pre-line}
+    .sume-grid{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+    .suma-btn{flex:1;min-width:70px;padding:10px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer;font:600 1rem 'Plus Jakarta Sans',sans-serif;color:#172a1e;text-align:center;transition:all .15s}
+    .suma-btn.active,.suma-btn:hover{border-color:#566342;background:#f0f7ed;color:#172a1e}
+    label{display:block;font-size:.8125rem;font-weight:600;color:#5b5c5c;margin-bottom:4px;margin-top:10px}
+    input,textarea{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:.55rem .8rem;font:inherit;font-size:.9375rem;outline:none;background:#fafaf9}
+    input:focus,textarea:focus{border-color:#566342;box-shadow:0 0 0 3px rgba(86,99,66,.15)}
+    textarea{min-height:70px;resize:vertical}
+    #customSuma{display:none;margin-top:10px}
+    .btn-pay{background:#172a1e;color:#fff;border:none;border-radius:10px;padding:14px;font:700 1rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;width:100%;margin-top:18px;transition:background .2s}
+    .btn-pay:hover{background:#566342}
+    .btn-pay:disabled{opacity:.6;cursor:not-allowed}
+    #paymentElement{margin-top:14px}
+    #msgBox{margin-top:12px;padding:10px 14px;border-radius:8px;font-size:.875rem;display:none}
+    .msg-ok{background:#d1fae5;color:#065f46}
+    .msg-err{background:#fee2e2;color:#b91c1c}
+    .back{text-align:center;margin-top:20px;font-size:.875rem}
+    .back a{color:#172a1e;font-weight:600;text-decoration:none}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <h1>{{ invitation.titlu_eveniment|default:"Evenimentul nostru" }}</h1>
+    <p>Dar digital</p>
+  </div>
+
+  <div class="card" id="stepForm">
+    <h2>Oferă un dar simbolic</h2>
+    <p class="intro">{{ config.mesaj_intro }}</p>
+
+    <div class="sume-grid">
+      {% for suma in sume %}
+      <button class="suma-btn" data-suma="{{ suma }}" onclick="selectSuma({{ suma }}, this)">{{ suma }} {{ config.moneda }}</button>
+      {% endfor %}
+      <button class="suma-btn" onclick="selectCustom(this)">Altă sumă</button>
+    </div>
+
+    <div id="customSuma">
+      <label>Sumă personalizată ({{ config.moneda }})</label>
+      <input type="number" id="sumaCustomInput" min="1" max="50000" placeholder="Ex: 350">
+    </div>
+
+    <label>Numele tău *</label>
+    <input type="text" id="numeInput" placeholder="Prenume Nume" required>
+
+    <label>Email (opțional — pentru confirmare)</label>
+    <input type="email" id="emailInput" placeholder="email@exemplu.ro">
+
+    <label>Mesaj personal (opțional)</label>
+    <textarea id="mesajInput" placeholder="Un gând drăguț pentru miri…" maxlength="500"></textarea>
+
+    <button class="btn-pay" id="btnContinua" onclick="continua()">Continuă spre plată →</button>
+  </div>
+
+  <div class="card" id="stepPay" style="display:none">
+    <h2>Completează plata</h2>
+    <p id="payInfo" style="font-size:.875rem;color:#5b5c5c;margin-bottom:12px"></p>
+    <div id="paymentElement"></div>
+    <button class="btn-pay" id="btnPay" onclick="pay()">Plătește acum</button>
+    <div id="msgBox"></div>
+    <div class="back"><a href="javascript:void(0)" onclick="back()">← Înapoi</a></div>
+  </div>
+
+  <div class="card" id="stepDone" style="display:none;text-align:center">
+    <div style="font-size:3rem;margin-bottom:12px">🎉</div>
+    <h2 style="margin-bottom:8px">Mulțumim!</h2>
+    <p style="color:#5b5c5c;font-size:.9375rem">Darul tău a fost procesat cu succes. Organizatorii vor fi anunțați.</p>
+    <div class="back" style="margin-top:20px">
+      <a href="/inv/{{ invitation.link_personalizat|default:invitation.id }}/">← Înapoi la invitație</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_INTENT = "/inv/{{ invitation.link_personalizat|default:invitation.id }}/dar/intent/";
+let stripe, elements, sumaSelecata = 0;
+
+function selectSuma(suma, btn) {
+  document.querySelectorAll('.suma-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  sumaSelecata = suma;
+  document.getElementById('customSuma').style.display = 'none';
+  document.getElementById('sumaCustomInput').value = '';
+}
+
+function selectCustom(btn) {
+  document.querySelectorAll('.suma-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  sumaSelecata = 0;
+  document.getElementById('customSuma').style.display = '';
+  document.getElementById('sumaCustomInput').focus();
+}
+
+async function continua() {
+  const custom = parseInt(document.getElementById('sumaCustomInput').value) || 0;
+  const suma = sumaSelecata || custom;
+  const nume = document.getElementById('numeInput').value.trim();
+
+  if (!suma || suma < 1) { showMsg('Alege sau introdu o sumă.', false); return; }
+  if (!nume) { showMsg('Introdu numele tău.', false); return; }
+
+  document.getElementById('btnContinua').disabled = true;
+  document.getElementById('btnContinua').textContent = 'Se inițializează…';
+
+  const resp = await fetch(API_INTENT, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': getCsrf()},
+    body: JSON.stringify({
+      suma: suma,
+      nume: nume,
+      email: document.getElementById('emailInput').value.trim(),
+      mesaj: document.getElementById('mesajInput').value.trim(),
+    }),
+  });
+  const data = await resp.json();
+  document.getElementById('btnContinua').disabled = false;
+  document.getElementById('btnContinua').textContent = 'Continuă spre plată →';
+
+  if (!resp.ok) { showMsg(data.error || 'Eroare.', false); return; }
+
+  stripe = Stripe(data.publishable_key);
+  elements = stripe.elements({ clientSecret: data.client_secret, appearance: { theme: 'stripe' } });
+  const pe = elements.create('payment');
+  pe.mount('#paymentElement');
+
+  document.getElementById('payInfo').textContent = `Sumă: ${suma} {{ config.moneda }} — Donator: ${nume}`;
+  document.getElementById('stepForm').style.display = 'none';
+  document.getElementById('stepPay').style.display = '';
+}
+
+async function pay() {
+  const btn = document.getElementById('btnPay');
+  btn.disabled = true;
+  btn.textContent = 'Se procesează…';
+
+  const { error } = await stripe.confirmPayment({
+    elements,
+    redirect: 'if_required',
+  });
+
+  if (error) {
+    btn.disabled = false;
+    btn.textContent = 'Plătește acum';
+    showMsg(error.message, false);
+  } else {
+    document.getElementById('stepPay').style.display = 'none';
+    document.getElementById('stepDone').style.display = '';
+  }
+}
+
+function back() {
+  document.getElementById('stepPay').style.display = 'none';
+  document.getElementById('stepForm').style.display = '';
+}
+
+function showMsg(text, ok) {
+  const box = document.getElementById('msgBox');
+  box.style.display = '';
+  box.className = 'msgBox ' + (ok ? 'msg-ok' : 'msg-err');
+  box.textContent = text;
+}
+
+function getCsrf() {
+  const m = document.cookie.match(/csrftoken=([^;]+)/);
+  return m ? m[1] : '';
+}
+</script>
+</body>
+</html>

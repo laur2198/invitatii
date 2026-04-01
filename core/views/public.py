@@ -11,7 +11,40 @@ from django.shortcuts import render
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
-from core.models import ContactRequest, GalleryMedia, Invitatie
+from core.models import ArticolBlog, ContactRequest, GalleryMedia, Invitatie
+
+
+def galerie_landing(request):
+    total_photos = GalleryMedia.objects.filter(media_type="photo").count()
+    return render(request, "public/galerie_landing.html", {"total_photos": total_photos})
+
+
+def despre_viewer(request):
+    return render(request, "public/despre.html")
+
+
+def blog_viewer(request):
+    cat = request.GET.get("cat", "")
+    qs = ArticolBlog.objects.filter(publicat=True)
+    if cat:
+        qs = qs.filter(categorie=cat)
+    featured = qs.filter(featured=True).first()
+    articole = qs.exclude(pk=featured.pk) if featured else qs
+    return render(request, "public/blog.html", {
+        "articole": articole,
+        "featured": featured,
+        "cat_activa": cat,
+    })
+
+
+def blog_articol_viewer(request, slug):
+    from django.shortcuts import get_object_or_404
+    articol = get_object_or_404(ArticolBlog, slug=slug, publicat=True)
+    recente = ArticolBlog.objects.filter(publicat=True).exclude(pk=articol.pk)[:3]
+    return render(request, "public/blog_articol.html", {
+        "articol": articol,
+        "recente": recente,
+    })
 
 
 def home_viewer(request):

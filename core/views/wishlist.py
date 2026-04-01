@@ -133,6 +133,58 @@ def wishlist_rezerva_api(request, slug_or_id, produs_id):
     return JsonResponse({"ok": True})
 
 
+@login_required
+@require_POST
+def wishlist_fetch_url_api(request):
+    """Extrage og:title și og:image dintr-un URL și le returnează."""
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Date invalide"}, status=400)
+
+    url = (data.get("url") or "").strip()
+    if not url or not url.startswith(("http://", "https://")):
+        return JsonResponse({"error": "URL invalid"}, status=400)
+
+    try:
+        import requests as req
+        from html.parser import HTMLParser
+
+        class MetaParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.title = ""
+                self.image = ""
+                self._in_title = False
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                prop = attrs.get("property", "") or attrs.get("name", "")
+                if tag == "meta":
+                    if prop in ("og:title", "twitter:title") and not self.title:
+                        self.title = attrs.get("content", "")
+                    if prop in ("og:image", "twitter:image") and not self.image:
+                        self.image = attrs.get("content", "")
+                if tag == "title":
+                    self._in_title = True
+
+            def handle_endtag(self, tag):
+                if tag == "title":
+                    self._in_title = False
+
+            def handle_data(self, data):
+                if self._in_title and not self.title:
+                    self.title = data.strip()
+
+        r = req.get(url, timeout=5, headers={"User-Agent": "Mozilla/5.0"}, allow_redirects=True)
+        r.raise_for_status()
+        parser = MetaParser()
+        parser.feed(r.text[:50000])
+        return JsonResponse({"titlu": parser.title, "imagine_url": parser.image})
+    except Exception as exc:
+        return JsonResponse({"error": f"Nu s-a putut accesa URL-ul: {exc}"}, status=400)
+
+
 def _serialize_owner(p):
     return {
         "id": p.id, "titlu": p.titlu, "link": p.link, "imagine_url": p.imagine_url,

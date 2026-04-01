@@ -1,10 +1,149 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Grup {{ grup.nume }}{% endblock %}
+{% block page_title %}Fiori Uniti Events Planner — Grup {{ grup.nume }}{% endblock %}
 {% block topbar_title %}Grup: {{ grup.nume }}{% endblock %}
+
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/grupuri.css' %}">
+<style>
+.gd-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.gd-title-wrap { display: flex; flex-direction: column; gap: .25rem; }
+.gd-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.gd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.gd-h1 {
+  font-family: 'Noto Serif', serif;
+  font-size: 2rem;
+  font-style: italic;
+  color: #172A1E;
+  margin: 0;
+  line-height: 1.1;
+}
+.gd-sub {
+  font-size: .75rem;
+  color: rgba(23,42,30,.45);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-top: .25rem;
+}
+.gd-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.gd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, opacity .15s;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  color: rgba(23,42,30,.55);
+}
+.gd-btn:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.gd-btn .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Table card */
+.gd-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  overflow: hidden;
+}
+.gd-table-wrap { overflow-x: auto; }
+.gd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+}
+.gd-table th {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  padding: .875rem 1.25rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(23,42,30,.07);
+  white-space: nowrap;
+}
+.gd-table td {
+  padding: .75rem 1.25rem;
+  color: rgba(23,42,30,.75);
+  border-bottom: 1px solid rgba(23,42,30,.05);
+}
+.gd-table tr:last-child td { border-bottom: none; }
+.gd-table td strong { color: #172A1E; font-weight: 600; }
+
+/* Badges */
+.gd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .1875rem .5rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+}
+.gd-badge--ok { background: rgba(42,92,58,.1); color: #2A5C3A; }
+.gd-badge--warn { background: rgba(186,26,26,.1); color: #BA1A1A; }
+.gd-badge--maybe { background: rgba(122,82,0,.1); color: #7A5200; }
+.gd-badge--none { background: rgba(23,42,30,.07); color: rgba(23,42,30,.45); }
+.gd-badge .material-symbols-outlined { font-size: .6875rem; font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; }
+
+/* Empty */
+.gd-empty {
+  padding: 3rem 2rem;
+  text-align: center;
+}
+.gd-empty .material-symbols-outlined {
+  font-size: 2.5rem;
+  color: rgba(23,42,30,.18);
+  display: block;
+  margin-bottom: .75rem;
+  font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48;
+}
+.gd-empty__title {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  color: rgba(23,42,30,.4);
+  font-size: 1rem;
+  margin-bottom: .375rem;
+}
+.gd-empty__sub {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.35);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.gd-empty__sub a { color: #172A1E; font-weight: 600; }
+</style>
 {% endblock %}
 
 {% block breadcrumb %}
@@ -16,22 +155,32 @@
 {% endblock %}
 
 {% block content %}
-<header class="page-head">
-  <div class="title-wrap">
-    <span class="grup-dot" style="background:{{ grup.culoare }};width:18px;height:18px;margin-right:8px;display:inline-block;border-radius:50%"></span>
-    <h1 class="title" style="display:inline">{{ grup.nume }}</h1>
-    <p class="subtitle">{{ grup.invitatie }} · {{ membri|length }} membri</p>
+
+<div class="gd-header">
+  <div class="gd-title-wrap">
+    <div class="gd-eyebrow">
+      <span class="gd-dot" style="background:{{ grup.culoare }}"></span>
+      Grup de invitați
+    </div>
+    <h1 class="gd-h1">{{ grup.nume }}</h1>
+    <p class="gd-sub">{{ grup.invitatie }} &middot; {{ membri|length }} membri</p>
   </div>
-  <div class="actions">
-    <a class="btn ghost" href="{% url 'raspunsurile_mele' %}?grup={{ grup.pk }}">Filtrează în Răspunsuri</a>
-    <a class="btn ghost" href="{% url 'grupuri_dashboard' %}">← Înapoi</a>
+  <div class="gd-actions">
+    <a class="gd-btn" href="{% url 'raspunsurile_mele' %}?grup={{ grup.pk }}">
+      <span class="material-symbols-outlined">filter_list</span>
+      Filtrează în Răspunsuri
+    </a>
+    <a class="gd-btn" href="{% url 'grupuri_dashboard' %}">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Înapoi
+    </a>
   </div>
-</header>
+</div>
 
 {% if membri %}
-<section class="responses-card">
-  <div class="responses-table-wrapper">
-    <table class="responses-table" aria-label="Membri grup">
+<div class="gd-card">
+  <div class="gd-table-wrap">
+    <table class="gd-table" aria-label="Membri grup {{ grup.nume }}">
       <thead>
         <tr>
           <th>Nume</th>
@@ -46,10 +195,15 @@
         <tr>
           <td><strong>{{ m.prenume }} {{ m.nume }}</strong></td>
           <td>
-            {% if m.raspuns == 'da' %}<span class="badge badge--ok">da, vin ✓</span>
-            {% elif m.raspuns == 'nu' %}<span class="badge badge--warn">nu vine</span>
-            {% elif m.raspuns == 'poate' %}<span class="badge badge--maybe">poate vin</span>
-            {% else %}<span class="badge">—</span>{% endif %}
+            {% if m.raspuns == 'da' %}
+              <span class="gd-badge gd-badge--ok"><span class="material-symbols-outlined">check_circle</span>Da, vin</span>
+            {% elif m.raspuns == 'nu' %}
+              <span class="gd-badge gd-badge--warn"><span class="material-symbols-outlined">cancel</span>Nu vine</span>
+            {% elif m.raspuns == 'poate' %}
+              <span class="gd-badge gd-badge--maybe"><span class="material-symbols-outlined">help</span>Poate</span>
+            {% else %}
+              <span class="gd-badge gd-badge--none">—</span>
+            {% endif %}
           </td>
           <td>{{ m.numar_persoane }}</td>
           <td>{{ m.email|default:"—" }}</td>
@@ -59,11 +213,15 @@
       </tbody>
     </table>
   </div>
-</section>
+</div>
 {% else %}
-<div class="grupuri-empty">
-  <p>Niciun invitat în acest grup.</p>
-  <p class="muted">Asignează invitați din pagina <a href="{% url 'raspunsurile_mele' %}">Răspunsuri</a> → Editează.</p>
+<div class="gd-card">
+  <div class="gd-empty">
+    <span class="material-symbols-outlined">person_off</span>
+    <div class="gd-empty__title">Niciun invitat în acest grup</div>
+    <p class="gd-empty__sub">Asignează invitați din pagina <a href="{% url 'raspunsurile_mele' %}">Răspunsuri</a> → Editează.</p>
+  </div>
 </div>
 {% endif %}
+
 {% endblock %}

@@ -1,112 +1,490 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
+{% block page_title %}Fiori Uniti Events Planner — Wishlist{% endblock %}
+
 {% block extra_css %}
 <style>
-:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
-.wl-page{max-width:900px;margin:0 auto;padding:32px 16px 80px}
-.wl-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-.wl-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
-.wl-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
-.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.wl-kpis{display:flex;gap:12px;margin-bottom:24px}
-.wl-kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;text-align:center}
-.wl-kpi-num{font-weight:800;font-size:1.5rem;color:var(--primary)}
-.wl-kpi-label{font-size:.8125rem;color:var(--muted);margin-top:2px}
+/* ── Page header ───────────────────────────────────────────────── */
+.wl-page-header {
+  padding: 2rem 2rem 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.wl-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.wl-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin: 0 0 .25rem;
+}
+.wl-subtitle {
+  font-size: .75rem;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.wl-btn-primary {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  flex-shrink: 0;
+  margin-bottom: .25rem;
+}
+.wl-btn-primary:hover { opacity: .85; }
+.wl-btn-primary .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
 
-.wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-.wl-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
-.wl-card.rezervat{opacity:.7}
-.wl-card-img{width:100%;height:160px;object-fit:cover;background:#f0ede8}
-.wl-card-img-placeholder{width:100%;height:160px;background:linear-gradient(135deg,#f0ede8,#e8e4dd);display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--muted)}
-.wl-card-body{padding:14px}
-.wl-card-title{font-weight:700;font-size:.9375rem;color:var(--primary);margin-bottom:6px}
-.wl-card-price{font-size:.875rem;color:var(--secondary);font-weight:600;margin-bottom:8px}
-.wl-card-link{font-size:.8125rem;color:var(--muted);word-break:break-all}
-.wl-card-link a{color:var(--secondary)}
-.wl-badge{position:absolute;top:8px;right:8px;background:var(--secondary);color:#fff;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700}
-.wl-badge.pending{background:#e8b84b;color:#5a3700}
-.wl-card-who{font-size:.75rem;color:var(--muted);margin-top:6px;font-style:italic}
-.wl-card-actions{display:flex;gap:6px;padding:0 14px 14px}
-.btn-del{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:.75rem;cursor:pointer;color:var(--muted)}
-.btn-del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+/* ── Body ──────────────────────────────────────────────────────── */
+.wl-body {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 5rem;
+}
 
-.wl-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
-.wl-form h3{font-weight:700;margin:0 0 14px;color:var(--primary)}
-.wl-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;outline:none;background:#fafaf9;margin-bottom:8px}
-.wl-input:focus{border-color:var(--secondary)}
-.wl-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
-.wl-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wl-form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-.empty-state{text-align:center;padding:48px;color:var(--muted);font-style:italic}
+/* ── KPI strip ─────────────────────────────────────────────────── */
+.wl-kpis {
+  display: flex;
+  gap: .625rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.wl-kpi {
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: .75rem 1.25rem;
+  min-width: 8rem;
+}
+.wl-kpi-num {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1;
+}
+.wl-kpi-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .375rem;
+}
+
+/* ── Product grid ──────────────────────────────────────────────── */
+.wl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: .875rem;
+}
+
+.wl-card {
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  overflow: hidden;
+  position: relative;
+  transition: background .15s;
+  display: flex;
+  flex-direction: column;
+}
+.wl-card:hover { background: #EAE8E3; }
+.wl-card.rezervat { opacity: .7; }
+
+/* Image */
+.wl-card-img-wrap {
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  background: #E4E2DD;
+  position: relative;
+  flex-shrink: 0;
+}
+.wl-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(30%);
+  transition: filter .3s, transform .3s;
+  display: block;
+}
+.wl-card:hover .wl-card-img {
+  filter: grayscale(0%);
+  transform: scale(1.03);
+}
+.wl-card-img-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(23,42,30,.2);
+}
+.wl-card-img-placeholder .material-symbols-outlined {
+  font-size: 2.5rem;
+  font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 48;
+}
+
+/* Reserved badge */
+.wl-badge {
+  position: absolute;
+  top: .625rem;
+  right: .625rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  border-radius: 999px;
+  padding: .1875rem .625rem;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  z-index: 1;
+}
+
+/* Body */
+.wl-card-body {
+  padding: .875rem 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+.wl-card-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: .9375rem;
+  font-weight: 700;
+  color: #172A1E;
+  line-height: 1.3;
+}
+.wl-card-price {
+  font-size: .75rem;
+  font-weight: 700;
+  color: #566342;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.wl-card-link a {
+  font-size: .625rem;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-decoration: none;
+  word-break: break-all;
+  transition: color .12s;
+}
+.wl-card-link a:hover { color: #172A1E; }
+.wl-card-who {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .6875rem;
+  color: rgba(23,42,30,.38);
+  margin-top: .125rem;
+}
+
+/* Footer with delete */
+.wl-card-footer {
+  padding: .5rem 1rem .75rem;
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.wl-card:hover .wl-card-footer { opacity: 1; }
+.wl-del-btn {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .25rem .625rem;
+  border-radius: 0 0 .25rem 0;
+  border: 1.5px solid rgba(23,42,30,.1);
+  background: none;
+  color: rgba(23,42,30,.4);
+  cursor: pointer;
+  transition: color .12s, border-color .12s, background .12s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.wl-del-btn:hover { color: #ba1a1a; border-color: rgba(186,26,26,.25); background: rgba(186,26,26,.05); }
+.wl-del-btn .material-symbols-outlined {
+  font-size: .75rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Empty state ───────────────────────────────────────────────── */
+.wl-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3.5rem 1rem;
+  color: rgba(23,42,30,.3);
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+}
+
+/* ── Add form ─────────────────────────────────────────────────── */
+.wl-form {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+}
+.wl-form-title {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+}
+.wl-field { margin-bottom: 1.125rem; }
+.wl-field-label {
+  display: block;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.wl-form input[type="text"],
+.wl-form input[type="url"],
+.wl-form input[type="number"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+}
+.wl-form input:focus { border-bottom-color: #172A1E; }
+.wl-url-row {
+  display: flex;
+  align-items: flex-end;
+  gap: .75rem;
+}
+.wl-url-row input { flex: 1; }
+.wl-fetch-btn {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .375rem .75rem;
+  border-radius: 0 0 .25rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-bottom: .3125rem;
+}
+.wl-fetch-btn:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.wl-fetch-btn:disabled { opacity: .5; cursor: not-allowed; }
+.wl-fetch-btn .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.wl-fetch-msg {
+  font-size: .625rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .375rem;
+  color: #065f46;
+}
+.wl-fetch-msg.error { color: #ba1a1a; }
+.wl-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .875rem;
+}
+@media (max-width: 540px) { .wl-form-grid { grid-template-columns: 1fr; } }
+.wl-form-actions {
+  display: flex;
+  gap: .625rem;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+  padding-top: .875rem;
+  border-top: 1px solid rgba(23,42,30,.07);
+}
+.wl-btn-ghost {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.wl-btn-ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.spin { animation: spin .8s linear infinite; display: inline-block; }
 </style>
 {% endblock %}
 
+{% block page_header %}
+<div class="wl-page-header">
+  <div>
+    <div class="wl-editorial-label">Listă cadouri</div>
+    <h1 class="wl-h1">Wishlist</h1>
+    <div class="wl-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
+  </div>
+  <button class="wl-btn-primary" id="btnAdauga">
+    <span class="material-symbols-outlined">add</span>Adaugă produs
+  </button>
+</div>
+{% endblock %}
+
 {% block content %}
-<div class="wl-page">
-  <div class="wl-header">
-    <div>
-      <div class="wl-title">Wishlist — Listă cadouri</div>
-      <div class="wl-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
-    </div>
-    <button class="btn-primary" id="btnAdauga">+ Adaugă produs</button>
-  </div>
+<div class="wl-body">
 
+  <!-- KPIs -->
   <div class="wl-kpis">
-    <div class="wl-kpi"><div class="wl-kpi-num">{{ total }}</div><div class="wl-kpi-label">Produse total</div></div>
-    <div class="wl-kpi"><div class="wl-kpi-num">{{ rezervate }}</div><div class="wl-kpi-label">Rezervate</div></div>
-    <div class="wl-kpi"><div class="wl-kpi-num">{{ total|add:"-"|add:rezervate|default:total }}</div><div class="wl-kpi-label">Disponibile</div></div>
+    <div class="wl-kpi">
+      <div class="wl-kpi-num">{{ total }}</div>
+      <div class="wl-kpi-label">Produse total</div>
+    </div>
+    <div class="wl-kpi">
+      <div class="wl-kpi-num">{{ rezervate }}</div>
+      <div class="wl-kpi-label">Rezervate</div>
+    </div>
+    <div class="wl-kpi">
+      <div class="wl-kpi-num">{{ total|add:"-"|add:rezervate|default:total }}</div>
+      <div class="wl-kpi-label">Disponibile</div>
+    </div>
   </div>
 
+  <!-- Product grid -->
   <div class="wl-grid" id="wlGrid">
     {% for p in produse %}
     <div class="wl-card {% if p.rezervat %}rezervat{% endif %}" data-id="{{ p.id }}">
-      {% if p.rezervat %}
-        <div class="wl-badge">✓ Rezervat</div>
-      {% endif %}
-      {% if p.imagine_url %}
-        <img class="wl-card-img" src="{{ p.imagine_url }}" alt="{{ p.titlu }}" onerror="this.style.display='none'">
-      {% else %}
-        <div class="wl-card-img-placeholder">🎁</div>
-      {% endif %}
+      <div class="wl-card-img-wrap">
+        {% if p.rezervat %}
+          <div class="wl-badge">✓ Rezervat</div>
+        {% endif %}
+        {% if p.imagine_url %}
+          <img class="wl-card-img" src="{{ p.imagine_url }}" alt="{{ p.titlu }}" onerror="this.closest('.wl-card-img-wrap').innerHTML='<div class=\'wl-card-img-placeholder\'><span class=\'material-symbols-outlined\'>card_giftcard</span></div>'">
+        {% else %}
+          <div class="wl-card-img-placeholder">
+            <span class="material-symbols-outlined">card_giftcard</span>
+          </div>
+        {% endif %}
+      </div>
       <div class="wl-card-body">
         <div class="wl-card-title">{{ p.titlu }}</div>
-        {% if p.pret_estimativ %}<div class="wl-card-price">~{{ p.pret_estimativ }} lei</div>{% endif %}
-        {% if p.link %}<div class="wl-card-link"><a href="{{ p.link }}" target="_blank" rel="noopener">{{ p.link|truncatechars:40 }}</a></div>{% endif %}
-        {% if p.rezervat and p.rezervat_de %}<div class="wl-card-who">Rezervat de: {{ p.rezervat_de }}</div>{% endif %}
+        {% if p.pret_estimativ %}
+          <div class="wl-card-price">~{{ p.pret_estimativ }} lei</div>
+        {% endif %}
+        {% if p.link %}
+          <div class="wl-card-link">
+            <a href="{{ p.link }}" target="_blank" rel="noopener">{{ p.link|truncatechars:40 }}</a>
+          </div>
+        {% endif %}
+        {% if p.rezervat and p.rezervat_de %}
+          <div class="wl-card-who">Rezervat de: {{ p.rezervat_de }}</div>
+        {% endif %}
       </div>
-      <div class="wl-card-actions">
-        <button class="btn-del" onclick="deleteProdus({{ p.id }}, this)">✕ Șterge</button>
+      <div class="wl-card-footer">
+        <button class="wl-del-btn" onclick="deleteProdus({{ p.id }}, this)" title="Șterge produs">
+          <span class="material-symbols-outlined">delete</span>Șterge
+        </button>
       </div>
     </div>
     {% empty %}
-    <div class="empty-state" id="emptyState" style="grid-column:1/-1">
-      Niciun produs în wishlist. Adaugă produse pe care invitații le pot rezerva.
+    <div class="wl-empty" id="emptyState">
+      Niciun produs în wishlist încă.<br>Adaugă produse pe care invitații le pot rezerva.
     </div>
     {% endfor %}
   </div>
 
   <!-- Add form -->
   <div class="wl-form" id="wlForm" style="display:none">
-    <h3>Produs nou</h3>
-    <label class="wl-label">Titlu *</label>
-    <input type="text" id="wlTitlu" class="wl-input" placeholder="Ex: Espressor De'Longhi" maxlength="300">
-    <div class="wl-form-grid">
-      <div>
-        <label class="wl-label">Link produs</label>
-        <input type="url" id="wlLink" class="wl-input" placeholder="https://emag.ro/...">
+    <div class="wl-form-title">Produs nou</div>
+
+    <div class="wl-field">
+      <label class="wl-field-label">Link produs (auto-completare titlu și imagine)</label>
+      <div class="wl-url-row">
+        <input type="url" id="wlLink" placeholder="https://emag.ro/...">
+        <button type="button" class="wl-fetch-btn" onclick="fetchUrl()" id="btnFetch">
+          <span class="material-symbols-outlined" id="fetchIcon">search</span>Auto-fill
+        </button>
       </div>
-      <div>
-        <label class="wl-label">Preț estimativ (lei)</label>
-        <input type="number" id="wlPret" class="wl-input" placeholder="500" min="0" step="1">
+      <div id="fetchMsg" class="wl-fetch-msg" style="display:none"></div>
+    </div>
+
+    <div class="wl-field">
+      <label class="wl-field-label">Titlu *</label>
+      <input type="text" id="wlTitlu" placeholder="Ex: Espressor De'Longhi" maxlength="300">
+    </div>
+
+    <div class="wl-form-grid">
+      <div class="wl-field" style="margin-bottom:0">
+        <label class="wl-field-label">Preț estimativ (lei)</label>
+        <input type="number" id="wlPret" placeholder="500" min="0" step="1">
+      </div>
+      <div class="wl-field" style="margin-bottom:0">
+        <label class="wl-field-label">URL imagine</label>
+        <input type="url" id="wlImagine" placeholder="https://...">
       </div>
     </div>
-    <label class="wl-label">URL imagine</label>
-    <input type="url" id="wlImagine" class="wl-input" placeholder="https://...">
+
     <div class="wl-form-actions">
-      <button class="btn-ghost" onclick="document.getElementById('wlForm').style.display='none'">Anulează</button>
-      <button class="btn-primary" onclick="addProdus()">Adaugă produsul</button>
+      <button class="wl-btn-ghost" onclick="document.getElementById('wlForm').style.display='none'">Anulează</button>
+      <button class="wl-btn-primary" onclick="addProdus()">
+        <span class="material-symbols-outlined">check</span>Adaugă produsul
+      </button>
     </div>
   </div>
 
@@ -115,28 +493,64 @@
 
 {% block extra_js %}
 <script>
-const API = "{% url 'wishlist_produs_create' %}";
-const CSRF = "{{ csrf_token }}";
-const INV_ID = "{{ invitation.id }}";
+const API       = "{% url 'wishlist_produs_create' %}";
+const API_FETCH = "{% url 'wishlist_fetch_url' %}";
+const CSRF      = "{{ csrf_token }}";
+const INV_ID    = "{{ invitation.id }}";
 
 document.getElementById('btnAdauga').onclick = () => {
   const f = document.getElementById('wlForm');
   f.style.display = f.style.display === 'none' ? '' : 'none';
+  if (f.style.display !== 'none') document.getElementById('wlLink').focus();
 };
+
+async function fetchUrl() {
+  const url = document.getElementById('wlLink').value.trim();
+  if (!url) return;
+  const btn  = document.getElementById('btnFetch');
+  const icon = document.getElementById('fetchIcon');
+  const msg  = document.getElementById('fetchMsg');
+  btn.disabled = true;
+  icon.textContent = 'sync';
+  icon.classList.add('spin');
+  msg.style.display = 'none';
+
+  const resp = await fetch(API_FETCH, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: JSON.stringify({ url }),
+  });
+  btn.disabled = false;
+  icon.textContent = 'search';
+  icon.classList.remove('spin');
+
+  if (resp.ok) {
+    const data = await resp.json();
+    if (data.titlu)      document.getElementById('wlTitlu').value  = data.titlu;
+    if (data.imagine_url) document.getElementById('wlImagine').value = data.imagine_url;
+    msg.className = 'wl-fetch-msg';
+    msg.textContent = '✓ Titlu și imagine completate automat.';
+    msg.style.display = '';
+  } else {
+    const err = await resp.json().catch(() => ({}));
+    msg.className = 'wl-fetch-msg error';
+    msg.textContent = err.error || 'Nu s-a putut accesa URL-ul.';
+    msg.style.display = '';
+  }
+}
 
 async function addProdus() {
   const titlu = document.getElementById('wlTitlu').value.trim();
   if (!titlu) { alert('Titlul este obligatoriu.'); return; }
-
   const resp = await fetch(API, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
     body: JSON.stringify({
       inv: INV_ID,
       titlu,
-      link: document.getElementById('wlLink').value.trim(),
-      pret_estimativ: document.getElementById('wlPret').value || null,
-      imagine_url: document.getElementById('wlImagine').value.trim(),
+      link:          (document.getElementById('wlLink').value    || '').trim(),
+      pret_estimativ: document.getElementById('wlPret').value    || null,
+      imagine_url:   (document.getElementById('wlImagine').value || '').trim(),
     }),
   });
   if (!resp.ok) return;
@@ -145,8 +559,8 @@ async function addProdus() {
 
 async function deleteProdus(id, btn) {
   if (!confirm('Ștergi produsul din wishlist?')) return;
-  const url = `{% url 'wishlist_produs_edit' produs_id=0 %}`.replace('/0/', `/${id}/`);
-  const resp = await fetch(url, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+  const url  = `{% url 'wishlist_produs_edit' produs_id=0 %}`.replace('/0/', `/${id}/`);
+  const resp = await fetch(url, { method: 'DELETE', headers: { 'X-CSRFToken': CSRF } });
   if (resp.ok) btn.closest('.wl-card').remove();
 }
 </script>

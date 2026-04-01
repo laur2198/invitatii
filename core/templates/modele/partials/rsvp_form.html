@@ -36,12 +36,12 @@
       <option>10</option>
     </select>
   </div>
-  {% with extra=text_row_extra|default:text_row_extra_default|default:'full' %}
-  <div class="{{ text_row_class|default:row_class|default:'form-row' }}{% if extra %} {{ extra }}{% endif %}">
+  {% with extra=text_row_extra|default:'full' row=text_row_class|default:'form-row' %}
+  <div class="{{ row }}{% if extra %} {{ extra }}{% endif %}">
     <label for="mesaj">Mesaj (op&#539;ional)</label>
     <textarea id="mesaj" name="mesaj" rows="4" placeholder="Alergii, preferin&#539;e, detalii"></textarea>
   </div>
-  {% endwith %}
+  {% endwith %}  {# extra, row #}
   <div class="{{ actions_class|default:'form-actions' }}">
     <button class="{{ button_class|default:'btn' }}" type="submit" id="rsvpSubmitBtn">
       <span class="btn-label">{{ button_label|default:'Trimite confirmarea' }}</span>

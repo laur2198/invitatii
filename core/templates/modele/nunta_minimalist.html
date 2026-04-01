@@ -71,6 +71,7 @@
           {% else %}
             <span>{{ data.civila_nume_locatie|default:"Locație civilă" }}</span>
           {% endif %}
+          {% if data.civila_poza_locatie %}<div class="loc-photo"><img src="{{ data.civila_poza_locatie.url }}" alt="Cununie civilă" loading="lazy"></div>{% endif %}
         </div>
       </div>
       {% endif %}
@@ -85,6 +86,7 @@
           {% else %}
             <span>{{ data.biserica_nume|default:"Locație religioasă" }}</span>
           {% endif %}
+          {% if data.religioasa_poza_locatie %}<div class="loc-photo"><img src="{{ data.religioasa_poza_locatie.url }}" alt="Biserică" loading="lazy"></div>{% endif %}
         </div>
       </div>
       {% endif %}
@@ -99,6 +101,7 @@
           {% else %}
             <span>{{ data.locatie_eveniment|default:"Locație petrecere" }}</span>
           {% endif %}
+          {% if data.petrecere_poza_locatie %}<div class="loc-photo"><img src="{{ data.petrecere_poza_locatie.url }}" alt="Petrecere" loading="lazy"></div>{% endif %}
         </div>
       </div>
       {% endif %}

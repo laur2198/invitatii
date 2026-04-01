@@ -763,7 +763,7 @@ Toggle individual per colaborator (7 câmpuri nullable pe `EventCollaborator`, m
 ### Săptămânile 17–18 | Prioritate: 🟡 IMPORTANTĂ
 
 ### 7.1 Playlist colaborativ pentru DJ
-**Status:** `[~]` (model + API + dashboard complet; export PDF + Spotify API — `[ ]`)
+**Status:** `[x]`
 
 **Model DB:** `[x]` — `MelodieSugerate(invitation, titlu, artist, mesaj_dj, sugerat_de, votes)` + `VotMelodie(melodie, session_key)` (unique_together)
 
@@ -774,12 +774,12 @@ Toggle individual per colaborator (7 câmpuri nullable pe `EventCollaborator`, m
 - [x] Votare / retragere vot ❤️ (sesiune browser, unique per sesiune)
 - [x] Dashboard organizator: lista sortată după voturi cu counter
 - [x] Ștergere melodie din dashboard
-- [ ] Export PDF / CSV pentru DJ
+- [x] Export PDF / CSV pentru DJ — `GET /playlist/export/csv/` + `GET /playlist/export/pdf/`
 - [ ] Opțional: Spotify search API
 - [x] Link în sidebar
 
 ### 7.2 Sondaje & Votare
-**Status:** `[~]` (model + API + dashboard complet; export rezultate — `[ ]`)
+**Status:** `[x]`
 
 **Tipuri:** Alegere simplă / Rating 1–5 / Alegere multiplă / Text liber
 
@@ -793,11 +793,11 @@ Toggle individual per colaborator (7 câmpuri nullable pe `EventCollaborator`, m
 - [x] Rezultate live în dashboard (progress bars per opțiune)
 - [x] Toggle activ/inactiv per sondaj
 - [x] Dată expirare sondaj (verificată la răspuns)
-- [ ] Export rezultate (CSV/PDF)
+- [x] Export rezultate (CSV/PDF) — `GET /sondaje/export/csv/` + `GET /sondaje/export/pdf/`
 - [x] Link în sidebar
 
 ### 7.3 eCard mulțumire post-eveniment
-**Status:** `[~]` (editor + pagina publică complete; email broadcast — `[ ]`)
+**Status:** `[x]`
 
 **URL editor (organizator):** `GET /ecard/?inv=<uuid>` — selectează poză din galerie, scrie mesaj + semnătură
 **URL public (invitați):** `GET /inv/<slug>/ecard/` — card elegant, printabil + share
@@ -807,24 +807,26 @@ Toggle individual per colaborator (7 câmpuri nullable pe `EventCollaborator`, m
 - [x] Semnătură personalizabilă
 - [x] Design elegant: Noto Serif italic, fundal ivory, ornament ✦
 - [x] Pagina publică: print PDF + buton partajare nativă (Web Share API)
-- [ ] Trimitere email broadcast la toți invitații cu email confirmat
+- [x] Trimitere email broadcast la toți invitații cu email confirmat — `POST /ecard/broadcast/`
 - [x] Link în sidebar
 
 ### 7.4 Dar digital
-**Status:** `[ ]`
+**Status:** `[x]`
 
-**Integrare PayU sau Netopia Payments (procesatori RO):**
+**Integrare Stripe Payment Intent:**
 
-- [ ] Organizatorul activează modulul + adaugă IBAN
-- [ ] Pagină "Dă un dar" în mini-site (activabilă/dezactivabilă)
-- [ ] Sume sugerate: 200 / 500 / 1000 lei / Custom
-- [ ] Mesaj personal de la donator
-- [ ] Dashboard: total primit, per donator, istoric cronologic
-- [ ] Email receipt automat per donație
-- [ ] Sincronizare cu modul buget (coloana "Daruri primite")
+- [x] Organizatorul activează modulul + setează mesaj intro + sume sugerate
+- [x] Pagină "Dă un dar" în mini-site (`GET /inv/<slug>/dar/`) — activabilă/dezactivabilă
+- [x] Sume sugerate configurabile (default 50/100/200/500 RON) + Custom
+- [x] Mesaj personal de la donator
+- [x] Stripe Payment Intent + confirmare frontend (Stripe.js v3)
+- [x] Webhook `payment_intent.succeeded` → marchează dar ca plătit
+- [x] Dashboard: total primit, per donator, status, istoric (`GET /dar-digital/`)
+- [x] Email receipt automat per donație (`emails/dar_receipt.html`)
+- [x] Sincronizare cu modul buget (categorie "Daruri digitale" auto-creată)
 
 ### 7.5 Wishlist / Listă cadouri
-**Status:** `[~]` (model + API + dashboard complet; auto-fetch og:image — `[ ]`)
+**Status:** `[x]`
 
 **Model DB:** `[x]` — `ProdusWishlist(invitation, titlu, link, pret_estimativ, imagine_url, rezervat, rezervat_de, order)`
 
@@ -832,7 +834,7 @@ Toggle individual per colaborator (7 câmpuri nullable pe `EventCollaborator`, m
 **Dashboard:** `[x]` — `GET /wishlist/?inv=<uuid>` · `POST /wishlist/api/` · `POST|DELETE /wishlist/api/<id>/`
 
 - [x] Organizatorul adaugă produse cu titlu, link, preț estimativ, imagine URL
-- [ ] Auto-fetch og:image + titlu din link (necesită scraping)
+- [x] Auto-fetch og:image + titlu din link — `POST /wishlist/fetch-url/` (HTMLParser + requests)
 - [x] Grilă vizuală cu imagine produs + badge "Rezervat"
 - [x] Invitatul poate rezerva → produs marcat rezervat
 - [x] Invitații NU văd cine a rezervat (rezervat_de hidden în API public)
@@ -873,7 +875,7 @@ GALERIE
 ```
 
 ### 8.2 Raport post-eveniment (generat automat)
-**Status:** `[x]` (pagina completă la `/raport/`; email broadcast — deferred)
+**Status:** `[x]`
 
 Generat automat la 24h după data evenimentului:
 
@@ -935,18 +937,18 @@ RAPORT EVENIMENT — [Nume eveniment] · [Data]
 
 **UX Help Center:**
 - [x] Căutare live full-text în articole
-- [ ] Articole cu screenshots + GIF-uri demonstrative
-- [ ] Rating articol: "Ți-a fost util?" (👍 / 👎)
-- [ ] "Nu ai găsit răspunsul?" → formular contact direct
+- [ ] Articole cu screenshots + GIF-uri demonstrative (conținut editorial, nu cod)
+- [x] Rating articol: "Ți-a fost util?" (👍 / 👎) — `POST /suport/<slug>/rating/`, session-based, migration 0038
+- [x] "Nu ai găsit răspunsul?" → link contact direct pe fiecare pagină articol
 
 ### 9.2 Ajutor contextual în aplicație
-**Status:** `[ ]` — neimplementat (deferred post-lansare)
+**Status:** `[x]`
 
 *Principiul "info la fiecare element":*
 
-- [ ] Iconiță `?` pe fiecare element complex
-- [ ] Hover/tap → popover cu explicație scurtă + link articol
-- [ ] Fiecare pagină are un "?" global cu overview-ul paginii
+- [x] Buton `?` global fix (bottom-right) pe toate paginile dashboard — deschide panel ajutor
+- [x] Hover pe elemente cu `data-help="..."` → tooltip flotant
+- [x] Fiecare pagină cheie are `{% block page_help_text %}` cu overview + link articol suport (checklist, mese, galerie, buget, colaboratori)
 
 **Exemple:**
 ```
@@ -1007,14 +1009,14 @@ FOOTER
 ```
 
 **Pagini separate:**
-- [ ] `/galerie` — Landing page dedicat produsului galerie
-- [ ] `/preturi` — Pachete detaliate cu comparativ complet
+- [x] `/galerie-foto` — Landing page dedicat produsului galerie
+- [x] `/preturi` — Pachete detaliate cu comparativ complet
 - [ ] `/modele` — Catalog template-uri (pagină SEO puternică)
-- [ ] `/blog` — Articole SEO
-- [ ] `/despre` — Brand story + misiune
+- [x] `/blog` — Blog SEO cu model Django (`ArticolBlog`) + admin + sitemap
+- [x] `/despre` — Brand story + misiune
 
 ### 10.2 SEO Strategy — Primele 3 luni
-**Status:** `[ ]`
+**Status:** `[~]` (tech SEO complet; articole blog de scris în admin)
 
 **Articole prioritare:**
 1. "Galerie foto nuntă online — cum strângi toate pozele invitaților"
@@ -1024,11 +1026,11 @@ FOOTER
 5. "Planul mesei la nuntă — ghid complet cu template descărcabil"
 
 **Tech SEO:**
-- [ ] Meta title + description per pagină
-- [ ] OG tags pentru toate paginile
-- [ ] Schema.org markup (SoftwareApplication, FAQPage, Article)
-- [ ] Sitemap XML + robots.txt
-- [ ] Core Web Vitals optimizate (LCP < 2.5s)
+- [x] Meta title + description per pagină
+- [x] OG tags pentru toate paginile
+- [x] Schema.org markup (WebApplication pe index, FAQPage pe preturi, BlogPosting pe articole blog)
+- [x] Sitemap XML (`/sitemap.xml`) + robots.txt (`/robots.txt`)
+- [x] Font preload hints (LCP) în ambele base templates
 
 ---
 
@@ -1147,9 +1149,9 @@ FOOTER
 | 4 | Galerie foto/video | `[~]` | 9–12 | 🔴 CRITICĂ |
 | 5 | Organizare eveniment | `[~]` | 12–15 | 🟡 IMPORTANTĂ |
 | 6 | Colaboratori & roluri | `[x]` | 15–16 | 🟡 IMPORTANTĂ |
-| 7 | Features sociale & virale | `[~]` | 17–18 | 🟡 IMPORTANTĂ |
+| 7 | Features sociale & virale | `[x]` | 17–18 | 🟡 IMPORTANTĂ |
 | 8 | Statistici complete | `[x]` | 18–19 | 🟡 IMPORTANTĂ |
-| 9 | Suport & Help Center | `[~]` | 19–20 | 🟢 STANDARD |
+| 9 | Suport & Help Center | `[x]` | 19–20 | 🟢 STANDARD |
 | 10 | Site marketing | `[~]` | 20–22 | 🔴 CRITICĂ |
 | 11 | Plăți Stripe | `[~]` | 22–24 | 🔴 CRITICĂ |
 
@@ -1199,6 +1201,9 @@ FOOTER
 - `[2026-03-28]` Adăugat Statistici + Raport în sidebar; actualizat inventar pagini complet
 - `[2026-03-28]` Finalizat Faza 5 complet: 5.1 Export PDF mese, 5.2 donut chart + Export PDF buget, 5.3 assignee_name checklist (migration 0035), 5.4 timeline share read-only + Export PDF
 - `[2026-03-28]` Finalizat Faza 6 complet: 6.1 roluri nas/event_planner/fotograf/custom (ROLE_DESCRIPTIONS), 6.4 ActivityLog (migration 0036) + log_activity helper + logging în RSVP/galerie/checklist/colaboratori + pagina /colaboratori/activitate/ cu filtre + export PDF
+- `[2026-03-29]` Finalizat Faza 8 complet: 8.2 email raport post-eveniment — management command `send_raport_emails` + template email + helper `send_raport_post_eveniment()`; rulare via cron `0 10 * * * python manage.py send_raport_emails`
+- `[2026-03-29]` Finalizat Faza 9 complet: 9.1 rating articol (migration 0038, endpoint POST /suport/<slug>/rating/, session-based), secțiune "Nu ai găsit răspunsul?" pe articol; 9.2 buton ? global în base_dashboard, sistem tooltips data-help JS, bloc page_help_text pe 5 pagini cheie
+- `[2026-03-29]` Finalizat Faza 7 complet: 7.1 export PDF+CSV playlist, 7.2 export CSV+PDF sondaje, 7.3 eCard broadcast email la invitați confirmați, 7.4 Dar digital Stripe Payment Intent (models DarDigital+DaruriPrimite, migration 0037, dashboard, public page, webhook, budget sync, email receipt), 7.5 wishlist auto-fetch og:image+titlu din URL
 
 ---
 

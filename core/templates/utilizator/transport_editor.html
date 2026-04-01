@@ -1,104 +1,482 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
+{% block page_title %}Fiori Uniti Events Planner — Transport & Cazare{% endblock %}
+
 {% block extra_css %}
 <style>
-:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
-.tr-page{max-width:860px;margin:0 auto;padding:32px 16px 80px}
-.tr-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary);margin-bottom:4px}
-.tr-subtitle{font-size:.875rem;color:var(--muted);margin-bottom:28px}
-.tr-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media(max-width:680px){.tr-grid{grid-template-columns:1fr}}
-.tr-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.tr-section h3{font-weight:700;font-size:1rem;margin:0 0 14px;color:var(--primary)}
-.tr-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
-.tr-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;outline:none;background:#fafaf9;margin-bottom:10px}
-.tr-input:focus{border-color:var(--secondary)}
-.tr-textarea{min-height:72px;resize:vertical}
-.tr-toggle-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.tr-toggle-row label{font-size:.875rem;color:var(--primary)}
-.tr-toggle{accent-color:var(--secondary);width:16px;height:16px;cursor:pointer}
-.tr-sub{padding-left:26px}
+/* ── Page header ───────────────────────────────────────────────── */
+.tr-page-header {
+  padding: 2rem 2rem 0;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.tr-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.tr-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin: 0 0 .25rem;
+}
+.tr-subtitle {
+  font-size: .75rem;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
 
-.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:10px 20px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:9px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+/* ── Body ──────────────────────────────────────────────────────── */
+.tr-body {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 5rem;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 720px) { .tr-body { grid-template-columns: 1fr; } }
 
-/* Hotels */
-.hotel-list{margin-top:8px;display:grid;gap:10px}
-.hotel-card{background:#fafaf9;border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative}
-.hotel-card-title{font-weight:700;font-size:.9rem;color:var(--primary)}
-.hotel-card-meta{font-size:.8125rem;color:var(--muted);margin-top:2px}
-.hotel-card-del{position:absolute;top:8px;right:8px;background:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:.75rem;cursor:pointer;color:var(--muted)}
-.hotel-card-del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+/* ── Section card ──────────────────────────────────────────────── */
+.tr-section {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: .875rem;
+}
+.tr-section:last-of-type { margin-bottom: 0; }
+.tr-section-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+}
 
-.hotel-form{background:#f0f7ed;border:1px solid #c3dab0;border-radius:10px;padding:14px;margin-top:10px;display:none}
-.hotel-form h4{font-weight:700;font-size:.875rem;margin:0 0 10px;color:var(--primary)}
-.hotel-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hotel-form-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+/* ── Toggle switch ─────────────────────────────────────────────── */
+.tr-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .875rem;
+  cursor: pointer;
+}
+.tr-toggle-label {
+  font-size: .8125rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  font-weight: 500;
+  user-select: none;
+}
+.tr-switch {
+  width: 2.25rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: rgba(23,42,30,.15);
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  flex-shrink: 0;
+}
+.tr-switch::after {
+  content: '';
+  position: absolute;
+  width: .875rem;
+  height: .875rem;
+  border-radius: 50%;
+  background: #fff;
+  top: .125rem;
+  left: .125rem;
+  transition: transform .2s;
+  box-shadow: 0 1px 2px rgba(0,0,0,.18);
+}
+.tr-switch.on { background: #172A1E; }
+.tr-switch.on::after { transform: translateX(1.125rem); }
+.tr-native-cb { position: absolute; opacity: 0; width: 0; height: 0; }
 
-.tr-public-link{background:#f0f7ed;border:1px solid #c3dab0;border-radius:10px;padding:12px 14px;font-size:.8125rem;color:#2d5016;word-break:break-all;margin-top:16px}
-.tr-public-link strong{display:block;margin-bottom:4px}
-.empty-state{text-align:center;padding:32px;color:var(--muted);font-style:italic;font-size:.875rem}
+/* ── Sub-fields ────────────────────────────────────────────────── */
+.tr-sub {
+  padding-left: 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: .875rem;
+}
+.tr-field-label {
+  display: block;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.tr-section input[type="text"],
+.tr-section input[type="url"],
+.tr-section input[type="number"],
+.tr-section textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.tr-section input:focus,
+.tr-section textarea:focus { border-bottom-color: #172A1E; }
+.tr-section textarea { min-height: 3.5rem; }
+
+/* ── Save button ───────────────────────────────────────────────── */
+.tr-save-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .625rem 1.25rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .875rem;
+}
+.tr-save-btn:hover { opacity: .85; }
+.tr-save-btn .material-symbols-outlined {
+  font-size: .9375rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.tr-save-btn.saved { background: #065f46; }
+
+/* ── Public link banner ────────────────────────────────────────── */
+.tr-link-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: .875rem 1.25rem;
+  margin-top: .875rem;
+}
+.tr-link-banner-left {}
+.tr-link-banner-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .25rem;
+}
+.tr-link-banner-url {
+  font-size: .75rem;
+  font-weight: 600;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  word-break: break-all;
+}
+.tr-copy-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .375rem .75rem;
+  border-radius: 0 0 .25rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.tr-copy-btn:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.tr-copy-btn .material-symbols-outlined {
+  font-size: .75rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Hotels panel ──────────────────────────────────────────────── */
+.tr-hotels-panel {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 1.5rem;
+  position: sticky;
+  top: 5rem;
+}
+
+.hotel-list { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .875rem; }
+
+.hotel-card {
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.625rem 0.125rem;
+  padding: .75rem 1rem;
+  position: relative;
+  transition: background .15s;
+}
+.hotel-card:hover { background: #EAE8E3; }
+.hotel-card-title {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .875rem;
+  font-weight: 700;
+  color: #172A1E;
+  padding-right: 2rem;
+}
+.hotel-card-meta {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .1875rem;
+}
+.hotel-card-meta a {
+  color: #566342;
+  text-decoration: none;
+  font-weight: 600;
+}
+.hotel-card-meta a:hover { text-decoration: underline; }
+.hotel-card-del {
+  position: absolute;
+  top: .625rem;
+  right: .625rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(23,42,30,.25);
+  padding: .125rem;
+  display: flex;
+  align-items: center;
+  transition: color .12s;
+}
+.hotel-card-del:hover { color: #ba1a1a; }
+.hotel-card-del .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+.hotel-empty {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .875rem;
+  color: rgba(23,42,30,.3);
+  text-align: center;
+  padding: 1.25rem 0;
+}
+
+/* Add hotel button */
+.tr-add-hotel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  width: 100%;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.55);
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.tr-add-hotel-btn:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.tr-add-hotel-btn .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* Hotel form */
+.hotel-form {
+  margin-top: .875rem;
+  padding-top: .875rem;
+  border-top: 1px solid rgba(23,42,30,.07);
+}
+.hotel-form-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .75rem;
+}
+.hotel-form input[type="text"],
+.hotel-form input[type="url"],
+.hotel-form input[type="number"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .8125rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+  margin-bottom: .875rem;
+}
+.hotel-form input:focus { border-bottom-color: #172A1E; }
+.hotel-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.hotel-form-actions {
+  display: flex;
+  gap: .5rem;
+  justify-content: flex-end;
+  margin-top: .25rem;
+}
+.hf-btn-ghost {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .375rem .75rem;
+  border-radius: 0 0 .25rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.5);
+  cursor: pointer;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.hf-btn-primary {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .375rem .75rem;
+  border-radius: 0 0 .25rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
 </style>
 {% endblock %}
 
+{% block page_header %}
+<div class="tr-page-header">
+  <div class="tr-editorial-label">Logistică eveniment</div>
+  <h1 class="tr-h1">Transport & Cazare</h1>
+  <p class="tr-subtitle">Informații pentru invitații tăi despre transport și cazare.</p>
+</div>
+{% endblock %}
+
 {% block content %}
-<div class="tr-page">
-  <div class="tr-title">Transport & Cazare</div>
-  <div class="tr-subtitle">Informații pentru invitații tăi despre transport și cazare.</div>
+<div class="tr-body">
 
-  <div class="tr-grid">
+  {# ── Left column: transport sections ── #}
+  <div>
 
-    <!-- Transport -->
-    <div>
-      <div class="tr-section" style="margin-bottom:20px">
-        <h3>Naveta (shuttle)</h3>
-        <div class="tr-toggle-row">
-          <input type="checkbox" class="tr-toggle" id="shuttleActiv" {% if transport.shuttle_activ %}checked{% endif %}>
-          <label for="shuttleActiv">Naveta disponibilă</label>
+    {# Naveta #}
+    <div class="tr-section">
+      <div class="tr-section-label">Naveta (shuttle)</div>
+      <label class="tr-toggle-row">
+        <input type="checkbox" class="tr-native-cb" id="shuttleActiv" {% if transport.shuttle_activ %}checked{% endif %}>
+        <div class="tr-switch {% if transport.shuttle_activ %}on{% endif %}" id="shuttleSwitch"
+             onclick="document.getElementById('shuttleActiv').click()"></div>
+        <span class="tr-toggle-label">Naveta disponibilă</span>
+      </label>
+      <div class="tr-sub" id="shuttleSub" style="display:{% if transport.shuttle_activ %}flex{% else %}none{% endif %}">
+        <div>
+          <label class="tr-field-label">Detalii navetă</label>
+          <textarea id="shuttleDetalii" placeholder="Plecare din Piața Unirii la ora 18:30…">{{ transport.shuttle_detalii }}</textarea>
         </div>
-        <div class="tr-sub" id="shuttleSub" style="display:{% if transport.shuttle_activ %}block{% else %}none{% endif %}">
-          <label class="tr-label">Detalii naveta</label>
-          <textarea id="shuttleDetalii" class="tr-input tr-textarea" placeholder="Plecare din Piața Unirii la ora 18:30...">{{ transport.shuttle_detalii }}</textarea>
-        </div>
-      </div>
-
-      <div class="tr-section" style="margin-bottom:20px">
-        <h3>Parcare</h3>
-        <div class="tr-toggle-row">
-          <input type="checkbox" class="tr-toggle" id="parcareActiv" {% if transport.parcare_activ %}checked{% endif %}>
-          <label for="parcareActiv">Parcare disponibilă</label>
-        </div>
-        <div class="tr-sub" id="parcareSub" style="display:{% if transport.parcare_activ %}block{% else %}none{% endif %}">
-          <div class="tr-toggle-row">
-            <input type="checkbox" class="tr-toggle" id="parcareGratuita" {% if transport.parcare_gratuita %}checked{% endif %}>
-            <label for="parcareGratuita">Parcare gratuită</label>
-          </div>
-          <label class="tr-label">Număr locuri (opțional)</label>
-          <input type="number" id="parcareLocuri" class="tr-input" min="0" value="{{ transport.parcare_locuri|default:'' }}" placeholder="50">
-          <label class="tr-label">Link Google Maps</label>
-          <input type="url" id="parcareMap" class="tr-input" placeholder="https://maps.google.com/..." value="{{ transport.parcare_maps_url }}">
-          <label class="tr-label">Detalii parcare</label>
-          <textarea id="parcareDetalii" class="tr-input tr-textarea" placeholder="Parcare subterană strada...">{{ transport.parcare_detalii }}</textarea>
-        </div>
-      </div>
-
-      <div class="tr-section">
-        <h3>Informații generale transport</h3>
-        <textarea id="infoGeneral" class="tr-input tr-textarea" style="min-height:90px" placeholder="Ex: Cel mai apropiat metrou este…">{{ transport.info_general }}</textarea>
-      </div>
-
-      <button class="btn-primary" style="margin-top:16px;width:100%" onclick="saveTransport()">💾 Salvează informații transport</button>
-
-      <div class="tr-public-link">
-        <strong>Link partajabil pentru invitați:</strong>
-        /inv/{{ invitation.link_personalizat|default:invitation.id }}/transport/
       </div>
     </div>
 
-    <!-- Hotels -->
-    <div class="tr-section" style="align-self:start">
-      <h3>Hoteluri recomandate</h3>
+    {# Parcare #}
+    <div class="tr-section">
+      <div class="tr-section-label">Parcare</div>
+      <label class="tr-toggle-row">
+        <input type="checkbox" class="tr-native-cb" id="parcareActiv" {% if transport.parcare_activ %}checked{% endif %}>
+        <div class="tr-switch {% if transport.parcare_activ %}on{% endif %}" id="parcareSwitch"
+             onclick="document.getElementById('parcareActiv').click()"></div>
+        <span class="tr-toggle-label">Parcare disponibilă</span>
+      </label>
+      <div class="tr-sub" id="parcareSub" style="display:{% if transport.parcare_activ %}flex{% else %}none{% endif %}">
+        <label class="tr-toggle-row" style="margin-bottom:0">
+          <input type="checkbox" class="tr-native-cb" id="parcareGratuita" {% if transport.parcare_gratuita %}checked{% endif %}>
+          <div class="tr-switch {% if transport.parcare_gratuita %}on{% endif %}" id="parcareGratuitaSwitch"
+               onclick="document.getElementById('parcareGratuita').click()"></div>
+          <span class="tr-toggle-label">Parcare gratuită</span>
+        </label>
+        <div>
+          <label class="tr-field-label">Număr locuri (opțional)</label>
+          <input type="number" id="parcareLocuri" min="0" value="{{ transport.parcare_locuri|default:'' }}" placeholder="50">
+        </div>
+        <div>
+          <label class="tr-field-label">Link Google Maps</label>
+          <input type="url" id="parcareMap" placeholder="https://maps.google.com/…" value="{{ transport.parcare_maps_url }}">
+        </div>
+        <div>
+          <label class="tr-field-label">Detalii parcare</label>
+          <textarea id="parcareDetalii" placeholder="Parcare subterană strada…">{{ transport.parcare_detalii }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    {# Info general #}
+    <div class="tr-section">
+      <div class="tr-section-label">Informații generale transport</div>
+      <textarea id="infoGeneral" style="min-height:5rem" placeholder="Ex: Cel mai apropiat metrou este…">{{ transport.info_general }}</textarea>
+    </div>
+
+    <button class="tr-save-btn" id="saveBtn" onclick="saveTransport()">
+      <span class="material-symbols-outlined">save</span>Salvează informații transport
+    </button>
+
+    {# Public link #}
+    <div class="tr-link-banner">
+      <div class="tr-link-banner-left">
+        <div class="tr-link-banner-label">Link partajabil pentru invitați</div>
+        <div class="tr-link-banner-url" id="publicLinkText">
+          /inv/{{ invitation.link_personalizat|default:invitation.id }}/transport/
+        </div>
+      </div>
+      <button type="button" class="tr-copy-btn" onclick="copyPublicLink(this)">
+        <span class="material-symbols-outlined">content_copy</span>Copiază
+      </button>
+    </div>
+
+  </div>
+
+  {# ── Right column: hotels ── #}
+  <aside>
+    <div class="tr-hotels-panel">
+      <div class="tr-section-label">Hoteluri recomandate</div>
 
       <div class="hotel-list" id="hotelList">
         {% for h in hoteluri %}
@@ -109,96 +487,138 @@
             {% if h.distanta_km %} · {{ h.distanta_km }} km{% endif %}
             {% if h.pret_estimativ %} · {{ h.pret_estimativ }}{% endif %}
           </div>
-          {% if h.link_rezervare %}<div class="hotel-card-meta"><a href="{{ h.link_rezervare }}" target="_blank" rel="noopener" style="color:var(--secondary)">Rezervă online</a></div>{% endif %}
-          <button class="hotel-card-del" onclick="deleteHotel({{ h.id }}, this)">✕</button>
+          {% if h.link_rezervare %}
+          <div class="hotel-card-meta">
+            <a href="{{ h.link_rezervare }}" target="_blank" rel="noopener">Rezervă online</a>
+          </div>
+          {% endif %}
+          <button class="hotel-card-del" onclick="deleteHotel({{ h.id }}, this)" title="Șterge hotel">
+            <span class="material-symbols-outlined">close</span>
+          </button>
         </div>
         {% empty %}
-        <div class="empty-state" id="hotelEmpty">Niciun hotel adăugat.</div>
+        <div class="hotel-empty" id="hotelEmpty">Niciun hotel adăugat.</div>
         {% endfor %}
       </div>
 
-      <button class="btn-ghost" style="margin-top:12px;width:100%" onclick="document.getElementById('hotelForm').style.display='block'">+ Adaugă hotel</button>
+      <button class="tr-add-hotel-btn" id="btnAddHotel">
+        <span class="material-symbols-outlined">add</span>Adaugă hotel
+      </button>
 
-      <div class="hotel-form" id="hotelForm">
-        <h4>Hotel nou</h4>
-        <label class="tr-label">Nume hotel *</label>
-        <input type="text" id="hNume" class="tr-input" placeholder="Hotel Central" maxlength="200">
+      <div class="hotel-form" id="hotelForm" style="display:none">
+        <div class="hotel-form-label">Hotel nou</div>
+        <label class="tr-field-label">Nume hotel *</label>
+        <input type="text" id="hNume" placeholder="Hotel Central" maxlength="200">
         <div class="hotel-form-grid">
           <div>
-            <label class="tr-label">Adresă</label>
-            <input type="text" id="hAdresa" class="tr-input" placeholder="Str. Exemplu 1" maxlength="300">
+            <label class="tr-field-label">Adresă</label>
+            <input type="text" id="hAdresa" placeholder="Str. Exemplu 1" maxlength="300">
           </div>
           <div>
-            <label class="tr-label">Distanță (km)</label>
-            <input type="number" id="hDistanta" class="tr-input" min="0" step="0.1" placeholder="2.5">
-          </div>
-        </div>
-        <div class="hotel-form-grid">
-          <div>
-            <label class="tr-label">Preț estimativ</label>
-            <input type="text" id="hPret" class="tr-input" placeholder="300 lei/noapte" maxlength="100">
+            <label class="tr-field-label">Distanță (km)</label>
+            <input type="number" id="hDistanta" min="0" step="0.1" placeholder="2.5">
           </div>
           <div>
-            <label class="tr-label">Link rezervare</label>
-            <input type="url" id="hLink" class="tr-input" placeholder="https://booking.com/...">
+            <label class="tr-field-label">Preț estimativ</label>
+            <input type="text" id="hPret" placeholder="300 lei/noapte" maxlength="100">
+          </div>
+          <div>
+            <label class="tr-field-label">Link rezervare</label>
+            <input type="url" id="hLink" placeholder="https://booking.com/…">
           </div>
         </div>
         <div class="hotel-form-actions">
-          <button class="btn-ghost" onclick="document.getElementById('hotelForm').style.display='none'">Anulează</button>
-          <button class="btn-primary" onclick="addHotel()">Adaugă</button>
+          <button class="hf-btn-ghost" onclick="document.getElementById('hotelForm').style.display='none'">Anulează</button>
+          <button class="hf-btn-primary" onclick="addHotel()">Adaugă</button>
         </div>
       </div>
-    </div>
 
-  </div>
+    </div>
+  </aside>
+
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-const CSRF = "{{ csrf_token }}";
-const INV_ID = "{{ invitation.id }}";
-const API_TRANSPORT = "{% url 'transport_save' %}";
+const CSRF             = "{{ csrf_token }}";
+const INV_ID           = "{{ invitation.id }}";
+const API_TRANSPORT    = "{% url 'transport_save' %}";
 const API_HOTEL_CREATE = "{% url 'hotel_create' %}";
 
-// Toggle visibility
-document.getElementById('shuttleActiv').onchange = function() {
-  document.getElementById('shuttleSub').style.display = this.checked ? 'block' : 'none';
-};
-document.getElementById('parcareActiv').onchange = function() {
-  document.getElementById('parcareSub').style.display = this.checked ? 'block' : 'none';
-};
+/* ── Toggle switches ── */
+function bindSwitch(cbId, switchId, subId) {
+  const cb  = document.getElementById(cbId);
+  const sw  = document.getElementById(switchId);
+  const sub = subId ? document.getElementById(subId) : null;
+  if (!cb || !sw) return;
+  cb.addEventListener('change', () => {
+    sw.classList.toggle('on', cb.checked);
+    if (sub) sub.style.display = cb.checked ? 'flex' : 'none';
+  });
+}
+bindSwitch('shuttleActiv',    'shuttleSwitch',         'shuttleSub');
+bindSwitch('parcareActiv',    'parcareSwitch',         'parcareSub');
+bindSwitch('parcareGratuita', 'parcareGratuitaSwitch', null);
 
+/* ── Save transport ── */
 async function saveTransport() {
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
   const resp = await fetch(API_TRANSPORT, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
     body: JSON.stringify({
-      inv: INV_ID,
-      shuttle_activ: document.getElementById('shuttleActiv').checked,
-      shuttle_detalii: document.getElementById('shuttleDetalii').value,
-      parcare_activ: document.getElementById('parcareActiv').checked,
+      inv:              INV_ID,
+      shuttle_activ:    document.getElementById('shuttleActiv').checked,
+      shuttle_detalii:  document.getElementById('shuttleDetalii').value,
+      parcare_activ:    document.getElementById('parcareActiv').checked,
       parcare_gratuita: document.getElementById('parcareGratuita').checked,
-      parcare_locuri: document.getElementById('parcareLocuri').value || null,
+      parcare_locuri:   document.getElementById('parcareLocuri').value || null,
       parcare_maps_url: document.getElementById('parcareMap').value,
-      parcare_detalii: document.getElementById('parcareDetalii').value,
-      info_general: document.getElementById('infoGeneral').value,
+      parcare_detalii:  document.getElementById('parcareDetalii').value,
+      info_general:     document.getElementById('infoGeneral').value,
     }),
   });
-  if (resp.ok) alert('Salvat!');
+  btn.disabled = false;
+  if (resp.ok) {
+    btn.classList.add('saved');
+    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Salvat';
+    setTimeout(() => {
+      btn.classList.remove('saved');
+      btn.innerHTML = '<span class="material-symbols-outlined">save</span>Salvează informații transport';
+    }, 2500);
+  }
 }
+
+/* ── Copy link ── */
+function copyPublicLink(btn) {
+  const text = document.getElementById('publicLinkText').textContent.trim();
+  navigator.clipboard.writeText(window.location.origin + text).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Copiat!';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  });
+}
+
+/* ── Add hotel ── */
+document.getElementById('btnAddHotel').onclick = () => {
+  const f = document.getElementById('hotelForm');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  if (f.style.display !== 'none') document.getElementById('hNume').focus();
+};
 
 async function addHotel() {
   const nume = document.getElementById('hNume').value.trim();
   if (!nume) { alert('Numele hotelului este obligatoriu.'); return; }
   const resp = await fetch(API_HOTEL_CREATE, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
     body: JSON.stringify({
-      inv: INV_ID,
+      inv:            INV_ID,
       nume,
-      adresa: document.getElementById('hAdresa').value.trim(),
-      distanta_km: document.getElementById('hDistanta').value || null,
+      adresa:         document.getElementById('hAdresa').value.trim(),
+      distanta_km:    document.getElementById('hDistanta').value || null,
       pret_estimativ: document.getElementById('hPret').value.trim(),
       link_rezervare: document.getElementById('hLink').value.trim(),
     }),
@@ -212,23 +632,28 @@ async function addHotel() {
   const card = document.createElement('div');
   card.className = 'hotel-card';
   card.dataset.id = data.id;
+  const meta = [data.adresa, data.distanta_km ? data.distanta_km + ' km' : '', data.pret_estimativ].filter(Boolean).join(' · ');
   card.innerHTML = `
-    <div class="hotel-card-title">${data.nume}</div>
-    <div class="hotel-card-meta">${[data.adresa, data.distanta_km ? data.distanta_km + ' km' : '', data.pret_estimativ].filter(Boolean).join(' · ')}</div>
-    ${data.link_rezervare ? `<div class="hotel-card-meta"><a href="${data.link_rezervare}" target="_blank" rel="noopener" style="color:var(--secondary)">Rezervă online</a></div>` : ''}
-    <button class="hotel-card-del" onclick="deleteHotel(${data.id}, this)">✕</button>
-  `;
+    <div class="hotel-card-title">${escHtml(data.nume)}</div>
+    <div class="hotel-card-meta">${escHtml(meta)}</div>
+    ${data.link_rezervare ? `<div class="hotel-card-meta"><a href="${escHtml(data.link_rezervare)}" target="_blank" rel="noopener">Rezervă online</a></div>` : ''}
+    <button class="hotel-card-del" onclick="deleteHotel(${data.id}, this)" title="Șterge hotel">
+      <span class="material-symbols-outlined">close</span>
+    </button>`;
   document.getElementById('hotelList').appendChild(card);
   document.getElementById('hotelForm').style.display = 'none';
-  // reset form
-  ['hNume','hAdresa','hDistanta','hPret','hLink'].forEach(id => document.getElementById(id).value = '');
+  ['hNume','hAdresa','hDistanta','hPret','hLink'].forEach(id => { document.getElementById(id).value = ''; });
 }
 
 async function deleteHotel(id, btn) {
   if (!confirm('Ștergi hotelul?')) return;
-  const url = `{% url 'hotel_edit' hotel_id=0 %}`.replace('/0/', `/${id}/`);
-  const resp = await fetch(url, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+  const url  = `{% url 'hotel_edit' hotel_id=0 %}`.replace('/0/', `/${id}/`);
+  const resp = await fetch(url, { method: 'DELETE', headers: { 'X-CSRFToken': CSRF } });
   if (resp.ok) btn.closest('.hotel-card').remove();
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 </script>
 {% endblock %}

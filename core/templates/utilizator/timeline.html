@@ -1,111 +1,373 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
+{% block page_title %}Desfășurător — Fiori Uniti Events Planner{% endblock %}
+
 {% block extra_css %}
 <style>
-:root{--primary:#172a1e;--secondary:#566342;--surface:#fbf9f4;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
-.tl-page{max-width:680px;margin:0 auto;padding:32px 16px 80px}
-.tl-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:32px;flex-wrap:wrap}
-.tl-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
-.tl-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
-.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+/* ── Page header ───────────────────────────────────────────────── */
+.tl-page-header {
+  padding: 2rem 2rem 0;
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.tl-header-left {}
+.tl-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.tl-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin: 0 0 .25rem;
+}
+.tl-event-name {
+  font-size: .75rem;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.tl-header-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-bottom: .25rem;
+}
 
-/* Timeline visual */
-.tl-list{position:relative;padding-left:32px}
-.tl-list::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--line)}
-.tl-item{position:relative;margin-bottom:24px}
-.tl-dot{position:absolute;left:-26px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--secondary);border:2px solid var(--card);box-shadow:0 0 0 2px var(--secondary)}
-.tl-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.tl-card-header{display:flex;align-items:flex-start;gap:12px}
-.tl-ora{font-family:'Noto Serif',serif;font-size:1.1rem;font-weight:600;color:var(--secondary);min-width:52px;flex-shrink:0}
-.tl-card-body{flex:1}
-.tl-titlu{font-weight:700;font-size:.9375rem;color:var(--primary)}
-.tl-descriere{font-size:.875rem;color:var(--muted);margin-top:4px;line-height:1.5}
-.tl-responsabil{font-size:.75rem;color:var(--muted);margin-top:6px}
-.tl-actions{opacity:0;display:flex;gap:4px;transition:opacity .15s}
-.tl-card:hover .tl-actions{opacity:1}
-.tl-btn{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.75rem;cursor:pointer;color:var(--muted)}
-.tl-btn.del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+/* ── Buttons ───────────────────────────────────────────────────── */
+.tl-btn-primary {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1.125rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.tl-btn-primary:hover { opacity: .85; }
+.tl-btn-primary .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.tl-btn-ghost {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .4375rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tl-btn-ghost:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.tl-btn-ghost .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
 
-/* Add form */
-.tl-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:24px}
-.tl-form h3{font-size:.9375rem;font-weight:700;margin:0 0 14px;color:var(--primary)}
-.tl-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tl-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;font-size:.9375rem;outline:none;background:#fafaf9}
-.tl-input:focus{border-color:var(--secondary)}
-.tl-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
-.tl-form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-.empty-state{text-align:center;padding:48px 16px;color:var(--muted);font-style:italic}
+/* ── Body ──────────────────────────────────────────────────────── */
+.tl-body {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 1.75rem 2rem 5rem;
+}
+
+/* ── Timeline ──────────────────────────────────────────────────── */
+.tl-list {
+  position: relative;
+  padding-left: 2.25rem;
+}
+.tl-list::before {
+  content: '';
+  position: absolute;
+  left: .5625rem;
+  top: .5rem;
+  bottom: .5rem;
+  width: 1.5px;
+  background: rgba(23,42,30,.1);
+}
+
+/* ── Timeline item ─────────────────────────────────────────────── */
+.tl-item {
+  position: relative;
+  margin-bottom: .875rem;
+}
+.tl-dot {
+  position: absolute;
+  left: -1.6875rem;
+  top: .9375rem;
+  width: .625rem;
+  height: .625rem;
+  border-radius: 50%;
+  background: #172A1E;
+  flex-shrink: 0;
+}
+.tl-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: .875rem 1.125rem;
+  transition: background .12s;
+}
+.tl-card:hover { background: #F0EEE9; }
+.tl-card-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.tl-ora {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  min-width: 3rem;
+  flex-shrink: 0;
+  line-height: 1.3;
+  padding-top: .05rem;
+}
+.tl-card-body { flex: 1; min-width: 0; }
+.tl-titlu {
+  font-size: .875rem;
+  font-weight: 700;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .1875rem;
+}
+.tl-descriere {
+  font-size: .75rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.5;
+  margin-bottom: .1875rem;
+}
+.tl-responsabil {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.tl-responsabil .material-symbols-outlined {
+  font-size: .75rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.tl-item-del {
+  opacity: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(23,42,30,.3);
+  padding: .25rem;
+  display: flex;
+  align-items: center;
+  transition: opacity .15s, color .15s;
+  flex-shrink: 0;
+}
+.tl-item-del .material-symbols-outlined {
+  font-size: 1rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.tl-card:hover .tl-item-del { opacity: 1; }
+.tl-item-del:hover { color: #ba1a1a; }
+
+/* ── Empty state ───────────────────────────────────────────────── */
+.tl-empty {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+.tl-empty .material-symbols-outlined {
+  font-size: 2.5rem;
+  color: rgba(23,42,30,.2);
+  font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 48;
+  display: block;
+  margin-bottom: 1rem;
+}
+.tl-empty p {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+  color: rgba(23,42,30,.35);
+  margin: 0;
+}
+
+/* ── Add form ──────────────────────────────────────────────────── */
+.tl-add-form {
+  display: none;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  margin-top: 1.25rem;
+}
+.tl-form-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.125rem;
+}
+.tl-form-grid {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: .875rem 1.25rem;
+  margin-bottom: .875rem;
+}
+@media (max-width: 480px) { .tl-form-grid { grid-template-columns: 1fr; } }
+.tl-field { margin-bottom: .875rem; }
+.tl-field-label {
+  display: block;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.tl-add-form input[type="time"],
+.tl-add-form input[type="text"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+}
+.tl-add-form input:focus { border-bottom-color: #172A1E; }
+.tl-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+  margin-top: 1.125rem;
+}
 </style>
 {% endblock %}
 
-{% block content %}
-<div class="tl-page">
-
-  <!-- Header -->
-  <div class="tl-header">
-    <div>
-      <div class="tl-title">Desfășurătorul evenimentului</div>
-      <div class="tl-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn-ghost" id="btnShare" title="Copiază link read-only">🔗 Link share</button>
-      <a class="btn-ghost" href="{% url 'timeline_export_pdf' %}?inv={{ invitation.id }}" style="text-decoration:none">⬇ Export PDF</a>
-      <button class="btn-primary" id="btnAdauga">+ Moment nou</button>
-    </div>
+{% block page_header %}
+<div class="tl-page-header">
+  <div class="tl-header-left">
+    <div class="tl-editorial-label">Organizare eveniment</div>
+    <h1 class="tl-h1">Desfășurător</h1>
+    <div class="tl-event-name">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
   </div>
+  <div class="tl-header-actions">
+    <button class="tl-btn-ghost" id="btnShare">
+      <span class="material-symbols-outlined">link</span>Link share
+    </button>
+    <a class="tl-btn-ghost" href="{% url 'timeline_export_pdf' %}?inv={{ invitation.id }}">
+      <span class="material-symbols-outlined">picture_as_pdf</span>Export PDF
+    </a>
+    <button class="tl-btn-primary" id="btnAdauga">
+      <span class="material-symbols-outlined">add</span>Moment nou
+    </button>
+  </div>
+</div>
+{% endblock %}
 
-  <!-- Timeline -->
+{% block content %}
+<div class="tl-body">
+
   <div class="tl-list" id="tlList">
     {% for m in momente %}
     <div class="tl-item" data-id="{{ m.id }}">
       <div class="tl-dot"></div>
       <div class="tl-card">
-        <div class="tl-card-header">
+        <div class="tl-card-inner">
           <div class="tl-ora">{{ m.ora|time:"H:i" }}</div>
           <div class="tl-card-body">
             <div class="tl-titlu">{{ m.titlu }}</div>
             {% if m.descriere %}<div class="tl-descriere">{{ m.descriere }}</div>{% endif %}
-            {% if m.responsabil %}<div class="tl-responsabil">👤 {{ m.responsabil }}</div>{% endif %}
+            {% if m.responsabil %}
+            <div class="tl-responsabil">
+              <span class="material-symbols-outlined">person</span>{{ m.responsabil }}
+            </div>
+            {% endif %}
           </div>
-          <div class="tl-actions">
-            <button class="tl-btn del" onclick="deleteMoment({{ m.id }}, this)">✕</button>
-          </div>
+          <button class="tl-item-del" onclick="deleteMoment({{ m.id }}, this)" title="Șterge">
+            <span class="material-symbols-outlined">close</span>
+          </button>
         </div>
       </div>
     </div>
     {% empty %}
-    <div class="empty-state" id="emptyState">
-      Niciun moment adăugat. Apasă "+ Moment nou" pentru a construi desfășurătorul.
+    <div class="tl-empty" id="emptyState">
+      <span class="material-symbols-outlined">schedule</span>
+      <p>Niciun moment adăugat. Apasă „Moment nou" pentru a construi desfășurătorul.</p>
     </div>
     {% endfor %}
   </div>
 
-  <!-- Add form -->
-  <div class="tl-form" id="addForm" style="display:none">
-    <h3>Moment nou</h3>
+  {# ── Add form ── #}
+  <div class="tl-add-form" id="addForm">
+    <div class="tl-form-label">Moment nou</div>
     <div class="tl-form-grid">
       <div>
-        <label class="tl-label">Oră *</label>
-        <input type="time" id="newOra" class="tl-input">
+        <label class="tl-field-label" for="newOra">Oră *</label>
+        <input type="time" id="newOra">
       </div>
       <div>
-        <label class="tl-label">Titlu *</label>
-        <input type="text" id="newTitlu" class="tl-input" placeholder="Ex: Intrarea mirilor" maxlength="200">
+        <label class="tl-field-label" for="newTitlu">Titlu *</label>
+        <input type="text" id="newTitlu" placeholder="Ex: Intrarea mirilor" maxlength="200">
       </div>
     </div>
-    <div style="margin-top:10px">
-      <label class="tl-label">Descriere</label>
-      <input type="text" id="newDescriere" class="tl-input" placeholder="Detalii opționale" maxlength="500">
+    <div class="tl-field">
+      <label class="tl-field-label" for="newDescriere">Descriere</label>
+      <input type="text" id="newDescriere" placeholder="Detalii opționale" maxlength="500">
     </div>
-    <div style="margin-top:10px">
-      <label class="tl-label">Responsabil</label>
-      <input type="text" id="newResponsabil" class="tl-input" placeholder="Ex: DJ, Fotograf" maxlength="200">
+    <div class="tl-field">
+      <label class="tl-field-label" for="newResponsabil">Responsabil</label>
+      <input type="text" id="newResponsabil" placeholder="Ex: DJ, Fotograf" maxlength="200">
     </div>
-    <div class="tl-form-actions">
-      <button class="btn-ghost" onclick="document.getElementById('addForm').style.display='none'">Anulează</button>
-      <button class="btn-primary" onclick="addMoment()">Adaugă</button>
+    <div class="tl-form-footer">
+      <button class="tl-btn-ghost" id="btnAnuleaza">Anulează</button>
+      <button class="tl-btn-primary" onclick="addMoment()">
+        <span class="material-symbols-outlined">add</span>Adaugă
+      </button>
     </div>
   </div>
 
@@ -120,7 +382,12 @@ const INV_ID = "{{ invitation.id }}";
 
 document.getElementById('btnAdauga').onclick = () => {
   const f = document.getElementById('addForm');
-  f.style.display = f.style.display === 'none' ? '' : 'none';
+  const visible = f.style.display !== 'none' && f.style.display !== '';
+  f.style.display = visible ? 'none' : 'block';
+  if (!visible) document.getElementById('newOra').focus();
+};
+document.getElementById('btnAnuleaza').onclick = () => {
+  document.getElementById('addForm').style.display = 'none';
 };
 
 const PUBLIC_URL = "{% url 'timeline_public' slug_or_id=invitation.link_personalizat|default:invitation.id %}";
@@ -128,20 +395,22 @@ document.getElementById('btnShare').onclick = () => {
   const full = window.location.origin + PUBLIC_URL;
   navigator.clipboard.writeText(full).then(() => {
     const btn = document.getElementById('btnShare');
-    const orig = btn.textContent;
-    btn.textContent = '✓ Copiat!';
-    setTimeout(() => btn.textContent = orig, 2000);
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Copiat!';
+    setTimeout(() => btn.innerHTML = orig, 2000);
   });
 };
 
 async function addMoment() {
   const ora = document.getElementById('newOra').value;
   const titlu = document.getElementById('newTitlu').value.trim();
-  if (!ora || !titlu) { alert('Ora și titlul sunt obligatorii.'); return; }
-
+  if (!ora || !titlu) {
+    document.getElementById(!ora ? 'newOra' : 'newTitlu').focus();
+    return;
+  }
   const resp = await fetch(API_BASE, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
     body: JSON.stringify({
       inv: INV_ID,
       ora,
@@ -153,52 +422,55 @@ async function addMoment() {
   if (!resp.ok) return;
   const m = await resp.json();
   appendMoment(m);
-  document.getElementById('newOra').value = '';
-  document.getElementById('newTitlu').value = '';
-  document.getElementById('newDescriere').value = '';
-  document.getElementById('newResponsabil').value = '';
+  ['newOra','newTitlu','newDescriere','newResponsabil'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('addForm').style.display = 'none';
 }
 
 async function deleteMoment(id, btn) {
   if (!confirm('Ștergi acest moment?')) return;
   const url = `{% url 'timeline_moment_edit' moment_id=0 %}`.replace('/0/', `/${id}/`);
-  const resp = await fetch(url, {method: 'DELETE', headers: {'X-CSRFToken': CSRF}});
+  const resp = await fetch(url, { method: 'DELETE', headers: { 'X-CSRFToken': CSRF } });
   if (!resp.ok) return;
   btn.closest('.tl-item').remove();
+  const list = document.getElementById('tlList');
+  if (!list.querySelector('.tl-item')) {
+    const empty = document.createElement('div');
+    empty.className = 'tl-empty';
+    empty.id = 'emptyState';
+    empty.innerHTML = '<span class="material-symbols-outlined">schedule</span><p>Niciun moment adăugat. Apasă „Moment nou" pentru a construi desfășurătorul.</p>';
+    list.appendChild(empty);
+  }
 }
 
 function appendMoment(m) {
   const list = document.getElementById('tlList');
   const empty = document.getElementById('emptyState');
-  if (empty) empty.style.display = 'none';
+  if (empty) empty.remove();
+
   const div = document.createElement('div');
   div.className = 'tl-item';
   div.dataset.id = m.id;
   div.innerHTML = `
     <div class="tl-dot"></div>
     <div class="tl-card">
-      <div class="tl-card-header">
+      <div class="tl-card-inner">
         <div class="tl-ora">${escHtml(m.ora)}</div>
         <div class="tl-card-body">
           <div class="tl-titlu">${escHtml(m.titlu)}</div>
           ${m.descriere ? `<div class="tl-descriere">${escHtml(m.descriere)}</div>` : ''}
-          ${m.responsabil ? `<div class="tl-responsabil">👤 ${escHtml(m.responsabil)}</div>` : ''}
+          ${m.responsabil ? `<div class="tl-responsabil"><span class="material-symbols-outlined">person</span>${escHtml(m.responsabil)}</div>` : ''}
         </div>
-        <div class="tl-actions">
-          <button class="tl-btn del" onclick="deleteMoment(${m.id}, this)">✕</button>
-        </div>
+        <button class="tl-item-del" onclick="deleteMoment(${m.id}, this)" title="Șterge">
+          <span class="material-symbols-outlined">close</span>
+        </button>
       </div>
     </div>`;
-  // Insert in sorted order
+
   const items = list.querySelectorAll('.tl-item');
   let inserted = false;
   for (const item of items) {
     const itemOra = item.querySelector('.tl-ora')?.textContent.trim() || '99:99';
-    if (m.ora <= itemOra) {
-      list.insertBefore(div, item);
-      inserted = true;
-      break;
-    }
+    if (m.ora <= itemOra) { list.insertBefore(div, item); inserted = true; break; }
   }
   if (!inserted) list.appendChild(div);
 }

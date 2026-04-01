@@ -1,45 +1,283 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block page_title %}Centrul de suport — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Găsește răspunsuri la întrebările tale despre invitații digitale, RSVP, galerie foto, plăți și mai multe. Centrul de suport Fiori Uniti.">
+<meta property="og:title" content="Centrul de suport — Fiori Uniti Events Planner">
+<link rel="canonical" href="https://fioriuniti.ro/suport/">
+<style>
+/* ── Header ────────────────────────────────────────────────────── */
+.sp-header {
+  background: #172A1E;
+  padding: 4rem 2rem 3.5rem;
+  text-align: center;
+}
+.sp-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.sp-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #FBF9F4;
+  margin-bottom: 1rem;
+}
+.sp-sub {
+  font-size: .875rem;
+  color: rgba(251,249,244,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 2rem;
+}
+.sp-search-wrap {
+  max-width: 540px;
+  margin: 0 auto;
+}
+.sp-search-form {
+  display: flex;
+  gap: 0;
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  overflow: hidden;
+}
+.sp-search-form input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: .75rem 1rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+}
+.sp-search-form input::placeholder { color: rgba(23,42,30,.3); }
+.sp-search-form button {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .625rem 1.25rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  border: none;
+  cursor: pointer;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  transition: opacity .15s;
+}
+.sp-search-form button:hover { opacity: .85; }
+.sp-search-form button .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Body ──────────────────────────────────────────────────────── */
+.sp-body {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 3rem 2rem 5rem;
+}
+
+/* ── Search results ────────────────────────────────────────────── */
+.sp-results-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.25rem;
+}
+.sp-no-results {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+  color: rgba(23,42,30,.35);
+}
+
+/* ── Category section ──────────────────────────────────────────── */
+.sp-category {
+  margin-bottom: 2.5rem;
+}
+.sp-category-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid rgba(23,42,30,.06);
+}
+.sp-article-list {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+}
+.sp-article-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .875rem 1.125rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  text-decoration: none;
+  color: #172A1E;
+  transition: background .12s;
+}
+.sp-article-card:hover { background: #F0EEE9; }
+.sp-article-cat {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .25rem;
+}
+.sp-article-title {
+  font-size: .875rem;
+  font-weight: 600;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.sp-article-arrow .material-symbols-outlined {
+  font-size: 1rem;
+  color: rgba(23,42,30,.25);
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Contact CTA ───────────────────────────────────────────────── */
+.sp-contact-cta {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+.sp-contact-cta-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .75rem;
+}
+.sp-contact-cta h2 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin-bottom: .5rem;
+}
+.sp-contact-cta p {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.5rem;
+}
+.sp-contact-options {
+  display: flex;
+  justify-content: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+.sp-contact-opt {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: .875rem 1.25rem;
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  text-decoration: none;
+  color: #172A1E;
+  transition: background .12s;
+  min-width: 200px;
+}
+.sp-contact-opt:hover { background: #F0EEE9; }
+.sp-contact-opt .material-symbols-outlined {
+  font-size: 1.25rem;
+  font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 40;
+}
+.sp-contact-opt-title {
+  font-size: .8125rem;
+  font-weight: 700;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .125rem;
+}
+.sp-contact-opt-sub {
+  font-size: .625rem;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="support-page">
 
-  <div class="support-hero">
-    <h1>Centrul de suport</h1>
-    <p>Găsește răspunsuri rapide sau contactează-ne direct.</p>
-
-    <form class="support-search" method="get" action="{% url 'suport' %}">
+<div class="sp-header">
+  <div class="sp-eyebrow">Suport</div>
+  <h1 class="sp-h1">Centrul de ajutor</h1>
+  <p class="sp-sub">Găsește răspunsuri rapide sau contactează-ne direct.</p>
+  <div class="sp-search-wrap">
+    <form class="sp-search-form" method="get" action="{% url 'suport' %}">
       <input type="search" name="q" value="{{ query }}" placeholder="Caută în articole... (ex: RSVP, plată, galerie)" autocomplete="off">
-      <button type="submit">Caută</button>
+      <button type="submit">
+        <span class="material-symbols-outlined">search</span>
+        Caută
+      </button>
     </form>
   </div>
+</div>
+
+<div class="sp-body">
 
   {% if query %}
-    <div class="support-section">
-      <h2>Rezultate pentru „{{ query }}"</h2>
-      {% if search_results %}
-        <div class="article-list">
-          {% for article in search_results %}
-            <a href="{% url 'suport_articol' article.slug %}" class="article-card">
-              <span class="article-cat">{{ article.category.name }}</span>
-              <h3>{{ article.title }}</h3>
-            </a>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="no-results">Nu am găsit articole pentru „{{ query }}". Încearcă să ne contactezi direct.</p>
-      {% endif %}
-    </div>
+    <div class="sp-results-label">Rezultate pentru „{{ query }}"</div>
+    {% if search_results %}
+      <div class="sp-article-list">
+        {% for article in search_results %}
+        <a href="{% url 'suport_articol' article.slug %}" class="sp-article-card">
+          <div>
+            <div class="sp-article-cat">{{ article.category.name }}</div>
+            <div class="sp-article-title">{{ article.title }}</div>
+          </div>
+          <span class="sp-article-arrow"><span class="material-symbols-outlined">chevron_right</span></span>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sp-no-results">Nu am găsit articole pentru „{{ query }}". Încearcă să ne contactezi direct.</div>
+    {% endif %}
   {% else %}
     {% for category in categories %}
-    <div class="support-section">
-      <h2>{{ category.icon }} {{ category.name }}</h2>
-      <div class="article-list">
+    <div class="sp-category">
+      <div class="sp-category-label">{{ category.icon }} {{ category.name }}</div>
+      <div class="sp-article-list">
         {% for article in category.articles.all %}
           {% if article.is_published %}
-          <a href="{% url 'suport_articol' article.slug %}" class="article-card">
-            <h3>{{ article.title }}</h3>
-            <span class="article-arrow">→</span>
+          <a href="{% url 'suport_articol' article.slug %}" class="sp-article-card">
+            <div class="sp-article-title">{{ article.title }}</div>
+            <span class="sp-article-arrow"><span class="material-symbols-outlined">chevron_right</span></span>
           </a>
           {% endif %}
         {% endfor %}
@@ -48,61 +286,29 @@
     {% endfor %}
   {% endif %}
 
-  <!-- Contact direct -->
-  <div class="support-contact">
+  <div class="sp-contact-cta">
+    <div class="sp-contact-cta-label">Suport direct</div>
     <h2>Nu ai găsit ce căutai?</h2>
     <p>Echipa noastră este disponibilă să te ajute.</p>
-    <div class="contact-options">
+    <div class="sp-contact-options">
       {% if SUPPORT_WHATSAPP_LINK %}
-      <a href="https://wa.me/{{ SUPPORT_WHATSAPP_LINK }}" target="_blank" rel="noopener" class="contact-card contact-card--wa">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <a href="https://wa.me/{{ SUPPORT_WHATSAPP_LINK }}" target="_blank" rel="noopener" class="sp-contact-opt">
+        <span class="material-symbols-outlined">chat</span>
         <div>
-          <strong>WhatsApp</strong>
-          <span>Răspuns în câteva minute</span>
+          <div class="sp-contact-opt-title">WhatsApp</div>
+          <div class="sp-contact-opt-sub">Răspuns în câteva minute</div>
         </div>
       </a>
       {% endif %}
-      <a href="{% url 'contact' %}" class="contact-card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <a href="{% url 'contact' %}" class="sp-contact-opt">
+        <span class="material-symbols-outlined">mail</span>
         <div>
-          <strong>Email / Formular</strong>
-          <span>Răspuns în 24 de ore</span>
+          <div class="sp-contact-opt-title">Email / Formular</div>
+          <div class="sp-contact-opt-sub">Răspuns în 24 de ore</div>
         </div>
       </a>
     </div>
   </div>
 
 </div>
-
-<style>
-.support-page { max-width: 860px; margin: 0 auto; padding: 3rem 1.5rem; }
-.support-hero { text-align: center; margin-bottom: 3rem; }
-.support-hero h1 { font-size: 2rem; font-weight: 800; margin: 0 0 .5rem; }
-.support-hero p { color: #6b7280; font-size: 1rem; margin-bottom: 1.5rem; }
-.support-search { display: flex; gap: .5rem; max-width: 540px; margin: 0 auto; }
-.support-search input { flex: 1; padding: .625rem 1rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: .9rem; }
-.support-search input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
-.support-search button { background: #6366f1; color: #fff; border: none; border-radius: 8px; padding: .625rem 1.25rem; font-weight: 600; cursor: pointer; font-size: .9rem; }
-
-.support-section { margin-bottom: 2.5rem; }
-.support-section h2 { font-size: 1.125rem; font-weight: 700; margin: 0 0 1rem; border-bottom: 2px solid #f3f4f6; padding-bottom: .5rem; }
-.article-list { display: grid; gap: .5rem; }
-.article-card { display: flex; justify-content: space-between; align-items: center; padding: .875rem 1rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: #111827; transition: border-color .15s, box-shadow .15s; }
-.article-card:hover { border-color: #6366f1; box-shadow: 0 2px 8px rgba(99,102,241,.12); }
-.article-card h3 { margin: 0; font-size: .9rem; font-weight: 500; }
-.article-cat { font-size: .75rem; color: #6b7280; display: block; margin-bottom: .2rem; }
-.article-arrow { color: #9ca3af; flex-shrink: 0; }
-.no-results { color: #9ca3af; font-size: .9rem; }
-
-.support-contact { background: #f9fafb; border-radius: 12px; padding: 2rem; text-align: center; margin-top: 2rem; }
-.support-contact h2 { font-size: 1.125rem; font-weight: 700; margin: 0 0 .5rem; }
-.support-contact p { color: #6b7280; margin: 0 0 1.25rem; }
-.contact-options { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-.contact-card { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; text-decoration: none; color: #111827; min-width: 220px; }
-.contact-card--wa { border-color: #bbf7d0; }
-.contact-card--wa svg { color: #25d366; }
-.contact-card svg { color: #6366f1; flex-shrink: 0; }
-.contact-card strong { display: block; font-weight: 600; font-size: .9rem; }
-.contact-card span { font-size: .8rem; color: #6b7280; }
-</style>
 {% endblock %}

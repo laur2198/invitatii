@@ -9,6 +9,10 @@ from .public import (
     privacy_viewer,
     contact_viewer,
     contact_submit_api,
+    galerie_landing,
+    despre_viewer,
+    blog_viewer,
+    blog_articol_viewer,
 )
 
 # Authentication
@@ -26,6 +30,7 @@ from .invitations import (
     sablon_viewer,
     CreateViewInfo,
     invitatiile_mele,
+    invitatie_hub,
     invitatie_publica_by_slug,
     invitatie_autosave,
 )
@@ -129,12 +134,14 @@ from .billing import (
     stripe_webhook,
     plati_viewer,
     factura_download,
+    plati_retrimite_bon,
 )
 
 # Support
 from .support import (
     suport_viewer,
     suport_articol,
+    suport_articol_rating,
 )
 
 # Statistics
@@ -178,6 +185,8 @@ from .playlist import (
     playlist_vot_api,
     playlist_dashboard,
     playlist_sterge_api,
+    playlist_export_csv,
+    playlist_export_pdf,
 )
 
 # Sondaje (7.2)
@@ -187,6 +196,8 @@ from .surveys import (
     sondaj_edit,
     sondaj_raspunde_api,
     sondaj_public_api,
+    sondaje_export_csv,
+    sondaje_export_pdf,
 )
 
 # eCard (7.3)
@@ -194,6 +205,16 @@ from .ecard import (
     ecard_editor,
     ecard_save_api,
     ecard_public,
+    ecard_broadcast_api,
+)
+
+# Dar digital (7.4)
+from .dar_digital import (
+    dar_digital_dashboard,
+    dar_digital_config_api,
+    dar_digital_public,
+    dar_digital_create_intent,
+    dar_digital_webhook,
 )
 
 # Wishlist (7.5)
@@ -203,6 +224,7 @@ from .wishlist import (
     wishlist_produs_edit,
     wishlist_public_api,
     wishlist_rezerva_api,
+    wishlist_fetch_url_api,
 )
 
 # Transport & Cazare (5.5)

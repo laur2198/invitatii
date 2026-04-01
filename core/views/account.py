@@ -83,9 +83,15 @@ def cont_export_date(request):
     """Export GDPR — descarcă toate datele utilizatorului ca JSON."""
     user = request.user
     profile = getattr(user, "profile", None)
-    invitatii = Invitatie.objects.filter(owner=user).values(
-        "id", "titlu_eveniment", "data_nunti", "created_at"
-    )
+    invitatii = [
+        {
+            "id": str(inv.id),
+            "titlu_eveniment": inv.titlu_eveniment,
+            "data_nunti": inv.data_nunti.isoformat() if inv.data_nunti else None,
+            "created_at": inv.created_at.isoformat() if inv.created_at else None,
+        }
+        for inv in Invitatie.objects.filter(owner=user)
+    ]
     raspunsuri = Raspunsuri.objects.filter(
         invitatie__owner=user
     ).values("id", "nume", "prenume", "confirmare", "numar_persoane", "mesaj", "created_at")

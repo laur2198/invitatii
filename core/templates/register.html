@@ -1,131 +1,324 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block page_title %}Creează cont gratuit — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Creează-ți contul gratuit pe Fiori Uniti Events Planner și începe să organizezi evenimentul tău în câteva minute.">
+<meta property="og:title" content="Creează cont gratuit — Fiori Uniti Events Planner">
+<meta name="robots" content="noindex">
+<style>
+.auth-page {
+  min-height: calc(100vh - 3.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  background: #FBF9F4;
+}
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 1rem 0.125rem;
+  padding: 2.5rem 2rem;
+}
+.auth-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .625rem;
+}
+.auth-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  margin-bottom: .375rem;
+}
+.auth-sub {
+  font-size: .75rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 2rem;
+}
+.auth-error {
+  background: rgba(186,26,26,.07);
+  border-radius: 0 0 .375rem 0;
+  padding: .625rem .875rem;
+  font-size: .75rem;
+  color: #93000a;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.25rem;
+}
+.auth-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .875rem;
+}
+@media (max-width: 400px) { .auth-grid2 { grid-template-columns: 1fr; } }
+.auth-field { margin-bottom: 1.125rem; }
+.auth-label {
+  display: block;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.auth-input-wrap { position: relative; }
+.auth-card input[type="text"],
+.auth-card input[type="email"],
+.auth-card input[type="password"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 2rem .3125rem 0;
+  font-size: .9375rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+}
+.auth-card input:focus { border-bottom-color: #172A1E; }
+.auth-field-error {
+  font-size: .625rem;
+  color: #ba1a1a;
+  margin-top: .25rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.auth-pw-toggle {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(23,42,30,.3);
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+.auth-pw-toggle .material-symbols-outlined {
+  font-size: 1rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.auth-pw-toggle:hover { color: #172A1E; }
+.auth-checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+}
+.auth-checkbox-field input[type="checkbox"] {
+  width: .875rem;
+  height: .875rem;
+  flex-shrink: 0;
+  margin-top: .1rem;
+  accent-color: #172A1E;
+}
+.auth-checkbox-field span {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.5;
+}
+.auth-checkbox-field a { color: #172A1E; font-weight: 600; }
+.auth-submit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .6875rem 1.5rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.5rem;
+}
+.auth-submit:hover { opacity: .85; }
+.auth-submit .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.125rem;
+}
+.auth-divider::before, .auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(23,42,30,.08);
+}
+.auth-divider span {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.auth-social {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-bottom: 1.75rem;
+}
+.auth-social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .625rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .3125rem 0;
+  border: 1.5px solid rgba(23,42,30,.12);
+  background: none;
+  color: rgba(23,42,30,.6);
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.auth-social-btn:hover { border-color: rgba(23,42,30,.3); color: #172A1E; }
+.auth-footer {
+  text-align: center;
+  font-size: .75rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.auth-footer a { color: #172A1E; font-weight: 700; text-decoration: none; }
+.auth-footer a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+
 {% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-eyebrow">Cont nou</div>
+    <h1 class="auth-h1">Creează cont gratuit</h1>
+    <p class="auth-sub">Gata în 2 minute. Fără card, fără angajament.</p>
 
-<div class="ltinvXreg_7f29-page">
-  <main class="ltinvXreg_7f29-wrap">
-    <div class="ltinvXreg_7f29-card" role="region" aria-labelledby="ltinvXreg_7f29_title">
-      <div class="ltinvXreg_7f29-head">
-        <h1 id="ltinvXreg_7f29_title">Creează cont</h1>
-        <p>Înregistrează-te pentru a salva preferate și a continua comanda.</p>
-      </div>
+    {% if form.non_field_errors %}
+    <div class="auth-error">{{ form.non_field_errors }}</div>
+    {% endif %}
 
-      <form method="post" novalidate>
-        {% csrf_token %}
+    <form method="post" novalidate>
+      {% csrf_token %}
 
-        {% if form.non_field_errors %}
-          <div class="ltinvXreg_7f29-error">{{ form.non_field_errors }}</div>
-        {% endif %}
-
-        <div class="ltinvXreg_7f29-body">
-          <div class="ltinvXreg_7f29-grid2">
-            <div class="ltinvXreg_7f29-field">
-              <label for="{{ form.prenume.id_for_label }}">Prenume</label>
-              <div class="ltinvXreg_7f29-input">
-                {{ form.prenume }}
-              </div>
-              {{ form.prenume.errors }}
-            </div>
-
-            <div class="ltinvXreg_7f29-field">
-              <label for="{{ form.nume.id_for_label }}">Nume</label>
-              <div class="ltinvXreg_7f29-input">
-                {{ form.nume }}
-              </div>
-              {{ form.nume.errors }}
-            </div>
-          </div>
-
-          <div class="ltinvXreg_7f29-field">
-            <label for="{{ form.email.id_for_label }}">Adresă de e-mail</label>
-            <div class="ltinvXreg_7f29-input">
-              {{ form.email }}
-            </div>
-            {{ form.email.errors }}
-          </div>
-
-          <div class="ltinvXreg_7f29-field">
-            <label for="{{ form.username.id_for_label }}">Nume de utilizator</label>
-            <div class="ltinvXreg_7f29-input">
-              {{ form.username }}
-            </div>
-            {{ form.username.errors }}
-          </div>
-
-          <div class="ltinvXreg_7f29-grid2">
-            <div class="ltinvXreg_7f29-field">
-              <label for="{{ form.password1.id_for_label }}">Parolă</label>
-              <div class="ltinvXreg_7f29-input">
-                {{ form.password1 }}
-                <button class="ltinvXreg_7f29-toggle" type="button" id="ltinvXreg_7f29_togglePw" aria-label="Arată/Ascunde parola">👁️</button>
-              </div>
-              {{ form.password1.errors }}
-            </div>
-
-            <div class="ltinvXreg_7f29-field">
-              <label for="{{ form.password2.id_for_label }}">Confirmă parola</label>
-              <div class="ltinvXreg_7f29-input">
-                {{ form.password2 }}
-                <button class="ltinvXreg_7f29-toggle" type="button" id="ltinvXreg_7f29_togglePw2" aria-label="Arată/Ascunde confirmarea parolei">👁️</button>
-              </div>
-              {{ form.password2.errors }}
-            </div>
-          </div>
-
-          <div class="ltinvXreg_7f29-field">
-            <label class="ltinvXreg_7f29-checkbox">
-              <input type="checkbox" id="ltinvXreg_7f29_terms" required>
-              <span>Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</span>
-            </label>
-          </div>
-
-          <button class="ltinvXreg_7f29-btn ltinvXreg_7f29-btn--primary" type="submit">
-            Creează cont
-          </button>
-
-          <div class="ltinvXreg_7f29-divider">sau</div>
-          <div class="ltinvXreg_7f29-actions2">
-            <a class="ltinvXreg_7f29-btn ltinvXreg_7f29-btn--social" href="{% url 'google_login' %}">
-              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-              Continuă cu Google
-            </a>
-            <a class="ltinvXreg_7f29-btn ltinvXreg_7f29-btn--social" href="{% url 'facebook_login' %}">
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.93-1.956 1.886v2.286h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
-              Continuă cu Facebook
-            </a>
-          </div>
+      <div class="auth-grid2">
+        <div class="auth-field">
+          <label class="auth-label" for="{{ form.prenume.id_for_label }}">Prenume</label>
+          <div class="auth-input-wrap">{{ form.prenume }}</div>
+          {% if form.prenume.errors %}<div class="auth-field-error">{{ form.prenume.errors }}</div>{% endif %}
         </div>
-      </form>
-
-      <div class="ltinvXreg_7f29-footer">
-        Ai deja cont?
-        <a href="{% url 'login' %}">Autentifică-te</a>
+        <div class="auth-field">
+          <label class="auth-label" for="{{ form.nume.id_for_label }}">Nume</label>
+          <div class="auth-input-wrap">{{ form.nume }}</div>
+          {% if form.nume.errors %}<div class="auth-field-error">{{ form.nume.errors }}</div>{% endif %}
+        </div>
       </div>
+
+      <div class="auth-field">
+        <label class="auth-label" for="{{ form.email.id_for_label }}">Adresă de e-mail</label>
+        <div class="auth-input-wrap">{{ form.email }}</div>
+        {% if form.email.errors %}<div class="auth-field-error">{{ form.email.errors }}</div>{% endif %}
+      </div>
+
+      <div class="auth-field">
+        <label class="auth-label" for="{{ form.username.id_for_label }}">Nume de utilizator</label>
+        <div class="auth-input-wrap">{{ form.username }}</div>
+        {% if form.username.errors %}<div class="auth-field-error">{{ form.username.errors }}</div>{% endif %}
+      </div>
+
+      <div class="auth-grid2">
+        <div class="auth-field">
+          <label class="auth-label" for="{{ form.password1.id_for_label }}">Parolă</label>
+          <div class="auth-input-wrap">
+            {{ form.password1 }}
+            <button class="auth-pw-toggle" type="button" id="togglePw1" aria-label="Arată parola">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+          {% if form.password1.errors %}<div class="auth-field-error">{{ form.password1.errors }}</div>{% endif %}
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="{{ form.password2.id_for_label }}">Confirmă parola</label>
+          <div class="auth-input-wrap">
+            {{ form.password2 }}
+            <button class="auth-pw-toggle" type="button" id="togglePw2" aria-label="Arată parola">
+              <span class="material-symbols-outlined">visibility</span>
+            </button>
+          </div>
+          {% if form.password2.errors %}<div class="auth-field-error">{{ form.password2.errors }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="auth-checkbox-field">
+        <input type="checkbox" id="reg_terms" required>
+        <span>Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</span>
+      </div>
+
+      <button class="auth-submit" type="submit">
+        <span class="material-symbols-outlined">person_add</span>
+        Creează cont gratuit
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>sau</span></div>
+    <div class="auth-social">
+      <a class="auth-social-btn" href="{% url 'google_login' %}">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continuă cu Google
+      </a>
+      <a class="auth-social-btn" href="{% url 'facebook_login' %}">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.93-1.956 1.886v2.286h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+        Continuă cu Facebook
+      </a>
     </div>
-  </main>
+
+    <div class="auth-footer">Ai deja cont? <a href="{% url 'login' %}">Autentifică-te</a></div>
+  </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-  (function(){
-    const pw  = document.getElementById('id_password1');
-    const pw2 = document.getElementById('id_password2');
-    const t1  = document.getElementById('ltinvXreg_7f29_togglePw');
-    const t2  = document.getElementById('ltinvXreg_7f29_togglePw2');
-
-    t1?.addEventListener('click', () => {
-      if (!pw) return;
-      const isPwd = pw.type === 'password';
-      pw.type = isPwd ? 'text' : 'password';
-      t1.textContent = isPwd ? '🙈' : '👁️';
+(function(){
+  function mkToggle(inputId, btnId) {
+    const inp = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    btn?.addEventListener('click', () => {
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.querySelector('.material-symbols-outlined').textContent = show ? 'visibility_off' : 'visibility';
     });
-
-    t2?.addEventListener('click', () => {
-      if (!pw2) return;
-      const isPwd = pw2.type === 'password';
-      pw2.type = isPwd ? 'text' : 'password';
-      t2.textContent = isPwd ? '🙈' : '👁️';
-    });
-  })();
+  }
+  mkToggle('id_password1', 'togglePw1');
+  mkToggle('id_password2', 'togglePw2');
+})();
 </script>
 {% endblock %}

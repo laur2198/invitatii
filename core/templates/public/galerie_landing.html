@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Galerie foto eveniment — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Colectează amintirile tuturor invitaților tăi într-o galerie foto partajată, moderabilă și accesibilă direct din invitația digitală. Descarcă, printează sau trimite ca amintire.">
+<meta property="og:title" content="Galerie foto eveniment — Fiori Uniti">
+<meta property="og:description" content="Galerie foto colaborativă pentru nuntă, botez și alte evenimente. Invitații contribuie direct, tu moderezi și descarci tot.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="/galerie-foto/">
+<style>
+/* ── Galerie landing ──────────────────────────────────────────────────── */
+.gl-hero { padding: 6rem 2rem 5rem; max-width: 760px; margin: 0 auto; text-align: center; }
+.gl-eyebrow { font-size: .5rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 1rem; }
+.gl-hero-title { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; font-style: italic; color: #172A1E; line-height: 1.15; margin-bottom: 1.25rem; }
+.gl-hero-sub { font-size: 1.0625rem; color: rgba(23,42,30,.6); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.7; margin-bottom: 2.5rem; max-width: 540px; margin-left: auto; margin-right: auto; }
+.gl-cta-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.gl-btn { display: inline-flex; align-items: center; gap: .5rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .5625rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; padding: .75rem 1.75rem; border-radius: 0.125rem 0.125rem 0.75rem 0.125rem; text-decoration: none; transition: opacity .15s; }
+.gl-btn--primary { background: #172A1E; color: #FBF9F4; }
+.gl-btn--primary:hover { opacity: .85; }
+.gl-btn--ghost { background: transparent; border: 1.5px solid rgba(23,42,30,.2); color: rgba(23,42,30,.65); }
+.gl-btn--ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.gl-btn .material-symbols-outlined { font-size: 1rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Stat strip */
+.gl-stat-strip { background: #F5F3EE; padding: 2.5rem 2rem; }
+.gl-stat-inner { max-width: 900px; margin: 0 auto; display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; text-align: center; }
+.gl-stat-num { font-family: 'Noto Serif', Georgia, serif; font-size: 2.5rem; font-weight: 700; font-style: italic; color: #172A1E; line-height: 1; }
+.gl-stat-label { font-size: .5625rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-top: .375rem; }
+
+/* Features */
+.gl-features { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+.gl-section-label { font-size: .5rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; text-align: center; margin-bottom: .75rem; }
+.gl-section-title { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; font-style: italic; color: #172A1E; text-align: center; margin-bottom: 3.5rem; }
+.gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+.gl-feat { background: #F5F3EE; border-radius: 0.125rem 0.125rem 1.25rem 0.125rem; padding: 2rem 1.75rem; }
+.gl-feat-icon { width: 3rem; height: 3rem; border-radius: 50%; background: rgba(42,92,58,.1); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; }
+.gl-feat-icon .material-symbols-outlined { font-size: 1.375rem; color: #2A5C3A; font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 24; }
+.gl-feat-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1.0625rem; font-weight: 700; font-style: italic; color: #172A1E; margin-bottom: .5rem; }
+.gl-feat-desc { font-size: .875rem; color: rgba(23,42,30,.6); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.65; }
+
+/* How it works */
+.gl-how { background: #172A1E; padding: 5rem 2rem; }
+.gl-how-inner { max-width: 900px; margin: 0 auto; }
+.gl-how-label { font-size: .5rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: rgba(251,249,244,.35); font-family: 'Plus Jakarta Sans', sans-serif; text-align: center; margin-bottom: .75rem; }
+.gl-how-title { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; font-style: italic; color: #FBF9F4; text-align: center; margin-bottom: 3.5rem; }
+.gl-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2rem; }
+.gl-step { text-align: center; }
+.gl-step-num { font-family: 'Noto Serif', Georgia, serif; font-size: 3rem; font-weight: 700; font-style: italic; color: rgba(251,249,244,.12); line-height: 1; margin-bottom: .75rem; }
+.gl-step-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1rem; font-weight: 700; font-style: italic; color: #FBF9F4; margin-bottom: .5rem; }
+.gl-step-desc { font-size: .8125rem; color: rgba(251,249,244,.5); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.65; }
+
+/* CTA banner */
+.gl-cta { padding: 5rem 2rem; text-align: center; max-width: 640px; margin: 0 auto; }
+.gl-cta-title { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; font-style: italic; color: #172A1E; margin-bottom: 1rem; }
+.gl-cta-sub { font-size: .9375rem; color: rgba(23,42,30,.55); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.7; margin-bottom: 2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="gl-hero">
+  <div class="gl-eyebrow">Fiori Uniti · Galerie foto</div>
+  <h1 class="gl-hero-title">Toate amintirile evenimentului tău, într-un singur loc</h1>
+  <p class="gl-hero-sub">Fiecare invitat fotografiază din unghiul lui. Tu primești o galerie colaborativă, moderabilă, descărcabilă — inclusă în invitația ta digitală.</p>
+  <div class="gl-cta-row">
+    <a class="gl-btn gl-btn--primary" href="{% url 'register' %}">
+      <span class="material-symbols-outlined">photo_library</span>
+      Creează galerie gratuită
+    </a>
+    <a class="gl-btn gl-btn--ghost" href="{% url 'catalog' %}">
+      <span class="material-symbols-outlined">visibility</span>
+      Vezi modele invitații
+    </a>
+  </div>
+</section>
+
+<!-- Stat strip -->
+<div class="gl-stat-strip">
+  <div class="gl-stat-inner">
+    <div>
+      <div class="gl-stat-num">{{ total_photos|default:"0" }}</div>
+      <div class="gl-stat-label">Fotografii stocate</div>
+    </div>
+    <div>
+      <div class="gl-stat-num">∞</div>
+      <div class="gl-stat-label">Contribuitori invitați</div>
+    </div>
+    <div>
+      <div class="gl-stat-num">HD</div>
+      <div class="gl-stat-label">Calitate originală</div>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<section class="gl-features">
+  <div class="gl-section-label">Tot ce ai nevoie</div>
+  <h2 class="gl-section-title">Funcționalități gândite pentru ziua ta specială</h2>
+  <div class="gl-grid">
+    <div class="gl-feat">
+      <div class="gl-feat-icon"><span class="material-symbols-outlined">group</span></div>
+      <h3 class="gl-feat-title">Contribuție colectivă</h3>
+      <p class="gl-feat-desc">Invitații tăi încarcă direct din browser, fără aplicație, fără cont. Un link sau QR code e tot ce le trebuie.</p>
+    </div>
+    <div class="gl-feat">
+      <div class="gl-feat-icon"><span class="material-symbols-outlined">admin_panel_settings</span></div>
+      <h3 class="gl-feat-title">Moderare completă</h3>
+      <p class="gl-feat-desc">Aprob sau respingi fiecare fotografie înainte să apară public. Activează auto-aprobare dacă ai încredere în invitați.</p>
+    </div>
+    <div class="gl-feat">
+      <div class="gl-feat-icon"><span class="material-symbols-outlined">download</span></div>
+      <h3 class="gl-feat-title">Descărcare ZIP</h3>
+      <p class="gl-feat-desc">Descarcă toate fotografiile dintr-o singură apăsare, la calitate originală, gata de imprimat sau arhivat.</p>
+    </div>
+    <div class="gl-feat">
+      <div class="gl-feat-icon"><span class="material-symbols-outlined">qr_code_2</span></div>
+      <h3 class="gl-feat-title">QR Code dedicat</h3>
+      <p class="gl-feat-desc">Generează un QR code pe care îl plasezi pe mese, bannere sau în invitație. Invitații scanează și contribuie instant.</p>
+    </div>
+    <div class="gl-feat">
+      <div class="gl-feat-icon"><span class="material-symbols-outlined">mark_chat_read</span></div>
+      <h3 class="gl-feat-title">Guestbook cu mesaje</h3>
+      <p class="gl-feat-desc">Alături de fotografii, invitații pot lăsa mesaje de felicitare pe care le păstrezi ca amintire digitală.</p>
+    </div>
+    <div class="gl-feat">
+      <div class="gl-feat-icon"><span class="material-symbols-outlined">lock</span></div>
+      <h3 class="gl-feat-title">Acces protejat</h3>
+      <p class="gl-feat-desc">Activează parola pentru a restricționa galeria doar la invitații tăi. Flexibil — o poți schimba oricând.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="gl-how">
+  <div class="gl-how-inner">
+    <div class="gl-how-label">Simplu în 4 pași</div>
+    <h2 class="gl-how-title">Cum funcționează galeria colaborativă</h2>
+    <div class="gl-steps">
+      <div class="gl-step">
+        <div class="gl-step-num">01</div>
+        <h3 class="gl-step-title">Creezi invitația</h3>
+        <p class="gl-step-desc">Alegi un model din catalog și completezi detaliile evenimentului tău.</p>
+      </div>
+      <div class="gl-step">
+        <div class="gl-step-num">02</div>
+        <h3 class="gl-step-title">Activezi galeria</h3>
+        <p class="gl-step-desc">Cu un click din dashboard, galeria foto devine disponibilă pentru invitații tăi.</p>
+      </div>
+      <div class="gl-step">
+        <div class="gl-step-num">03</div>
+        <h3 class="gl-step-title">Invitații contribuie</h3>
+        <p class="gl-step-desc">Accesează galeria direct din invitația digitală și încarcă fotografiile preferate.</p>
+      </div>
+      <div class="gl-step">
+        <div class="gl-step-num">04</div>
+        <h3 class="gl-step-title">Tu descarci totul</h3>
+        <p class="gl-step-desc">Descarcă colecția completă, printează-o sau trimite-o ca amintire familiei.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="gl-cta">
+  <h2 class="gl-cta-title">Începe gratuit astăzi</h2>
+  <p class="gl-cta-sub">Galeria foto este inclusă în fiecare plan Fiori Uniti. Creează-ți contul în 30 de secunde și testează gratuit.</p>
+  <div class="gl-cta-row">
+    <a class="gl-btn gl-btn--primary" href="{% url 'register' %}">
+      <span class="material-symbols-outlined">arrow_forward</span>
+      Încearcă gratuit
+    </a>
+  </div>
+</section>
+
+{% endblock %}

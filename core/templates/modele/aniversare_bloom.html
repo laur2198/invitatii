@@ -1,0 +1,182 @@
+{% load static %}
+{% with detalii=detalii|default:obj %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invitație Aniversare — {{ detalii.prenume_mireasa|default:"Sărbătoritul" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'preview_templates_css/aniversare_bloom.css' %}">
+  {% include 'modele/_public_head.html' %}
+</head>
+{% with data=obj|default:detalii %}
+<body>
+{% include 'modele/_public_nav.html' %}
+
+<!-- HERO -->
+<header class="ab-hero">
+  {% if data.imagine_coperta %}
+  <div class="ab-hero-bg" style="background-image:url('{{ data.imagine_coperta.url }}')"></div>
+  {% endif %}
+  <p class="ab-hero-eyebrow">Invitație la aniversare</p>
+  <h1 class="ab-hero-names">
+    <em>{{ data.prenume_mireasa|default:"Sărbătoritul" }}</em>
+    {% if data.prenume_mire %}
+    <span class="ab-hero-amp">&amp;</span>
+    <em>{{ data.prenume_mire }}</em>
+    {% endif %}
+  </h1>
+  <div class="ab-hero-divider">
+    <span class="ab-hero-divider-icon">🌸</span>
+  </div>
+  {% if data.data_nunti %}<p class="ab-hero-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+  {% if data.oras %}<p class="ab-hero-city">{{ data.oras }}</p>{% endif %}
+  {% if data.data_nunti %}
+  <div class="ab-countdown"
+    data-countdown-date="{{ data.data_nunti|date:'Y-m-d' }}"
+    data-countdown-time="{% firstof data.ora_locatie '18:00' %}">
+    <div class="ab-cd-unit"><span class="ab-cd-val" data-role="days">00</span><span class="ab-cd-lbl">Zile</span></div>
+    <div class="ab-cd-unit"><span class="ab-cd-val" data-role="hours">00</span><span class="ab-cd-lbl">Ore</span></div>
+    <div class="ab-cd-unit"><span class="ab-cd-val" data-role="minutes">00</span><span class="ab-cd-lbl">Minute</span></div>
+    <div class="ab-cd-unit"><span class="ab-cd-val" data-role="seconds">00</span><span class="ab-cd-lbl">Secunde</span></div>
+  </div>
+  {% endif %}
+</header>
+
+<!-- MESAJ -->
+<section class="ab-section" data-reveal>
+  <div class="ab-section-inner">
+    <div class="ab-label">Un moment de celebrat</div>
+    <h2>Cu bucurie vă invităm</h2>
+    <p class="ab-intro-text">
+      {{ data.intro_miri|default:data.gand_miri|default:"Unele zile merită să fie celebrate alături de cei dragi. Vă invităm să fiți alături de noi la această aniversare specială, plină de căldură și recunoștință." }}
+    </p>
+    {% if data.gand_miri %}<p class="ab-quote">{{ data.gand_miri }}</p>{% endif %}
+    {% if data.mireasa_poza or data.imagine_coperta %}
+    <div style="margin-top:2.5rem;display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
+      {% if data.mireasa_poza %}
+        <img src="{{ data.mireasa_poza.url }}" alt="{{ data.prenume_mireasa|default:'Sărbătoritul' }}" style="width:200px;aspect-ratio:3/4;object-fit:cover;border-radius:.5rem;" loading="lazy">
+      {% endif %}
+      {% if data.mire_poza %}
+        <img src="{{ data.mire_poza.url }}" alt="{{ data.prenume_mire|default:'' }}" style="width:200px;aspect-ratio:3/4;object-fit:cover;border-radius:.5rem;" loading="lazy">
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- VENUES -->
+<section class="ab-section ab-section--sand" data-reveal>
+  <div class="ab-section-inner">
+    <div class="ab-label">Program</div>
+    <h2>Ziua sărbătoririi</h2>
+    <div class="ab-venue-list">
+
+      {% if data.civila_nume_locatie or data.civila_link_maps %}
+      <div class="ab-venue-card">
+        <div class="ab-venue-icon">🌿</div>
+        <div>
+          <h3>{{ data.civila_nume_locatie|default:"Prima locație" }}</h3>
+          <div class="ab-venue-name">
+            {% if data.civila_link_maps %}
+              <a href="{{ data.civila_link_maps }}" target="_blank" rel="noopener">Deschide în Maps</a>
+            {% endif %}
+          </div>
+          {% if data.civila_ora %}<p class="ab-venue-time">ora {{ data.civila_ora }}</p>{% endif %}
+          {% if data.civila_poza_locatie %}<div class="ab-loc-photo"><img src="{{ data.civila_poza_locatie.url }}" alt="Locație" loading="lazy"></div>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if data.locatie_eveniment or data.petrecere_link_maps %}
+      <div class="ab-venue-card">
+        <div class="ab-venue-icon">🌺</div>
+        <div>
+          <h3>Petrecerea</h3>
+          <div class="ab-venue-name">
+            {% if data.petrecere_link_maps %}
+              <a href="{{ data.petrecere_link_maps }}" target="_blank" rel="noopener">{{ data.locatie_eveniment|default:"Locație petrecere" }}</a>
+            {% else %}
+              {{ data.locatie_eveniment|default:"Locație petrecere" }}
+            {% endif %}
+          </div>
+          {% if data.ora_locatie %}<p class="ab-venue-time">ora {{ data.ora_locatie }}</p>{% endif %}
+          {% if data.petrecere_poza_locatie %}<div class="ab-loc-photo"><img src="{{ data.petrecere_poza_locatie.url }}" alt="Petrecere" loading="lazy"></div>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<!-- NASI -->
+{% if data.nume_nas or data.nume_nasa %}
+<section class="ab-section" data-reveal>
+  <div class="ab-section-inner">
+    <div class="ab-nasi-card">
+      <div class="ab-label" style="color:rgba(251,246,238,.55)">Nași</div>
+      <h2>Cu binecuvântarea lor</h2>
+      <p class="ab-nasi-names">{{ data.nume_nasa|default:"Nașa" }} &amp; {{ data.nume_nas|default:"Nașul" }}</p>
+      {% if data.gand_nasi %}<p class="ab-nasi-quote">"{{ data.gand_nasi }}"</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- RSVP -->
+{% if data.rsvp_activ %}
+<section class="ab-section ab-rsvp-section" data-reveal>
+  <div class="ab-section-inner">
+    <div class="ab-label">Confirmă prezența</div>
+    <h2>Te așteptăm cu drag</h2>
+    <div class="ab-rsvp-wrap">
+      {% if data.rsvp_deadline %}
+        <p class="ab-rsvp-sub">Vă rugăm să confirmați până pe <strong>{{ data.rsvp_deadline|date:"d F Y" }}</strong>.</p>
+      {% else %}
+        <p class="ab-rsvp-sub">Completează formularul de mai jos.</p>
+      {% endif %}
+      {% include 'modele/partials/rsvp_form.html' %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- FOOTER -->
+<footer class="ab-footer">
+  <div class="ab-footer-divider"></div>
+  <div class="ab-footer-names">
+    {{ data.prenume_mireasa|default:"Sărbătoritul" }}{% if data.prenume_mire %} &amp; {{ data.prenume_mire }}{% endif %}
+  </div>
+  {% if data.data_nunti %}<p class="ab-footer-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+  <div class="ab-footer-divider"></div>
+</footer>
+
+<script>
+(function(){
+  var el = document.querySelector('[data-countdown-date]');
+  if (el) {
+    var target = new Date(el.dataset.countdownDate + 'T' + (el.dataset.countdownTime || '18:00') + ':00');
+    if (!isNaN(target.getTime())) {
+      function pad(n){ return String(n).padStart(2,'0'); }
+      function tick(){
+        var diff = target - Date.now(); if (diff <= 0) return;
+        var r = { days: Math.floor(diff/86400000), hours: pad(Math.floor((diff%86400000)/3600000)), minutes: pad(Math.floor((diff%3600000)/60000)), seconds: pad(Math.floor((diff%60000)/1000)) };
+        Object.keys(r).forEach(function(k){ var v=el.querySelector('[data-role="'+k+'"]'); if(v)v.textContent=r[k]; });
+      }
+      tick(); setInterval(tick,1000);
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(e){ e.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('revealed'); io.unobserve(x.target); } }); }, {threshold:.1});
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
+  } else { document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('revealed'); }); }
+})();
+</script>
+</body>
+{% endwith %}
+</html>
+{% endwith %}

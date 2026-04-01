@@ -1,141 +1,178 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}{% if is_edit %}Edit item{% else %}Add item{% endif %} - {{ category.name }}{% endblock %}
-{% block topbar_title %}Fiori Uniti - Budget{% endblock %}
-{% block page_class %}budget-page{% endblock %}
+{% block page_title %}{% if is_edit %}Editează cheltuială{% else %}Cheltuială nouă{% endif %} — {{ category.name }}{% endblock %}
+{% block topbar_title %}Budget — {{ category.name }}{% endblock %}
+
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+<style>
+.bf-wrap { padding: 2rem 1.5rem 3rem; max-width: 620px; margin: 0 auto; }
+.bf-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.bf-label { font-size: .5rem; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .25rem; }
+.bf-breadcrumb { font-size: .625rem; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .25rem; }
+.bf-breadcrumb a { color: rgba(23,42,30,.55); text-decoration: none; }
+.bf-breadcrumb a:hover { color: #172A1E; }
+.bf-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1.5rem; font-weight: 700; font-style: italic; color: #172A1E; }
+.bf-chip { font-size: .5rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; background: rgba(23,42,30,.08); color: rgba(23,42,30,.6); padding: .25rem .75rem; border-radius: 0.125rem 0.125rem 0.375rem 0.125rem; font-family: 'Plus Jakarta Sans', sans-serif; }
+.bf-event-sw { display: flex; align-items: center; gap: .75rem; }
+.bf-event-sw label { font-size: .5rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; white-space: nowrap; }
+.bf-event-sw select { min-width: 160px; }
+
+.bf-card { background: #F5F3EE; border-radius: 0.125rem 0.125rem 1.25rem 0.125rem; padding: 2rem; }
+.bf-form { display: flex; flex-direction: column; gap: 1.5rem; }
+.bf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 520px) { .bf-grid-2 { grid-template-columns: 1fr; } }
+.bf-field { display: flex; flex-direction: column; gap: .375rem; }
+.bf-field label { font-size: .5rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; }
+.bf-field input, .bf-field textarea, .bf-field select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  color: #172A1E;
+  padding: .375rem .125rem;
+  width: 100%;
+  transition: border-color .15s;
+}
+.bf-field input:focus, .bf-field textarea:focus, .bf-field select:focus { border-bottom-color: #172A1E; }
+.bf-field input::placeholder, .bf-field textarea::placeholder { color: rgba(23,42,30,.3); }
+.bf-field textarea { resize: vertical; min-height: 4rem; }
+.bf-error { font-size: .75rem; color: #BA1A1A; font-family: 'Plus Jakarta Sans', sans-serif; margin-top: .125rem; }
+.bf-help { font-size: .75rem; color: rgba(23,42,30,.45); font-family: 'Plus Jakarta Sans', sans-serif; }
+.bf-non-field-error { background: rgba(186,26,26,.08); color: #BA1A1A; border-radius: 0.125rem 0.125rem 0.375rem 0.125rem; padding: .75rem 1rem; font-size: .8125rem; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .5rem; }
+
+.bf-section-label { font-size: .5rem; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; color: rgba(23,42,30,.3); font-family: 'Plus Jakarta Sans', sans-serif; padding-bottom: .625rem; border-bottom: 1px solid rgba(23,42,30,.08); }
+
+.bf-actions { display: flex; gap: .75rem; padding-top: .5rem; }
+.bf-btn { display: inline-flex; align-items: center; gap: .375rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .5625rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; padding: .5625rem 1.25rem; border-radius: 0.125rem 0.125rem 0.5rem 0.125rem; text-decoration: none; border: none; cursor: pointer; transition: opacity .15s, background .15s; }
+.bf-btn--primary { background: #172A1E; color: #FBF9F4; }
+.bf-btn--primary:hover { opacity: .85; }
+.bf-btn--ghost { background: transparent; border: 1.5px solid rgba(23,42,30,.2); color: rgba(23,42,30,.55); }
+.bf-btn--ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.bf-btn .material-symbols-outlined { font-size: .875rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
 {% endblock %}
 
 {% block content %}
-  <header class="page-head">
-    <div class="title-wrap">
-      <h1 class="title">{% if is_edit %}Edit item{% else %}Add item{% endif %}</h1>
-      <span class="chip">{{ category.name }}</span>
-    </div>
-    <div class="actions">
-      <div class="budget-event-switch">
-        <label for="budgetEventSelect">Event</label>
-        <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
-          {% for event in accessible_events %}
-            <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
-          {% endfor %}
-        </select>
+<div class="bf-wrap">
+  <div class="bf-header">
+    <div>
+      <div class="bf-breadcrumb">
+        <a href="{% url 'budget_summary' %}?{{ return_querystring }}">Budget</a>
+        › <a href="{% url 'budget_category_detail' category.id %}?{{ return_querystring }}">{{ category.name }}</a>
       </div>
-      <a class="btn" href="{% url 'budget_category_detail' category.id %}?{{ return_querystring }}">Back</a>
+      <h1 class="bf-title">{% if is_edit %}Editează cheltuială{% else %}Cheltuială nouă{% endif %}</h1>
     </div>
-  </header>
+    {% if accessible_events %}
+    <div class="bf-event-sw">
+      <label for="budgetEventSelect">Eveniment</label>
+      <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
+        {% for event in accessible_events %}
+          <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+  </div>
 
-  <section class="card">
-    <div class="card-body">
-      <form method="post" enctype="multipart/form-data" novalidate>
-        {% csrf_token %}
+  <div class="bf-card">
+    <form class="bf-form" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
 
-        {% if form.non_field_errors %}
-          <div class="badge badge--warn">
-            {{ form.non_field_errors|join:", " }}
-          </div>
-        {% endif %}
+      {% if form.non_field_errors %}
+        <div class="bf-non-field-error">{{ form.non_field_errors|join:", " }}</div>
+      {% endif %}
 
-        <div class="form-grid">
-          <label for="{{ form.title.id_for_label }}">Title</label>
-          {{ form.title }}
-          {% if form.title.errors %}
-            <div class="muted">{{ form.title.errors.0 }}</div>
-          {% endif %}
-        </div>
+      <div class="bf-field">
+        <label for="{{ form.title.id_for_label }}">Titlu cheltuială</label>
+        {{ form.title }}
+        {% if form.title.errors %}<div class="bf-error">{{ form.title.errors.0 }}</div>{% endif %}
+      </div>
 
-        <div class="form-grid">
-          <label for="{{ form.estimated_amount.id_for_label }}">Estimated amount</label>
+      <div class="bf-section-label">Sume</div>
+
+      <div class="bf-grid-2">
+        <div class="bf-field">
+          <label for="{{ form.estimated_amount.id_for_label }}">Sumă estimată</label>
           {{ form.estimated_amount }}
-          {% if form.estimated_amount.errors %}
-            <div class="muted">{{ form.estimated_amount.errors.0 }}</div>
-          {% endif %}
-          {% if form.estimated_amount.help_text %}
-            <div class="muted">{{ form.estimated_amount.help_text }}</div>
-          {% endif %}
+          {% if form.estimated_amount.errors %}<div class="bf-error">{{ form.estimated_amount.errors.0 }}</div>{% endif %}
+          {% if form.estimated_amount.help_text %}<div class="bf-help">{{ form.estimated_amount.help_text }}</div>{% endif %}
         </div>
-
-        <div class="form-grid">
-          <label for="{{ form.actual_amount.id_for_label }}">Actual amount</label>
+        <div class="bf-field">
+          <label for="{{ form.actual_amount.id_for_label }}">Sumă reală</label>
           {{ form.actual_amount }}
-          {% if form.actual_amount.errors %}
-            <div class="muted">{{ form.actual_amount.errors.0 }}</div>
-          {% endif %}
-          {% if form.actual_amount.help_text %}
-            <div class="muted">{{ form.actual_amount.help_text }}</div>
-          {% endif %}
+          {% if form.actual_amount.errors %}<div class="bf-error">{{ form.actual_amount.errors.0 }}</div>{% endif %}
+          {% if form.actual_amount.help_text %}<div class="bf-help">{{ form.actual_amount.help_text }}</div>{% endif %}
         </div>
+      </div>
 
-        <div class="form-grid">
+      <div class="bf-grid-2">
+        <div class="bf-field">
           <label for="{{ form.status.id_for_label }}">Status</label>
           {{ form.status }}
-          {% if form.status.errors %}
-            <div class="muted">{{ form.status.errors.0 }}</div>
-          {% endif %}
+          {% if form.status.errors %}<div class="bf-error">{{ form.status.errors.0 }}</div>{% endif %}
         </div>
-
-        <div class="form-grid">
-          <label for="{{ form.due_date.id_for_label }}">Due date</label>
+        <div class="bf-field">
+          <label for="{{ form.due_date.id_for_label }}">Termen</label>
           {{ form.due_date }}
-          {% if form.due_date.errors %}
-            <div class="muted">{{ form.due_date.errors.0 }}</div>
-          {% endif %}
+          {% if form.due_date.errors %}<div class="bf-error">{{ form.due_date.errors.0 }}</div>{% endif %}
         </div>
+      </div>
 
-        <div class="form-grid">
-          <label for="{{ form.vendor_ref.id_for_label }}">Vendor (optional)</label>
+      <div class="bf-section-label">Furnizor</div>
+
+      <div class="bf-grid-2">
+        <div class="bf-field">
+          <label for="{{ form.vendor_ref.id_for_label }}">Referință furnizor</label>
           {{ form.vendor_ref }}
-          {% if form.vendor_ref.errors %}
-            <div class="muted">{{ form.vendor_ref.errors.0 }}</div>
-          {% endif %}
+          {% if form.vendor_ref.errors %}<div class="bf-error">{{ form.vendor_ref.errors.0 }}</div>{% endif %}
         </div>
-
-        <div class="form-grid">
-          <label for="{{ form.vendor.id_for_label }}">Vendor name (optional)</label>
+        <div class="bf-field">
+          <label for="{{ form.vendor.id_for_label }}">Nume furnizor</label>
           {{ form.vendor }}
-          {% if form.vendor.errors %}
-            <div class="muted">{{ form.vendor.errors.0 }}</div>
-          {% endif %}
+          {% if form.vendor.errors %}<div class="bf-error">{{ form.vendor.errors.0 }}</div>{% endif %}
         </div>
+      </div>
 
-        <div class="form-grid">
-          <label for="{{ form.attachment.id_for_label }}">Attachment (receipt)</label>
-          {{ form.attachment }}
-          {% if form.attachment.errors %}
-            <div class="muted">{{ form.attachment.errors.0 }}</div>
-          {% endif %}
-        </div>
+      <div class="bf-field">
+        <label for="{{ form.attachment.id_for_label }}">Atașament (bon/factură)</label>
+        {{ form.attachment }}
+        {% if form.attachment.errors %}<div class="bf-error">{{ form.attachment.errors.0 }}</div>{% endif %}
+      </div>
 
-        <div class="form-grid">
-          <label for="{{ form.notes.id_for_label }}">Notes (optional)</label>
-          {{ form.notes }}
-          {% if form.notes.errors %}
-            <div class="muted">{{ form.notes.errors.0 }}</div>
-          {% endif %}
-        </div>
+      <div class="bf-field">
+        <label for="{{ form.notes.id_for_label }}">Note</label>
+        {{ form.notes }}
+        {% if form.notes.errors %}<div class="bf-error">{{ form.notes.errors.0 }}</div>{% endif %}
+      </div>
 
-        <div class="actions">
-          <button class="btn primary" type="submit">{% if is_edit %}Save changes{% else %}Add item{% endif %}</button>
-          <a class="btn" href="{% url 'budget_category_detail' category.id %}?{{ return_querystring }}">Cancel</a>
-        </div>
-      </form>
-    </div>
-  </section>
+      <div class="bf-actions">
+        <button class="bf-btn bf-btn--primary" type="submit">
+          <span class="material-symbols-outlined">{% if is_edit %}save{% else %}add{% endif %}</span>
+          {% if is_edit %}Salvează{% else %}Adaugă{% endif %}
+        </button>
+        <a class="bf-btn bf-btn--ghost" href="{% url 'budget_category_detail' category.id %}?{{ return_querystring }}">
+          Anulează
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
-  <script>
-    (function () {
-      const select = document.getElementById('budgetEventSelect');
-      if (!select) return;
-      select.addEventListener('change', function () {
-        const baseUrl = select.getAttribute('data-base-url') || '';
-        const value = select.value;
-        if (!value || !baseUrl) return;
-        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
-      });
-    })();
-  </script>
+<script>
+(function () {
+  const select = document.getElementById('budgetEventSelect');
+  if (!select) return;
+  select.addEventListener('change', function () {
+    const baseUrl = select.getAttribute('data-base-url') || '';
+    const value = select.value;
+    if (!value || !baseUrl) return;
+    window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+  });
+})();
+</script>
 {% endblock %}

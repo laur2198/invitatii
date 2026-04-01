@@ -1,79 +1,363 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
+{% block page_help_text %}
+  <strong>Checklist organizare</strong><br>
+  Adaugă taskuri cu deadline și responsabil. Bifează-le pe măsură ce le finalizezi.
+  Poți genera automat o listă de taskuri sugestii cu butonul <em>Generează sugestii</em>.
+  <br><a href="{% url 'suport_articol' 'checklist-organizare' %}" style="color:#566342">Află mai mult →</a>
+{% endblock %}
+
 {% block extra_css %}
 <style>
-:root{--primary:#172a1e;--secondary:#566342;--surface:#fbf9f4;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
-.ck-page{max-width:760px;margin:0 auto;padding:32px 16px 80px}
-.ck-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-.ck-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary)}
-.ck-subtitle{font-size:.875rem;color:var(--muted);margin-top:4px}
-.ck-actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:8px 16px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+/* ── Page header ───────────────────────────────────────────────── */
+.ck-page-header {
+  padding: 2rem 2rem 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.ck-header-left {}
+.ck-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.ck-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin: 0 0 .25rem;
+}
+.ck-subtitle {
+  font-size: .75rem;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+.ck-header-actions {
+  display: flex;
+  gap: .625rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-bottom: .25rem;
+}
+.ck-btn-ghost {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.6);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.ck-btn-ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.ck-btn-primary {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.ck-btn-primary:hover { opacity: .85; }
+.ck-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
 
-/* Progress */
-.ck-progress-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
-.ck-progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.ck-progress-label{font-weight:700;font-size:.9375rem;color:var(--primary)}
-.ck-progress-pct{font-weight:700;font-size:1.25rem;color:var(--secondary)}
-.ck-bar-track{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
-.ck-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:999px;transition:width .4s ease}
-.ck-counts{display:flex;gap:16px;margin-top:10px;font-size:.8125rem;color:var(--muted)}
+/* ── Body container ────────────────────────────────────────────── */
+.ck-body {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 5rem;
+}
 
-/* Task list */
-.ck-list{display:grid;gap:8px}
-.ck-task{display:flex;align-items:flex-start;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:opacity .2s}
-.ck-task.done{opacity:.6}
-.ck-task.done .ck-task-title{text-decoration:line-through;color:var(--muted)}
-.ck-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:2px;transition:background .15s,border-color .15s}
-.ck-check.checked{background:var(--secondary);border-color:var(--secondary);color:#fff}
-.ck-task-body{flex:1;min-width:0}
-.ck-task-title{font-weight:600;font-size:.9375rem;color:var(--primary)}
-.ck-task-deadline{font-size:.75rem;color:var(--muted);margin-top:4px}
-.ck-task-deadline.overdue{color:#ba1a1a;font-weight:600}
-.ck-task-assignee{font-size:.75rem;color:var(--secondary);margin-top:3px}
-.ck-task-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s}
-.ck-task:hover .ck-task-actions{opacity:1}
-.ck-task-btn{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.75rem;cursor:pointer;color:var(--muted)}
-.ck-task-btn.del:hover{background:#fee2e2;color:#ba1a1a;border-color:#fca5a5}
+/* ── Progress card ─────────────────────────────────────────────── */
+.ck-progress-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.ck-progress-pct {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 5rem;
+}
+.ck-progress-right { flex: 1; min-width: 0; }
+.ck-progress-bar-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .625rem;
+}
+.ck-bar-track {
+  height: 3px;
+  background: rgba(23,42,30,.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: .5rem;
+}
+.ck-bar {
+  height: 100%;
+  background: #172A1E;
+  border-radius: 999px;
+  transition: width .4s ease;
+}
+.ck-progress-counts {
+  display: flex;
+  gap: 1rem;
+  font-size: .6875rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.ck-progress-counts strong { color: #172A1E; font-weight: 700; }
 
-/* Add form */
-.ck-add-form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
-.ck-add-form h3{font-size:.9375rem;font-weight:700;margin:0 0 12px;color:var(--primary)}
-.ck-add-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
-.ck-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;font-size:.9375rem;outline:none;background:#fafaf9}
-.ck-input:focus{border-color:var(--secondary)}
-.ck-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
-.empty-state{text-align:center;padding:48px 16px;color:var(--muted);font-style:italic}
+/* ── Task list ─────────────────────────────────────────────────── */
+.ck-list { display: flex; flex-direction: column; gap: .375rem; }
+
+.ck-task {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  padding: .75rem 1rem;
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  transition: background .15s;
+  position: relative;
+}
+.ck-task:hover { background: #EAE8E3; }
+.ck-task.done { opacity: .55; }
+.ck-task.done .ck-task-title { text-decoration: line-through; }
+
+/* Checkbox */
+.ck-check {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: .1875rem;
+  border: 1.5px solid rgba(23,42,30,.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .15s, border-color .15s;
+  background: transparent;
+}
+.ck-check.checked {
+  background: #172A1E;
+  border-color: #172A1E;
+}
+.ck-check.checked::after {
+  content: '';
+  width: .375rem;
+  height: .25rem;
+  border-left: 1.5px solid #FBF9F4;
+  border-bottom: 1.5px solid #FBF9F4;
+  transform: rotate(-45deg) translateY(-1px);
+  display: block;
+}
+
+.ck-task-body { flex: 1; min-width: 0; }
+.ck-task-title {
+  font-size: .875rem;
+  font-weight: 600;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.35;
+}
+.ck-task-meta {
+  display: flex;
+  gap: .875rem;
+  margin-top: .25rem;
+  flex-wrap: wrap;
+}
+.ck-task-deadline {
+  font-size: .625rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+.ck-task-deadline.overdue { color: #ba1a1a; }
+.ck-task-deadline .material-symbols-outlined,
+.ck-task-assignee .material-symbols-outlined {
+  font-size: .75rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.ck-task-assignee {
+  font-size: .625rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: rgba(86,99,66,.7);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.ck-task-del {
+  opacity: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(23,42,30,.3);
+  padding: .25rem;
+  border-radius: .125rem;
+  display: flex;
+  align-items: center;
+  transition: opacity .15s, color .15s, background .15s;
+  flex-shrink: 0;
+}
+.ck-task:hover .ck-task-del { opacity: 1; }
+.ck-task-del:hover { color: #ba1a1a; background: rgba(186,26,26,.08); }
+.ck-task-del .material-symbols-outlined {
+  font-size: .9375rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Empty state ───────────────────────────────────────────────── */
+.ck-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: rgba(23,42,30,.3);
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+}
+
+/* ── Add form ─────────────────────────────────────────────────── */
+.ck-add-form {
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+}
+.ck-add-title {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.38);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+}
+.ck-add-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: .875rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+@media (max-width: 600px) { .ck-add-grid { grid-template-columns: 1fr; } }
+.ck-field-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  display: block;
+  margin-bottom: .375rem;
+}
+.ck-add-form input[type="text"],
+.ck-add-form input[type="date"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+}
+.ck-add-form input:focus { border-bottom-color: #172A1E; }
+.ck-add-form-actions {
+  display: flex;
+  gap: .625rem;
+  justify-content: flex-end;
+}
 </style>
 {% endblock %}
 
-{% block content %}
-<div class="ck-page">
-
-  <!-- Header -->
-  <div class="ck-header">
-    <div>
-      <div class="ck-title">Checklist organizare</div>
-      <div class="ck-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
-    </div>
-    <div class="ck-actions">
-      <button class="btn-ghost" id="btnSuggestii">✨ Taskuri sugerate</button>
-      <button class="btn-primary" id="btnAdauga">+ Adaugă task</button>
-    </div>
+{% block page_header %}
+<div class="ck-page-header">
+  <div class="ck-header-left">
+    <div class="ck-editorial-label">Organizare eveniment</div>
+    <h1 class="ck-h1">Checklist</h1>
+    <div class="ck-subtitle">{{ invitation.titlu_eveniment|default:"Eveniment" }}</div>
   </div>
+  <div class="ck-header-actions">
+    <button class="ck-btn-ghost" id="btnSuggestii">
+      <span class="material-symbols-outlined" style="font-size:.875rem">auto_awesome</span>
+      Taskuri sugerate
+    </button>
+    <button class="ck-btn-primary" id="btnAdauga">
+      <span class="material-symbols-outlined" style="font-size:.875rem">add</span>
+      Adaugă task
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="ck-body">
 
   <!-- Progress -->
-  <div class="ck-progress-wrap">
-    <div class="ck-progress-header">
-      <span class="ck-progress-label">Progres organizare</span>
-      <span class="ck-progress-pct" id="pct">{{ percent }}%</span>
-    </div>
-    <div class="ck-bar-track"><div class="ck-bar" id="bar" style="width:{{ percent }}%"></div></div>
-    <div class="ck-counts">
-      <span id="cntDone">{{ done }} finalizate</span>
-      <span>din {{ total }} total</span>
+  <div class="ck-progress-card">
+    <div class="ck-progress-pct" id="pct">{{ percent }}%</div>
+    <div class="ck-progress-right">
+      <div class="ck-progress-bar-label">Progres organizare</div>
+      <div class="ck-bar-track">
+        <div class="ck-bar" id="bar" style="width:{{ percent }}%"></div>
+      </div>
+      <div class="ck-progress-counts">
+        <span><strong id="cntDone">{{ done }}</strong> finalizate</span>
+        <span>din <strong id="cntTotal">{{ total }}</strong> total</span>
+      </div>
     </div>
   </div>
 
@@ -81,51 +365,55 @@
   <div class="ck-list" id="taskList">
     {% for task in tasks %}
     <div class="ck-task {% if task.completed %}done{% endif %}" data-id="{{ task.id }}">
-      <div class="ck-check {% if task.completed %}checked{% endif %}" onclick="toggleTask({{ task.id }}, this)">
-        {% if task.completed %}✓{% endif %}
-      </div>
+      <div class="ck-check {% if task.completed %}checked{% endif %}" onclick="toggleTask({{ task.id }}, this)"></div>
       <div class="ck-task-body">
         <div class="ck-task-title">{{ task.titlu }}</div>
-        {% if task.deadline %}
-        <div class="ck-task-deadline {% if task.deadline < today and not task.completed %}overdue{% endif %}">
-          📅 {{ task.deadline|date:"d M Y" }}{% if task.deadline < today and not task.completed %} — depășit{% endif %}
+        <div class="ck-task-meta">
+          {% if task.deadline %}
+          <span class="ck-task-deadline {% if task.deadline < today and not task.completed %}overdue{% endif %}">
+            <span class="material-symbols-outlined">calendar_today</span>
+            {{ task.deadline|date:"d M Y" }}{% if task.deadline < today and not task.completed %} — depășit{% endif %}
+          </span>
+          {% endif %}
+          {% if task.assignee_name %}
+          <span class="ck-task-assignee">
+            <span class="material-symbols-outlined">person</span>
+            {{ task.assignee_name }}
+          </span>
+          {% endif %}
         </div>
-        {% endif %}
-        {% if task.assignee_name %}
-        <div class="ck-task-assignee">👤 {{ task.assignee_name }}</div>
-        {% endif %}
       </div>
-      <div class="ck-task-actions">
-        <button class="ck-task-btn del" onclick="deleteTask({{ task.id }}, this)">✕</button>
-      </div>
+      <button class="ck-task-del" onclick="deleteTask({{ task.id }}, this)" title="Șterge task">
+        <span class="material-symbols-outlined">close</span>
+      </button>
     </div>
     {% empty %}
-    <div class="empty-state" id="emptyState">
-      Niciun task adăugat. Apasă "Taskuri sugerate" sau adaugă unul manual.
+    <div class="ck-empty" id="emptyState">
+      Niciun task adăugat încă. Apasă „Taskuri sugerate" sau adaugă unul manual.
     </div>
     {% endfor %}
   </div>
 
-  <!-- Add form (hidden by default) -->
+  <!-- Add form -->
   <div class="ck-add-form" id="addForm" style="display:none">
-    <h3>Task nou</h3>
-    <div style="margin-bottom:10px">
-      <label class="ck-label">Titlu *</label>
-      <input type="text" id="newTitlu" class="ck-input" placeholder="Ex: Contactează fotograful" maxlength="300">
-    </div>
-    <div class="ck-add-row">
-      <div>
-        <label class="ck-label">Dată limită</label>
-        <input type="date" id="newDeadline" class="ck-input">
+    <div class="ck-add-title">Task nou</div>
+    <div class="ck-add-grid">
+      <div style="grid-column: 1 / -1">
+        <label class="ck-field-label">Titlu *</label>
+        <input type="text" id="newTitlu" placeholder="Ex: Contactează fotograful" maxlength="300">
       </div>
       <div>
-        <label class="ck-label">Responsabil</label>
-        <input type="text" id="newAssignee" class="ck-input" placeholder="Ex: Ana, Fotograf" maxlength="200">
+        <label class="ck-field-label">Dată limită</label>
+        <input type="date" id="newDeadline">
+      </div>
+      <div>
+        <label class="ck-field-label">Responsabil</label>
+        <input type="text" id="newAssignee" placeholder="Ex: Ana" maxlength="200">
       </div>
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-      <button class="btn-primary" onclick="addTask()">Adaugă</button>
-      <button class="btn-ghost" onclick="document.getElementById('addForm').style.display='none'">Anulează</button>
+    <div class="ck-add-form-actions">
+      <button class="ck-btn-ghost" onclick="document.getElementById('addForm').style.display='none'">Anulează</button>
+      <button class="ck-btn-primary" onclick="addTask()">Adaugă</button>
     </div>
   </div>
 
@@ -134,36 +422,35 @@
 
 {% block extra_js %}
 <script>
-const API_BASE = "{% url 'checklist_task_create' %}";
+const API_BASE       = "{% url 'checklist_task_create' %}";
 const SUGGESTIONS_URL = "{% url 'checklist_suggestions' %}";
-const CSRF = "{{ csrf_token }}";
-const INV_ID = "{{ invitation.id }}";
+const CSRF           = "{{ csrf_token }}";
+const INV_ID         = "{{ invitation.id }}";
 let total = {{ total }};
-let done = {{ done }};
+let done  = {{ done }};
 
 function updateProgress() {
   const pct = total > 0 ? Math.round(done / total * 100) : 0;
-  document.getElementById('pct').textContent = pct + '%';
-  document.getElementById('bar').style.width = pct + '%';
-  document.getElementById('cntDone').textContent = done + ' finalizate';
+  document.getElementById('pct').textContent      = pct + '%';
+  document.getElementById('bar').style.width      = pct + '%';
+  document.getElementById('cntDone').textContent  = done;
+  document.getElementById('cntTotal').textContent = total;
   const empty = document.getElementById('emptyState');
   if (empty) empty.style.display = total > 0 ? 'none' : '';
 }
 
 async function toggleTask(id, el) {
-  const taskEl = el.closest('.ck-task');
+  const taskEl      = el.closest('.ck-task');
   const wasCompleted = taskEl.classList.contains('done');
   const resp = await fetch(`{% url 'checklist_task_edit' task_id=0 %}`.replace('/0/', `/${id}/`), {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-    body: JSON.stringify({completed: !wasCompleted}),
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: JSON.stringify({ completed: !wasCompleted }),
   });
   if (!resp.ok) return;
   const data = await resp.json();
   taskEl.classList.toggle('done', data.completed);
   el.classList.toggle('checked', data.completed);
-  el.textContent = data.completed ? '✓' : '';
-  taskEl.querySelector('.ck-task-title').style.textDecoration = data.completed ? 'line-through' : '';
   done += data.completed ? 1 : -1;
   updateProgress();
 }
@@ -173,7 +460,7 @@ async function deleteTask(id, btn) {
   const taskEl = btn.closest('.ck-task');
   const resp = await fetch(`{% url 'checklist_task_edit' task_id=0 %}`.replace('/0/', `/${id}/`), {
     method: 'DELETE',
-    headers: {'X-CSRFToken': CSRF},
+    headers: { 'X-CSRFToken': CSRF },
   });
   if (!resp.ok) return;
   const wasDone = taskEl.classList.contains('done');
@@ -184,19 +471,19 @@ async function deleteTask(id, btn) {
 }
 
 async function addTask() {
-  const titlu = document.getElementById('newTitlu').value.trim();
+  const titlu    = document.getElementById('newTitlu').value.trim();
   const deadline = document.getElementById('newDeadline').value;
-  if (!titlu) { alert('Scrie titlul taskului.'); return; }
   const assignee = document.getElementById('newAssignee').value.trim();
+  if (!titlu) { alert('Scrie titlul taskului.'); return; }
   const resp = await fetch(API_BASE, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-    body: JSON.stringify({inv: INV_ID, titlu, deadline: deadline || null, assignee_name: assignee}),
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: JSON.stringify({ inv: INV_ID, titlu, deadline: deadline || null, assignee_name: assignee }),
   });
   if (!resp.ok) return;
   const task = await resp.json();
   appendTask(task);
-  document.getElementById('newTitlu').value = '';
+  document.getElementById('newTitlu').value    = '';
   document.getElementById('newDeadline').value = '';
   document.getElementById('newAssignee').value = '';
   total += 1;
@@ -204,34 +491,38 @@ async function addTask() {
 }
 
 function appendTask(task) {
-  const list = document.getElementById('taskList');
+  const list  = document.getElementById('taskList');
   const empty = document.getElementById('emptyState');
   if (empty) empty.style.display = 'none';
   const div = document.createElement('div');
-  div.className = 'ck-task';
+  div.className  = 'ck-task';
   div.dataset.id = task.id;
   div.innerHTML = `
     <div class="ck-check" onclick="toggleTask(${task.id}, this)"></div>
     <div class="ck-task-body">
       <div class="ck-task-title">${escHtml(task.titlu)}</div>
-      ${task.deadline ? `<div class="ck-task-deadline">📅 ${task.deadline}</div>` : ''}
-      ${task.assignee_name ? `<div class="ck-task-assignee">👤 ${escHtml(task.assignee_name)}</div>` : ''}
+      <div class="ck-task-meta">
+        ${task.deadline ? `<span class="ck-task-deadline"><span class="material-symbols-outlined">calendar_today</span>${task.deadline}</span>` : ''}
+        ${task.assignee_name ? `<span class="ck-task-assignee"><span class="material-symbols-outlined">person</span>${escHtml(task.assignee_name)}</span>` : ''}
+      </div>
     </div>
-    <div class="ck-task-actions">
-      <button class="ck-task-btn del" onclick="deleteTask(${task.id}, this)">✕</button>
-    </div>`;
+    <button class="ck-task-del" onclick="deleteTask(${task.id}, this)" title="Șterge task">
+      <span class="material-symbols-outlined">close</span>
+    </button>`;
   list.appendChild(div);
 }
 
 async function generateSuggestions() {
   const btn = document.getElementById('btnSuggestii');
-  btn.disabled = true; btn.textContent = 'Se generează…';
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:.875rem;animation:spin 1s linear infinite">sync</span> Se generează…';
   const resp = await fetch(SUGGESTIONS_URL, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
-    body: JSON.stringify({inv: INV_ID}),
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: JSON.stringify({ inv: INV_ID }),
   });
-  btn.disabled = false; btn.textContent = '✨ Taskuri sugerate';
+  btn.disabled = false;
+  btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:.875rem">auto_awesome</span> Taskuri sugerate';
   if (!resp.ok) {
     const d = await resp.json().catch(() => ({}));
     alert(d.error || 'Eroare. Asigură-te că ai setată data evenimentului.');
@@ -247,6 +538,7 @@ async function generateSuggestions() {
 document.getElementById('btnAdauga').onclick = () => {
   const f = document.getElementById('addForm');
   f.style.display = f.style.display === 'none' ? '' : 'none';
+  if (f.style.display !== 'none') document.getElementById('newTitlu').focus();
 };
 document.getElementById('btnSuggestii').onclick = generateSuggestions;
 
@@ -254,4 +546,7 @@ function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 </script>
+<style>
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
 {% endblock %}

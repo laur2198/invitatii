@@ -572,3 +572,13 @@ img {
     height: 50px;
   }
 }
+
+/* ---- Location photos ---- */
+.loc-photo {
+  margin-top: .75rem;
+  aspect-ratio: 16/7;
+  overflow: hidden;
+  border-radius: .75rem;
+  background: var(--petal-light, #f9e8e8);
+}
+.loc-photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85); }

@@ -1,103 +1,300 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
-{% block page_title %}Setări cont — La Te Invit{% endblock %}
+{% block page_title %}Setări cont — Fiori Uniti Events Planner{% endblock %}
+{% block topbar_title %}Setări cont{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'styles_utilizator/dashboard.css' %}">
+<style>
+.st-header {
+  margin-bottom: 2rem;
+}
+.st-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-bottom: .25rem;
+}
+.st-h1 {
+  font-family: 'Noto Serif', serif;
+  font-size: 2rem;
+  font-style: italic;
+  color: #172A1E;
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* Grid */
+.st-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 720px) { .st-grid { grid-template-columns: 1fr; } }
+
+/* Card */
+.st-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.st-card--danger { background: rgba(186,26,26,.05); }
+.st-card__title {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin: 0;
+  padding-bottom: .875rem;
+  border-bottom: 1px solid rgba(23,42,30,.07);
+}
+.st-card--danger .st-card__title { color: #BA1A1A; }
+
+/* Info rows */
+.st-rows { display: flex; flex-direction: column; gap: 1rem; }
+.st-row { display: flex; flex-direction: column; gap: .25rem; }
+.st-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.st-value {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .9rem;
+  font-weight: 600;
+  color: #172A1E;
+}
+
+/* Security rows */
+.st-sec-rows { display: flex; flex-direction: column; }
+.st-sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .875rem 0;
+  border-bottom: 1px solid rgba(23,42,30,.06);
+}
+.st-sec-row:last-child { border-bottom: none; }
+.st-sec-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  font-weight: 600;
+  color: #172A1E;
+  margin: 0 0 .125rem;
+}
+.st-sec-sub {
+  font-size: .75rem;
+  color: rgba(23,42,30,.45);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.st-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .375rem .75rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  color: rgba(23,42,30,.4);
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+/* Coming soon pill */
+.st-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .25rem .625rem;
+  border-radius: 999px;
+  background: rgba(23,42,30,.07);
+  color: rgba(23,42,30,.45);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  align-self: flex-start;
+}
+
+/* Prefs */
+.st-pref-rows { display: flex; flex-direction: column; }
+.st-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .875rem 0;
+  border-bottom: 1px solid rgba(23,42,30,.06);
+}
+.st-pref-row:last-child { border-bottom: none; }
+.st-pref-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  font-weight: 600;
+  color: #172A1E;
+}
+.st-pref-sub {
+  font-size: .75rem;
+  color: rgba(23,42,30,.45);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.st-pref-val {
+  font-family: 'Noto Serif', serif;
+  font-size: .9rem;
+  font-weight: 700;
+  color: #172A1E;
+}
+
+/* Danger */
+.st-danger-desc {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.5);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin: 0;
+  line-height: 1.6;
+}
+.st-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  background: rgba(186,26,26,.12);
+  color: #BA1A1A;
+  border: none;
+  cursor: not-allowed;
+  opacity: .6;
+}
+.st-btn-danger .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb" aria-label="Breadcrumb">
+  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
+  <li><span class="current">Setări cont</span></li>
+</ol>
 {% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <div class="page-header__main">
-    <h1 class="page-title">Setări cont</h1>
-    <p class="page-subtitle">Gestionează informațiile contului tău</p>
-  </div>
+
+<div class="st-header">
+  <div class="st-eyebrow">Contul meu</div>
+  <h1 class="st-h1">Setări cont</h1>
 </div>
 
-<div class="cards-grid" style="grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px;">
+<div class="st-grid">
 
-  <!-- Informatii cont -->
-  <div class="card" style="padding: 28px;">
-    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 20px;">Informații cont</h2>
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <div>
-        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Utilizator</label>
-        <p style="margin: 0; font-weight: 500;">{{ request.user.username }}</p>
+  <!-- Informații cont -->
+  <div class="st-card">
+    <h2 class="st-card__title">Informații cont</h2>
+    <div class="st-rows">
+      <div class="st-row">
+        <span class="st-label">Utilizator</span>
+        <span class="st-value">{{ request.user.username }}</span>
       </div>
-      <div>
-        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Email</label>
-        <p style="margin: 0; font-weight: 500;">{{ request.user.email|default:"Nesetat" }}</p>
+      <div class="st-row">
+        <span class="st-label">Email</span>
+        <span class="st-value">{{ request.user.email|default:"Nesetat" }}</span>
       </div>
-      <div>
-        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Nume complet</label>
-        <p style="margin: 0; font-weight: 500;">{{ request.user.get_full_name|default:"Nesetat" }}</p>
+      <div class="st-row">
+        <span class="st-label">Nume complet</span>
+        <span class="st-value">{{ request.user.get_full_name|default:"Nesetat" }}</span>
       </div>
-      <div>
-        <label style="font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px;">Cont creat</label>
-        <p style="margin: 0; font-weight: 500;">{{ request.user.date_joined|date:"d.m.Y" }}</p>
+      <div class="st-row">
+        <span class="st-label">Cont creat</span>
+        <span class="st-value">{{ request.user.date_joined|date:"d.m.Y" }}</span>
       </div>
     </div>
-    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
-      <span class="badge" style="background: #FFF3CD; color: #856404; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;">Editare cont — în curând</span>
-    </div>
+    <span class="st-soon">
+      <span class="material-symbols-outlined" style="font-size:.625rem;">schedule</span>
+      Editare — în curând
+    </span>
   </div>
 
   <!-- Securitate -->
-  <div class="card" style="padding: 28px;">
-    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 20px;">Securitate</h2>
-    <div style="display: flex; flex-direction: column; gap: 12px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+  <div class="st-card">
+    <h2 class="st-card__title">Securitate</h2>
+    <div class="st-sec-rows">
+      <div class="st-sec-row">
         <div>
-          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Parolă</p>
-          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Ultima modificare: necunoscută</p>
+          <p class="st-sec-name">Parolă</p>
+          <p class="st-sec-sub">Ultima modificare: necunoscută</p>
         </div>
-        <button class="btn btn--ghost" disabled style="opacity: 0.5; cursor: not-allowed;">Schimbă</button>
+        <button class="st-btn-ghost" disabled>Schimbă</button>
       </div>
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+      <div class="st-sec-row">
         <div>
-          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Autentificare în doi pași</p>
-          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Dezactivată</p>
+          <p class="st-sec-name">Autentificare în doi pași</p>
+          <p class="st-sec-sub">Dezactivată</p>
         </div>
-        <button class="btn btn--ghost" disabled style="opacity: 0.5; cursor: not-allowed;">Activează</button>
+        <button class="st-btn-ghost" disabled>Activează</button>
       </div>
     </div>
-    <div style="margin-top: 20px;">
-      <span class="badge" style="background: #FFF3CD; color: #856404; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;">Disponibil în curând</span>
-    </div>
+    <span class="st-soon">
+      <span class="material-symbols-outlined" style="font-size:.625rem;">schedule</span>
+      Disponibil în curând
+    </span>
   </div>
 
-  <!-- Preferinte -->
-  <div class="card" style="padding: 28px;">
-    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 20px;">Preferințe</h2>
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+  <!-- Preferințe -->
+  <div class="st-card">
+    <h2 class="st-card__title">Preferințe</h2>
+    <div class="st-pref-rows">
+      <div class="st-pref-row">
         <div>
-          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Monedă implicită</p>
-          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Folosită pentru calcule budget</p>
+          <p class="st-pref-name">Monedă implicită</p>
+          <p class="st-pref-sub">Folosită pentru calcule buget</p>
         </div>
-        <span style="font-weight: 600;">RON</span>
+        <span class="st-pref-val">RON</span>
       </div>
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div class="st-pref-row">
         <div>
-          <p style="margin: 0; font-weight: 500; font-size: 0.9rem;">Limbă interfață</p>
-          <p style="margin: 0; color: var(--muted); font-size: 0.8rem;">Limba afișată în aplicație</p>
+          <p class="st-pref-name">Limbă interfață</p>
+          <p class="st-pref-sub">Limba afișată în aplicație</p>
         </div>
-        <span style="font-weight: 600;">Română</span>
+        <span class="st-pref-val">Română</span>
       </div>
     </div>
-    <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
-      <span class="badge" style="background: #FFF3CD; color: #856404; font-size: 0.75rem; padding: 4px 10px; border-radius: 20px;">Editare preferințe — în curând</span>
-    </div>
+    <span class="st-soon">
+      <span class="material-symbols-outlined" style="font-size:.625rem;">schedule</span>
+      Editare preferințe — în curând
+    </span>
   </div>
 
-  <!-- Zona periculoasa -->
-  <div class="card" style="padding: 28px; border: 1px solid #F8D7DA;">
-    <h2 style="font-size: 1rem; font-weight: 600; margin: 0 0 8px; color: #842029;">Zonă periculoasă</h2>
-    <p style="color: var(--muted); font-size: 0.85rem; margin: 0 0 20px;">Acțiunile de mai jos sunt ireversibile. Procedează cu atenție.</p>
-    <button class="btn" style="background: #DC3545; color: white; opacity: 0.5; cursor: not-allowed;" disabled>
-      Șterge contul
-    </button>
-    <p style="color: var(--muted); font-size: 0.75rem; margin: 8px 0 0;">Disponibil în curând</p>
+  <!-- Zonă periculoasă -->
+  <div class="st-card st-card--danger">
+    <h2 class="st-card__title">Zonă periculoasă</h2>
+    <p class="st-danger-desc">Acțiunile de mai jos sunt ireversibile. Datele tale și toate invitațiile asociate vor fi șterse permanent.</p>
+    <div>
+      <button class="st-btn-danger" disabled>
+        <span class="material-symbols-outlined">delete_forever</span>
+        Șterge contul
+      </button>
+      <p style="font-size:.625rem; color:rgba(23,42,30,.35); font-family:'Plus Jakarta Sans',sans-serif; margin:.5rem 0 0;">Disponibil în curând</p>
+    </div>
   </div>
 
 </div>

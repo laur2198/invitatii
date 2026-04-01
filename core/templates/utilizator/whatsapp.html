@@ -1,11 +1,265 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Generator WhatsApp{% endblock %}
-{% block topbar_title %}Generator mesaje WhatsApp{% endblock %}
-{% block page_class %}whatsapp-page{% endblock %}
+{% block page_title %}Fiori Uniti Events Planner — Generator WhatsApp{% endblock %}
+{% block topbar_title %}Generator WhatsApp{% endblock %}
+
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/whatsapp.css' %}">
+<style>
+.wa-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.wa-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-bottom: .25rem;
+}
+.wa-h1 {
+  font-family: 'Noto Serif', serif;
+  font-size: 2rem;
+  font-style: italic;
+  color: #172A1E;
+  margin: 0;
+  line-height: 1.1;
+}
+.wa-sub {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.45);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-top: .25rem;
+}
+
+/* Filter form */
+.wa-filters {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.wa-field { display: flex; flex-direction: column; gap: .375rem; flex: 1; min-width: 10rem; }
+.wa-field label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.wa-field select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  color: #172A1E;
+  padding: .375rem .25rem;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.wa-field select:focus { border-bottom-color: #172A1E; }
+.wa-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5625rem 1.125rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  border: none;
+  cursor: pointer;
+  transition: opacity .15s;
+  flex-shrink: 0;
+}
+.wa-submit:hover { opacity: .85; }
+.wa-submit .material-symbols-outlined { font-size: .875rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Bulk bar */
+.wa-bulk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.wa-bulk__count {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.wa-copy-all {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .4375rem .875rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  color: rgba(23,42,30,.55);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.wa-copy-all:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.wa-copy-all .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Message list */
+.wa-list { display: flex; flex-direction: column; gap: .875rem; }
+.wa-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  transition: background .15s;
+}
+.wa-card:hover { background: #EAE8E3; }
+.wa-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.wa-card__name {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #172A1E;
+  margin-right: .5rem;
+}
+.wa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .1875rem .5rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+}
+.wa-badge--ok { background: rgba(42,92,58,.1); color: #2A5C3A; }
+.wa-badge--warn { background: rgba(186,26,26,.1); color: #BA1A1A; }
+.wa-badge--maybe { background: rgba(122,82,0,.1); color: #7A5200; }
+.wa-badge--none { background: rgba(23,42,30,.07); color: rgba(23,42,30,.45); }
+.wa-card__btns { display: flex; gap: .5rem; flex-shrink: 0; }
+.wa-btn-copy,
+.wa-btn-send {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .375rem .75rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  text-decoration: none;
+}
+.wa-btn-copy {
+  background: rgba(23,42,30,.07);
+  color: rgba(23,42,30,.6);
+  border: none;
+}
+.wa-btn-copy:hover { background: rgba(23,42,30,.13); color: #172A1E; }
+.wa-btn-send {
+  background: #25D366;
+  color: #fff;
+  border: none;
+}
+.wa-btn-send:hover { opacity: .88; }
+.wa-btn-copy .material-symbols-outlined,
+.wa-btn-send .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+.wa-card__text {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+  color: rgba(23,42,30,.7);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+  background: rgba(23,42,30,.03);
+  border-radius: 0 0 .5rem 0;
+  padding: .875rem 1rem;
+}
+
+/* Empty */
+.wa-empty {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+.wa-empty .material-symbols-outlined {
+  font-size: 2.5rem;
+  color: rgba(23,42,30,.18);
+  display: block;
+  margin-bottom: .75rem;
+  font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48;
+}
+.wa-empty__title {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  color: rgba(23,42,30,.4);
+  font-size: 1rem;
+  margin-bottom: .375rem;
+}
+.wa-empty__sub {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.35);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Toast */
+.wa-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(4rem);
+  background: #172A1E;
+  color: #FBF9F4;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .625rem 1.25rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 200;
+}
+.wa-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
 {% endblock %}
 
 {% block breadcrumb %}
@@ -16,17 +270,19 @@
 {% endblock %}
 
 {% block content %}
-<header class="page-head">
-  <div class="title-wrap">
-    <h1 class="title">Generator mesaje WhatsApp</h1>
-    <p class="subtitle">Mesaje personalizate per invitat — tu trimiți, noi generăm</p>
-  </div>
-</header>
 
-<!-- ── Filters ── -->
+<div class="wa-header">
+  <div>
+    <div class="wa-eyebrow">Comunicare</div>
+    <h1 class="wa-h1">Generator mesaje WhatsApp</h1>
+    <p class="wa-sub">Mesaje personalizate per invitat — tu trimiți, noi generăm</p>
+  </div>
+</div>
+
+<!-- Filters -->
 <form class="wa-filters" method="get" action="">
   {% if invitatii|length > 1 %}
-  <div class="wa-filter-field">
+  <div class="wa-field">
     <label for="wa-inv">Invitație</label>
     <select id="wa-inv" name="inv" onchange="this.form.submit()">
       <option value="">— alege —</option>
@@ -39,7 +295,7 @@
     <input type="hidden" name="inv" value="{{ invitatii.0.id }}">
   {% endif %}
 
-  <div class="wa-filter-field">
+  <div class="wa-field">
     <label for="wa-tip">Tip mesaj</label>
     <select id="wa-tip" name="tip">
       {% for val, label in tipuri.items %}
@@ -49,7 +305,7 @@
   </div>
 
   {% if grupuri %}
-  <div class="wa-filter-field">
+  <div class="wa-field">
     <label for="wa-grup">Grup</label>
     <select id="wa-grup" name="grup">
       <option value="">Toți invitații</option>
@@ -60,50 +316,58 @@
   </div>
   {% endif %}
 
-  <div class="wa-filter-field">
-    <label for="wa-status">Filtrează după răspuns</label>
+  <div class="wa-field">
+    <label for="wa-status">Răspuns</label>
     <select id="wa-status" name="status">
       <option value="" {% if not status_f %}selected{% endif %}>Toți</option>
-      <option value="da" {% if status_f == 'da' %}selected{% endif %}>Da, vin ✓</option>
+      <option value="da" {% if status_f == 'da' %}selected{% endif %}>Da, vin</option>
       <option value="neconfirmati" {% if status_f == 'neconfirmati' %}selected{% endif %}>Neconfirmați</option>
       <option value="poate" {% if status_f == 'poate' %}selected{% endif %}>Poate vin</option>
       <option value="nu" {% if status_f == 'nu' %}selected{% endif %}>Nu vin</option>
     </select>
   </div>
 
-  <button type="submit" class="btn primary">Generează</button>
+  <button type="submit" class="wa-submit">
+    <span class="material-symbols-outlined">refresh</span>
+    Generează
+  </button>
 </form>
 
 {% if inv %}
   {% if mesaje %}
-  <!-- ── Bulk actions ── -->
   <div class="wa-bulk">
     <span class="wa-bulk__count">{{ mesaje|length }} mesaj{% if mesaje|length != 1 %}e{% endif %} generate</span>
-    <button type="button" class="btn ghost" id="copyAllBtn">Copiază toate</button>
+    <button type="button" class="wa-copy-all" id="copyAllBtn">
+      <span class="material-symbols-outlined">content_copy</span>
+      Copiază toate
+    </button>
   </div>
 
-  <!-- ── Message list ── -->
   <div class="wa-list">
     {% for item in mesaje %}
     <article class="wa-card">
       <div class="wa-card__head">
         <div>
           <strong class="wa-card__name">{{ item.guest.prenume }} {{ item.guest.nume }}</strong>
-          {% if item.guest.raspuns == 'da' %}<span class="badge badge--ok">da ✓</span>
-          {% elif item.guest.raspuns == 'nu' %}<span class="badge badge--warn">nu vine</span>
-          {% elif item.guest.raspuns == 'poate' %}<span class="badge badge--maybe">poate</span>
-          {% else %}<span class="badge">—</span>{% endif %}
+          {% if item.guest.raspuns == 'da' %}
+            <span class="wa-badge wa-badge--ok">da, vin</span>
+          {% elif item.guest.raspuns == 'nu' %}
+            <span class="wa-badge wa-badge--warn">nu vine</span>
+          {% elif item.guest.raspuns == 'poate' %}
+            <span class="wa-badge wa-badge--maybe">poate</span>
+          {% else %}
+            <span class="wa-badge wa-badge--none">—</span>
+          {% endif %}
         </div>
         <div class="wa-card__btns">
-          <button type="button" class="btn-wa-copy" data-mesaj="{{ item.mesaj }}" title="Copiază mesajul">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <button type="button" class="wa-btn-copy" data-mesaj="{{ item.mesaj }}">
+            <span class="material-symbols-outlined">content_copy</span>
             Copiază
           </button>
-          <a class="btn-wa-send"
+          <a class="wa-btn-send"
              href="https://wa.me/?text={{ item.mesaj|urlencode }}"
-             target="_blank" rel="noopener"
-             title="Deschide WhatsApp Web">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+             target="_blank" rel="noopener">
+            <span class="material-symbols-outlined">chat</span>
             WhatsApp
           </a>
         </div>
@@ -115,28 +379,31 @@
 
   {% else %}
   <div class="wa-empty">
-    <p>Niciun invitat nu corespunde filtrelor selectate.</p>
+    <span class="material-symbols-outlined">person_search</span>
+    <div class="wa-empty__title">Niciun invitat nu corespunde filtrelor</div>
+    <p class="wa-empty__sub">Încearcă să modifici filtrele de mai sus.</p>
   </div>
   {% endif %}
 
 {% elif not inv and invitatii|length > 1 %}
 <div class="wa-empty">
-  <p>Selectează o invitație pentru a genera mesaje.</p>
+  <span class="material-symbols-outlined">chat</span>
+  <div class="wa-empty__title">Selectează o invitație</div>
+  <p class="wa-empty__sub">Alege invitația din filtrul de mai sus pentru a genera mesajele.</p>
 </div>
 {% endif %}
 
-<div class="toast" id="toast" aria-live="polite">Copiat!</div>
+<div class="wa-toast" id="waToast" aria-live="polite"></div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-const toast = document.getElementById('toast');
+const toast = document.getElementById('waToast');
 function showToast(msg) {
   toast.textContent = msg;
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 1600);
 }
-
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -145,19 +412,13 @@ async function copyText(text) {
     showToast('Nu am putut copia');
   }
 }
-
-document.querySelectorAll('.btn-wa-copy').forEach(btn => {
+document.querySelectorAll('.wa-btn-copy').forEach(btn => {
   btn.addEventListener('click', () => copyText(btn.dataset.mesaj));
 });
-
-const copyAllBtn = document.getElementById('copyAllBtn');
-if (copyAllBtn) {
-  copyAllBtn.addEventListener('click', () => {
-    const all = [...document.querySelectorAll('.btn-wa-copy')]
-      .map(b => b.dataset.mesaj)
-      .join('\n\n---\n\n');
-    copyText(all);
-  });
-}
+document.getElementById('copyAllBtn')?.addEventListener('click', () => {
+  const all = [...document.querySelectorAll('.wa-btn-copy')]
+    .map(b => b.dataset.mesaj).join('\n\n---\n\n');
+  copyText(all);
+});
 </script>
 {% endblock %}

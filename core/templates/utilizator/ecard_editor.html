@@ -1,55 +1,327 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
+{% block page_title %}eCard Mulțumire — Fiori Uniti Events Planner{% endblock %}
+
 {% block extra_css %}
 <style>
-:root{--primary:#172a1e;--secondary:#566342;--card:#fff;--muted:#5b5c5c;--line:rgba(27,28,25,.1)}
-.ec-page{max-width:900px;margin:0 auto;padding:32px 16px 80px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
-@media(max-width:720px){.ec-page{grid-template-columns:1fr}}
-.ec-title{font-family:'Noto Serif',serif;font-size:1.75rem;font-weight:600;color:var(--primary);margin-bottom:4px;grid-column:1/-1}
-.ec-subtitle{font-size:.875rem;color:var(--muted);margin-bottom:24px;grid-column:1/-1}
-.ec-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.ec-section h3{font-weight:700;font-size:1rem;margin:0 0 14px;color:var(--primary)}
-.ec-label{font-size:.8125rem;font-weight:600;color:var(--muted);margin-bottom:4px;display:block}
-.ec-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem;font:inherit;outline:none;background:#fafaf9;margin-bottom:10px}
-.ec-input:focus{border-color:var(--secondary)}
-.ec-textarea{min-height:80px;resize:vertical}
+/* ── Page header ───────────────────────────────────────────────── */
+.ec-page-header {
+  padding: 2rem 2rem 0;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.ec-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.ec-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin: 0;
+}
 
-/* Photo picker */
-.ec-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.ec-photo{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;border:3px solid transparent;transition:border-color .15s}
-.ec-photo.selected{border-color:var(--secondary)}
+/* ── Body ──────────────────────────────────────────────────────── */
+.ec-body {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 720px) { .ec-body { grid-template-columns: 1fr; } }
 
-/* Preview */
-.ec-preview{background:#1b1c19;border-radius:14px;overflow:hidden;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;position:relative}
-.ec-preview-inner{text-align:center;padding:24px;color:#fff;position:relative;z-index:2;width:100%}
-.ec-preview-bg{position:absolute;inset:0;object-fit:cover;opacity:.4;z-index:1}
-.ec-preview-title{font-family:'Noto Serif',serif;font-size:1.1rem;font-weight:600;margin-bottom:12px}
-.ec-preview-msg{font-family:'Noto Serif',serif;font-style:italic;font-size:.9rem;line-height:1.6;margin-bottom:16px}
-.ec-preview-sig{font-size:.8rem;opacity:.8}
+/* ── Section card ──────────────────────────────────────────────── */
+.ec-section {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+}
+.ec-section-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.25rem;
+}
 
-.btn-primary{background:var(--primary);color:#fff;border:none;border-radius:.5rem;padding:10px 20px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;width:100%;margin-top:8px}
-.btn-ghost{background:transparent;color:var(--primary);border:1px solid var(--line);border-radius:.5rem;padding:10px 20px;font:600 .875rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;width:100%;margin-top:6px}
-.ec-public-link{background:#f0f7ed;border:1px solid #c3dab0;border-radius:10px;padding:12px 14px;font-size:.8125rem;color:#2d5016;word-break:break-all;margin-top:14px}
-.ec-public-link strong{display:block;margin-bottom:4px}
+/* ── Form fields ───────────────────────────────────────────────── */
+.ec-field { margin-bottom: 1rem; }
+.ec-field:last-of-type { margin-bottom: 0; }
+.ec-field-label {
+  display: block;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.ec-section input[type="text"],
+.ec-section textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+  resize: none;
+}
+.ec-section input[type="text"]:focus,
+.ec-section textarea:focus { border-bottom-color: #172A1E; }
+.ec-section textarea { min-height: 5rem; line-height: 1.6; }
+
+/* ── Photo grid ────────────────────────────────────────────────── */
+.ec-photos-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .625rem;
+  display: block;
+}
+.ec-photos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .375rem;
+  margin-bottom: 1.25rem;
+}
+.ec-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  cursor: pointer;
+  outline: 2.5px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color .15s, opacity .15s;
+  opacity: .75;
+}
+.ec-photo:hover { opacity: 1; }
+.ec-photo.selected {
+  outline-color: #172A1E;
+  opacity: 1;
+}
+
+/* ── Actions ───────────────────────────────────────────────────── */
+.ec-actions {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-top: 1.25rem;
+}
+.ec-btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5625rem 1.25rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  width: 100%;
+}
+.ec-btn-primary:hover { opacity: .85; }
+.ec-btn-primary .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.ec-btn-ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1.25rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.6);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  width: 100%;
+  text-decoration: none;
+}
+.ec-btn-ghost:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.ec-btn-ghost .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.ec-btn-broadcast {
+  border-color: rgba(23,42,30,.12);
+  color: rgba(23,42,30,.5);
+}
+
+/* ── Broadcast feedback ────────────────────────────────────────── */
+.ec-broadcast-msg {
+  display: none;
+  font-size: .6875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #2d5016;
+  margin-top: .375rem;
+  padding: .5rem .875rem;
+  background: rgba(23,42,30,.05);
+  border-radius: 0 0 .25rem 0;
+}
+.ec-broadcast-msg.error { color: #93000a; }
+
+/* ── Public link ───────────────────────────────────────────────── */
+.ec-link-box {
+  margin-top: 1.25rem;
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  padding: .875rem 1.125rem;
+}
+.ec-link-eyebrow {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.ec-link-val {
+  font-size: .75rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: rgba(23,42,30,.6);
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+/* ── Preview card ──────────────────────────────────────────────── */
+.ec-preview-card {
+  background: #172A1E;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  overflow: hidden;
+  position: sticky;
+  top: 1.5rem;
+}
+.ec-preview-section-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  padding: 1.25rem 1.5rem .75rem;
+}
+.ec-preview-frame {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ec-preview-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .35;
+  display: none;
+}
+.ec-preview-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 2rem 1.75rem;
+  width: 100%;
+}
+.ec-preview-event {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: .75rem;
+  font-weight: 400;
+  color: rgba(251,249,244,.5);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: .875rem;
+}
+.ec-preview-msg {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: #FBF9F4;
+  line-height: 1.7;
+  margin-bottom: 1.125rem;
+}
+.ec-preview-divider {
+  width: 2rem;
+  height: 1px;
+  background: rgba(251,249,244,.25);
+  margin: 0 auto 1rem;
+}
+.ec-preview-sig {
+  font-size: .6875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: rgba(251,249,244,.55);
+  letter-spacing: .05em;
+}
 </style>
 {% endblock %}
 
-{% block content %}
-<div class="ec-page">
-  <div class="ec-title">eCard mulțumire</div>
-  <div class="ec-subtitle">Creează un card de mulțumire elegant pentru invitații tăi.</div>
+{% block page_header %}
+<div class="ec-page-header">
+  <div class="ec-editorial-label">Invitație</div>
+  <h1 class="ec-h1">eCard Mulțumire</h1>
+</div>
+{% endblock %}
 
-  <!-- Editor -->
+{% block content %}
+<div class="ec-body">
+
+  {# ── Editor panel ── #}
   <div class="ec-section">
-    <h3>Personalizare</h3>
-    <label class="ec-label">Mesaj de mulțumire</label>
-    <textarea id="ecMesaj" class="ec-input ec-textarea" maxlength="500" placeholder="Vă mulțumim din suflet că ați fost alături de noi!"></textarea>
-    <label class="ec-label">Semnătură</label>
-    <input type="text" id="ecSemnatura" class="ec-input" placeholder="Ex: Alexandru & Maria" maxlength="100">
+    <div class="ec-section-label">Personalizare</div>
+
+    <div class="ec-field">
+      <label class="ec-field-label" for="ecMesaj">Mesaj de mulțumire</label>
+      <textarea id="ecMesaj" maxlength="500" placeholder="Vă mulțumim din suflet că ați fost alături de noi!"></textarea>
+    </div>
+
+    <div class="ec-field">
+      <label class="ec-field-label" for="ecSemnatura">Semnătură</label>
+      <input type="text" id="ecSemnatura" placeholder="Ex: Alexandru & Maria" maxlength="100">
+    </div>
 
     {% if photos %}
-    <label class="ec-label" style="margin-top:4px">Fotografie fundal (din galerie)</label>
+    <span class="ec-photos-label">Fotografie fundal (din galerie)</span>
     <div class="ec-photos">
       {% for p in photos %}
       <img class="ec-photo" src="{{ p.file.url }}" data-url="{{ p.file.url }}" onclick="selectPhoto(this)" alt="">
@@ -57,33 +329,48 @@
     </div>
     {% endif %}
 
-    <button class="btn-primary" onclick="saveCard()">💾 Salvează & actualizează link-ul public</button>
-    <button class="btn-ghost" onclick="window.open('{% url "ecard_public" slug_or_id=invitation.link_personalizat|default:invitation.id %}', '_blank')">🔗 Deschide card public</button>
+    <div class="ec-actions">
+      <button class="ec-btn-primary" onclick="saveCard()">
+        <span class="material-symbols-outlined">save</span>
+        Salvează & actualizează link
+      </button>
+      <button class="ec-btn-ghost" onclick="window.open('{% url "ecard_public" slug_or_id=invitation.link_personalizat|default:invitation.id %}', '_blank')">
+        <span class="material-symbols-outlined">open_in_new</span>
+        Deschide card public
+      </button>
+      <button class="ec-btn-ghost ec-btn-broadcast" id="btnBroadcast" onclick="broadcastEcard()">
+        <span class="material-symbols-outlined">send</span>
+        Trimite email tuturor invitaților confirmați
+      </button>
+      <div class="ec-broadcast-msg" id="broadcastMsg"></div>
+    </div>
 
-    <div class="ec-public-link">
-      <strong>Link partajabil pentru invitați:</strong>
-      /inv/{{ invitation.link_personalizat|default:invitation.id }}/ecard/
+    <div class="ec-link-box">
+      <div class="ec-link-eyebrow">Link partajabil</div>
+      <div class="ec-link-val">/inv/{{ invitation.link_personalizat|default:invitation.id }}/ecard/</div>
     </div>
   </div>
 
-  <!-- Preview -->
-  <div class="ec-section">
-    <h3>Previzualizare</h3>
-    <div class="ec-preview" id="preview">
-      <img class="ec-preview-bg" id="previewBg" src="" alt="" style="display:none">
-      <div class="ec-preview-inner">
-        <div class="ec-preview-title">{{ invitation.titlu_eveniment|default:"Evenimentul nostru" }}</div>
+  {# ── Preview panel ── #}
+  <div class="ec-preview-card">
+    <div class="ec-preview-section-label">Previzualizare</div>
+    <div class="ec-preview-frame" id="preview">
+      <img class="ec-preview-bg" id="previewBg" src="" alt="">
+      <div class="ec-preview-content">
+        <div class="ec-preview-event">{{ invitation.titlu_eveniment|default:"Evenimentul nostru" }}</div>
         <div class="ec-preview-msg" id="previewMsg">Vă mulțumim din suflet că ați fost alături de noi!</div>
+        <div class="ec-preview-divider"></div>
         <div class="ec-preview-sig" id="previewSig">Cu drag,</div>
       </div>
     </div>
   </div>
+
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-const API = "{% url 'ecard_save' %}";
+const API  = "{% url 'ecard_save' %}";
 const CSRF = "{{ csrf_token }}";
 let selectedPhotoUrl = '';
 
@@ -100,13 +387,36 @@ function selectPhoto(img) {
   selectedPhotoUrl = img.dataset.url;
   const bg = document.getElementById('previewBg');
   bg.src = selectedPhotoUrl;
-  bg.style.display = '';
+  bg.style.display = 'block';
+}
+
+async function broadcastEcard() {
+  const btn = document.getElementById('btnBroadcast');
+  const msgEl = document.getElementById('broadcastMsg');
+  btn.disabled = true;
+  btn.querySelector('.material-symbols-outlined').textContent = 'hourglass_empty';
+  const resp = await fetch("{% url 'ecard_broadcast' %}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+    body: '{}',
+  });
+  const data = await resp.json();
+  btn.disabled = false;
+  btn.querySelector('.material-symbols-outlined').textContent = 'send';
+  msgEl.style.display = 'block';
+  if (resp.ok) {
+    msgEl.classList.remove('error');
+    msgEl.textContent = `eCard trimis la ${data.sent} invitați.`;
+  } else {
+    msgEl.classList.add('error');
+    msgEl.textContent = data.error || 'Eroare la trimitere.';
+  }
 }
 
 async function saveCard() {
   const resp = await fetch(API, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF},
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
     body: JSON.stringify({
       mesaj: document.getElementById('ecMesaj').value,
       semnaturi: document.getElementById('ecSemnatura').value,

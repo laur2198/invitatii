@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Botanical Archive Editor | The Editorial Conservatory</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-fixed-dim": "#e6bcc0",
+                        "surface": "#fbf9f4",
+                        "primary-fixed": "#d1e8d6",
+                        "on-tertiary-fixed-variant": "#5c3f42",
+                        "on-tertiary-container": "#a98487",
+                        "on-primary-fixed": "#0c1f14",
+                        "surface-bright": "#fbf9f4",
+                        "outline-variant": "#c3c8c1",
+                        "on-surface-variant": "#434843",
+                        "secondary-container": "#d7e5bb",
+                        "primary": "#03150a",
+                        "on-secondary-fixed-variant": "#3f4b2c",
+                        "on-primary-fixed-variant": "#374b3e",
+                        "tertiary-container": "#381f22",
+                        "primary-fixed-dim": "#b6ccba",
+                        "surface-container": "#f0eee9",
+                        "on-surface": "#1b1c19",
+                        "on-secondary": "#ffffff",
+                        "inverse-primary": "#b6ccba",
+                        "on-primary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary-container": "#172a1e",
+                        "secondary": "#566342",
+                        "inverse-surface": "#30312e",
+                        "on-secondary-fixed": "#141f05",
+                        "tertiary-fixed": "#ffd9dc",
+                        "surface-container-highest": "#e4e2dd",
+                        "on-error": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#dae8be",
+                        "on-tertiary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#2c1518",
+                        "on-background": "#1b1c19",
+                        "surface-container-low": "#f5f3ee",
+                        "surface-dim": "#dbdad5",
+                        "surface-container-high": "#eae8e3",
+                        "tertiary": "#200b0e",
+                        "on-secondary-container": "#5a6745",
+                        "surface-variant": "#e4e2dd",
+                        "surface-tint": "#4f6355",
+                        "outline": "#737873",
+                        "background": "#fbf9f4",
+                        "on-primary-container": "#7d9282",
+                        "secondary-fixed-dim": "#becca3",
+                        "inverse-on-surface": "#f2f1ec"
+                    },
+                    fontFamily: {
+                        "headline": ["Noto Serif"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    },
+                    borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" },
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e4e2dd; border-radius: 10px; }
+        .archival-leaf {
+            border-radius: 0.125rem 0.125rem 0.125rem 9999px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- TopNavBar -->
+<nav class="bg-[#FBF9F4]/85 dark:bg-[#172A1E]/85 backdrop-blur-md flex justify-between items-center w-full px-8 py-4 docked full-width top-0 sticky z-50 no-border">
+<div class="flex items-center gap-12">
+<span class="font-['Noto_Serif'] text-xl italic font-bold text-[#172A1E] dark:text-[#FBF9F4]">Botanical Archive Editor</span>
+<div class="hidden md:flex gap-8">
+<a class="font-['Noto_Serif'] tracking-tight text-lg text-[#172A1E]/60 dark:text-[#FBF9F4]/60 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors" href="#">My Projects</a>
+<a class="font-['Noto_Serif'] tracking-tight text-lg text-[#172A1E]/60 dark:text-[#FBF9F4]/60 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors" href="#">Templates</a>
+<a class="font-['Noto_Serif'] tracking-tight text-lg text-[#172A1E]/60 dark:text-[#FBF9F4]/60 hover:text-[#172A1E] dark:hover:text-[#FBF9F4] transition-colors" href="#">Archive</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-2xl text-[#172A1E] dark:text-[#FBF9F4]">account_circle</button>
+</div>
+</nav>
+<main class="flex h-[calc(100vh-144px)] overflow-hidden">
+<!-- SideNavBar / Editing Panel -->
+<aside class="bg-[#F5F3EE] dark:bg-[#03150A] flex flex-col h-full py-8 gap-6 h-screen w-80 left-0 border-r-0 flex-shrink-0">
+<div class="px-8 space-y-1">
+<h1 class="font-['Noto_Serif'] text-lg text-[#172A1E] dark:text-[#FBF9F4]">Invitation Editor</h1>
+<p class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase tracking-widest text-[#172A1E]/40">Drafting: Spring Gala 2024</p>
+</div>
+<nav class="flex flex-col gap-2 mt-4">
+<!-- Details Tab (Active) -->
+<button class="flex items-center gap-4 py-3 text-[#172A1E] dark:text-[#DAE8BE] font-bold border-l-4 border-[#172A1E] dark:border-[#DAE8BE] pl-4 transition-transform duration-200 translate-x-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">edit_note</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm uppercase tracking-widest">Details</span>
+</button>
+<!-- Design Tab -->
+<button class="flex items-center gap-4 py-3 text-[#172A1E]/40 dark:text-[#FBF9F4]/40 pl-5 hover:bg-[#E4E2DD] dark:hover:bg-[#172A1E] transition-colors">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm uppercase tracking-widest">Design</span>
+</button>
+<!-- Settings Tab -->
+<button class="flex items-center gap-4 py-3 text-[#172A1E]/40 dark:text-[#FBF9F4]/40 pl-5 hover:bg-[#E4E2DD] dark:hover:bg-[#172A1E] transition-colors">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm uppercase tracking-widest">Settings</span>
+</button>
+</nav>
+<div class="px-8 mt-4 overflow-y-auto pb-12">
+<div class="space-y-8">
+<!-- Event Name Input -->
+<div class="space-y-2">
+<label class="font-label text-[10px] uppercase tracking-[0.05rem] text-on-surface-variant">Event Name</label>
+<input class="w-full bg-transparent border-b-2 border-surface-variant focus:border-primary focus:ring-0 outline-none py-2 font-body text-sm text-primary transition-colors" type="text" value="Spring Gala 2024"/>
+</div>
+<!-- Date & Time Input -->
+<div class="space-y-2">
+<label class="font-label text-[10px] uppercase tracking-[0.05rem] text-on-surface-variant">Date &amp; Time</label>
+<div class="relative">
+<input class="w-full bg-transparent border-b-2 border-surface-variant focus:border-primary focus:ring-0 outline-none py-2 font-body text-sm text-primary transition-colors" type="text" value="May 24, 2024 • 7:00 PM"/>
+<span class="material-symbols-outlined absolute right-0 top-2 text-on-surface-variant/50 text-xl">calendar_today</span>
+</div>
+</div>
+<!-- Location Input -->
+<div class="space-y-2">
+<label class="font-label text-[10px] uppercase tracking-[0.05rem] text-on-surface-variant">Location</label>
+<textarea class="w-full bg-transparent border-b-2 border-surface-variant focus:border-primary focus:ring-0 outline-none py-2 font-body text-sm text-primary transition-colors resize-none h-20">The Conservatory at Glass Gardens, 1224 Botanical Way, London</textarea>
+</div>
+<button class="w-full bg-primary-container text-on-primary py-3 rounded-lg font-label text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-sm">add_circle</span>
+                        Add Element
+                    </button>
+</div>
+</div>
+</aside>
+<!-- Preview Canvas -->
+<section class="flex-1 bg-surface-container-low overflow-y-auto p-12 flex justify-center items-start">
+<div class="max-w-[600px] w-full aspect-[4/5] bg-surface shadow-[0px_20px_40px_rgba(27,28,25,0.05)] p-16 flex flex-col items-center text-center relative overflow-hidden">
+<!-- Background Botanical Element -->
+<div class="absolute -top-10 -right-10 w-64 h-64 opacity-20 archival-leaf bg-cover bg-center" data-alt="close-up of delicate eucalyptus leaves and white dried flowers with soft organic shadows on a cream paper texture" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCjN5FrWQMeLpVXhoSnzJtv3WFlZWqby6Wj4FrBI7accCg0ZDuI5MCqAkNZJgbxOp1RH9l3eu3_EfthYCiz48TLNi4LsaTSlr2YGVG0dn0KkV4Q9D7GsfC1md5ryxaFaMVa845sUa6bw-GlskU8cw_1nBnxON_fF5BhIILpYjcpo31mJKbYZZZxM6iWeBFAiSJgAYBWrJKr5lEczQqJTnW4k0wqohxKvCZl3rqNyp1L_Gt4j4Xs8VWGrdKqU5eWpXw5tDZ5Xq0Zwwg');"></div>
+<div class="z-10 mt-12 space-y-8">
+<span class="font-label text-xs uppercase tracking-[0.3em] text-on-surface-variant">You are cordially invited</span>
+<h2 class="font-headline text-5xl font-bold italic text-primary leading-tight py-4">
+                        The Spring Gala<br/>at the Conservatory
+                    </h2>
+<div class="w-12 h-[1px] bg-primary/20 mx-auto"></div>
+<div class="space-y-4">
+<p class="font-headline text-2xl text-primary/80">FRIDAY, THE TWENTY-FOURTH OF MAY</p>
+<p class="font-body text-sm tracking-widest uppercase">Seven O'Clock in the Evening</p>
+</div>
+<div class="pt-8">
+<p class="font-body text-sm text-on-surface-variant/80 italic">Formal Attire Recommended</p>
+</div>
+</div>
+<!-- Footer Archive Mark -->
+<div class="absolute bottom-12 w-full px-16 flex justify-between items-end opacity-40">
+<div class="text-[10px] font-label text-left leading-tight">
+                        ARCHIVE REF: 2024-GALA<br/>EST. LONDON CONSERVATORY
+                    </div>
+<span class="material-symbols-outlined text-4xl font-light">local_florist</span>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-between items-center px-12 py-4 bg-[#FBF9F4] dark:bg-[#03150A] shadow-[0px_-10px_30px_rgba(27,28,25,0.05)] h-20 border-t-0">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-container/40">cloud_done</span>
+<p class="font-['Plus_Jakarta_Sans'] font-medium text-xs text-[#172A1E]/40">Auto-saved 2m ago</p>
+</div>
+<div class="flex items-center gap-6">
+<button class="flex items-center gap-2 px-4 font-['Plus_Jakarta_Sans'] font-medium text-xs text-[#172A1E] dark:text-[#FBF9F4] hover:opacity-90 transition-opacity active:scale-95 duration-150">
+<span class="material-symbols-outlined text-lg">save</span>
+                Save
+            </button>
+<button class="flex items-center gap-2 px-4 font-['Plus_Jakarta_Sans'] font-medium text-xs text-[#172A1E] dark:text-[#FBF9F4] hover:opacity-90 transition-opacity active:scale-95 duration-150">
+<span class="material-symbols-outlined text-lg">visibility</span>
+                Preview
+            </button>
+<button class="bg-[#172A1E] text-white dark:bg-[#DAE8BE] dark:text-[#141F05] rounded-lg px-6 py-2 flex items-center gap-2 font-['Plus_Jakarta_Sans'] font-medium text-xs hover:opacity-90 transition-opacity active:scale-95 duration-150">
+<span class="material-symbols-outlined text-lg">send</span>
+                Publish
+            </button>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,480 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}{{ inv.prenume_mireasa }} & {{ inv.prenume_mire }} — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Invitatie Hub ─────────────────────────────────────────────────── */
+
+/* Status badge */
+.hub-badge {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  padding: .25rem .75rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  display: inline-block;
+}
+.hub-badge--live { background: #566342; color: #FBF9F4; }
+.hub-badge--draft { background: rgba(23,42,30,.2); color: rgba(23,42,30,.7); }
+
+/* Header meta row */
+.hub-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: .75rem;
+}
+.hub-header-meta__item {
+  font-size: .75rem;
+  color: rgba(23,42,30,.5);
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+}
+.hub-header-meta__item .material-symbols-outlined { font-size: .875rem; }
+
+/* KPI strip */
+.hub-kpi-strip {
+  display: flex;
+  gap: .75rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+}
+.hub-kpi {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 1.75rem;
+  flex: 1;
+  min-width: 8rem;
+}
+.hub-kpi__label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  display: block;
+  margin-bottom: .5rem;
+}
+.hub-kpi__value {
+  font-family: 'Noto Serif', serif;
+  font-size: 2rem;
+  color: #172A1E;
+  line-height: 1;
+}
+.hub-kpi__value--green { color: #566342; }
+.hub-kpi__value--red   { color: #BA1A1A; }
+
+/* Two-column grid */
+.hub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 860px) { .hub-grid { grid-template-columns: 1fr; } }
+
+/* Section card */
+.hub-section {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.75rem 2rem;
+}
+.hub-section--full { grid-column: 1 / -1; }
+.hub-section__title {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.125rem;
+  color: #172A1E;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.hub-section__title .material-symbols-outlined {
+  font-size: 1.125rem;
+  color: rgba(23,42,30,.4);
+}
+
+/* Tool links grid */
+.hub-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: .5rem;
+}
+.hub-tool-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: 1rem;
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  text-decoration: none;
+  transition: background .15s, transform .15s;
+  border: 1.5px solid transparent;
+}
+.hub-tool-link:hover {
+  background: #EAE8E3;
+  transform: translateY(-2px);
+}
+.hub-tool-link .material-symbols-outlined {
+  font-size: 1.25rem;
+  color: rgba(23,42,30,.5);
+}
+.hub-tool-link__label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.65);
+  line-height: 1.3;
+}
+
+/* Action strip */
+.hub-action-strip {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(23,42,30,.07);
+}
+.hub-action-btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.55);
+  background: rgba(23,42,30,.06);
+  border: none;
+  text-decoration: none;
+  padding: .5rem 1rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+}
+.hub-action-btn:hover { background: rgba(23,42,30,.12); color: #172A1E; }
+.hub-action-btn--primary { background: #172A1E; color: #FBF9F4; }
+.hub-action-btn--primary:hover { background: #2D4033; color: #FBF9F4; }
+
+/* Link copy row */
+.hub-link-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  padding: .75rem 1rem;
+  margin-top: 1rem;
+}
+.hub-link-url {
+  font-size: .6875rem;
+  font-family: monospace;
+  color: rgba(23,42,30,.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.hub-copy-btn {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: .25rem .5rem;
+  flex-shrink: 0;
+  transition: color .15s;
+}
+.hub-copy-btn:hover { color: #172A1E; }
+
+/* Toast */
+.hub-toast {
+  position: fixed;
+  bottom: 2rem; left: 50%;
+  transform: translateX(-50%) translateY(4rem);
+  background: #172A1E; color: #FBF9F4;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .625rem; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  padding: .625rem 1.5rem;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  box-shadow: 0 8px 24px rgba(23,42,30,.2);
+  z-index: 999; opacity: 0;
+  transition: transform .25s, opacity .25s;
+  pointer-events: none;
+}
+.hub-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header-wrap" style="padding: 2rem 2.5rem 0;">
+  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:2rem; flex-wrap:wrap; margin-bottom:1.75rem;">
+    <div>
+      <a href="{% url 'invitatiile_mele' %}" style="font-size:.5625rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(23,42,30,.4);text-decoration:none;display:inline-flex;align-items:center;gap:.25rem;margin-bottom:.75rem;">
+        <span class="material-symbols-outlined" style="font-size:.875rem;">arrow_back</span>
+        Invitațiile mele
+      </a>
+      <div class="editorial-pair">
+        <span class="editorial-label">Management Eveniment</span>
+        <h1 style="font-family:'Noto Serif',serif; font-size:3rem; color:#172A1E; line-height:1.1; margin:0;">
+          {{ inv.prenume_mireasa|default:'Mireasă' }} &amp; {{ inv.prenume_mire|default:'Mire' }}
+        </h1>
+      </div>
+      <div class="hub-header-meta">
+        {% if inv.rsvp_activ %}
+          <span class="hub-badge hub-badge--live">Publicată</span>
+        {% else %}
+          <span class="hub-badge hub-badge--draft">Draft</span>
+        {% endif %}
+        {% if inv.data_nunti %}
+          <span class="hub-header-meta__item">
+            <span class="material-symbols-outlined">calendar_today</span>
+            {{ inv.data_nunti|date:"d M Y" }}
+          </span>
+        {% endif %}
+        {% if inv.oras %}
+          <span class="hub-header-meta__item">
+            <span class="material-symbols-outlined">location_on</span>
+            {{ inv.oras }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-start;">
+      <a class="hub-action-btn hub-action-btn--primary" href="{% url 'edit' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined" style="font-size:.875rem;">edit</span>
+        Editează invitația
+      </a>
+      <a class="hub-action-btn" href="{{ public_url }}" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined" style="font-size:.875rem;">open_in_new</span>
+        Preview public
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<!-- KPI strip -->
+<div class="hub-kpi-strip">
+  <div class="hub-kpi">
+    <span class="hub-kpi__label">Confirmați</span>
+    <span class="hub-kpi__value hub-kpi__value--green">{{ confirmed }}</span>
+  </div>
+  <div class="hub-kpi">
+    <span class="hub-kpi__label">Refuzați</span>
+    <span class="hub-kpi__value hub-kpi__value--red">{{ refused }}</span>
+  </div>
+  <div class="hub-kpi">
+    <span class="hub-kpi__label">În așteptare</span>
+    <span class="hub-kpi__value">{{ pending }}</span>
+  </div>
+  <div class="hub-kpi">
+    <span class="hub-kpi__label">Așteptați total</span>
+    <span class="hub-kpi__value">{{ inv.total_guests_expected|default:"—" }}</span>
+  </div>
+</div>
+
+<!-- Tool grid -->
+<div class="hub-grid">
+
+  <!-- Gestiune invitați -->
+  <div class="hub-section">
+    <h2 class="hub-section__title">
+      <span class="material-symbols-outlined">group</span>
+      Gestiune Invitați
+    </h2>
+    <div class="hub-tools">
+      <a class="hub-tool-link" href="{% url 'raspunsurile_mele' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">checklist</span>
+        <span class="hub-tool-link__label">Răspunsuri RSVP</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'organizare_mese' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">restaurant</span>
+        <span class="hub-tool-link__label">Organizare mese</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'invitatie_statistici' inv.id %}">
+        <span class="material-symbols-outlined">bar_chart</span>
+        <span class="hub-tool-link__label">Statistici</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'transport_editor' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">directions_bus</span>
+        <span class="hub-tool-link__label">Transport & Cazare</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Planificare -->
+  <div class="hub-section">
+    <h2 class="hub-section__title">
+      <span class="material-symbols-outlined">event_note</span>
+      Planificare
+    </h2>
+    <div class="hub-tools">
+      <a class="hub-tool-link" href="{% url 'budget_summary' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">payments</span>
+        <span class="hub-tool-link__label">Budget</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'checklist' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">task_alt</span>
+        <span class="hub-tool-link__label">Checklist</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'timeline' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">timeline</span>
+        <span class="hub-tool-link__label">Desfășurător</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'colaboratori' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">handshake</span>
+        <span class="hub-tool-link__label">Colaboratori</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Multimedia & Interacțiune -->
+  <div class="hub-section">
+    <h2 class="hub-section__title">
+      <span class="material-symbols-outlined">auto_stories</span>
+      Multimedia & Interacțiune
+    </h2>
+    <div class="hub-tools">
+      <a class="hub-tool-link" href="{% url 'galerie_foto' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">photo_library</span>
+        <span class="hub-tool-link__label">Galerie Foto</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'playlist_dashboard' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">music_note</span>
+        <span class="hub-tool-link__label">Playlist DJ</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'sondaje_dashboard' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">poll</span>
+        <span class="hub-tool-link__label">Sondaje</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'wishlist_dashboard' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">card_giftcard</span>
+        <span class="hub-tool-link__label">Wishlist</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Post-eveniment -->
+  <div class="hub-section">
+    <h2 class="hub-section__title">
+      <span class="material-symbols-outlined">celebration</span>
+      Post-eveniment & Mulțumiri
+    </h2>
+    <div class="hub-tools">
+      <a class="hub-tool-link" href="{% url 'ecard_editor' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">mail</span>
+        <span class="hub-tool-link__label">eCard Mulțumire</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'dar_digital_dashboard' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">volunteer_activism</span>
+        <span class="hub-tool-link__label">Dar Digital</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'raport_eveniment' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">summarize</span>
+        <span class="hub-tool-link__label">Raport Eveniment</span>
+      </a>
+      <a class="hub-tool-link" href="{% url 'stats_dashboard' %}?inv={{ inv_id }}">
+        <span class="material-symbols-outlined">insights</span>
+        <span class="hub-tool-link__label">Statistici Complete</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Invitație & Exporturi -->
+  <div class="hub-section hub-section--full">
+    <h2 class="hub-section__title">
+      <span class="material-symbols-outlined">card_membership</span>
+      Invitația & Exporturi
+    </h2>
+
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start;">
+
+      <!-- Thumbnail -->
+      <div style="flex-shrink:0;width:9rem;height:12rem;background:#EAE8E3;border-radius:0.125rem 0.125rem 0.75rem 0.125rem;overflow:hidden;">
+        {% if inv.imagine_coperta %}
+          <img src="{{ inv.imagine_coperta.url }}" alt="Cover" style="width:100%;height:100%;object-fit:cover;">
+        {% else %}
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2D4033,#172A1E);">
+            <span class="material-symbols-outlined" style="font-size:2rem;color:rgba(251,249,244,.2);">card_membership</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div style="flex:1;min-width:14rem;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.5rem;margin-bottom:1.25rem;">
+          <a class="hub-tool-link" href="{% url 'edit' %}?inv={{ inv_id }}">
+            <span class="material-symbols-outlined">edit</span>
+            <span class="hub-tool-link__label">Editează conținut</span>
+          </a>
+          <a class="hub-tool-link" href="{{ public_url }}" target="_blank" rel="noopener">
+            <span class="material-symbols-outlined">open_in_new</span>
+            <span class="hub-tool-link__label">Pagina publică</span>
+          </a>
+          <a class="hub-tool-link" href="{% url 'galerie_qr' inv.id %}">
+            <span class="material-symbols-outlined">qr_code_2</span>
+            <span class="hub-tool-link__label">QR Code galerie</span>
+          </a>
+          <a class="hub-tool-link" href="{% url 'export_jpg' inv.id %}">
+            <span class="material-symbols-outlined">image</span>
+            <span class="hub-tool-link__label">Export JPG</span>
+          </a>
+          <a class="hub-tool-link" href="{% url 'export_pdf' inv.id %}">
+            <span class="material-symbols-outlined">picture_as_pdf</span>
+            <span class="hub-tool-link__label">Export PDF</span>
+          </a>
+          <a class="hub-tool-link" href="{% url 'etichete_preview' %}?inv={{ inv_id }}">
+            <span class="material-symbols-outlined">label</span>
+            <span class="hub-tool-link__label">Etichete</span>
+          </a>
+        </div>
+
+        <!-- Public link -->
+        <div class="hub-link-row">
+          <span class="hub-link-url" id="publicUrl">{{ request.scheme }}://{{ request.get_host }}{{ public_url }}</span>
+          <button class="hub-copy-btn" type="button" id="copyBtn">Copiază</button>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="hub-action-strip">
+          <a class="hub-action-btn" href="{% url 'sterge_invitatie' inv.id %}" style="color:rgba(186,26,26,.6);" onclick="return confirm('Ești sigur că vrei să ștergi această invitație?')">
+            <span class="material-symbols-outlined" style="font-size:.875rem;">delete</span>
+            Șterge invitația
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="hub-toast" id="hubToast">Link copiat</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('copyBtn')?.addEventListener('click', async function() {
+    const url = document.getElementById('publicUrl')?.textContent || '';
+    try {
+      await navigator.clipboard.writeText(url.trim());
+      const t = document.getElementById('hubToast');
+      if(t){ t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1500); }
+    } catch {}
+  });
+</script>
+{% endblock %}

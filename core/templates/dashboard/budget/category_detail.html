@@ -2,154 +2,242 @@
 {% load static %}
 {% load budget %}
 
-{% block page_title %}Budget - {{ category.name }}{% endblock %}
-{% block topbar_title %}Fiori Uniti - Budget{% endblock %}
-{% block page_class %}budget-page{% endblock %}
+{% block page_title %}{{ category.name }} — Budget{% endblock %}
+{% block topbar_title %}Budget · {{ category.name }}{% endblock %}
+
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/budget.css' %}">
+<style>
+/* ── Budget category detail ─────────────────────────────────────── */
+.bcd-wrap { padding: 1.5rem 1.5rem 3rem; max-width: 1100px; margin: 0 auto; }
+
+/* Header */
+.bcd-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.bcd-breadcrumb { font-size: .625rem; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .375rem; display: flex; align-items: center; gap: .375rem; }
+.bcd-breadcrumb a { color: rgba(23,42,30,.55); text-decoration: none; }
+.bcd-breadcrumb a:hover { color: #172A1E; }
+.bcd-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1.5rem; font-weight: 700; font-style: italic; color: #172A1E; }
+.bcd-header-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.bcd-event-sw { display: flex; align-items: center; gap: .625rem; }
+.bcd-event-sw label { font-size: .5rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; white-space: nowrap; }
+.bcd-event-sw select { min-width: 150px; }
+
+/* KPI strip */
+.bcd-kpi-strip { display: flex; gap: .75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.bcd-kpi { background: #F5F3EE; border-radius: 0.125rem 0.125rem 0.75rem 0.125rem; padding: 1rem 1.25rem; flex: 1; min-width: 140px; }
+.bcd-kpi-label { font-size: .5rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .375rem; }
+.bcd-kpi-val { font-family: 'Noto Serif', Georgia, serif; font-size: 1.375rem; font-weight: 700; color: #172A1E; }
+.bcd-kpi--over .bcd-kpi-val { color: #BA1A1A; }
+.bcd-kpi--ok .bcd-kpi-val { color: #3a7a3a; }
+
+/* Filter bar */
+.bcd-filters { background: #F5F3EE; border-radius: 0.125rem 0.125rem 0.75rem 0.125rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: flex-end; }
+.bcd-filter { display: flex; flex-direction: column; gap: .25rem; flex: 1; min-width: 120px; }
+.bcd-filter label { font-size: .5rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; }
+.bcd-filter input[type=search], .bcd-filter select { background: transparent; border: none; border-bottom: 1.5px solid rgba(23,42,30,.2); outline: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .8125rem; color: #172A1E; padding: .3rem .125rem; width: 100%; transition: border-color .15s; }
+.bcd-filter input:focus, .bcd-filter select:focus { border-bottom-color: #172A1E; }
+.bcd-filter input::placeholder { color: rgba(23,42,30,.3); }
+.bcd-filter-actions { display: flex; align-items: flex-end; gap: .5rem; }
+
+/* Table card */
+.bcd-table-card { background: #F5F3EE; border-radius: 0.125rem 0.125rem 1.25rem 0.125rem; overflow: hidden; }
+.bcd-table-wrap { overflow-x: auto; }
+.bcd-table { width: 100%; border-collapse: collapse; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .8125rem; }
+.bcd-table thead th { padding: .75rem 1rem; text-align: left; font-size: .5rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: rgba(23,42,30,.4); border-bottom: 1px solid rgba(23,42,30,.08); white-space: nowrap; }
+.bcd-table tbody td { padding: .875rem 1rem; border-bottom: 1px solid rgba(23,42,30,.05); vertical-align: top; color: rgba(23,42,30,.75); }
+.bcd-table tbody tr:last-child td { border-bottom: none; }
+.bcd-table tbody tr:hover td { background: rgba(23,42,30,.02); }
+.bcd-table tbody tr.row-over td { background: rgba(186,26,26,.03); }
+.bcd-item-title { font-weight: 700; color: #172A1E; }
+.bcd-item-meta { font-size: .75rem; color: rgba(23,42,30,.45); margin-top: .125rem; }
+.bcd-amount { font-family: 'Noto Serif', Georgia, serif; font-size: .9375rem; color: #172A1E; }
+.bcd-amount--over { color: #BA1A1A; font-weight: 700; }
+.bcd-amount--ok { color: #3a7a3a; }
+.bcd-status { font-size: .5rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; padding: .25rem .625rem; border-radius: 0.125rem 0.125rem 0.25rem 0.125rem; display: inline-block; background: rgba(23,42,30,.08); color: rgba(23,42,30,.6); }
+.bcd-row-actions { display: flex; gap: .375rem; }
+
+/* Buttons */
+.bcd-btn { display: inline-flex; align-items: center; gap: .25rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .5rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; padding: .375rem .75rem; border-radius: 0.125rem 0.125rem 0.375rem 0.125rem; text-decoration: none; border: none; cursor: pointer; transition: opacity .15s, background .15s; white-space: nowrap; }
+.bcd-btn--primary { background: #172A1E; color: #FBF9F4; }
+.bcd-btn--primary:hover { opacity: .85; }
+.bcd-btn--ghost { background: #F0EEE9; color: rgba(23,42,30,.7); }
+.bcd-btn--ghost:hover { background: #E8E5DE; color: #172A1E; }
+.bcd-btn--danger { background: transparent; color: #BA1A1A; border: 1px solid rgba(186,26,26,.2); }
+.bcd-btn--danger:hover { background: rgba(186,26,26,.06); }
+.bcd-btn--sm { padding: .25rem .625rem; font-size: .45rem; }
+.bcd-btn .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* Empty */
+.bcd-empty { text-align: center; padding: 3.5rem 2rem; }
+.bcd-empty-icon { font-size: 2.5rem; color: rgba(23,42,30,.12); margin-bottom: .875rem; font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48; }
+.bcd-empty-msg { font-family: 'Noto Serif', Georgia, serif; font-size: 1rem; font-style: italic; color: rgba(23,42,30,.4); margin-bottom: 1.25rem; }
+</style>
 {% endblock %}
 
 {% block content %}
-  <header class="page-head">
-    <div class="title-wrap">
-      <h1 class="title">{{ category.name }}</h1>
-      <span class="chip">Estimated: {{ totals.estimated|money:currency_code }}</span>
-      <span class="chip">Actual: {{ totals.actual|money:currency_code }}</span>
-      <span class="chip">Over/Under: {{ totals.over_under|money:currency_code }}</span>
+<div class="bcd-wrap">
+
+  <!-- Header -->
+  <div class="bcd-header">
+    <div>
+      <div class="bcd-breadcrumb">
+        <a href="{% url 'budget_summary' %}?{{ inv_query }}">Budget</a>
+        <span class="material-symbols-outlined" style="font-size:.625rem;color:rgba(23,42,30,.3)">chevron_right</span>
+        <span>{{ category.name }}</span>
+      </div>
+      <h1 class="bcd-title">{{ category.name }}</h1>
     </div>
-    <div class="actions">
-      <div class="budget-event-switch">
-        <label for="budgetEventSelect">Event</label>
+    <div class="bcd-header-actions">
+      {% if accessible_events %}
+      <div class="bcd-event-sw">
+        <label for="budgetEventSelect">Eveniment</label>
         <select id="budgetEventSelect" data-base-url="{% url 'budget_summary' %}">
           {% for event in accessible_events %}
             <option value="{{ event.id }}"{% if current_invitation and event.id == current_invitation.id %} selected{% endif %}>{{ event }}</option>
           {% endfor %}
         </select>
       </div>
-      <a class="btn" href="{% url 'budget_summary' %}?{{ inv_query }}">Back to summary</a>
-      <a class="btn btn-xs" href="{% url 'budget_export_category' category.id %}?{{ inv_query }}">Export CSV</a>
-      <a class="btn primary" href="{% url 'budget_item_create' category.id %}?{{ querystring }}">Add item</a>
+      {% endif %}
+      <a class="bcd-btn bcd-btn--ghost" href="{% url 'budget_export_category' category.id %}?{{ inv_query }}">
+        <span class="material-symbols-outlined">download</span>
+        CSV
+      </a>
+      <a class="bcd-btn bcd-btn--primary" href="{% url 'budget_item_create' category.id %}?{{ querystring }}">
+        <span class="material-symbols-outlined">add</span>
+        Adaugă
+      </a>
     </div>
-  </header>
+  </div>
 
-  <section class="card">
-    <div class="card-body">
-      <form class="budget-filters" method="get">
-        <input type="hidden" name="inv" value="{{ category.event_id }}">
-        <div class="form-grid">
-          <label for="budgetSearch">Search</label>
-          <input id="budgetSearch" type="search" name="q" placeholder="title or vendor" value="{{ search_query }}">
-        </div>
-        <div class="form-grid">
-          <label for="budgetSort">Sort by</label>
-          <select id="budgetSort" name="sort">
-            <option value="" {% if not sort %}selected{% endif %}>Created</option>
-            <option value="estimated" {% if sort == 'estimated' %}selected{% endif %}>Estimated</option>
-            <option value="actual" {% if sort == 'actual' %}selected{% endif %}>Actual</option>
-            <option value="over" {% if sort == 'over' %}selected{% endif %}>Over/Under</option>
-          </select>
-        </div>
-        <div class="form-grid">
-          <label for="budgetDir">Direction</label>
-          <select id="budgetDir" name="dir">
-            <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Asc</option>
-            <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Desc</option>
-          </select>
-        </div>
-        <div class="actions">
-          <button class="btn btn-xs" type="submit">Apply</button>
-          <a class="btn btn-xs" href="{% url 'budget_category_detail' category.id %}?{{ inv_query }}">Reset</a>
-        </div>
-      </form>
+  <!-- KPI strip -->
+  <div class="bcd-kpi-strip">
+    <div class="bcd-kpi">
+      <div class="bcd-kpi-label">Estimat</div>
+      <div class="bcd-kpi-val">{{ totals.estimated|money:currency_code }}</div>
     </div>
-  </section>
-
-  <section class="card">
-    <div class="card-body">
-      <div class="table-wrap">
-        <table aria-label="Budget items">
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Estimated</th>
-              <th>Actual</th>
-              <th>Over/Under</th>
-              <th>Status</th>
-              <th>Due</th>
-              <th>Attachment</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% if items %}
-              {% for item in items %}
-                <tr{% if item.actual_amount > item.estimated_amount and item.estimated_amount > 0 %} class="row-over-budget"{% endif %}>
-                  <td>
-                    <strong>{{ item.title }}</strong>
-                    {% if item.vendor_ref %}
-                      <div class="muted">Vendor: {{ item.vendor_ref.name }}</div>
-                    {% elif item.vendor %}
-                      <div class="muted">Vendor: {{ item.vendor }}</div>
-                    {% endif %}
-                    {% if item.notes %}
-                      <div class="muted">{{ item.notes }}</div>
-                    {% endif %}
-                  </td>
-                  <td>{{ item.estimated_amount|money:currency_code }}</td>
-                  <td>{{ item.actual_amount|money:currency_code }}</td>
-                  <td>{{ item.over_under|money:currency_code }}</td>
-                  <td><span class="badge">{{ item.get_status_display }}</span></td>
-                  <td>{% if item.due_date %}{{ item.due_date|date:"Y-m-d" }}{% else %}-{% endif %}</td>
-                  <td>
-                    {% if item.attachment %}
-                      <a class="btn btn-xs" href="{{ item.attachment.url }}" target="_blank" rel="noopener">View</a>
-                    {% else %}
-                      -
-                    {% endif %}
-                  </td>
-                  <td>
-                    <a class="btn btn-xs" href="{% url 'budget_item_edit' item.id %}?{{ querystring }}">Edit</a>
-                    <a class="btn btn-xs" href="{% url 'budget_item_delete' item.id %}?{{ querystring }}">Delete</a>
-                  </td>
-                </tr>
-              {% endfor %}
-            {% else %}
-              <tr>
-                <td colspan="8">
-                  <div class="budget-empty">
-                    <p>No items yet.</p>
-                    <a class="btn primary" href="{% url 'budget_item_create' category.id %}?{{ querystring }}">Add first item</a>
-                  </div>
-                </td>
-              </tr>
-            {% endif %}
-          </tbody>
-        </table>
-      </div>
+    <div class="bcd-kpi">
+      <div class="bcd-kpi-label">Real</div>
+      <div class="bcd-kpi-val">{{ totals.actual|money:currency_code }}</div>
     </div>
-  </section>
-{% endblock %}
+    <div class="bcd-kpi {% if totals.over_under < 0 %}bcd-kpi--over{% elif totals.over_under >= 0 %}bcd-kpi--ok{% endif %}">
+      <div class="bcd-kpi-label">Diferență</div>
+      <div class="bcd-kpi-val">{{ totals.over_under|money:currency_code }}</div>
+    </div>
+  </div>
 
-{% block extra_css %}
-  {{ block.super }}
-  <style>
-    .row-over-budget { background: #fff7f7; }
-    .row-over-budget td:nth-child(3) { color: #b91c1c; font-weight: 700; }
-    .row-over-budget td:nth-child(4)::after { content: ' ⚠'; color: #dc2626; }
-  </style>
+  <!-- Filters -->
+  <form class="bcd-filters" method="get">
+    <input type="hidden" name="inv" value="{{ category.event_id }}">
+    <div class="bcd-filter">
+      <label for="budgetSearch">Caută</label>
+      <input id="budgetSearch" type="search" name="q" placeholder="titlu sau furnizor" value="{{ search_query }}">
+    </div>
+    <div class="bcd-filter" style="max-width:160px;">
+      <label for="budgetSort">Sortare</label>
+      <select id="budgetSort" name="sort">
+        <option value=""              {% if not sort %}selected{% endif %}>Creat</option>
+        <option value="estimated"    {% if sort == 'estimated' %}selected{% endif %}>Estimat</option>
+        <option value="actual"       {% if sort == 'actual' %}selected{% endif %}>Real</option>
+        <option value="over"         {% if sort == 'over' %}selected{% endif %}>Diferență</option>
+      </select>
+    </div>
+    <div class="bcd-filter" style="max-width:120px;">
+      <label for="budgetDir">Direcție</label>
+      <select id="budgetDir" name="dir">
+        <option value="asc"  {% if direction == 'asc' %}selected{% endif %}>Crescător</option>
+        <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Descrescător</option>
+      </select>
+    </div>
+    <div class="bcd-filter-actions">
+      <button class="bcd-btn bcd-btn--ghost bcd-btn--sm" type="submit">
+        <span class="material-symbols-outlined">filter_list</span>Aplică
+      </button>
+      <a class="bcd-btn bcd-btn--ghost bcd-btn--sm" href="{% url 'budget_category_detail' category.id %}?{{ inv_query }}">
+        <span class="material-symbols-outlined">restart_alt</span>
+      </a>
+    </div>
+  </form>
+
+  <!-- Table -->
+  <div class="bcd-table-card">
+    {% if items %}
+    <div class="bcd-table-wrap">
+      <table class="bcd-table" aria-label="Cheltuieli">
+        <thead>
+          <tr>
+            <th>Titlu</th>
+            <th>Estimat</th>
+            <th>Real</th>
+            <th>Diferență</th>
+            <th>Status</th>
+            <th>Termen</th>
+            <th>Atașament</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr{% if item.actual_amount > item.estimated_amount and item.estimated_amount > 0 %} class="row-over"{% endif %}>
+            <td>
+              <div class="bcd-item-title">{{ item.title }}</div>
+              {% if item.vendor_ref %}<div class="bcd-item-meta">{{ item.vendor_ref.name }}</div>
+              {% elif item.vendor %}<div class="bcd-item-meta">{{ item.vendor }}</div>{% endif %}
+              {% if item.notes %}<div class="bcd-item-meta">{{ item.notes }}</div>{% endif %}
+            </td>
+            <td><span class="bcd-amount">{{ item.estimated_amount|money:currency_code }}</span></td>
+            <td><span class="bcd-amount {% if item.actual_amount > item.estimated_amount and item.estimated_amount > 0 %}bcd-amount--over{% endif %}">{{ item.actual_amount|money:currency_code }}</span></td>
+            <td><span class="bcd-amount {% if item.over_under < 0 %}bcd-amount--over{% elif item.over_under > 0 %}bcd-amount--ok{% endif %}">{{ item.over_under|money:currency_code }}</span></td>
+            <td><span class="bcd-status">{{ item.get_status_display }}</span></td>
+            <td>{% if item.due_date %}{{ item.due_date|date:"d.m.Y" }}{% else %}<span style="color:rgba(23,42,30,.25)">—</span>{% endif %}</td>
+            <td>
+              {% if item.attachment %}
+                <a class="bcd-btn bcd-btn--ghost bcd-btn--sm" href="{{ item.attachment.url }}" target="_blank" rel="noopener">
+                  <span class="material-symbols-outlined">attach_file</span>
+                </a>
+              {% else %}
+                <span style="color:rgba(23,42,30,.25)">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="bcd-row-actions">
+                <a class="bcd-btn bcd-btn--ghost bcd-btn--sm" href="{% url 'budget_item_edit' item.id %}?{{ querystring }}">
+                  <span class="material-symbols-outlined">edit</span>
+                </a>
+                <a class="bcd-btn bcd-btn--danger bcd-btn--sm" href="{% url 'budget_item_delete' item.id %}?{{ querystring }}">
+                  <span class="material-symbols-outlined">delete</span>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="bcd-empty">
+      <div class="material-symbols-outlined bcd-empty-icon">receipt_long</div>
+      <p class="bcd-empty-msg">Nu există cheltuieli în această categorie.</p>
+      <a class="bcd-btn bcd-btn--primary" href="{% url 'budget_item_create' category.id %}?{{ querystring }}">
+        <span class="material-symbols-outlined">add</span>
+        Adaugă prima cheltuială
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
 {% endblock %}
 
 {% block extra_js %}
-  <script>
-    (function () {
-      const select = document.getElementById('budgetEventSelect');
-      if (!select) return;
-      select.addEventListener('change', function () {
-        const baseUrl = select.getAttribute('data-base-url') || '';
-        const value = select.value;
-        if (!value || !baseUrl) return;
-        window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
-      });
-    })();
-  </script>
+<script>
+(function () {
+  const select = document.getElementById('budgetEventSelect');
+  if (!select) return;
+  select.addEventListener('change', function () {
+    const baseUrl = select.getAttribute('data-base-url') || '';
+    const value = select.value;
+    if (!value || !baseUrl) return;
+    window.location.href = baseUrl + '?inv=' + encodeURIComponent(value);
+  });
+})();
+</script>
 {% endblock %}

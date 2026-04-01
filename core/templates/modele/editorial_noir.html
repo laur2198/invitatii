@@ -1,0 +1,202 @@
+{% load static %}
+{% with detalii=detalii|default:obj %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invitație Nuntă — {{ detalii.prenume_mireasa|default:"Mireasa" }} &amp; {{ detalii.prenume_mire|default:"Mire" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'preview_templates_css/editorial_noir.css' %}">
+  {% include 'modele/_public_head.html' %}
+</head>
+{% with data=obj|default:detalii %}
+<body>
+{% include 'modele/_public_nav.html' %}
+
+<!-- HERO -->
+<section class="en-hero">
+  {% if data.imagine_coperta %}
+  <div class="en-hero-bg" style="background-image:url('{{ data.imagine_coperta.url }}')"></div>
+  {% endif %}
+  <span class="en-hero-vert">Fiori Uniti · {{ data.oras|default:"România" }}</span>
+
+  <div class="en-hero-body">
+    <div class="en-hero-issue">Nuntă · {{ data.oras|default:"România" }}</div>
+    <h1 class="en-hero-names">
+      {{ data.prenume_mireasa|default:"Mireasa" }}{% if data.nume_mireasa %} {{ data.nume_mireasa }}{% endif %}
+      <span class="amp">&amp;</span>
+      <span class="line2">{{ data.prenume_mire|default:"Mire" }}{% if data.nume_mire %} {{ data.nume_mire }}{% endif %}</span>
+    </h1>
+    <div class="en-hero-meta">
+      {% if data.data_nunti %}<span class="en-hero-date">{{ data.data_nunti|date:"j F Y" }}</span><div class="en-hero-rule-v"></div>{% endif %}
+      {% if data.oras %}<span class="en-hero-city">{{ data.oras }}</span>{% endif %}
+    </div>
+  </div>
+
+  {% if data.data_nunti %}
+  <div class="en-countdown">
+    <div class="en-cd-unit"><span class="en-cd-val" data-role="days">00</span><span class="en-cd-lbl">Zile</span></div>
+    <div class="en-cd-unit"><span class="en-cd-val" data-role="hours">00</span><span class="en-cd-lbl">Ore</span></div>
+    <div class="en-cd-unit"><span class="en-cd-val" data-role="minutes">00</span><span class="en-cd-lbl">Minute</span></div>
+    <div class="en-cd-unit"><span class="en-cd-val" data-role="seconds">00</span><span class="en-cd-lbl">Secunde</span></div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- INTRO -->
+<section class="en-section" data-reveal>
+  <div class="en-intro-grid">
+    <div>
+      <div class="en-label">Mesaj</div>
+      <p class="en-intro-text">{{ data.intro_miri|default:data.gand_miri|default:"Există momente în viață când cuvintele nu sunt de ajuns. Acesta este unul dintre ele. Cu toată dragostea noastră, vă invităm să fiți martori ai unirii noastre." }}</p>
+    </div>
+    {% if data.mireasa_poza %}
+    <div class="en-intro-photo"><img src="{{ data.mireasa_poza.url }}" alt="{{ data.prenume_mireasa|default:'Mireasa' }}" loading="lazy"></div>
+    {% elif data.mire_poza %}
+    <div class="en-intro-photo"><img src="{{ data.mire_poza.url }}" alt="{{ data.prenume_mire|default:'Mire' }}" loading="lazy"></div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- PROGRAM -->
+<div class="en-section--full">
+  <div class="en-section-inner" data-reveal>
+    <div class="en-label en-label--light">Programul zilei</div>
+    <h2>Agenda</h2>
+    <div class="en-timeline">
+
+      {% if data.civila_nume_locatie or data.civila_link_maps %}
+      <div class="en-tl-item">
+        <div class="en-tl-num">I.</div>
+        <div class="en-tl-time">{% if data.civila_ora %}{{ data.civila_ora }}{% else %}—{% endif %}</div>
+        <h3>Cununia Civilă</h3>
+        {% if data.civila_link_maps %}<p><a href="{{ data.civila_link_maps }}" target="_blank" rel="noopener">{{ data.civila_nume_locatie|default:"Locație civilă" }}</a></p>
+        {% else %}<p>{{ data.civila_nume_locatie|default:"Locație civilă" }}</p>{% endif %}
+        {% if data.civila_poza_locatie %}<div class="en-loc-photo"><img src="{{ data.civila_poza_locatie.url }}" alt="Cununie civilă" loading="lazy"></div>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if data.biserica_nume or data.religioasa_link_maps %}
+      <div class="en-tl-item">
+        <div class="en-tl-num">II.</div>
+        <div class="en-tl-time">{% if data.ora_biserica %}{{ data.ora_biserica }}{% else %}—{% endif %}</div>
+        <h3>Cununia Religioasă</h3>
+        {% if data.religioasa_link_maps %}<p><a href="{{ data.religioasa_link_maps }}" target="_blank" rel="noopener">{{ data.biserica_nume|default:"Locație religioasă" }}</a></p>
+        {% else %}<p>{{ data.biserica_nume|default:"Locație religioasă" }}</p>{% endif %}
+        {% if data.religioasa_poza_locatie %}<div class="en-loc-photo"><img src="{{ data.religioasa_poza_locatie.url }}" alt="Biserică" loading="lazy"></div>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if data.locatie_eveniment or data.petrecere_link_maps %}
+      <div class="en-tl-item">
+        <div class="en-tl-num">III.</div>
+        <div class="en-tl-time">{% if data.ora_locatie %}{{ data.ora_locatie }}{% else %}—{% endif %}</div>
+        <h3>Petrecerea</h3>
+        {% if data.petrecere_link_maps %}<p><a href="{{ data.petrecere_link_maps }}" target="_blank" rel="noopener">{{ data.locatie_eveniment|default:"Locație petrecere" }}</a></p>
+        {% else %}<p>{{ data.locatie_eveniment|default:"Locație petrecere" }}</p>{% endif %}
+        {% if data.petrecere_poza_locatie %}<div class="en-loc-photo"><img src="{{ data.petrecere_poza_locatie.url }}" alt="Petrecere" loading="lazy"></div>{% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- NASI -->
+{% if data.nume_nas or data.nume_nasa %}
+<section class="en-section" data-reveal>
+  <div class="en-label">Nași de cununie</div>
+  <h2>Cei care ne-au ales</h2>
+  <div class="en-nasi-grid">
+    <div>
+      {% if data.nasa_poza %}<div class="en-nasi-photo"><img src="{{ data.nasa_poza.url }}" alt="{{ data.nume_nasa|default:'Nașa' }}" loading="lazy"></div>{% endif %}
+      <div class="en-nasi-info">
+        <div class="en-nasi-name">{{ data.nume_nasa|default:"Nașa" }}</div>
+        <div class="en-nasi-role">Nașă</div>
+      </div>
+    </div>
+    <div>
+      {% if data.nas_poza %}<div class="en-nasi-photo"><img src="{{ data.nas_poza.url }}" alt="{{ data.nume_nas|default:'Nașul' }}" loading="lazy"></div>{% endif %}
+      <div class="en-nasi-info">
+        <div class="en-nasi-name">{{ data.nume_nas|default:"Nașul" }}</div>
+        <div class="en-nasi-role">Naș</div>
+      </div>
+    </div>
+  </div>
+  {% if data.gand_nasi %}<p class="en-nasi-quote">{{ data.gand_nasi }}</p>{% endif %}
+</section>
+{% endif %}
+
+<!-- FAMILIES -->
+{% if data.nume_mama_mireasa or data.nume_mama_mire %}
+<div class="en-section--paper">
+  <div class="en-section-inner" data-reveal>
+    <div class="en-label">Familiile noastre</div>
+    <div class="en-families">
+      {% if data.nume_mama_mireasa or data.nume_tata_mireasa %}
+      <div>
+        <div class="en-fam-label">Familia Miresei</div>
+        <div class="en-fam-names">{{ data.nume_mama_mireasa|default:"" }}{% if data.nume_mama_mireasa and data.nume_tata_mireasa %} &amp; {% endif %}{{ data.nume_tata_mireasa|default:"" }}</div>
+      </div>
+      {% endif %}
+      <div class="en-fam-line"></div>
+      {% if data.nume_mama_mire or data.nume_tata_mire %}
+      <div>
+        <div class="en-fam-label">Familia Mirelui</div>
+        <div class="en-fam-names">{{ data.nume_mama_mire|default:"" }}{% if data.nume_mama_mire and data.nume_tata_mire %} &amp; {% endif %}{{ data.nume_tata_mire|default:"" }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- RSVP -->
+{% if data.rsvp_activ %}
+<section class="en-section" data-reveal>
+  <div class="en-rsvp-wrap">
+    <div class="en-label">Confirmare prezență</div>
+    <h2>Ne bucurăm să te avem alături</h2>
+    {% if data.rsvp_deadline %}
+    <p class="en-rsvp-sub">Confirmați până pe <strong>{{ data.rsvp_deadline|date:"d F Y" }}</strong></p>
+    {% else %}
+    <p class="en-rsvp-sub">Completează formularul de mai jos.</p>
+    {% endif %}
+    {% include 'modele/partials/rsvp_form.html' with form_class="form" button_class="btn" %}
+  </div>
+</section>
+{% endif %}
+
+<!-- FOOTER -->
+<footer class="en-footer">
+  <div class="en-footer-rule"></div>
+  <div class="en-footer-names">{{ data.prenume_mireasa|default:"Mireasa" }} &amp; {{ data.prenume_mire|default:"Mire" }}</div>
+  {% if data.data_nunti %}<p class="en-footer-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+  <div class="en-footer-rule-bottom"></div>
+</footer>
+
+<script>
+(function(){
+  {% if data.data_nunti %}
+  var target = new Date("{{ data.data_nunti|date:'Y-m-d' }}T{% firstof data.ora_locatie data.ora_biserica '18:00' %}:00");
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    var diff = target - Date.now(); if (diff <= 0) return;
+    var r = { days: Math.floor(diff/86400000), hours: pad(Math.floor((diff%86400000)/3600000)), minutes: pad(Math.floor((diff%3600000)/60000)), seconds: pad(Math.floor((diff%60000)/1000)) };
+    Object.keys(r).forEach(function(k){ var el = document.querySelector('[data-role="'+k+'"]'); if (el) el.textContent = r[k]; });
+  }
+  tick(); setInterval(tick, 1000);
+  {% endif %}
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(e){ e.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('revealed'); io.unobserve(x.target); } }); }, { threshold: 0.1 });
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
+  } else { document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('revealed'); }); }
+})();
+</script>
+</body>
+{% endwith %}
+</html>
+{% endwith %}

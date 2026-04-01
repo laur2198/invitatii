@@ -1,27 +1,113 @@
 {% extends "base.html" %}
 {% load static %}
+
+{% block page_title %}Plată anulată — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="robots" content="noindex">
+<style>
+.pay-result {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 4rem 1.5rem;
+}
+.pay-card {
+  max-width: 500px;
+  width: 100%;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 1.5rem 0.125rem;
+  padding: 3rem 2.5rem;
+  text-align: center;
+}
+.pay-icon {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: rgba(23,42,30,.07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+.pay-icon .material-symbols-outlined {
+  font-size: 2.5rem;
+  color: rgba(23,42,30,.4);
+  font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48;
+}
+.pay-eyebrow {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-bottom: .625rem;
+}
+.pay-h1 {
+  font-family: 'Noto Serif', Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  margin: 0 0 .75rem;
+}
+.pay-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .9rem;
+  color: rgba(23,42,30,.55);
+  line-height: 1.7;
+  margin: 0 0 2rem;
+}
+.pay-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.pay-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .625rem 1.25rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity .15s, border-color .15s, color .15s;
+}
+.pay-btn--primary { background: #172A1E; color: #FBF9F4; border: none; }
+.pay-btn--primary:hover { opacity: .85; }
+.pay-btn--ghost { border: 1.5px solid rgba(23,42,30,.15); background: transparent; color: rgba(23,42,30,.55); }
+.pay-btn--ghost:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.pay-btn .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="payment-result">
-  <div class="result-card result-card--cancel">
-    <div class="result-icon">❌</div>
-    <h1>Plata a fost anulată</h1>
-    <p>Nu a fost procesată nicio sumă. Poți încerca din nou oricând.</p>
-    <div class="result-actions">
-      <a href="{% url 'preturi' %}" class="btn btn-primary">Înapoi la prețuri</a>
-      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Dashboard</a>
+<div class="pay-result">
+  <div class="pay-card">
+    <div class="pay-icon">
+      <span class="material-symbols-outlined">close</span>
+    </div>
+    <div class="pay-eyebrow">Plată anulată</div>
+    <h1 class="pay-h1">Nicio sumă debitată</h1>
+    <p class="pay-body">Plata a fost anulată. Nu a fost procesată nicio sumă. Poți încerca din nou oricând.</p>
+    <div class="pay-actions">
+      <a href="{% url 'preturi' %}" class="pay-btn pay-btn--primary">
+        <span class="material-symbols-outlined">sell</span>
+        Înapoi la prețuri
+      </a>
+      <a href="{% url 'dashboard' %}" class="pay-btn pay-btn--ghost">
+        <span class="material-symbols-outlined">dashboard</span>
+        Dashboard
+      </a>
     </div>
   </div>
 </div>
-<style>
-.payment-result { display: flex; justify-content: center; padding: 4rem 1rem; }
-.result-card { max-width: 480px; width: 100%; background: #fff; border-radius: 16px; padding: 2.5rem; text-align: center; border: 1px solid #e5e7eb; }
-.result-card--cancel { border-color: #fecaca; }
-.result-icon { font-size: 3rem; margin-bottom: 1rem; }
-.result-card h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 .75rem; }
-.result-card p { color: #4b5563; font-size: .95rem; }
-.result-actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
-.btn { padding: .65rem 1.25rem; border-radius: 8px; font-size: .875rem; font-weight: 600; text-decoration: none; display: inline-block; }
-.btn-primary { background: #6366f1; color: #fff; }
-.btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-</style>
 {% endblock %}

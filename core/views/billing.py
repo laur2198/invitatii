@@ -181,6 +181,23 @@ def plati_viewer(request):
 
 
 @login_required
+@require_POST
+def plati_retrimite_bon(request, purchase_id: int):
+    purchase = get_object_or_404(Purchase, id=purchase_id, user=request.user)
+    if purchase.status == Purchase.STATUS_PAID:
+        try:
+            from core.emails import send_payment_receipt
+            send_payment_receipt(purchase, request.user)
+            purchase.receipt_sent = True
+            purchase.save(update_fields=["receipt_sent"])
+            messages.success(request, "Bonul a fost retrimis pe email.")
+        except Exception as exc:
+            _stripe_logger.error("Retrimite bon error: %s", exc)
+            messages.error(request, "Eroare la trimiterea bonului. Încearcă din nou.")
+    return redirect("plati")
+
+
+@login_required
 def factura_download(request, purchase_id: int):
     purchase = get_object_or_404(Purchase, id=purchase_id, user=request.user)
     if purchase.status != Purchase.STATUS_PAID:

@@ -1,0 +1,213 @@
+{% load static %}
+{% with detalii=detalii|default:obj %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invitație Nuntă — {{ detalii.prenume_mireasa|default:"Mireasa" }} &amp; {{ detalii.prenume_mire|default:"Mire" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;1,400;1,500&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'preview_templates_css/celestial_midnight.css' %}">
+  {% include 'modele/_public_head.html' %}
+</head>
+{% with data=obj|default:detalii %}
+<body>
+{% include 'modele/_public_nav.html' %}
+
+<!-- HERO -->
+<section class="cm-hero">
+  <div class="cm-stars"></div>
+  {% if data.imagine_coperta %}
+  <div class="cm-hero-bg" style="background-image:url('{{ data.imagine_coperta.url }}')"></div>
+  {% endif %}
+  <div class="cm-hero-body">
+    <span class="cm-star-ornament">✦ ✦ ✦</span>
+    <div class="cm-hero-eyebrow">Vă invităm la nunta noastră</div>
+    <h1 class="cm-hero-names">
+      {{ data.prenume_mireasa|default:"Mireasa" }}{% if data.nume_mireasa %} {{ data.nume_mireasa }}{% endif %}
+      <span class="cm-hero-amp">&amp;</span>
+      {{ data.prenume_mire|default:"Mire" }}{% if data.nume_mire %} {{ data.nume_mire }}{% endif %}
+    </h1>
+    <div class="cm-hero-rule"></div>
+    {% if data.data_nunti %}<p class="cm-hero-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+    {% if data.oras %}<p class="cm-hero-city">{{ data.oras }}</p>{% endif %}
+  </div>
+  {% if data.data_nunti %}
+  <div class="cm-countdown">
+    <div class="cm-cd-unit"><span class="cm-cd-val" data-role="days">00</span><span class="cm-cd-lbl">Zile</span></div>
+    <div class="cm-cd-unit"><span class="cm-cd-val" data-role="hours">00</span><span class="cm-cd-lbl">Ore</span></div>
+    <div class="cm-cd-unit"><span class="cm-cd-val" data-role="minutes">00</span><span class="cm-cd-lbl">Minute</span></div>
+    <div class="cm-cd-unit"><span class="cm-cd-val" data-role="seconds">00</span><span class="cm-cd-lbl">Secunde</span></div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- INTRO -->
+<section class="cm-section" data-reveal>
+  <div class="cm-intro">
+    <div class="cm-section-label">Mesajul mirilor</div>
+    <div class="cm-gold-rule"></div>
+    <p class="cm-intro-text">{{ data.intro_miri|default:data.gand_miri|default:"Sub cerul plin de stele, dorim să vă avem alături în cea mai importantă noapte din viața noastră. Prezența voastră va face magia deplină." }}</p>
+    <div class="cm-gold-rule"></div>
+  </div>
+</section>
+
+<!-- COUPLE PHOTOS -->
+{% if data.mireasa_poza or data.mire_poza %}
+<section class="cm-section" style="padding-top:0" data-reveal>
+  <div class="cm-couple">
+    {% if data.mireasa_poza %}
+    <div>
+      <div class="cm-couple-photo"><img src="{{ data.mireasa_poza.url }}" alt="{{ data.prenume_mireasa|default:'Mireasa' }}" loading="lazy"></div>
+      <p class="cm-couple-caption">{{ data.prenume_mireasa|default:"Mireasa" }}</p>
+    </div>
+    {% endif %}
+    {% if data.mire_poza %}
+    <div>
+      <div class="cm-couple-photo"><img src="{{ data.mire_poza.url }}" alt="{{ data.prenume_mire|default:'Mire' }}" loading="lazy"></div>
+      <p class="cm-couple-caption">{{ data.prenume_mire|default:"Mire" }}</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<!-- PROGRAM -->
+<div class="cm-section--card">
+  <div class="cm-section-inner" data-reveal>
+    <div class="cm-section-label">Programul zilei</div>
+    <h2>Povestea zilei noastre</h2>
+    <div class="cm-timeline">
+
+      {% if data.civila_nume_locatie or data.civila_link_maps %}
+      <div class="cm-tl-item">
+        <div class="cm-tl-left"><span class="cm-tl-time">{% if data.civila_ora %}{{ data.civila_ora }}{% else %}—{% endif %}</span></div>
+        <div class="cm-tl-marker"><div class="cm-tl-dot"></div><div class="cm-tl-line"></div></div>
+        <div class="cm-tl-body">
+          <h3>Cununia Civilă</h3>
+          {% if data.civila_link_maps %}<p><a href="{{ data.civila_link_maps }}" target="_blank" rel="noopener">{{ data.civila_nume_locatie|default:"Locație civilă" }}</a></p>
+          {% else %}<p>{{ data.civila_nume_locatie|default:"Locație civilă" }}</p>{% endif %}
+          {% if data.civila_poza_locatie %}<div class="cm-loc-photo"><img src="{{ data.civila_poza_locatie.url }}" alt="Cununie civilă" loading="lazy"></div>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if data.biserica_nume or data.religioasa_link_maps %}
+      <div class="cm-tl-item">
+        <div class="cm-tl-left"><span class="cm-tl-time">{% if data.ora_biserica %}{{ data.ora_biserica }}{% else %}—{% endif %}</span></div>
+        <div class="cm-tl-marker"><div class="cm-tl-dot"></div><div class="cm-tl-line"></div></div>
+        <div class="cm-tl-body">
+          <h3>Cununia Religioasă</h3>
+          {% if data.religioasa_link_maps %}<p><a href="{{ data.religioasa_link_maps }}" target="_blank" rel="noopener">{{ data.biserica_nume|default:"Locație religioasă" }}</a></p>
+          {% else %}<p>{{ data.biserica_nume|default:"Locație religioasă" }}</p>{% endif %}
+          {% if data.religioasa_poza_locatie %}<div class="cm-loc-photo"><img src="{{ data.religioasa_poza_locatie.url }}" alt="Biserică" loading="lazy"></div>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if data.locatie_eveniment or data.petrecere_link_maps %}
+      <div class="cm-tl-item">
+        <div class="cm-tl-left"><span class="cm-tl-time">{% if data.ora_locatie %}{{ data.ora_locatie }}{% else %}—{% endif %}</span></div>
+        <div class="cm-tl-marker"><div class="cm-tl-dot cm-tl-dot--main"></div></div>
+        <div class="cm-tl-body">
+          <h3>Petrecerea</h3>
+          {% if data.petrecere_link_maps %}<p><a href="{{ data.petrecere_link_maps }}" target="_blank" rel="noopener">{{ data.locatie_eveniment|default:"Locație petrecere" }}</a></p>
+          {% else %}<p>{{ data.locatie_eveniment|default:"Locație petrecere" }}</p>{% endif %}
+          {% if data.petrecere_poza_locatie %}<div class="cm-loc-photo"><img src="{{ data.petrecere_poza_locatie.url }}" alt="Petrecere" loading="lazy"></div>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- NASI -->
+{% if data.nume_nas or data.nume_nasa %}
+<section class="cm-section" style="text-align:center" data-reveal>
+  <div class="cm-section-label">Nași de cununie</div>
+  <h2>Cei care ne-au ales</h2>
+  <div class="cm-nasi-grid">
+    <div>
+      {% if data.nasa_poza %}<div class="cm-nasi-photo"><img src="{{ data.nasa_poza.url }}" alt="{{ data.nume_nasa|default:'Nașa' }}" loading="lazy"></div>{% endif %}
+      <div class="cm-nasi-name">{{ data.nume_nasa|default:"Nașa" }}</div>
+      <div class="cm-nasi-role">Nașă</div>
+    </div>
+    <div>
+      {% if data.nas_poza %}<div class="cm-nasi-photo"><img src="{{ data.nas_poza.url }}" alt="{{ data.nume_nas|default:'Nașul' }}" loading="lazy"></div>{% endif %}
+      <div class="cm-nasi-name">{{ data.nume_nas|default:"Nașul" }}</div>
+      <div class="cm-nasi-role">Naș</div>
+    </div>
+  </div>
+  {% if data.gand_nasi %}<p class="cm-nasi-quote">{{ data.gand_nasi }}</p>{% endif %}
+</section>
+{% endif %}
+
+<!-- FAMILIES -->
+{% if data.nume_mama_mireasa or data.nume_mama_mire %}
+<section class="cm-section--card">
+  <div class="cm-section-inner" style="text-align:center" data-reveal>
+    <div class="cm-section-label">Familiile noastre</div>
+    <div class="cm-families">
+      {% if data.nume_mama_mireasa or data.nume_tata_mireasa %}
+      <div>
+        <div class="cm-fam-label">Familia Miresei</div>
+        <div class="cm-fam-names">{{ data.nume_mama_mireasa|default:"" }}{% if data.nume_mama_mireasa and data.nume_tata_mireasa %} &amp; {% endif %}{{ data.nume_tata_mireasa|default:"" }}</div>
+      </div>
+      {% endif %}
+      <div class="cm-fam-line"></div>
+      {% if data.nume_mama_mire or data.nume_tata_mire %}
+      <div>
+        <div class="cm-fam-label">Familia Mirelui</div>
+        <div class="cm-fam-names">{{ data.nume_mama_mire|default:"" }}{% if data.nume_mama_mire and data.nume_tata_mire %} &amp; {% endif %}{{ data.nume_tata_mire|default:"" }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- RSVP -->
+{% if data.rsvp_activ %}
+<section class="cm-section" data-reveal>
+  <div class="cm-rsvp-wrap">
+    <div class="cm-section-label">Confirmare prezență</div>
+    <h2>Rezervă-ți locul sub stele</h2>
+    {% if data.rsvp_deadline %}<p class="cm-rsvp-sub">Vă rugăm să confirmați până pe <strong style="color:var(--gold)">{{ data.rsvp_deadline|date:"d F Y" }}</strong></p>
+    {% else %}<p class="cm-rsvp-sub">Fă-ne bucuria prezenței tale.</p>{% endif %}
+    {% include 'modele/partials/rsvp_form.html' with form_class="form" button_class="btn" %}
+  </div>
+</section>
+{% endif %}
+
+<!-- FOOTER -->
+<footer class="cm-footer">
+  <span class="cm-footer-ornament">✦ ✦ ✦</span>
+  <div class="cm-footer-names">{{ data.prenume_mireasa|default:"Mireasa" }} &amp; {{ data.prenume_mire|default:"Mire" }}</div>
+  {% if data.data_nunti %}<p class="cm-footer-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+</footer>
+
+<script>
+(function(){
+  {% if data.data_nunti %}
+  var target = new Date("{{ data.data_nunti|date:'Y-m-d' }}T{% firstof data.ora_locatie data.ora_biserica '18:00' %}:00");
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    var diff = target - Date.now(); if (diff <= 0) return;
+    var r = { days: Math.floor(diff/86400000), hours: pad(Math.floor((diff%86400000)/3600000)), minutes: pad(Math.floor((diff%3600000)/60000)), seconds: pad(Math.floor((diff%60000)/1000)) };
+    Object.keys(r).forEach(function(k){ var el = document.querySelector('[data-role="'+k+'"]'); if (el) el.textContent = r[k]; });
+  }
+  tick(); setInterval(tick, 1000);
+  {% endif %}
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(e){ e.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('revealed'); io.unobserve(x.target); } }); }, { threshold: 0.1 });
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
+  } else { document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('revealed'); }); }
+})();
+</script>
+</body>
+{% endwith %}
+</html>
+{% endwith %}

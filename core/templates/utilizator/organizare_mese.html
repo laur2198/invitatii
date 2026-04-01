@@ -1,222 +1,758 @@
-﻿{% extends 'utilizator/base_dashboard.html' %}
+{% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Așezare la mese{% endblock %}
-{% block topbar_title %}Fiori Uniti - Așezare la mese{% endblock %}
-{% block main_class %}organize-main{% endblock %}
+{% block page_help_text %}
+  <strong>Plan mese</strong><br>
+  Trage invitații din lista din dreapta direct pe masa dorită. Poți redenumi orice masă sau adăuga mese noi.
+  Salvarea se face automat la fiecare modificare.
+  <br><a href="{% url 'suport_articol' 'plan-mese' %}" style="color:#566342">Află mai mult →</a>
+{% endblock %}
+
+{% block page_title %}Fiori Uniti Events Planner — Așezare la mese{% endblock %}
+
 {% block extra_css %}
-  <link rel='stylesheet' href="{% static 'styles_utilizator/organizare_mese.css' %}">
+<style>
+/* ── Organizare Mese ───────────────────────────────────────────────── */
+
+/* Override .page padding for this full-layout page */
+.page { padding: 0 !important; }
+
+/* 3-column layout */
+.seating-layout {
+  display: grid;
+  grid-template-columns: 18rem 1fr 18rem;
+  grid-template-rows: 1fr;
+  height: calc(100vh - 4rem); /* subtract topbar */
+  overflow: hidden;
+}
+
+/* ── Left panel ── */
+.seating-left {
+  background: #F5F3EE;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 0;
+  padding: 1.5rem 1.25rem 1.5rem 1.5rem;
+  gap: 1.5rem;
+}
+
+.seating-inv-selector {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+}
+.seating-field-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+}
+.seating-select,
+.seating-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.15);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+  color: #172A1E;
+  padding: .375rem .25rem;
+  width: 100%;
+  outline: none;
+  transition: border-color .15s;
+}
+.seating-select:focus,
+.seating-input:focus { border-bottom-color: #172A1E; }
+.seating-input[type="number"] { width: 5rem; }
+
+.seating-divider {
+  height: 1px;
+  background: rgba(23,42,30,.08);
+}
+
+/* Add table form */
+.seating-add-form { display: flex; flex-direction: column; gap: .875rem; }
+.seating-add-form__row { display: flex; gap: .75rem; align-items: flex-end; }
+.seating-add-form__field { display: flex; flex-direction: column; gap: .375rem; flex: 1; }
+.seating-add-form__field--small { flex: 0 0 5rem; }
+
+.seating-btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  padding: .5rem .875rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+}
+.seating-btn--primary { background: #172A1E; color: #FBF9F4; }
+.seating-btn--primary:hover { background: #2D4033; }
+.seating-btn--ghost { background: rgba(23,42,30,.07); color: rgba(23,42,30,.6); }
+.seating-btn--ghost:hover { background: rgba(23,42,30,.12); color: #172A1E; }
+.seating-btn--full { width: 100%; justify-content: center; display: flex; align-items: center; gap: .375rem; padding: .75rem; }
+.seating-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* Summary chips */
+.seating-summary { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.seating-chip {
+  background: rgba(23,42,30,.06);
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  padding: .625rem .75rem;
+}
+.seating-chip__label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  display: block;
+  margin-bottom: .25rem;
+}
+.seating-chip__value {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.375rem;
+  color: #172A1E;
+  line-height: 1;
+}
+.seating-chip--ok .seating-chip__value { color: #566342; }
+.seating-chip--warn .seating-chip__value { color: #D97706; }
+.seating-chip--danger .seating-chip__value { color: #BA1A1A; }
+
+/* Save status */
+.seating-status {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.45);
+  font-style: italic;
+  min-height: 1rem;
+  text-align: center;
+}
+.seating-status.success { color: #566342; }
+.seating-status.error { color: #BA1A1A; }
+
+/* ── Center canvas ── */
+.seating-canvas {
+  position: relative;
+  overflow-y: auto;
+  padding: 2rem;
+  background: #FBF9F4;
+}
+.seating-canvas__dotgrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(23,42,30,.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Current table panel */
+.seating-current-panel {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 1.5rem;
+}
+.seating-current-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.seating-current-panel__title {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.5rem;
+  color: #172A1E;
+}
+.seating-remain {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+  background: rgba(23,42,30,.06);
+  padding: .25rem .625rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+}
+
+.seating-table-selector {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.seating-table-selector .seating-select { max-width: 14rem; }
+
+.seating-guest-search {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  margin-bottom: .75rem;
+}
+.seating-guest-search .seating-input { flex: 1; }
+
+.seating-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+  margin-bottom: .875rem;
+  min-height: 1.5rem;
+}
+.seating-suggestion-chip {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .625rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  background: rgba(23,42,30,.07);
+  color: #172A1E;
+  border: none;
+  padding: .3rem .625rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  cursor: pointer;
+  transition: background .15s;
+}
+.seating-suggestion-chip:hover { background: rgba(23,42,30,.14); }
+
+/* Guest list in current table */
+.seating-guest-list {
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+  margin-bottom: 1rem;
+}
+.seating-guest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .625rem .875rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+}
+.seating-guest-row__name {
+  font-size: .875rem;
+  font-weight: 600;
+  color: #172A1E;
+}
+.seating-guest-row__meta {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.5);
+  margin-top: .125rem;
+}
+.seating-guest-row__remove {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: .25rem .5rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  transition: background .15s, color .15s;
+}
+.seating-guest-row__remove:hover { background: rgba(186,26,26,.08); color: #BA1A1A; }
+
+.seating-table-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+/* Tables grid overview */
+.seating-tables-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: .75rem;
+}
+.seating-table-card {
+  background: rgba(240,238,233,.85);
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  transition: background .15s, box-shadow .15s;
+  border: 1.5px solid transparent;
+}
+.seating-table-card:hover { background: #EAE8E3; }
+.seating-table-card.is-active {
+  background: #FBF9F4;
+  border-color: #172A1E;
+}
+.seating-table-card__num {
+  font-family: 'Noto Serif', serif;
+  font-style: italic;
+  font-size: 1.75rem;
+  color: rgba(23,42,30,.15);
+  line-height: 1;
+  margin-bottom: .375rem;
+}
+.seating-table-card__name {
+  font-family: 'Noto Serif', serif;
+  font-size: .9375rem;
+  color: #172A1E;
+  margin-bottom: .5rem;
+}
+.seating-table-card__bar-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(23,42,30,.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: .375rem;
+}
+.seating-table-card__bar-fill {
+  height: 100%;
+  background: #172A1E;
+  border-radius: 999px;
+  transition: width .3s;
+}
+.seating-table-card__bar-fill--full { background: #BA1A1A; }
+.seating-table-card__info {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+}
+
+/* ── Right panel ── */
+.seating-right {
+  background: #F0EEE9;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1.5rem 1.5rem 1.25rem;
+  gap: 1rem;
+}
+.seating-right__head h3 {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.25rem;
+  color: #172A1E;
+  margin-bottom: .25rem;
+}
+.seating-right__count {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+}
+.seating-right-search {
+  position: relative;
+}
+.seating-right-search .material-symbols-outlined {
+  position: absolute;
+  left: .625rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .9375rem;
+  color: rgba(23,42,30,.3);
+  pointer-events: none;
+}
+.seating-right-search input {
+  width: 100%;
+  background: #FBF9F4;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.12);
+  outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+  color: #172A1E;
+  padding: .5rem .75rem .5rem 2rem;
+  transition: border-color .15s;
+}
+.seating-right-search input:focus { border-bottom-color: #172A1E; }
+.seating-right-search input::placeholder { color: rgba(23,42,30,.3); }
+
+.seating-unassigned-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: .375rem;
+}
+.seating-unassigned-row {
+  background: #FBF9F4;
+  padding: .75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 2px solid transparent;
+  transition: border-color .15s, box-shadow .15s;
+  cursor: pointer;
+}
+.seating-unassigned-row:hover {
+  border-left-color: #172A1E;
+  box-shadow: 0 2px 8px rgba(23,42,30,.06);
+}
+.seating-unassigned-row__name {
+  font-size: .875rem;
+  font-weight: 600;
+  color: #172A1E;
+}
+.seating-unassigned-row__group {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  margin-top: .125rem;
+}
+.seating-unassigned-row .material-symbols-outlined {
+  font-size: 1rem;
+  color: rgba(23,42,30,.2);
+  transition: color .15s;
+}
+.seating-unassigned-row:hover .material-symbols-outlined { color: #172A1E; }
+.seating-right__actions { display: flex; flex-direction: column; gap: .5rem; padding-top: .5rem; }
+
+/* Bottom action bar */
+.seating-bottom-bar {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #172A1E;
+  color: #FBF9F4;
+  border-radius: 999px;
+  padding: .625rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: 0 8px 32px rgba(23,42,30,.25);
+  z-index: 200;
+  white-space: nowrap;
+}
+.seating-bottom-btn {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.6);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: .375rem .25rem;
+  transition: color .15s;
+  text-decoration: none;
+}
+.seating-bottom-btn:hover { color: #FBF9F4; }
+.seating-bottom-btn .material-symbols-outlined { font-size: .9375rem; }
+.seating-bottom-sep {
+  width: 1px;
+  height: 1rem;
+  background: rgba(251,249,244,.15);
+}
+
+/* Dialogs */
+.seating-dialog {
+  border: none;
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 1.25rem 0.125rem;
+  padding: 2.5rem;
+  max-width: 28rem;
+  width: 100%;
+  box-shadow: 0 24px 64px rgba(23,42,30,.18);
+}
+.seating-dialog::backdrop { background: rgba(23,42,30,.2); backdrop-filter: blur(4px); }
+.seating-dialog h3 {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.5rem;
+  color: #172A1E;
+  margin-bottom: .5rem;
+}
+.seating-dialog p {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.55);
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+.seating-dialog__row { display: flex; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.seating-dialog__field { display: flex; flex-direction: column; gap: .375rem; flex: 1; min-width: 8rem; }
+.seating-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .75rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(23,42,30,.06);
+  margin-top: .5rem;
+}
+
+/* Responsive collapse */
+@media (max-width: 900px) {
+  .seating-layout { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
+  .seating-left, .seating-right { height: auto; max-height: 30rem; }
+  .seating-canvas { min-height: 60vh; }
+}
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="page-header-wrap" style="padding: 1.5rem 2rem 0;">
+  <div class="editorial-pair" style="margin-bottom:1rem;">
+    <span class="editorial-label">Planificare Spațiu</span>
+    <h1 style="font-family:'Noto Serif',serif; font-size:2.25rem; color:#172A1E; line-height:1.1; margin:0;">Așezare la mese</h1>
+  </div>
+</div>
 {% endblock %}
 
 {% block content %}
-  <section class="organize-content">
-    <section class="organize-hero card" aria-labelledby="organizeTitle">
-      <header class="organize-hero-head">
-        <div class="organize-title-pill">
-          <span class="icon" aria-hidden="true">🪑</span>
-          <h1 class="title" id="organizeTitle">Așezare la mese</h1>
-        </div>
-        <p class="subtitle">Gestionează mesele și locurile disponibile în timp real.</p>
-      </header>
+<div class="seating-layout">
 
-      <div class="organize-toolbar">
-        <div class="organize-plan-picker">
-          <label for="planInvitation">Invitație</label>
-          <select id="planInvitation" class="organize-input" data-url="{% url 'organizare_mese' %}">
-            {% if available_invitations %}
-              {% for inv in available_invitations %}
-                <option value="{{ inv.id }}" {% if current_invitation_id == inv.id %}selected{% endif %}>{{ inv.label }}</option>
-              {% endfor %}
-            {% else %}
-              <option value="" disabled selected>Nu există invitații salvate</option>
-            {% endif %}
-          </select>
-          {% if not has_invitation %}
-            <p class="meta">Adaugă o invitație și înregistrează confirmări pentru a planifica mesele.</p>
-          {% endif %}
-        </div>
-        <div class="organize-actions">
-          <button class="btn primary" id="savePlan" type="button" disabled>Salvează aranjamentul</button>
-          <button class="btn ghost" id="printPlan" type="button"{% if not has_invitation %} disabled{% endif %}>Printează</button>
-          <button class="btn ghost" id="exportPlan" type="button"{% if not has_invitation %} disabled{% endif %}>Exportă JSON</button>
-          {% if has_invitation %}
-          <a class="btn ghost" href="{% url 'mese_export_pdf' %}?inv={{ current_invitation_id }}" style="text-decoration:none">PDF Mese</a>
-          {% endif %}
-        </div>
-      </div>
-      <div class="organize-status">
-        <span class="meta organize-save-status" id="saveStatus" role="status" aria-live="polite"></span>
-      </div>
-      <div class="organize-summary" id="globalSummary" aria-live="polite">
-        <span class="organize-chip" id="bTables">
-          <span class="icon" aria-hidden="true">🪑</span>
-          <span class="label">Mese:</span>
-          <span class="value" id="vTables">{{ summary.tables }}</span>
-        </span>
-        <span class="organize-chip" id="bTotal">
-          <span class="icon" aria-hidden="true">🧮</span>
-          <span class="label">Locuri totale:</span>
-          <span class="value" id="vTotal">{{ summary.total_capacity }}</span>
-        </span>
-        <span class="organize-chip warn" id="bOcc">
-          <span class="icon" aria-hidden="true">🍷</span>
-          <span class="label">Ocupate:</span>
-          <span class="value" id="vOcc">{{ summary.occupied }}</span>
-        </span>
-        <span class="organize-chip ok" id="bFree">
-          <span class="icon" aria-hidden="true">✅</span>
-          <span class="label">Libere:</span>
-          <span class="value" id="vFree">{{ summary.free }}</span>
-        </span>
-      </div>
-    </section>
+  <!-- ── LEFT: Tools ── -->
+  <aside class="seating-left">
 
-    <div class="organize-grid">
-      <section class="organize-panel">
-        <h2>Adaugă masă</h2>
-        <div class="panel-body">
-          <div class="organize-row">
-            <div class="organize-field">
-              <label for="tblName">Nume masă</label>
-              <input id="tblName" class="organize-input" type="text" placeholder="Ex: Masa 1" />
-            </div>
-            <div class="organize-field organize-field-small">
-              <label for="tblCap">Număr invitați (capacitate)</label>
-              <input id="tblCap" class="organize-input" type="number" min="1" max="30" value="8" />
-            </div>
-            <button class="btn" id="addTable" type="button">Adaugă</button>
-            <button class="btn ghost" id="seedDemo" type="button">Populează demo</button>
-          </div>
-          <div class="chips">
-            <span class="chip meta">Sugestii: Masa 1, Masa Familie, Masa VIP...</span>
-          </div>
-          <div class="meta">
-            Capacitatea recomandată pentru o masă este între <strong>6 și 12 persoane</strong>.
-          </div>
-        </div>
-      </section>
-
-      <section class="organize-panel">
-        <h2>Distribuie invitați</h2>
-        <div class="panel-body">
-          <div class="organize-row justify-end">
-            <button class="btn ghost" id="openAllocation" type="button">Repartizează automat</button>
-          </div>
-          <div class="chips">
-            <span class="chip meta">Folosește opțiunea ca punct de plecare; poți ajusta manual ulterior.</span>
-          </div>
-          <div class="carousel-wrap">
-            <div class="carousel" id="carousel"></div>
-          </div>
-          <p class="carousel-hint meta">* Invitații sunt grupați automat în funcție de relații (familie, prieteni, colegi).</p>
-        </div>
-      </section>
+    <!-- Invitation selector -->
+    <div class="seating-inv-selector">
+      <label class="seating-field-label" for="planInvitation">Eveniment</label>
+      <select id="planInvitation" class="seating-select" data-url="{% url 'organizare_mese' %}">
+        {% if available_invitations %}
+          {% for inv in available_invitations %}
+            <option value="{{ inv.id }}" {% if current_invitation_id == inv.id %}selected{% endif %}>{{ inv.label }}</option>
+          {% endfor %}
+        {% else %}
+          <option value="" disabled selected>Nu există invitații salvate</option>
+        {% endif %}
+      </select>
+      {% if not has_invitation %}
+        <p style="font-size:.6875rem;color:rgba(23,42,30,.45);margin-top:.375rem;font-style:italic;">Adaugă o invitație cu confirmări pentru a activa salvarea.</p>
+      {% endif %}
     </div>
 
-    <div class="table-current">
-      <section class="organize-panel">
-        <h2>Masa curentă</h2>
-        <div class="panel-body">
-          <div class="organize-row">
-            <div class="organize-field">
-              <label for="currentTable">Alege masa</label>
-              <select id="currentTable" class="organize-input"></select>
-            </div>
-            <div class="organize-field organize-field-small">
-              <label for="currentCap">Capacitate</label>
-              <input id="currentCap" class="organize-input" type="number" min="1" max="30" />
-            </div>
-            <button class="btn ghost" id="saveTable" type="button">Salvează masă</button>
-          </div>
-          <div class="organize-row">
-            <div class="organize-field">
-              <label for="searchGuest">Caută invitat</label>
-              <input id="searchGuest" class="organize-input" type="text" placeholder="introdu numele..." />
-            </div>
-            <button class="btn ghost" id="addGuest" type="button">Adaugă invitat</button>
-          </div>
-          <div class="chips" id="suggestions"></div>
+    <div class="seating-divider"></div>
 
-          <div class="card-table">
-            <div class="card-head">
-              <span class="card-title" id="tableTitle">Selectează o masă</span>
-              <span class="remain" id="remainInfo">0 locuri libere</span>
-            </div>
-            <div class="list-guests" id="guestList"></div>
-            <div class="guest-actions">
-              <button class="btn" id="clearTable" type="button">Golește masa</button>
-              <button class="btn ghost" id="removeTable" type="button">Șterge masa</button>
-            </div>
-          </div>
+    <!-- Summary -->
+    <div>
+      <span class="seating-field-label" style="margin-bottom:.75rem;display:block;">Rezumat</span>
+      <div class="seating-summary" id="globalSummary" aria-live="polite">
+        <div class="seating-chip">
+          <span class="seating-chip__label">Mese</span>
+          <span class="seating-chip__value" id="vTables">{{ summary.tables }}</span>
         </div>
-      </section>
-
-      <section class="organize-panel">
-        <h2>Invitați fără masă</h2>
-        <div class="panel-body">
-          <div class="meta">Lista conține invitații care nu sunt alocați la nicio masă.</div>
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Invitat</th>
-                <th>Grup</th>
-                <th>Acțiuni</th>
-              </tr>
-            </thead>
-            <tbody id="unassignedList"></tbody>
-          </table>
+        <div class="seating-chip">
+          <span class="seating-chip__label">Locuri totale</span>
+          <span class="seating-chip__value" id="vTotal">{{ summary.total_capacity }}</span>
         </div>
-      </section>
+        <div class="seating-chip">
+          <span class="seating-chip__label">Ocupate</span>
+          <span class="seating-chip__value" id="vOcc">{{ summary.occupied }}</span>
+        </div>
+        <div class="seating-chip" id="bFree">
+          <span class="seating-chip__label">Libere</span>
+          <span class="seating-chip__value" id="vFree">{{ summary.free }}</span>
+        </div>
+      </div>
     </div>
 
-    <dialog id="allocationDialog">
-      <form method="dialog" class="allocation-form">
-        <h3>Repartizare automată</h3>
-        <p class="meta">Se încearcă distribuirea invitaților astfel încât prietenii sau familia să stea împreună.</p>
-        <div class="chips">
-          <span class="chip meta">Folosește opțiunea ca punct de plecare; poți ajusta manual ulterior.</span>
-        </div>
-        <div class="organize-row">
-          <div class="organize-field organize-field-small">
-            <label for="algMax">Locuri/masă</label>
-            <input id="algMax" class="organize-input" type="number" min="4" max="12" value="8">
-          </div>
-          <div class="organize-field organize-field-small">
-            <label for="algMix">Mix perechi?</label>
-            <select id="algMix" class="organize-input">
-              <option value="yes">Da, așază perechi la aceeași masă</option>
-              <option value="no">Nu, separă perechile</option>
-            </select>
-          </div>
-        </div>
-        <menu class="actions">
-          <button class="btn ghost" value="cancel">Renunță</button>
-          <button class="btn" value="confirm">Repartizează</button>
-        </menu>
-      </form>
-    </dialog>
+    <div class="seating-divider"></div>
 
-    <dialog id="tableDialog">
-      <form method="dialog" class="table-form">
-        <h3>Schelet masă</h3>
-        <p class="meta">Reglează rapid locurile pentru această masă.</p>
-        <div class="organize-row">
-          <div class="organize-field organize-field-small">
-            <label for="dlgTableName">Nume masă</label>
-            <input id="dlgTableName" class="organize-input" type="text">
-          </div>
-          <div class="organize-field organize-field-small">
-            <label for="dlgCap">Capacitate</label>
-            <input id="dlgCap" class="organize-input" type="number" min="1" max="30">
+    <!-- Add table form -->
+    <div class="seating-add-form">
+      <span class="seating-field-label">Adaugă masă nouă</span>
+      <div class="seating-add-form__row">
+        <div class="seating-add-form__field">
+          <label class="seating-field-label" for="tblName">Nume</label>
+          <input id="tblName" class="seating-input" type="text" placeholder="Ex: Masa VIP">
+        </div>
+        <div class="seating-add-form__field seating-add-form__field--small">
+          <label class="seating-field-label" for="tblCap">Locuri</label>
+          <input id="tblCap" class="seating-input" type="number" min="1" max="30" value="8">
+        </div>
+      </div>
+      <button class="seating-btn seating-btn--primary seating-btn--full" id="addTable" type="button">
+        <span class="material-symbols-outlined" style="font-size:.875rem;">add</span>
+        Adaugă masă
+      </button>
+      <button class="seating-btn seating-btn--ghost seating-btn--full" id="seedDemo" type="button">Populează demo</button>
+    </div>
+
+    <div class="seating-divider"></div>
+
+    <!-- Auto-allocate -->
+    <div>
+      <span class="seating-field-label" style="margin-bottom:.75rem;display:block;">Distribuire invitați</span>
+      <button class="seating-btn seating-btn--ghost seating-btn--full" id="openAllocation" type="button">
+        <span class="material-symbols-outlined" style="font-size:.875rem;">auto_awesome</span>
+        Repartizează automat
+      </button>
+      <p style="font-size:.625rem;color:rgba(23,42,30,.4);margin-top:.5rem;line-height:1.5;">Grupurile (familie, prieteni, colegi) vor fi ținute împreună pe cât posibil.</p>
+    </div>
+
+    <!-- Save status -->
+    <div style="margin-top:auto;">
+      <span class="seating-status" id="saveStatus" role="status" aria-live="polite"></span>
+    </div>
+
+  </aside>
+
+  <!-- ── CENTER: Canvas ── -->
+  <main class="seating-canvas">
+    <div class="seating-canvas__dotgrid"></div>
+
+    <!-- Current table panel -->
+    <div class="seating-current-panel">
+      <div class="seating-current-panel__head">
+        <div>
+          <span class="editorial-label" style="margin-bottom:.25rem;">Masa curentă</span>
+          <div class="seating-table-selector">
+            <select id="currentTable" class="seating-select" style="max-width:14rem;"></select>
+            <div class="seating-add-form__field seating-add-form__field--small" style="flex:0 0 5rem;">
+              <label class="seating-field-label" for="currentCap">Capacitate</label>
+              <input id="currentCap" class="seating-input" type="number" min="1" max="30">
+            </div>
+            <button class="seating-btn seating-btn--ghost" id="saveTable" type="button">Actualizează</button>
           </div>
         </div>
-        <menu class="actions">
-          <button class="btn ghost" value="cancel">Renunță</button>
-          <button class="btn" value="confirm">Actualizează</button>
-        </menu>
-      </form>
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <span class="seating-remain" id="remainInfo">0 locuri libere</span>
+          <h2 class="seating-current-panel__title" id="tableTitle" style="font-size:1.125rem;"></h2>
+        </div>
+      </div>
+
+      <!-- Guest search -->
+      <div class="seating-guest-search">
+        <input id="searchGuest" class="seating-input" type="text" placeholder="Caută și adaugă invitat la masa curentă...">
+        <button class="seating-btn seating-btn--primary" id="addGuest" type="button">Adaugă</button>
+      </div>
+      <div class="seating-suggestions" id="suggestions"></div>
+
+      <!-- Guest list -->
+      <div class="seating-guest-list" id="guestList"></div>
+
+      <div class="seating-table-actions">
+        <button class="seating-btn seating-btn--ghost" id="clearTable" type="button">Golește masa</button>
+        <button class="seating-btn seating-btn--ghost" id="removeTable" type="button" style="color:rgba(186,26,26,.6);">Șterge masa</button>
+      </div>
+    </div>
+
+    <div style="position:relative;z-index:1;height:1px;background:rgba(23,42,30,.07);margin-bottom:1.5rem;"></div>
+
+    <!-- Tables overview grid -->
+    <div style="position:relative;z-index:1;margin-bottom:.75rem;">
+      <span class="editorial-label">Toate mesele</span>
+    </div>
+    <div class="seating-tables-grid" id="carousel"></div>
+
+  </main>
+
+  <!-- ── RIGHT: Unassigned guests ── -->
+  <aside class="seating-right">
+    <div class="seating-right__head">
+      <h3>Nealocați</h3>
+      <span class="seating-right__count" id="unassignedCount">— invitați rămași</span>
+    </div>
+
+    <div class="seating-right-search">
+      <span class="material-symbols-outlined">search</span>
+      <input type="text" id="rightSearch" placeholder="Caută invitat...">
+    </div>
+
+    <div class="seating-unassigned-list">
+      <table style="display:none;" aria-label="Invitați fără masă">
+        <tbody id="unassignedList"></tbody>
+      </table>
+      <div id="unassignedPills"></div>
+    </div>
+
+    <div class="seating-right__actions">
+      {% if has_invitation %}
+      <a class="seating-btn seating-btn--ghost seating-btn--full" href="{% url 'mese_export_pdf' %}?inv={{ current_invitation_id }}" style="text-decoration:none;">
+        <span class="material-symbols-outlined" style="font-size:.875rem;">picture_as_pdf</span>
+        Export PDF
+      </a>
+      {% endif %}
+      <button class="seating-btn seating-btn--primary seating-btn--full" id="savePlan" type="button" disabled>
+        <span class="material-symbols-outlined" style="font-size:.875rem;">save</span>
+        Salvează aranjamentul
+      </button>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Bottom action bar -->
+<div class="seating-bottom-bar">
+  <button class="seating-bottom-btn" id="printPlan" type="button" {% if not has_invitation %}disabled{% endif %}>
+    <span class="material-symbols-outlined">print</span>
+    Printează
+  </button>
+  <span class="seating-bottom-sep"></span>
+  <button class="seating-bottom-btn" id="exportPlan" type="button" {% if not has_invitation %}disabled{% endif %}>
+    <span class="material-symbols-outlined">download</span>
+    Export JSON
+  </button>
+  {% if has_invitation %}
+  <span class="seating-bottom-sep"></span>
+  <a class="seating-bottom-btn" href="{% url 'mese_export_pdf' %}?inv={{ current_invitation_id }}" style="text-decoration:none;">
+    <span class="material-symbols-outlined">picture_as_pdf</span>
+    PDF Mese
+  </a>
+  {% endif %}
+  <span class="seating-bottom-sep"></span>
+  <button class="seating-bottom-btn" id="openAllocationBar" type="button">
+    <span class="material-symbols-outlined">auto_awesome</span>
+    Repartizare automată
+  </button>
+</div>
+
+<!-- Allocation dialog -->
+<dialog id="allocationDialog" class="seating-dialog">
+  <form method="dialog" class="allocation-form">
+    <h3>Repartizare automată</h3>
+    <p>Se încearcă distribuirea invitaților astfel încât prietenii sau familia să stea împreună.</p>
+    <div class="seating-dialog__row">
+      <div class="seating-dialog__field">
+        <label class="seating-field-label" for="algMax">Locuri / masă</label>
+        <input id="algMax" class="seating-input" type="number" min="4" max="12" value="8">
+      </div>
+      <div class="seating-dialog__field">
+        <label class="seating-field-label" for="algMix">Perechi</label>
+        <select id="algMix" class="seating-select">
+          <option value="yes">Același loc pentru perechi</option>
+          <option value="no">Separă perechile</option>
+        </select>
+      </div>
+    </div>
+    <div class="seating-dialog__actions">
+      <button class="seating-btn seating-btn--ghost" value="cancel" type="submit">Renunță</button>
+      <button class="seating-btn seating-btn--primary" value="confirm" type="submit">Repartizează</button>
+    </div>
+  </form>
 </dialog>
-  </section>
+
+<!-- Table edit dialog -->
+<dialog id="tableDialog" class="seating-dialog">
+  <form method="dialog" class="table-form">
+    <h3>Editează masă</h3>
+    <p>Reglează rapid locurile și numele pentru această masă.</p>
+    <div class="seating-dialog__row">
+      <div class="seating-dialog__field">
+        <label class="seating-field-label" for="dlgTableName">Nume masă</label>
+        <input id="dlgTableName" class="seating-input" type="text">
+      </div>
+      <div class="seating-dialog__field" style="flex:0 0 7rem;">
+        <label class="seating-field-label" for="dlgCap">Capacitate</label>
+        <input id="dlgCap" class="seating-input" type="number" min="1" max="30">
+      </div>
+    </div>
+    <div class="seating-dialog__actions">
+      <button class="seating-btn seating-btn--ghost" value="cancel" type="submit">Renunță</button>
+      <button class="seating-btn seating-btn--primary" value="confirm" type="submit">Actualizează</button>
+    </div>
+  </form>
+</dialog>
+
 {% endblock %}
 
 {% block extra_js %}
@@ -266,19 +802,19 @@
   const remainInfo = document.getElementById('remainInfo');
   const carousel = document.getElementById('carousel');
   const unassignedList = document.getElementById('unassignedList');
+  const unassignedPills = document.getElementById('unassignedPills');
+  const unassignedCount = document.getElementById('unassignedCount');
   const tableTitle = document.getElementById('tableTitle');
   const allocationDialog = document.getElementById('allocationDialog');
   const openAllocationBtn = document.getElementById('openAllocation');
+  const openAllocationBarBtn = document.getElementById('openAllocationBar');
   const saveTableBtn = document.getElementById('saveTable');
   const savePlanBtn = document.getElementById('savePlan');
   const saveStatus = document.getElementById('saveStatus');
   const printPlanBtn = document.getElementById('printPlan');
   const exportPlanBtn = document.getElementById('exportPlan');
   const planInvitationSelect = document.getElementById('planInvitation');
-  // Buttons that require a saved invitation (save/print/export need server storage)
   const saveOnlyButtons = [savePlanBtn, printPlanBtn, exportPlanBtn].filter(Boolean);
-  // All interactive buttons (for legacy reference)
-  const interactiveButtons = [addTableBtn, seedDemoBtn, clearTableBtn, removeTableBtn, saveTableBtn, savePlanBtn, printPlanBtn, exportPlanBtn].filter(Boolean);
 
   let isDirty = false;
   let autoSaveTimer = null;
@@ -302,18 +838,12 @@
   function scheduleAutoSave(){
     if(!hasInvitation) return;
     if(autoSaveTimer) clearTimeout(autoSaveTimer);
-    autoSaveTimer = setTimeout(() => {
-      autoSaveTimer = null;
-      triggerSave(false);
-    }, AUTO_SAVE_DELAY);
+    autoSaveTimer = setTimeout(() => { autoSaveTimer = null; triggerSave(false); }, AUTO_SAVE_DELAY);
   }
 
   function markDirty(message = 'Ai modificări nesalvate'){
     if(!hasInvitation) return;
-    if(!isDirty){
-      isDirty = true;
-      savePlanBtn?.removeAttribute('disabled');
-    }
+    if(!isDirty){ isDirty = true; savePlanBtn?.removeAttribute('disabled'); }
     showStatus(message);
     scheduleAutoSave();
   }
@@ -321,22 +851,16 @@
   function markSaved(message = 'Aranjamentul a fost salvat'){
     isDirty = false;
     savePlanBtn?.setAttribute('disabled','disabled');
-    if(autoSaveTimer){
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = null;
-    }
+    if(autoSaveTimer){ clearTimeout(autoSaveTimer); autoSaveTimer = null; }
     showStatus(message, 'success');
   }
 
   function computeTotals(){
     const tablesCount = state.tables.length;
-    const totalCapacity = state.tables.reduce((sum, table) => sum + Number(table.capacity || 0), 0);
-    const assigned = state.tables.reduce(
-      (sum, table) => sum + table.guests.reduce((s, guest) => s + Number(guest.count || 0), 0),
-      0,
-    );
-    const unassignedCount = state.unassigned.reduce((sum, guest) => sum + Number(guest.count || 0), 0);
-    const confirmed = assigned + unassignedCount;
+    const totalCapacity = state.tables.reduce((sum, t) => sum + Number(t.capacity || 0), 0);
+    const assigned = state.tables.reduce((sum, t) => sum + t.guests.reduce((s, g) => s + Number(g.count || 0), 0), 0);
+    const unassignedTotal = state.unassigned.reduce((sum, g) => sum + Number(g.count || 0), 0);
+    const confirmed = assigned + unassignedTotal;
     const effectiveCapacity = Math.max(totalCapacity, confirmed);
     const free = Math.max(effectiveCapacity - assigned, 0);
     return { tables: tablesCount, totalCap: effectiveCapacity, totalOcc: assigned, free };
@@ -350,14 +874,14 @@
     const vFree   = document.getElementById('vFree');   if(vFree)   vFree.textContent   = free;
     const bFree = document.getElementById('bFree');
     if(bFree){
-      bFree.classList.remove('ok','warn','danger');
+      bFree.classList.remove('seating-chip--ok','seating-chip--warn','seating-chip--danger');
       let status = 'ok';
-      if(totalCap>0){
-        const ratio = free/totalCap;
+      if(totalCap > 0){
+        const ratio = free / totalCap;
         if(free === 0) status = 'danger';
         else if(ratio < 0.2) status = 'warn';
       }
-      bFree.classList.add(status);
+      bFree.classList.add(`seating-chip--${status}`);
     }
   }
 
@@ -365,58 +889,54 @@
     if(!tableSelect) return;
     const previous = preferredId ?? tableSelect.value;
     tableSelect.innerHTML = '';
-    state.tables.forEach((table) => {
-      const option = document.createElement('option');
-      option.value = table.id;
-      option.textContent = table.name;
-      tableSelect.appendChild(option);
+    state.tables.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id; opt.textContent = t.name;
+      tableSelect.appendChild(opt);
     });
     if(state.tables.length){
-      const exists = state.tables.some(table => table.id === previous);
+      const exists = state.tables.some(t => t.id === previous);
       tableSelect.value = exists ? previous : state.tables[0].id;
-    }else{
-      tableSelect.value = '';
-    }
+    } else { tableSelect.value = ''; }
   }
 
   function renderCarousel(){
     if(!carousel) return;
     carousel.innerHTML = '';
-    if(state.tables.length===0){
+    if(state.tables.length === 0){
       const empty = document.createElement('div');
-      empty.className = 'meta';
+      empty.style.cssText = 'grid-column:1/-1;font-style:italic;color:rgba(23,42,30,.35);font-size:.8125rem;padding:1rem 0;';
       empty.textContent = 'Nicio masă adăugată încă.';
       carousel.appendChild(empty);
       return;
     }
-    state.tables.forEach(table=>{
-      const item = document.createElement('div');
-      item.className = 'carousel-item';
+    state.tables.forEach((table, idx) => {
+      const total = table.guests.reduce((s, g) => s + Number(g.count || 0), 0);
+      const cap = Number(table.capacity || 0);
+      const pct = cap > 0 ? Math.min(100, (total / cap) * 100) : 0;
+      const remain = Math.max(0, cap - total);
       const card = document.createElement('div');
-      card.className = 'mini';
-      const total = table.guests.reduce((s,g)=>s+Number(g.count || 0),0);
-      const remain = Math.max(0, Number(table.capacity || 0) - total);
+      card.className = 'seating-table-card' + (tableSelect?.value === table.id ? ' is-active' : '');
+      card.dataset.id = table.id;
       card.innerHTML = `
-        <h4>${table.name}</h4>
-        <div class="cap">Capacitate:<span class="cap-strong">${table.capacity}</span></div>
-        <div class="cap">Invitați:<span class="cap-strong">${total}</span></div>
-        <div class="cap">Locuri libere:<span class="cap-strong">${remain}</span></div>
+        <div class="seating-table-card__num">${String(idx + 1).padStart(2,'0')}</div>
+        <div class="seating-table-card__name">${table.name}</div>
+        <div class="seating-table-card__bar-track">
+          <div class="seating-table-card__bar-fill${pct >= 100 ? ' seating-table-card__bar-fill--full' : ''}" style="width:${pct}%"></div>
+        </div>
+        <div class="seating-table-card__info">${total}/${cap} · ${remain} libere</div>
       `;
-      card.addEventListener('click',()=>{
-        tableSelect.value = table.id;
-        renderTable();
-      });
-      item.appendChild(card);
-      carousel.appendChild(item);
+      card.addEventListener('click', () => { tableSelect.value = table.id; renderTable(); renderCarousel(); });
+      carousel.appendChild(card);
     });
   }
 
   function renderTable(){
     if(!tableSelect) return;
     const id = tableSelect.value;
-    const table = state.tables.find(t=>t.id===id);
+    const table = state.tables.find(t => t.id === id);
     if(!table){
-      if(tableTitle) tableTitle.textContent = 'Selectează o masă';
+      if(tableTitle) tableTitle.textContent = '';
       if(guestList) guestList.innerHTML = '';
       if(remainInfo) remainInfo.textContent = '0 locuri libere';
       return;
@@ -425,39 +945,71 @@
     if(currentCap) currentCap.value = table.capacity ?? 0;
     if(guestList){
       guestList.innerHTML = '';
-      table.guests.forEach((guest,index)=>{
+      table.guests.forEach((guest, index) => {
         const row = document.createElement('div');
-        row.className = 'guest-row';
+        row.className = 'seating-guest-row';
         row.innerHTML = `
           <div>
-            <strong>${guest.name}</strong>
-            <div class="meta">${guest.group} • ${guest.count} locuri</div>
+            <div class="seating-guest-row__name">${guest.name}</div>
+            <div class="seating-guest-row__meta">${guest.group} · ${guest.count} locuri</div>
           </div>
-          <div class="guest-actions">
-            <button class="btn ghost" data-action="remove" data-index="${index}">Șterge</button>
-          </div>
+          <button class="seating-guest-row__remove" data-action="remove" data-index="${index}" type="button">Scoate</button>
         `;
         guestList.appendChild(row);
       });
     }
-    const remain = Math.max(0, Number(table.capacity || 0) - table.guests.reduce((s,g)=>s+Number(g.count || 0),0));
+    const remain = Math.max(0, Number(table.capacity || 0) - table.guests.reduce((s, g) => s + Number(g.count || 0), 0));
     if(remainInfo) remainInfo.textContent = `${remain} locuri libere`;
   }
 
   function renderUnassigned(){
-    if(!unassignedList) return;
-    unassignedList.innerHTML = '';
-    state.unassigned.forEach((guest,index)=>{
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${guest.name}</strong></td>
-        <td>${guest.group}</td>
-        <td>
-          <button class="btn btn-xs" data-assign="${index}">Alocă</button>
-        </td>
-      `;
-      unassignedList.appendChild(tr);
-    });
+    const count = state.unassigned.reduce((s, g) => s + Number(g.count || 0), 0);
+    if(unassignedCount) unassignedCount.textContent = `${count} invitați rămași`;
+
+    if(unassignedPills){
+      unassignedPills.innerHTML = '';
+      state.unassigned.forEach((guest, index) => {
+        const row = document.createElement('div');
+        row.className = 'seating-unassigned-row';
+        row.dataset.assign = index;
+        row.innerHTML = `
+          <div>
+            <div class="seating-unassigned-row__name">${guest.name}</div>
+            <div class="seating-unassigned-row__group">${guest.group} · ${guest.count} locuri</div>
+          </div>
+          <span class="material-symbols-outlined">drag_indicator</span>
+        `;
+        row.addEventListener('click', () => {
+          const g = state.unassigned.splice(index, 1)[0];
+          const table = state.tables.find(t => t.id === tableSelect?.value);
+          if(!table){ state.unassigned.splice(index, 0, g); return; }
+          table.guests.push(g);
+          markDirty();
+          renderAll();
+        });
+        unassignedPills.appendChild(row);
+      });
+    }
+
+    // Also keep the hidden table for legacy compatibility
+    if(unassignedList){
+      unassignedList.innerHTML = '';
+      state.unassigned.forEach((guest, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${guest.name}</td><td>${guest.group}</td><td><button class="seating-btn seating-btn--ghost" data-assign="${index}" type="button" style="font-size:.5rem;padding:.25rem .5rem;">Alocă</button></td>`;
+        unassignedList.appendChild(tr);
+      });
+    }
+
+    // Right-panel search filter
+    const rightSearch = document.getElementById('rightSearch');
+    if(rightSearch?.value){
+      const q = rightSearch.value.toLowerCase();
+      unassignedPills?.querySelectorAll('.seating-unassigned-row').forEach(row => {
+        const name = row.querySelector('.seating-unassigned-row__name')?.textContent.toLowerCase() || '';
+        row.style.display = name.includes(q) ? '' : 'none';
+      });
+    }
   }
 
   function renderAll(){
@@ -480,8 +1032,7 @@
     const cap = parseInt(tblCap.value, 10) || 0;
     if(!name || cap <= 0) return;
     addTable(name, cap);
-    tblName.value = '';
-    tblCap.value = '8';
+    tblName.value = ''; tblCap.value = '8';
   });
 
   seedDemoBtn?.addEventListener('click', () => {
@@ -489,70 +1040,60 @@
       normalizeTable({ id: uniqueId('tbl'), name: 'Masa Familie', capacity: 10, guests: [normalizeGuest({ id: uniqueId('gst'), name: 'Familia Ionescu', group: 'Familie', count: 4 })] }),
       normalizeTable({ id: uniqueId('tbl'), name: 'Masa Prieteni', capacity: 8, guests: [normalizeGuest({ id: uniqueId('gst'), name: 'Cosmin & Diana', group: 'Prieteni', count: 2 })] }),
     ];
-    markDirty('Demo încărcat — nu uita să salvezi dacă păstrezi modificările');
+    markDirty('Demo încărcat');
     renderAll();
   });
 
-  tableSelect?.addEventListener('change', renderTable);
+  tableSelect?.addEventListener('change', () => { renderTable(); renderCarousel(); });
   currentCap?.addEventListener('change', () => {
-    const table = state.tables.find(t=>t.id===tableSelect.value);
+    const table = state.tables.find(t => t.id === tableSelect.value);
     if(!table) return;
     table.capacity = Math.max(0, parseInt(currentCap.value, 10) || 0);
-    markDirty();
-    renderAll();
+    markDirty(); renderAll();
   });
 
   clearTableBtn?.addEventListener('click', () => {
-    const table = state.tables.find(t=>t.id===tableSelect.value);
+    const table = state.tables.find(t => t.id === tableSelect.value);
     if(!table) return;
-    state.unassigned.push(...table.guests.map(guest => ({...guest})));
+    state.unassigned.push(...table.guests.map(g => ({...g})));
     table.guests = [];
-    markDirty();
-    renderAll();
+    markDirty(); renderAll();
   });
 
   removeTableBtn?.addEventListener('click', () => {
     const id = tableSelect.value;
-    const idx = state.tables.findIndex(t=>t.id===id);
+    const idx = state.tables.findIndex(t => t.id === id);
     if(idx === -1) return;
-    state.unassigned.push(...state.tables[idx].guests.map(guest => ({...guest})));
-    state.tables.splice(idx,1);
-    markDirty();
-    renderAll();
+    state.unassigned.push(...state.tables[idx].guests.map(g => ({...g})));
+    state.tables.splice(idx, 1);
+    markDirty(); renderAll();
   });
 
-  unassignedList?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-assign]');
+  unassignedList?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-assign]');
     if(!btn) return;
     const index = parseInt(btn.dataset.assign, 10);
-    const guest = state.unassigned.splice(index,1)[0];
-    const table = state.tables.find(t=>t.id===tableSelect.value);
-    if(!table){
-      state.unassigned.splice(index,0,guest);
-      return;
-    }
+    const guest = state.unassigned.splice(index, 1)[0];
+    const table = state.tables.find(t => t.id === tableSelect?.value);
+    if(!table){ state.unassigned.splice(index, 0, guest); return; }
     table.guests.push(guest);
-    markDirty();
-    renderAll();
+    markDirty(); renderAll();
   });
 
-  guestList?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-action]');
+  guestList?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
     if(!btn) return;
-    const action = btn.dataset.action;
     const index = parseInt(btn.dataset.index, 10);
-    const table = state.tables.find(t=>t.id===tableSelect.value);
+    const table = state.tables.find(t => t.id === tableSelect?.value);
     if(!table) return;
-    const guest = table.guests[index];
-    if(action === 'remove'){
-      table.guests.splice(index,1);
+    if(btn.dataset.action === 'remove'){
+      const guest = table.guests.splice(index, 1)[0];
       state.unassigned.push(guest);
-      markDirty();
-      renderAll();
+      markDirty(); renderAll();
     }
   });
 
-  // Search + add guest to current table
+  // Search + suggestions
   const searchGuest = document.getElementById('searchGuest');
   const suggestions = document.getElementById('suggestions');
   const addGuestBtn = document.getElementById('addGuest');
@@ -565,15 +1106,13 @@
     const matches = state.unassigned.filter(g => g.name.toLowerCase().includes(q));
     if(!matches.length){
       const empty = document.createElement('span');
-      empty.className = 'chip meta';
-      empty.textContent = 'Niciun invitat nepalocat găsit';
-      suggestions.appendChild(empty);
-      return;
+      empty.style.cssText = 'font-size:.6875rem;color:rgba(23,42,30,.4);font-style:italic;';
+      empty.textContent = 'Niciun invitat nealoctat găsit';
+      suggestions.appendChild(empty); return;
     }
     matches.slice(0, 8).forEach(guest => {
       const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip';
+      chip.type = 'button'; chip.className = 'seating-suggestion-chip';
       chip.textContent = `${guest.name} (${guest.count})`;
       chip.dataset.guestId = guest.id;
       chip.addEventListener('click', () => assignGuestById(guest.id));
@@ -590,8 +1129,7 @@
     table.guests.push(guest);
     if(searchGuest) searchGuest.value = '';
     if(suggestions) suggestions.innerHTML = '';
-    markDirty();
-    renderAll();
+    markDirty(); renderAll();
   }
 
   searchGuest?.addEventListener('input', renderSuggestions);
@@ -602,81 +1140,64 @@
     if(match) assignGuestById(match.id);
   });
 
-  // Auto-allocation dialog
+  // Right-panel search
+  document.getElementById('rightSearch')?.addEventListener('input', function(){
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#unassignedPills .seating-unassigned-row').forEach(row => {
+      const name = row.querySelector('.seating-unassigned-row__name')?.textContent.toLowerCase() || '';
+      row.style.display = (!q || name.includes(q)) ? '' : 'none';
+    });
+  });
+
+  // Allocation dialog
   openAllocationBtn?.addEventListener('click', () => allocationDialog?.showModal());
+  openAllocationBarBtn?.addEventListener('click', () => allocationDialog?.showModal());
 
   allocationDialog?.addEventListener('close', () => {
     if(allocationDialog.returnValue !== 'confirm') return;
     const maxPerTable = Math.max(1, parseInt(document.getElementById('algMax')?.value, 10) || 8);
-
-    // Collect all unassigned guests (sorted by group to keep groups together)
     const toPlace = [...state.unassigned].sort((a, b) => a.group.localeCompare(b.group));
     state.unassigned = [];
-
     toPlace.forEach(guest => {
-      // Find best-fit table: most free space that still fits this guest
-      let best = null;
-      let bestFree = -1;
+      let best = null, bestFree = -1;
       state.tables.forEach(table => {
         const used = table.guests.reduce((s, g) => s + Number(g.count || 0), 0);
         const cap = Math.max(Number(table.capacity || 0), maxPerTable);
         const free = cap - used;
-        if(free >= Number(guest.count || 1) && free > bestFree){
-          best = table;
-          bestFree = free;
-        }
+        if(free >= Number(guest.count || 1) && free > bestFree){ best = table; bestFree = free; }
       });
-      if(best){
-        best.guests.push(guest);
-      } else {
-        state.unassigned.push(guest);
-      }
+      if(best) best.guests.push(guest);
+      else state.unassigned.push(guest);
     });
-
     markDirty('Repartizare automată aplicată — verifică și ajustează manual');
     renderAll();
   });
+
   saveTableBtn?.addEventListener('click', () => {
-    const table = state.tables.find(t=>t.id===tableSelect.value);
+    const table = state.tables.find(t => t.id === tableSelect.value);
     if(!table) return;
-    const newCap = Math.max(0, parseInt(currentCap?.value, 10) || 0);
-    table.capacity = newCap;
-    markDirty();
-    renderAll();
+    table.capacity = Math.max(0, parseInt(currentCap?.value, 10) || 0);
+    markDirty(); renderAll();
   });
 
   async function triggerSave(manual = true){
-    if(!hasInvitation){
-      showStatus('Selectează o invitație pentru a salva planul.');
-      return;
-    }
+    if(!hasInvitation){ showStatus('Selectează o invitație pentru a salva planul.'); return; }
     if(!isDirty && !manual) return;
-    if(manual){
-      showStatus('Se salvează...');
-      savePlanBtn?.setAttribute('disabled','disabled');
-    }else{
-      showStatus('Salvare automată în curs...');
-    }
+    showStatus(manual ? 'Se salvează...' : 'Salvare automată în curs...');
+    if(manual) savePlanBtn?.setAttribute('disabled','disabled');
     try{
       const response = await fetch(apiEndpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': getCookie('csrftoken'),
-        },
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
         body: JSON.stringify({ data: state }),
       });
-      if(!response.ok){
-        throw new Error(`Status ${response.status}`);
-      }
+      if(!response.ok) throw new Error(`Status ${response.status}`);
       await response.json();
       markSaved(manual ? 'Planul a fost salvat' : 'Salvare automată reușită');
-    }catch(error){
+    } catch(error){
       console.error(error);
       isDirty = true;
-      if(manual){
-        savePlanBtn?.removeAttribute('disabled');
-      }
+      if(manual) savePlanBtn?.removeAttribute('disabled');
       showStatus('Eroare la salvare. Încearcă din nou.', 'error');
     }
   }
@@ -688,29 +1209,23 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    const filename = currentInvitationId ? `plan-${currentInvitationId}.json` : 'plan-mese.json';
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    link.download = currentInvitationId ? `plan-${currentInvitationId}.json` : 'plan-mese.json';
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
   });
-  planInvitationSelect?.addEventListener('change', (event) => {
+
+  planInvitationSelect?.addEventListener('change', (e) => {
     const baseUrl = planInvitationSelect.dataset.url;
-    const target = event.target.value;
-    const nextUrl = target ? `${baseUrl}?inv=${encodeURIComponent(target)}` : baseUrl;
-    window.location.href = nextUrl;
+    const target = e.target.value;
+    if(target) window.location.href = `${baseUrl}?inv=${encodeURIComponent(target)}`;
   });
 
   renderAll();
 
   if(!hasInvitation){
-    saveOnlyButtons.forEach(btn => btn.setAttribute('disabled','disabled'));
+    saveOnlyButtons.forEach(btn => btn?.setAttribute('disabled','disabled'));
     showStatus('Selectează o invitație cu confirmări pentru a salva planul.');
+  } else {
+    markSaved('Planul curent este salvat');
   }
-
-  markSaved('Planul curent este salvat');
 </script>
 {% endblock %}
-
-

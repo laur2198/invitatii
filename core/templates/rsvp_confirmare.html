@@ -4,63 +4,117 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Răspuns înregistrat — Fiori Uniti</title>
+  <title>Răspuns înregistrat — Fiori Uniti Events Planner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100dvh;
-      display: flex; align-items: center; justify-content: center;
-      background: #fbf9f4;
-      font-family: "Plus Jakarta Sans", sans-serif;
-      padding: 2rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FBF9F4;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      padding: 2rem 1.5rem;
     }
     .card {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 20px;
-      box-shadow: 0 8px 40px rgba(23,42,30,.08);
+      background: #F5F3EE;
+      border-radius: 0.125rem 0.125rem 1.5rem 0.125rem;
       padding: 3rem 2.5rem;
-      max-width: 460px; width: 100%;
+      max-width: 460px;
+      width: 100%;
       text-align: center;
       animation: slideUp .4s ease both;
     }
     @keyframes slideUp {
-      from { opacity:0; transform: translateY(20px); }
+      from { opacity:0; transform: translateY(1.5rem); }
       to   { opacity:1; transform: none; }
     }
-    .icon { font-size: 3.5rem; line-height: 1; margin-bottom: 1.25rem; display: block; }
-    h1 {
-      font-family: "Noto Serif", serif;
-      font-size: 1.75rem; font-weight: 600; color: #172a1e;
-      margin-bottom: .625rem;
+    .icon-wrap {
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
     }
-    .sub { color: #6b7280; font-size: .9375rem; line-height: 1.65; margin-bottom: .5rem; }
-    .event-name { font-weight: 700; color: #172a1e; }
-    .detail { font-size: .8125rem; color: #9ca3af; margin: .25rem 0; }
+    .icon-wrap--ok { background: rgba(42,92,58,.1); }
+    .icon-wrap--no { background: rgba(23,42,30,.07); }
+    .icon-wrap--maybe { background: rgba(122,82,0,.08); }
+    .icon-wrap .material-symbols-outlined {
+      font-size: 2.5rem;
+      font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 48;
+    }
+    .icon-wrap--ok .material-symbols-outlined { color: #2A5C3A; }
+    .icon-wrap--no .material-symbols-outlined { color: rgba(23,42,30,.45); }
+    .icon-wrap--maybe .material-symbols-outlined { color: #7A5200; }
+    .eyebrow {
+      font-size: .5rem;
+      font-weight: 700;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: rgba(23,42,30,.35);
+      margin-bottom: .5rem;
+    }
+    h1 {
+      font-family: "Noto Serif", Georgia, serif;
+      font-size: 1.625rem;
+      font-weight: 700;
+      font-style: italic;
+      color: #172A1E;
+      margin-bottom: .75rem;
+      line-height: 1.2;
+    }
+    .sub {
+      font-size: .9rem;
+      color: rgba(23,42,30,.55);
+      line-height: 1.7;
+      margin-bottom: .5rem;
+    }
+    .event-name { font-weight: 700; color: #172A1E; }
+    .detail {
+      font-size: .75rem;
+      color: rgba(23,42,30,.4);
+      margin: .25rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .25rem;
+    }
+    .detail .material-symbols-outlined { font-size: .875rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
     .actions { margin-top: 2rem; display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
     .btn {
-      display: inline-block;
-      padding: .7rem 1.75rem;
-      border-radius: 999px;
-      background: #172a1e; color: #fff;
-      font-weight: 700; font-size: .9375rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .375rem;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      font-size: .5625rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: .625rem 1.25rem;
+      border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+      background: #172A1E;
+      color: #FBF9F4;
       text-decoration: none;
+      border: none;
+      cursor: pointer;
       transition: opacity .15s;
     }
     .btn:hover { opacity: .85; }
-    .btn-ghost {
-      background: transparent; color: #374151;
-      border: 1.5px solid #d1d5db;
+    .btn .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+    .brand {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(23,42,30,.07);
+      font-size: .75rem;
+      color: rgba(23,42,30,.3);
     }
-    .btn-ghost:hover { background: #f3f4f6; }
-    .brand { margin-top: 2.5rem; font-size: .75rem; color: #9ca3af; }
-    .brand a { color: #172a1e; text-decoration: none; font-weight: 600; }
-
-    /* Declined / maybe state */
-    .icon--nu   { filter: grayscale(.4); }
-    .icon--poate{ }
+    .brand a { color: #172A1E; text-decoration: none; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -68,27 +122,45 @@
 
   <div class="card">
     {% if raspuns == 'da' %}
-      <span class="icon" aria-hidden="true">🎉</span>
+      <div class="icon-wrap icon-wrap--ok">
+        <span class="material-symbols-outlined">celebration</span>
+      </div>
+      <div class="eyebrow">Confirmat</div>
       <h1>Ne vedem la eveniment!</h1>
       <p class="sub">Prezența ta a fost confirmată pentru evenimentul <span class="event-name">{{ inv }}</span>.</p>
       {% if numar_persoane and numar_persoane > 1 %}
-        <p class="detail">{{ numar_persoane }} persoane înregistrate</p>
+        <p class="detail">
+          <span class="material-symbols-outlined">group</span>
+          {{ numar_persoane }} persoane înregistrate
+        </p>
       {% endif %}
       {% if meniu and meniu != 'standard' %}
-        <p class="detail">Meniu: {{ meniu_display }}</p>
+        <p class="detail">
+          <span class="material-symbols-outlined">restaurant_menu</span>
+          Meniu: {{ meniu_display }}
+        </p>
       {% endif %}
     {% elif raspuns == 'nu' %}
-      <span class="icon icon--nu" aria-hidden="true">😔</span>
+      <div class="icon-wrap icon-wrap--no">
+        <span class="material-symbols-outlined">sentiment_neutral</span>
+      </div>
+      <div class="eyebrow">Răspuns înregistrat</div>
       <h1>Îți mulțumim pentru răspuns</h1>
       <p class="sub">Vom păstra un loc în amintirile noastre pentru tine, chiar dacă nu poți fi prezent/ă la <span class="event-name">{{ inv }}</span>.</p>
     {% else %}
-      <span class="icon" aria-hidden="true">🤔</span>
+      <div class="icon-wrap icon-wrap--maybe">
+        <span class="material-symbols-outlined">help</span>
+      </div>
+      <div class="eyebrow">Poate vii</div>
       <h1>Răspuns înregistrat</h1>
       <p class="sub">Am notat că poate vei putea ajunge la <span class="event-name">{{ inv }}</span>. Organizatorii au fost notificați.</p>
     {% endif %}
 
     <div class="actions">
-      <a class="btn" href="{{ inv_url }}">Înapoi la invitație</a>
+      <a class="btn" href="{{ inv_url }}">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Înapoi la invitație
+      </a>
     </div>
 
     <div class="brand">Creat cu <a href="https://fioriuniti.ro">Fiori Uniti</a></div>

@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8">
-  <title>Factură #{{ purchase.id }} — Fiori Uniti</title>
+  <title>Factură #{{ purchase.id }} — Fiori Uniti Events Planner</title>
   <style>
     body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 13px; color: #111; margin: 0; padding: 32px; }
     .header { display: flex; justify-content: space-between; border-bottom: 2px solid #6366f1; padding-bottom: 16px; margin-bottom: 24px; }
@@ -25,7 +25,7 @@
 <body>
   <div class="header">
     <div>
-      <div class="brand">Fiori Uniti</div>
+      <div class="brand">Fiori Uniti Events Planner</div>
       <div class="brand-sub">fioriuniti.ro</div>
     </div>
     <div class="invoice-title">
@@ -60,7 +60,7 @@
     <tbody>
       <tr>
         <td>
-          Pachet {{ plan.name }} — Fiori Uniti<br>
+          Pachet {{ plan.name }} — Fiori Uniti Events Planner<br>
           <small style="color:#6b7280;">{{ plan.description }}</small>
         </td>
         <td>1</td>
@@ -79,7 +79,7 @@
   <p style="font-size:12px;color:#6b7280;">ID tranzacție: {{ purchase.stripe_payment_intent_id|default:"—" }}</p>
 
   <div class="footer">
-    <p>Fiori Uniti — fioriuniti.ro · Generat automat, valabil fără semnătură</p>
+    <p>Fiori Uniti Events Planner — fioriuniti.ro · Generat automat, valabil fără semnătură</p>
   </div>
 </body>
 </html>

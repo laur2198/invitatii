@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conservatory Archive | Admin Gallery</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e4e2dd",
+              "inverse-surface": "#30312e",
+              "background": "#fbf9f4",
+              "inverse-primary": "#b6ccba",
+              "primary-fixed-dim": "#b6ccba",
+              "on-tertiary-fixed-variant": "#5c3f42",
+              "error": "#ba1a1a",
+              "primary-container": "#172a1e",
+              "outline-variant": "#c3c8c1",
+              "on-error-container": "#93000a",
+              "secondary-fixed-dim": "#becca3",
+              "tertiary": "#200b0e",
+              "on-surface": "#1b1c19",
+              "surface-dim": "#dbdad5",
+              "tertiary-container": "#381f22",
+              "surface-bright": "#fbf9f4",
+              "primary": "#03150a",
+              "on-secondary-fixed-variant": "#3f4b2c",
+              "surface-tint": "#4f6355",
+              "primary-fixed": "#d1e8d6",
+              "inverse-on-surface": "#f2f1ec",
+              "on-secondary": "#ffffff",
+              "surface-container-high": "#eae8e3",
+              "on-tertiary-container": "#a98487",
+              "on-primary-container": "#7d9282",
+              "outline": "#737873",
+              "secondary": "#566342",
+              "surface-container": "#f0eee9",
+              "on-secondary-fixed": "#141f05",
+              "secondary-container": "#d7e5bb",
+              "tertiary-fixed-dim": "#e6bcc0",
+              "tertiary-fixed": "#ffd9dc",
+              "surface": "#fbf9f4",
+              "secondary-fixed": "#dae8be",
+              "on-error": "#ffffff",
+              "on-tertiary-fixed": "#2c1518",
+              "on-surface-variant": "#434843",
+              "on-primary": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed-variant": "#374b3e",
+              "surface-container-low": "#f5f3ee",
+              "on-secondary-container": "#5a6745",
+              "on-background": "#1b1c19",
+              "surface-container-lowest": "#ffffff",
+              "surface-variant": "#e4e2dd",
+              "on-primary-fixed": "#0c1f14",
+              "error-container": "#ffdad6"
+            },
+            fontFamily: {
+              "headline": ["Noto Serif"],
+              "body": ["Plus Jakarta Sans"],
+              "label": ["Plus Jakarta Sans"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .masonry-grid {
+            column-count: 4;
+            column-gap: 1.5rem;
+        }
+        @media (max-width: 1280px) { .masonry-grid { column-count: 3; } }
+        @media (max-width: 1024px) { .masonry-grid { column-count: 2; } }
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- Top Navigation Anchor (Shared Component) -->
+<header class="fixed top-0 w-full z-50 bg-[#FBF9F4]/85 dark:bg-[#03150A]/85 backdrop-blur-md shadow-[0px_20px_40px_rgba(27,28,25,0.05)]">
+<div class="flex justify-between items-center px-8 py-4 w-full max-w-[1920px] mx-auto">
+<div class="flex items-center gap-12">
+<span class="font-['Noto_Serif'] font-bold text-[#172A1E] dark:text-[#FBF9F4] text-2xl uppercase tracking-tighter">Conservatory Archive</span>
+<nav class="hidden md:flex gap-8 font-['Noto_Serif'] tracking-wide text-lg">
+<a class="text-[#172A1E] dark:text-[#DAE8BE] border-b-2 border-[#172A1E] pb-1 hover:text-[#172A1E] dark:hover:text-white transition-colors duration-300" href="#">Gallery</a>
+<a class="text-[#172A1E]/60 dark:text-[#DAE8BE]/60 hover:text-[#172A1E] dark:hover:text-white transition-colors duration-300" href="#">Guestbook</a>
+<a class="text-[#172A1E]/60 dark:text-[#DAE8BE]/60 hover:text-[#172A1E] dark:hover:text-white transition-colors duration-300" href="#">Print</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-[#172A1E] cursor-pointer" data-icon="qr_code_2">qr_code_2</span>
+<span class="material-symbols-outlined text-[#172A1E] cursor-pointer" data-icon="settings">settings</span>
+<div class="flex items-center gap-3">
+<img alt="Admin Profile" class="w-10 h-10 rounded-full object-cover" data-alt="Close up portrait of an elegant middle aged man in a charcoal suit, soft studio lighting, professional and calm expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPIoJ-kitySFLd0TFzMt1bIRZIl1X6D1ggctSNdrYqaJCPq814JGpn1yVUbqNjIlB5zEwRHcL_PB1pcVo9MVCqIz-vlQ-M8OaHCGo89LiVmA44GLrjiT3XMHZZycZ9_3io80fAVc0V5wxNhEsO7hAGBboGuPxuHBzwTZEdVBKhRxA4JV-BsQs-5EEu4LcR5NfseeXO36pflfZocV1f0uBnonj0XALJf9H0CAS3dapqTlCXbPdiPPScUh0woq1wFNxv9L_7eEdNS7o"/>
+<span class="material-symbols-outlined text-[#172A1E] cursor-pointer" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</div>
+<div class="bg-[#F5F3EE] dark:bg-[#172A1E] h-[1px] w-full"></div>
+</header>
+<!-- Side Navigation Shell (Shared Component) -->
+<aside class="h-screen w-72 fixed left-0 top-0 z-40 bg-[#F5F3EE] dark:bg-[#03150A] flex flex-col h-full py-8 pr-4 pt-24">
+<div class="px-8 mb-12">
+<h2 class="font-['Noto_Serif'] text-xl text-[#172A1E] dark:text-[#FBF9F4] mb-1">The Living Archive</h2>
+<p class="font-['Plus_Jakarta_Sans'] text-xs font-medium uppercase tracking-[0.05rem] text-[#172A1E]/60">Curator Access</p>
+</div>
+<nav class="flex-1 space-y-2">
+<!-- Active State: Gallery -->
+<a class="flex items-center gap-4 py-4 bg-[#E4E2DD] dark:bg-[#172A1E] text-[#172A1E] dark:text-[#DAE8BE] rounded-r-full font-bold pl-8 scale-[0.98] duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="photo_library">photo_library</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium uppercase tracking-[0.05rem]">Gallery</span>
+</a>
+<a class="flex items-center gap-4 py-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 pl-8 hover:bg-[#E4E2DD]/50 dark:hover:bg-[#172A1E]/50 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="gavel">gavel</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium uppercase tracking-[0.05rem]">Moderation</span>
+</a>
+<a class="flex items-center gap-4 py-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 pl-8 hover:bg-[#E4E2DD]/50 dark:hover:bg-[#172A1E]/50 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="qr_code">qr_code</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium uppercase tracking-[0.05rem]">QR Sharing</span>
+</a>
+<a class="flex items-center gap-4 py-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 pl-8 hover:bg-[#E4E2DD]/50 dark:hover:bg-[#172A1E]/50 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm font-medium uppercase tracking-[0.05rem]">Statistics</span>
+</a>
+</nav>
+<div class="px-8 mt-auto space-y-6">
+<button class="w-full bg-primary-container text-on-primary py-3 rounded-xl font-medium tracking-wide flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                New Collection
+            </button>
+<div class="space-y-4 pb-4">
+<a class="flex items-center gap-3 text-xs uppercase tracking-widest text-on-surface/50 hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="inventory_2">inventory_2</span>
+                    Archived
+                </a>
+<a class="flex items-center gap-3 text-xs uppercase tracking-widest text-on-surface/50 hover:text-on-surface" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="help_outline">help_outline</span>
+                    Help
+                </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="pl-72 pt-24 min-h-screen bg-surface">
+<div class="max-w-[1600px] mx-auto px-12 py-12">
+<!-- Header Section -->
+<header class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+<div class="space-y-2">
+<h1 class="font-headline text-5xl tracking-tight text-on-surface">Gallery Archive</h1>
+<p class="text-on-surface-variant max-w-xl font-light">Managing the permanent digital collection of botanical preservation and historical flora documentation.</p>
+</div>
+<!-- Filter Bar -->
+<div class="flex items-center gap-4 bg-surface-container-low p-2 rounded-2xl shadow-sm">
+<div class="relative flex items-center group">
+<span class="material-symbols-outlined absolute left-4 text-outline" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 pl-12 pr-4 py-2 w-64 text-sm font-body outline-none" placeholder="Search archive..." type="text"/>
+</div>
+<div class="h-6 w-[1px] bg-outline-variant/30"></div>
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container-highest rounded-xl text-xs font-bold uppercase tracking-widest text-primary-container">
+                        Status: All
+                        <span class="material-symbols-outlined text-xs" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Stats Summary Cards -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+<div class="bg-surface-container-low p-8 rounded-2xl group hover:bg-surface-container-high transition-colors">
+<p class="label-sm uppercase tracking-[0.1em] text-on-surface-variant mb-4 font-bold text-[10px]">Total Photos</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-headline text-primary-container">1,248</span>
+<span class="text-secondary text-xs font-bold">+12%</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-8 rounded-2xl group hover:bg-surface-container-high transition-colors">
+<p class="label-sm uppercase tracking-[0.1em] text-on-surface-variant mb-4 font-bold text-[10px]">Total Uploaders</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-headline text-primary-container">412</span>
+<span class="text-secondary text-xs font-bold">Active</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-8 rounded-2xl group hover:bg-surface-container-high transition-colors">
+<p class="label-sm uppercase tracking-[0.1em] text-on-surface-variant mb-4 font-bold text-[10px]">Storage Used</p>
+<div class="flex flex-col gap-3">
+<span class="text-4xl font-headline text-primary-container">84%</span>
+<div class="w-full bg-outline-variant/20 h-1 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full w-[84%]"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-8 rounded-2xl border-2 border-primary-container/10 group hover:bg-surface-container-high transition-colors">
+<p class="label-sm uppercase tracking-[0.1em] text-error mb-4 font-bold text-[10px]">Pending Moderation</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-headline text-error">12</span>
+<span class="material-symbols-outlined text-error animate-pulse text-sm" data-icon="priority_high">priority_high</span>
+</div>
+</div>
+</section>
+<!-- Masonry Photo Grid -->
+<section class="masonry-grid pb-32">
+<!-- Item 1 -->
+<div class="masonry-item relative group overflow-hidden rounded-xl bg-surface-container">
+<img alt="Botanical detail" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-110" data-alt="Detailed close up of vibrant green monstera deliciosa leaves with natural morning light and soft shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDyZ4FqYl34s6jzJr0WpGQJ8MlrzPx2-ZTZKVYe9MR-v1enuH4JG_zZUU-vh-dRi3pUEiK0Ct78BLlCU0LN8HTf654bGSEcFR7mmAMGeXHzMyosJqCusouwQAuoRhLOxUjVRExLDSYBxJriL8yekVtNmmWGuyuioOtXtx3A03vVaiUVCPRQ_oS5JRYM0MnkGzc6sGB2LznQFpxy_UUG15sqVurVJbOfd6rV4sJq4VDFcK_pHtq6xBqM30pAkqzkn248ZrX5nCPQxOI"/>
+<div class="absolute inset-0 bg-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-6">
+<div class="flex justify-end gap-3">
+<button class="w-10 h-10 rounded-full bg-surface/90 flex items-center justify-center hover:bg-error hover:text-white transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface/90 flex items-center justify-center hover:bg-secondary hover:text-white transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="flag">flag</span>
+</button>
+</div>
+<div class="text-white">
+<p class="text-xs uppercase tracking-widest font-bold opacity-80">Ref: ARCH-001</p>
+<h3 class="font-headline text-lg italic">Monstera Deliciosa</h3>
+</div>
+</div>
+</div>
+<!-- Item 2 (The Archival Leaf Shape) -->
+<div class="masonry-item relative group overflow-hidden rounded-bl-[100px] rounded-tr-xl rounded-tl-xl rounded-br-xl bg-surface-container">
+<img alt="Lush Greenhouse" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" data-alt="Interior of a classic Victorian glasshouse filled with various tropical palms and ferns, sunlight streaming through glass panes" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMHkH2YApCxlPv5S5PbKGJRnvFHmWbh_W7m4kpTstAVuQIg2jCJSC6tSEzjUV68_DGIdHgxtzU-vZhGbEkl60nc5AjFyXT5Yfvraoj6SfQq4FvZMygOnXAOgs15FZXZm6SAp3jFIU8fXHvmOGmtd8mjC1SfOrStN6cCsvlOswWAWkTZAHAaCTixLH90D1POO6GD2SARV5YNxornJuA0EVrcd0IOojptQjV4DSkdt1VmbhofjZ83Kt0PsVNF2oVQ1PgtG-MtwIGbCg"/>
+<div class="absolute inset-0 bg-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+<span class="px-6 py-2 border border-white text-white uppercase text-xs tracking-widest font-bold backdrop-blur-sm">View Archive</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="masonry-item relative group overflow-hidden rounded-xl bg-surface-container">
+<img alt="Dried Flowers" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" data-alt="Arrangement of dried lavender and eucalyptus on aged parchment paper, muted earthy tones, high end editorial style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuClHSeV9JAYlv3PwjurMI70Y9QCdMF7nck1-MOkWrlhFmP3EbYlFiED2gRHvC6SekqK0gg6KmfHelfluVBdM2XqyrLuCWKl93gicdkQfivCABGUXpPtJWYo8qNyrFp_t4SdQHSKR6n81R-UYXrkvWV-tb1DOcxEagUYRe37ewmM8VgkXAbFAzcpZ--yB-wzNUVYTAJZ1XW9Gs24ruAY44NFAvPfY7m36fabcXZ8QMthgNthUrxnwPyAZouGwAdmsGI3c9k8eBdPolo"/>
+<div class="absolute inset-0 bg-primary/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+<div class="flex justify-end gap-3 mb-24">
+<button class="w-10 h-10 rounded-full bg-surface/90 flex items-center justify-center hover:bg-error transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="delete">delete</span>
+</button>
+</div>
+<div class="text-white">
+<p class="text-xs uppercase tracking-widest font-bold opacity-80">Ref: ARCH-003</p>
+<h3 class="font-headline text-lg italic">Xeranthemum Annuum</h3>
+</div>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="masonry-item relative group overflow-hidden rounded-xl bg-surface-container">
+<img alt="Succulent detail" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" data-alt="Macro photography of a geometric succulent plant, perfect symmetry, soft teal and dusty rose hues" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4tpNFjR-aieeVUCAzD9ZTZkElkgZQLYcFUR7l97MeuBezfr6JkppDDvA4gt51LJsHdPvkMYw6A585iZvy6OJa8XQMwdVY4krWh0miMKl_G7Nvjox9pgD9rkTorIXuoNOD0fJQvtrqipZLJIPXL-6vanNkT3NhtgNsW-LT-7XEyHC7ZieYf4SxLUBGyLImA7sJzllU1P2evOzOj5j_NoB3FMkwtoh3mRyL0kBnJiYU_mv-kRPrSTEaE6MgS54uqnzTzSUioE6pCZQ"/>
+</div>
+<!-- Item 5 -->
+<div class="masonry-item relative group overflow-hidden rounded-xl bg-surface-container">
+<img alt="Fern Detail" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" data-alt="Delicate fern fronds unfurling in deep forest shadows, dark moody aesthetic with bright green highlights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbii2zBa7yc-rQgOIJhmfjW9b-DXT_Ox3_RtgOlTbRQBr8bWsYRAlAomvKiXYY5UXeUqhD5AFWlnmUrdBIdU_eQj7zIPQKiUO33ErZ0j1y_JDq1phZvLNUtaYDE_ZGL7PncPmj-9fwGm29TNMTmPR-AMCfVggWGTs1vtC1gGlB27Fz8cn_6FnSSwD3XQrZlRRNH5apUdkWkcI5riK_Ksh3uaFhoeHLx3J_Kcp1B1m3qdJJK8-khCkWFOC7XnEdL5762zgIanYsfDA"/>
+</div>
+<!-- Item 6 -->
+<div class="masonry-item relative group overflow-hidden rounded-xl bg-surface-container">
+<img alt="Palm Leaf" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" data-alt="Graphic silhouette of a palm leaf against a warm sand colored wall, minimalist and modern botanical photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdZO6EGKMvKDmWc29dpDGUpFTfi48Hs-lEvtmPRQkMz8kXBG6hl4mC--n_sVzMVFE49lrHMleFeOsYUMvJg97wYOG_ShJ8ixx7KXkKkfkAoDJ1Tftib3hWIvXMG98DCZAL6Gb8E_aV1Sdjf5eXO4vWjQk3n8zhjonaoFv9npIvxLR52-euXCo79XbSMCvHxnTSxtbMe-jJfkKvVYRvtgqI8UdoGe6y-2DtoS2A9OnUtzOD9Bs8wP__yP5N55cMhega-wuS_jm20-0"/>
+</div>
+<!-- Item 7 -->
+<div class="masonry-item relative group overflow-hidden rounded-xl bg-surface-container">
+<img alt="Orchid bloom" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" data-alt="Elegant white orchid in full bloom, dramatic dark background, studio lighting highlighting delicate petal textures" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdPkIp9huj-fHyFwcn18xt0n3qHy0kHqlVc3L2B4Zt7lwW1KTD9z82uGkS71sYcL8BTpq9lBKMr7L7507Txk5BS5UuBk3uJN6iJZR_99rkHvjgZCne7K3vUZ6v80p7l24aL-YjzvGjtCvKRK4RSx2FTgH_pP5-L0lgAMW1eTe2jGgJBtBwNtYHu5jhNSYVfRpwUmBdfNrXAbiXL67K3Y7H2P9NdIU5Cb7cjgSuitYmVS_uXv1mTMMJqKWNzkABCQLQ_poD6qzqk6Q"/>
+</div>
+<!-- Item 8 -->
+<div class="masonry-item relative group overflow-hidden rounded-xl bg-surface-container">
+<img alt="Spring Meadow" class="w-full h-auto object-cover grayscale-[0.3] group-hover:grayscale-0 transition-all duration-700" data-alt="Vast field of wild yellow flowers under a soft morning mist, dreamy ethereal landscape photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoIFEbg0o8Bki1il6OWfsR2pvfBpuu0dF7gHzJ_GBTCwbhKo5er3b3KOLQNqR3FFw_qDh_XDR6kudPuF1FlVYWLjLCpSuN6DZaOCoO6eFOxQ_96TysPh_fIiiZUig1UXyVZdbR8biY-W85CAnAKkk_XCnTOjaY-rUd7WZB-14Ui1se6dvDrYP6BteJXX5s65hm-YcTABM8Pjn0IbphvJPNvicgLW5wDnVjQdS073Vle0UEN9eL5Y6TMWQ4LyuDvNi4S0m8OZUjBcM"/>
+</div>
+</section>
+<!-- Bulk Actions Floating Toolbar -->
+<div class="fixed bottom-12 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-[calc(50%+144px)] flex items-center gap-6 px-8 py-4 bg-primary-container text-white rounded-2xl shadow-2xl z-50">
+<div class="flex items-center gap-2 pr-6 border-r border-white/20">
+<span class="text-xs font-bold uppercase tracking-widest">12 Selected</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest hover:text-secondary-fixed transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="select_all">select_all</span>
+                        Select All
+                    </button>
+<button class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest hover:text-secondary-fixed transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="done_all">done_all</span>
+                        Approve Selected
+                    </button>
+<button class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-red-400 hover:text-red-300 transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="delete_sweep">delete_sweep</span>
+                        Delete Selected
+                    </button>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav Shell (Responsive Mobile Filter) -->
+<div class="md:hidden">
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-6 pb-8 pt-4 bg-[#FBF9F4]/90 dark:bg-[#03150A]/90 backdrop-blur-xl z-50 rounded-t-[2.5rem] shadow-[0px_-10px_30px_rgba(27,28,25,0.03)]">
+<div class="flex flex-col items-center justify-center bg-[#172A1E] text-[#FBF9F4] rounded-[2rem] px-6 py-2 scale-95">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase font-bold tracking-widest">Explore</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#172A1E]/50 dark:text-[#DAE8BE]/50 hover:text-[#172A1E]">
+<span class="material-symbols-outlined" data-icon="add_a_photo">add_a_photo</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase font-bold tracking-widest">Upload</span>
+</div>
+<div class="flex flex-col items-center justify-center text-[#172A1E]/50 dark:text-[#DAE8BE]/50 hover:text-[#172A1E]">
+<span class="material-symbols-outlined" data-icon="auto_stories">auto_stories</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] uppercase font-bold tracking-widest">Guestbook</span>
+</div>
+</nav>
+</div>
+</body></html>

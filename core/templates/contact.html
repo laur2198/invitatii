@@ -1,220 +1,430 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Contact — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Contactează echipa Fiori Uniti Events Planner. Răspundem în 24h pe email sau WhatsApp. Asistență la setarea invitației tale digitale.">
+<meta property="og:title" content="Contact — Fiori Uniti Events Planner">
+<link rel="canonical" href="https://fioriuniti.ro/contact/">
+<style>
+.ct-header {
+  padding: 4rem 2rem 3rem;
+  max-width: 700px;
+  margin: 0 auto;
+  text-align: center;
+}
+.ct-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.ct-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  margin-bottom: .875rem;
+}
+.ct-sub {
+  font-size: .9375rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+.ct-pills {
+  display: flex;
+  gap: .625rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ct-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .3125rem .75rem;
+  border-radius: 999px;
+  background: rgba(23,42,30,.06);
+  color: rgba(23,42,30,.55);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.ct-pill .material-symbols-outlined {
+  font-size: .75rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Body layout ───────────────────────────────────────────────── */
+.ct-body {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 2rem 5rem;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media (max-width: 760px) { .ct-body { grid-template-columns: 1fr; } }
+
+/* ── Form card ─────────────────────────────────────────────────── */
+.ct-form-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2rem 2rem 1.75rem;
+}
+.ct-section-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.5rem;
+}
+.ct-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .875rem 1.25rem;
+  margin-bottom: .875rem;
+}
+@media (max-width: 520px) { .ct-form-grid { grid-template-columns: 1fr; } }
+.ct-field { margin-bottom: .875rem; }
+.ct-field-label {
+  display: block;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.ct-form-card input[type="text"],
+.ct-form-card input[type="email"],
+.ct-form-card input[type="tel"],
+.ct-form-card input[type="date"],
+.ct-form-card input[type="number"],
+.ct-form-card select,
+.ct-form-card textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.2);
+  border-radius: 0;
+  padding: .375rem 0 .3125rem;
+  font-size: .875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: #172A1E;
+  outline: none;
+  transition: border-color .15s;
+  box-sizing: border-box;
+  appearance: none;
+}
+.ct-form-card input:focus,
+.ct-form-card select:focus,
+.ct-form-card textarea:focus { border-bottom-color: #172A1E; }
+.ct-form-card textarea { min-height: 5rem; resize: none; line-height: 1.6; }
+.ct-form-card input.is-invalid,
+.ct-form-card select.is-invalid,
+.ct-form-card textarea.is-invalid { border-bottom-color: #ba1a1a; }
+.ct-hint {
+  font-size: .625rem;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .25rem;
+}
+.ct-form-actions {
+  display: flex;
+  gap: .625rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+.ct-submit {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5625rem 1.5rem;
+  border-radius: 0 0 .375rem 0;
+  border: none;
+  background: #172A1E;
+  color: #FBF9F4;
+  cursor: pointer;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.ct-submit:hover { opacity: .85; }
+.ct-submit .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.ct-email-btn {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1.25rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: none;
+  color: rgba(23,42,30,.55);
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.ct-email-btn:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.ct-email-btn .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.ct-form-note {
+  font-size: .6875rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .875rem;
+  padding: .5rem .875rem;
+  border-radius: 0 0 .25rem 0;
+  display: none;
+}
+.ct-form-note.success { display: block; background: rgba(23,42,30,.05); color: #172A1E; }
+.ct-form-note.error { display: block; background: rgba(186,26,26,.05); color: #93000a; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+.ct-sidebar { display: flex; flex-direction: column; gap: 1rem; }
+.ct-meta-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+}
+.ct-meta-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+}
+.ct-contact-line {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  margin-bottom: .875rem;
+  font-size: .8125rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: rgba(23,42,30,.65);
+}
+.ct-contact-line:last-child { margin-bottom: 0; }
+.ct-contact-line .material-symbols-outlined {
+  font-size: 1rem;
+  color: #172A1E;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  flex-shrink: 0;
+}
+.ct-contact-line a { color: #172A1E; text-decoration: none; font-weight: 600; }
+.ct-contact-line a:hover { text-decoration: underline; }
+.ct-wa-btn {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .375rem 0;
+  background: #172A1E;
+  color: #FBF9F4;
+  text-decoration: none;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: 1rem;
+  justify-content: center;
+}
+.ct-wa-btn:hover { opacity: .85; }
+.ct-wa-btn .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+</style>
+{% endblock %}
 
 {% block content %}
 
-  <section class="hero hero--contact">
-    <div class="container hero-grid">
-      <div>
-        <h1>Hai să discutăm despre invitația ta</h1>
-        <p>Îți răspundem rapid pe email sau WhatsApp. Spune-ne pe scurt tipul evenimentului, data și câte persoane estimezi.</p>
-        <div class="pill-row">
-          <span class="pill">⏱️ Răspuns în 24h</span>
-          <span class="pill">🛠️ Asistență la setare</span>
-          <span class="pill">🔒 Confidențialitate</span>
+<div class="ct-header">
+  <div class="ct-eyebrow">Suport</div>
+  <h1 class="ct-h1">Hai să discutăm</h1>
+  <p class="ct-sub">Îți răspundem rapid pe email sau WhatsApp. Spune-ne tipul evenimentului și cum te putem ajuta.</p>
+  <div class="ct-pills">
+    <span class="ct-pill"><span class="material-symbols-outlined">schedule</span>Răspuns în 24h</span>
+    <span class="ct-pill"><span class="material-symbols-outlined">build</span>Asistență la setare</span>
+    <span class="ct-pill"><span class="material-symbols-outlined">lock</span>Confidențialitate</span>
+  </div>
+</div>
+
+<div class="ct-body">
+
+  {# ── Contact form ── #}
+  <div class="ct-form-card">
+    <div class="ct-section-label">Trimite un mesaj</div>
+    <form id="contactForm" novalidate>
+      <div class="ct-form-grid">
+        <div class="ct-field">
+          <label class="ct-field-label" for="ct_name">Nume complet</label>
+          <input type="text" id="ct_name" name="name" autocomplete="name" required>
+        </div>
+        <div class="ct-field">
+          <label class="ct-field-label" for="ct_email">Email</label>
+          <input type="email" id="ct_email" name="email" autocomplete="email" inputmode="email" required>
         </div>
       </div>
-      <div class="map-card">
-        <div class="map-placeholder" id="mapPlaceholder">
-          <strong>Vezi locația pe hartă</strong>
-          <button class="btn btn--ghost" id="loadMap" type="button">Deschide harta</button>
+      <div class="ct-form-grid">
+        <div class="ct-field">
+          <label class="ct-field-label" for="ct_phone">Telefon (opțional)</label>
+          <input type="tel" id="ct_phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="+40 7xx xxx xxx">
         </div>
-        <iframe
-          class="map-embed"
-          id="mapFrame"
-          title="Hartă birou"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2848.196662668671!2d25.596!3d45.643!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40b35b7b4b7a7c8f%3A0x0000000000000000!2sBra%C8%99ov!5e0!3m2!1sro!2sro!4v0000000000000"
-        ></iframe>
-      </div>
-    </div>
-  </section>
-
-  <section class="section container">
-    <div class="contact-card contact-card--split" id="contact">
-      <form id="contactForm" class="contact-form" novalidate>
-        <div class="row">
-          <div class="field">
-            <label for="name">Nume complet</label>
-            <input class="input" id="name" name="name" type="text" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="email">Email</label>
-            <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
-          </div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="phone">Telefon (opțional)</label>
-            <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="ex: +40 7xx xxx xxx">
-          </div>
-          <div class="field">
-            <label for="event">Tip eveniment</label>
-            <select id="event" name="event" class="input" required>
-              <option value="" disabled selected>Alege...</option>
-              <option value="nunta">Nuntă</option>
-              <option value="botez">Botez</option>
-              <option value="aniversare">Aniversare</option>
-              <option value="corporate">Corporate</option>
-              <option value="altul">Altul</option>
-            </select>
-          </div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="date">Data estimată</label>
-            <input class="input" id="date" name="date" type="date">
-          </div>
-          <div class="field">
-            <label for="guests">Număr estimativ de invitați</label>
-            <input class="input" id="guests" name="guests" type="number" min="1" inputmode="numeric" placeholder="ex: 120">
-          </div>
-        </div>
-        <div class="field">
-          <label for="message">Mesaj</label>
-          <textarea class="input" id="message" name="message" placeholder="Spune-ne ce stil îți place și orice detaliu util..." aria-describedby="messageHint" required></textarea>
-          <div class="hint" id="messageHint">Preferi telefon? Scrie-ne și te sunăm.</div>
-        </div>
-        <input type="text" name="website" id="website" class="visually-hidden" tabindex="-1" autocomplete="off">
-        <div class="actions">
-          <button type="submit" class="btn">Trimite mesaj</button>
-          <a class="btn btn--ghost" href="mailto:hello@lateinvit.ro?subject=Cerere%20informatii%20La%20Te%20Invit" rel="noopener">Scrie pe email</a>
-        </div>
-        <p id="formNote" class="hint" role="status" aria-live="polite"></p>
-      </form>
-
-      <aside class="contact-meta">
-        <div class="contact-line">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm0 2v.01L12 13l8-5V8H4Z" fill="#2C2C2C"/></svg>
-          <a href="mailto:hello@lateinvit.ro">hello@lateinvit.ro</a>
-        </div>
-        <div class="contact-line">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.6 10.8a12.4 12.4 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24c1.1.37 2.3.56 3.6.56a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.56 3.6a1 1 0 0 1-.25 1l-2.2 2.2Z" fill="#2C2C2C"/></svg>
-          <a href="https://wa.me/0000000000" target="_blank" rel="noopener">WhatsApp</a>
-        </div>
-        <div class="contact-line">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2a10 10 0 1 0 .001 20.001A10 10 0 0 0 12 2Zm1 10h4v2h-6V7h2v5Z" fill="#2C2C2C"/></svg>
-          <span>Luni–Vineri, 09:00–18:00</span>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section container">
-    <div>
-      <h2>Întrebări frecvente</h2>
-      <div class="faq faq--contact">
-        <div class="q">
-          <h4>În cât timp primesc răspuns?</h4>
-          <p class="hint">De regulă în aceeași zi lucrătoare, maxim 24h.</p>
-        </div>
-        <div class="q">
-          <h4>Puteți face o invitație demo?</h4>
-          <p class="hint">Da, îți trimitem un link demo gratuit, personalizat pe evenimentul tău.</p>
-        </div>
-        <div class="q">
-          <h4>Faceți factură?</h4>
-          <p class="hint">Da, persoană fizică sau juridică.</p>
+        <div class="ct-field">
+          <label class="ct-field-label" for="ct_event">Tip eveniment</label>
+          <select id="ct_event" name="event" required>
+            <option value="" disabled selected>Alege...</option>
+            <option value="nunta">Nuntă</option>
+            <option value="botez">Botez</option>
+            <option value="aniversare">Aniversare</option>
+            <option value="corporate">Corporate</option>
+            <option value="altul">Altul</option>
+          </select>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section container" aria-label="Trimite un mesaj">
-    <div class="contact-card contact-card--cta">
-      <div class="stack-m">
-        <h3>Gata să pornim invitația?</h3>
-        <p class="hint">Spune-ne pe scurt data evenimentului și estimarea de invitați. Îți răspundem rapid.</p>
-        <div class="actions">
-          <a class="btn" href="#contactForm">Scrie un mesaj</a>
-          <a class="btn btn--ghost" href="https://wa.me/0000000000" target="_blank" rel="noopener">Vorbește pe WhatsApp</a>
+      <div class="ct-form-grid">
+        <div class="ct-field">
+          <label class="ct-field-label" for="ct_date">Data estimată</label>
+          <input type="date" id="ct_date" name="date">
+        </div>
+        <div class="ct-field">
+          <label class="ct-field-label" for="ct_guests">Nr. estimativ invitați</label>
+          <input type="number" id="ct_guests" name="guests" min="1" inputmode="numeric" placeholder="ex: 120">
         </div>
       </div>
+      <div class="ct-field">
+        <label class="ct-field-label" for="ct_msg">Mesaj</label>
+        <textarea id="ct_msg" name="message" placeholder="Spune-ne ce stil îți place și orice detaliu util..." required></textarea>
+        <div class="ct-hint">Preferi telefon? Scrie-ne și te sunăm.</div>
+      </div>
+      <input type="text" name="website" id="ct_hp" class="visually-hidden" tabindex="-1" autocomplete="off">
+      <div class="ct-form-actions">
+        <button type="submit" class="ct-submit">
+          <span class="material-symbols-outlined">send</span>
+          Trimite mesaj
+        </button>
+        <a class="ct-email-btn" href="mailto:hello@fioriuniti.ro?subject=Cerere%20informații" rel="noopener">
+          <span class="material-symbols-outlined">mail</span>
+          Scrie pe email
+        </a>
+      </div>
+      <div class="ct-form-note" id="formNote" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  {# ── Sidebar ── #}
+  <div class="ct-sidebar">
+    <div class="ct-meta-card">
+      <div class="ct-meta-label">Contact direct</div>
+      <div class="ct-contact-line">
+        <span class="material-symbols-outlined">mail</span>
+        <div><a href="mailto:hello@fioriuniti.ro">hello@fioriuniti.ro</a></div>
+      </div>
+      <div class="ct-contact-line">
+        <span class="material-symbols-outlined">schedule</span>
+        <div>Luni–Vineri, 09:00–18:00</div>
+      </div>
+      <a class="ct-wa-btn" href="https://wa.me/0000000000" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined">chat</span>
+        Scrie pe WhatsApp
+      </a>
     </div>
-  </section>
+    <div class="ct-meta-card">
+      <div class="ct-meta-label">Întrebări rapide</div>
+      <div style="display:flex;flex-direction:column;gap:.625rem">
+        <div style="font-size:.75rem;font-family:'Plus Jakarta Sans',sans-serif;color:rgba(23,42,30,.65);line-height:1.5"><strong style="color:#172A1E;display:block;margin-bottom:.25rem">Cât durează răspunsul?</strong>De regulă în aceeași zi, maxim 24h.</div>
+        <div style="font-size:.75rem;font-family:'Plus Jakarta Sans',sans-serif;color:rgba(23,42,30,.65);line-height:1.5"><strong style="color:#172A1E;display:block;margin-bottom:.25rem">Faceți factură?</strong>Da, pentru persoană fizică sau juridică.</div>
+        <div style="font-size:.75rem;font-family:'Plus Jakarta Sans',sans-serif;color:rgba(23,42,30,.65);line-height:1.5"><strong style="color:#172A1E;display:block;margin-bottom:.25rem">Demo gratuit?</strong>Da, îți trimitem un link demo personalizat.</div>
+      </div>
+    </div>
+  </div>
 
-  <script>
-    (function(){
-      const form = document.getElementById('contactForm');
-      const note = document.getElementById('formNote');
-      const submitBtn = form?.querySelector('button[type="submit"]');
-      const requiredFields = form ? [form.name, form.email, form.event, form.message] : [];
+</div>
+{% endblock %}
 
-      const markInvalid = (el, invalid) => {
-        if(!el) return;
-        el.classList.toggle('is-invalid', invalid);
-        el.setAttribute('aria-invalid', String(invalid));
-      };
+{% block extra_js %}
+<script>
+(function(){
+  const form = document.getElementById('contactForm');
+  const note = document.getElementById('formNote');
+  const submitBtn = form?.querySelector('button[type="submit"]');
+  const required = [
+    document.getElementById('ct_name'),
+    document.getElementById('ct_email'),
+    document.getElementById('ct_event'),
+    document.getElementById('ct_msg'),
+  ];
 
-      requiredFields.forEach(el => {
-        el?.addEventListener('blur', () => markInvalid(el, !el.value.trim()));
-      });
+  required.forEach(el => {
+    el?.addEventListener('blur', () => el.classList.toggle('is-invalid', !el.value.trim()));
+  });
 
-      form?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        note.textContent = '';
-        let hasError = false;
-        requiredFields.forEach(el => {
-          const invalid = !el.value.trim();
-          markInvalid(el, invalid);
-          if(invalid) hasError = true;
-        });
-        if(hasError){
-          note.textContent = 'Te rugăm să completezi câmpurile obligatorii marcate.';
-          requiredFields.find(el => el.classList.contains('is-invalid'))?.focus();
-          return;
-        }
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    note.textContent = '';
+    note.className = 'ct-form-note';
+    let hasError = false;
+    required.forEach(el => {
+      const inv = !el.value.trim();
+      el.classList.toggle('is-invalid', inv);
+      if (inv) hasError = true;
+    });
+    if (hasError) {
+      note.textContent = 'Te rugăm să completezi câmpurile obligatorii.';
+      note.className = 'ct-form-note error';
+      required.find(el => el.classList.contains('is-invalid'))?.focus();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form));
+    if (data.website) return;
 
-        const data = Object.fromEntries(new FormData(form));
-        if(data.website){ return; }
+    const origTxt = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span class="material-symbols-outlined">hourglass_empty</span>Se trimite...';
+    submitBtn.disabled = true;
 
-        const originalTxt = submitBtn?.textContent;
-        if(submitBtn){
-          submitBtn.textContent = 'Se trimite...';
-          submitBtn.setAttribute('disabled', 'true');
-        }
-
-        try {
-          // TODO: înlocuiește cu endpoint-ul real când API-ul este gata
-          // await fetch('/api/contact/', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
-          form.reset();
-          requiredFields.forEach(el => markInvalid(el, false));
-          note.textContent = 'Mulțumim! Mesajul a fost trimis. Îți răspundem în cel mult 24h.';
-        } catch (err){
-          note.textContent = 'Ups, nu am putut trimite mesajul acum. Scrie-ne direct la hello@lateinvit.ro.';
-        } finally {
-          if(submitBtn){
-            submitBtn.textContent = originalTxt || 'Trimite mesaj';
-            submitBtn.removeAttribute('disabled');
-          }
-        }
-      });
-
-      const mapFrame = document.getElementById('mapFrame');
-      const loadBtn = document.getElementById('loadMap');
-      const mapPlaceholder = document.getElementById('mapPlaceholder');
-
-      const loadMap = () => {
-        if(mapFrame && mapFrame.dataset.src && !mapFrame.src){
-          mapFrame.src = mapFrame.dataset.src;
-          mapFrame.classList.add('is-visible');
-          mapPlaceholder?.remove();
-        }
-      };
-
-      loadBtn?.addEventListener('click', loadMap);
-      if('IntersectionObserver' in window && mapPlaceholder){
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            if(entry.isIntersecting){
-              loadMap();
-              io.disconnect();
-            }
-          });
-        }, { rootMargin: '160px' });
-        io.observe(mapPlaceholder);
-      }
-    })();
-  </script>
-
+    try {
+      // TODO: înlocuiește cu endpoint-ul real
+      await new Promise(r => setTimeout(r, 600));
+      form.reset();
+      required.forEach(el => el.classList.remove('is-invalid'));
+      note.textContent = 'Mulțumim! Mesajul a fost trimis. Îți răspundem în cel mult 24h.';
+      note.className = 'ct-form-note success';
+    } catch {
+      note.textContent = 'Nu am putut trimite mesajul acum. Scrie-ne direct la hello@fioriuniti.ro.';
+      note.className = 'ct-form-note error';
+    } finally {
+      submitBtn.innerHTML = origTxt;
+      submitBtn.disabled = false;
+    }
+  });
+})();
+</script>
 {% endblock %}

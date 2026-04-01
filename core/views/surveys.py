@@ -1,9 +1,11 @@
 """
 Faza 7.2 — Sondaje & Votare.
 """
+import csv
+import io
 import json
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
@@ -159,6 +161,112 @@ def sondaj_raspunde_api(request, slug_or_id, sondaj_id):
         RaspunsSondaj.objects.create(sondaj=sondaj, raspuns_text=text, session_key=session)
 
     return JsonResponse({"ok": True})
+
+
+@login_required
+def sondaje_export_csv(request):
+    inv, accessible, found = _get_selected_event(request)
+    if not found or not inv:
+        raise Http404
+
+    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related("optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    titlu_safe = (inv.titlu_eveniment or "sondaje").replace(" ", "_")
+    response["Content-Disposition"] = f'attachment; filename="sondaje_{titlu_safe}.csv"'
+    response.write("\ufeff")
+    writer = csv.writer(response)
+
+    for s in sondaje:
+        writer.writerow([f"Sondaj: {s.intrebare}", f"Tip: {s.get_tip_display()}", f"Status: {'Activ' if s.activ else 'Inactiv'}"])
+        if s.tip in ("simpla", "multipla"):
+            writer.writerow(["Opțiune", "Voturi"])
+            for o in s.optiuni.all():
+                writer.writerow([o.text, o.raspunsuri.count()])
+        elif s.tip == "rating":
+            from django.db.models import Avg
+            avg = RaspunsSondaj.objects.filter(sondaj=s).aggregate(a=Avg("rating"))["a"]
+            writer.writerow(["Rating mediu", f"{avg:.1f}" if avg else "—"])
+        elif s.tip == "text":
+            writer.writerow(["Răspunsuri text"])
+            for r in RaspunsSondaj.objects.filter(sondaj=s):
+                writer.writerow([r.raspuns_text])
+        writer.writerow([])
+
+    return response
+
+
+@login_required
+def sondaje_export_pdf(request):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+
+    inv, accessible, found = _get_selected_event(request)
+    if not found or not inv:
+        raise Http404
+
+    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related("optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4,
+                            leftMargin=20*mm, rightMargin=20*mm,
+                            topMargin=20*mm, bottomMargin=20*mm)
+    styles = getSampleStyleSheet()
+    green = colors.HexColor("#172a1e")
+    sec_green = colors.HexColor("#566342")
+    story = []
+
+    title_style = ParagraphStyle("title", parent=styles["Heading1"], fontSize=18, textColor=green, spaceAfter=4)
+    sub_style = ParagraphStyle("sub", parent=styles["Normal"], fontSize=10, textColor=sec_green, spaceAfter=14)
+    q_style = ParagraphStyle("q", parent=styles["Heading2"], fontSize=11, textColor=green, spaceAfter=4, spaceBefore=10)
+
+    story.append(Paragraph("Rezultate Sondaje", title_style))
+    story.append(Paragraph(inv.titlu_eveniment or str(inv), sub_style))
+
+    for s in sondaje:
+        story.append(Paragraph(s.intrebare, q_style))
+        story.append(Paragraph(f"Tip: {s.get_tip_display()} | Status: {'Activ' if s.activ else 'Inactiv'}", styles["Normal"]))
+        story.append(Spacer(1, 3*mm))
+
+        if s.tip in ("simpla", "multipla"):
+            data = [["Opțiune", "Voturi"]]
+            for o in s.optiuni.all():
+                data.append([o.text, str(o.raspunsuri.count())])
+            t = Table(data, colWidths=[130*mm, 30*mm], repeatRows=1)
+            t.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), green),
+                ("TEXTCOLOR",  (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE",   (0, 0), (-1, -1), 9),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f9fafb")]),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#e5e7eb")),
+                ("ALIGN", (1, 0), (1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
+            story.append(t)
+        elif s.tip == "rating":
+            from django.db.models import Avg, Count
+            stats = RaspunsSondaj.objects.filter(sondaj=s).aggregate(avg=Avg("rating"), cnt=Count("id"))
+            story.append(Paragraph(
+                f"Rating mediu: <b>{stats['avg']:.1f}/5</b> ({stats['cnt']} voturi)" if stats["avg"] else "Niciun rating înregistrat.",
+                styles["Normal"]
+            ))
+        elif s.tip == "text":
+            raspunsuri = RaspunsSondaj.objects.filter(sondaj=s).values_list("raspuns_text", flat=True)
+            for r in raspunsuri[:50]:
+                story.append(Paragraph(f"• {r}", styles["Normal"]))
+            if raspunsuri.count() > 50:
+                story.append(Paragraph(f"… și {raspunsuri.count()-50} mai multe.", styles["Normal"]))
+
+        story.append(Spacer(1, 4*mm))
+
+    doc.build(story)
+    buf.seek(0)
+    titlu_safe = (inv.titlu_eveniment or "sondaje").replace(" ", "_")
+    response = HttpResponse(buf.read(), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="sondaje_{titlu_safe}.pdf"'
+    return response
 
 
 def _serialize_sondaj(s):

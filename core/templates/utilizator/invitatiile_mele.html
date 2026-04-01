@@ -1,111 +1,437 @@
 {% extends 'utilizator/base_dashboard.html' %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Invitațiile mele{% endblock %}
-{% block topbar_title %}Fiori Uniti - Invitațiile mele{% endblock %}
-{% block main_class %}invites-main{% endblock %}
+{% block page_title %}Fiori Uniti Events Planner — Invitațiile mele{% endblock %}
+
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'styles_utilizator/invitatiile_mele.css' %}">
+<style>
+/* ── Invitațiile mele ─────────────────────────────────────────────── */
+
+/* Filter bar */
+.inv-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+.inv-filter-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 12rem;
+  max-width: 22rem;
+}
+.inv-filter-search .material-symbols-outlined {
+  position: absolute;
+  left: 0;
+  font-size: 1rem;
+  color: rgba(23,42,30,.35);
+  pointer-events: none;
+}
+.inv-filter-search input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.15);
+  outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .8125rem;
+  color: #172A1E;
+  padding: .375rem .375rem .375rem 1.75rem;
+  width: 100%;
+  transition: border-color .15s;
+}
+.inv-filter-search input:focus { border-bottom-color: #172A1E; }
+.inv-filter-search input::placeholder { color: rgba(23,42,30,.3); }
+.inv-filter-sep {
+  width: 1px; height: 1.25rem;
+  background: rgba(23,42,30,.12); flex-shrink: 0;
+}
+.inv-filter-select {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(23,42,30,.12);
+  outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .75rem;
+  color: rgba(23,42,30,.65);
+  padding: .375rem .25rem;
+  cursor: pointer;
+}
+.inv-filter-select:focus { border-bottom-color: #172A1E; }
+.inv-filter-pills {
+  display: flex;
+  gap: .375rem;
+  margin-left: auto;
+}
+.inv-filter-pill {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  background: rgba(23,42,30,.06);
+  border: none;
+  padding: .375rem .75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+}
+.inv-filter-pill:hover,
+.inv-filter-pill.is-active { background: #172A1E; color: #FBF9F4; }
+.inv-filter-apply {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: .375rem .5rem;
+  transition: color .15s;
+}
+.inv-filter-apply:hover { color: #172A1E; }
+
+/* Staggered grid */
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem 2rem;
+  align-items: start;
+}
+@media (max-width: 1024px) { .inv-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .inv-grid { grid-template-columns: 1fr; } }
+
+/* Stagger offsets */
+.inv-grid > :nth-child(3n+2) { margin-top: 3rem; }
+.inv-grid > :nth-child(3n+3) { margin-top: -1.5rem; }
+
+/* Invitation card */
+.inv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  transition: transform .3s;
+}
+.inv-card:hover { transform: translateY(-4px); }
+
+.inv-card__thumb {
+  width: 100%;
+  min-height: 22rem;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  overflow: hidden;
+  position: relative;
+  background: #EAE8E3;
+}
+.inv-card__thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .6s;
+}
+.inv-card:hover .inv-card__thumb img { transform: scale(1.04); }
+
+.inv-card__thumb-placeholder {
+  width: 100%; height: 100%; min-height: 22rem;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #2D4033 0%, #172A1E 100%);
+}
+.inv-card__thumb-placeholder .material-symbols-outlined {
+  font-size: 3rem;
+  color: rgba(251,249,244,.2);
+}
+
+.inv-card__badge {
+  position: absolute;
+  top: .875rem;
+  right: .875rem;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  padding: .25rem .625rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  z-index: 2;
+}
+.inv-card__badge--live { background: #566342; color: #FBF9F4; }
+.inv-card__badge--draft { background: rgba(23,42,30,.45); color: #FBF9F4; }
+
+/* Info card — floats below thumb */
+.inv-card__info {
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.25rem 1.5rem 1rem;
+  margin-top: -2.5rem;
+  margin-left: 1.5rem;
+  margin-right: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 8px 24px rgba(23,42,30,.07);
+  max-width: 88%;
+}
+.inv-card__names {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.5rem;
+  color: #172A1E;
+  line-height: 1.2;
+  margin-bottom: .375rem;
+}
+.inv-card__meta {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.5);
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  margin-bottom: .75rem;
+  flex-wrap: wrap;
+}
+.inv-card__meta-sep { opacity: .4; }
+.inv-card__confirmed {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  margin-bottom: .875rem;
+}
+.inv-card__confirmed strong { color: #172A1E; font-size: .8125rem; }
+
+/* Actions row */
+.inv-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  margin-bottom: .75rem;
+}
+.inv-card__action-btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.55);
+  background: rgba(23,42,30,.05);
+  border: none;
+  text-decoration: none;
+  padding: .3rem .625rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+.inv-card__action-btn:hover { background: rgba(23,42,30,.1); color: #172A1E; }
+.inv-card__action-btn--primary { background: #172A1E; color: #FBF9F4; }
+.inv-card__action-btn--primary:hover { background: #2D4033; color: #FBF9F4; }
+
+/* Link copy row */
+.inv-card__link-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-top: .625rem;
+  border-top: 1px solid rgba(23,42,30,.06);
+}
+.inv-card__link-text {
+  font-size: .5625rem;
+  color: rgba(23,42,30,.35);
+  font-family: monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.inv-card__copy-btn {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.45);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: .25rem .375rem;
+  flex-shrink: 0;
+  transition: color .15s;
+}
+.inv-card__copy-btn:hover { color: #172A1E; }
+
+/* Empty state */
+.inv-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 5rem 2rem;
+}
+.inv-empty__icon {
+  width: 4rem; height: 4rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+.inv-empty__icon .material-symbols-outlined { font-size: 1.75rem; color: rgba(23,42,30,.3); }
+.inv-empty h3 {
+  font-family: 'Noto Serif', serif;
+  font-size: 1.5rem;
+  color: #172A1E;
+  margin-bottom: .5rem;
+}
+.inv-empty p {
+  font-size: .875rem;
+  color: rgba(23,42,30,.5);
+  margin-bottom: 1.5rem;
+}
+.inv-empty__btn {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  background: #172A1E;
+  color: #FBF9F4;
+  text-decoration: none;
+  padding: .75rem 2rem;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  display: inline-block;
+  transition: background .15s;
+}
+.inv-empty__btn:hover { background: #2D4033; }
+
+/* Toast */
+.inv-toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(4rem);
+  background: #172A1E;
+  color: #FBF9F4;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .625rem 1.5rem;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  box-shadow: 0 8px 24px rgba(23,42,30,.2);
+  z-index: 999;
+  opacity: 0;
+  transition: transform .25s, opacity .25s;
+  pointer-events: none;
+}
+.inv-toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+</style>
 {% endblock %}
 
-{% block breadcrumb %}
-<ol class="breadcrumb" aria-label="Breadcrumb">
-  <li><a href="{% url 'dashboard' %}">Dashboard</a><span class="sep" aria-hidden="true">›</span></li>
-  <li><span class="current">Invitațiile mele</span></li>
-</ol>
+{% block page_header %}
+<div class="page-header-wrap" style="padding: 2rem 2.5rem 0;">
+  <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; flex-wrap:wrap; margin-bottom:1.75rem;">
+    <div class="editorial-pair">
+      <span class="editorial-label">Arhiva Personală</span>
+      <h1 style="font-family:'Noto Serif',serif; font-size:3rem; color:#172A1E; line-height:1.1; margin:0;">Invitațiile mele</h1>
+    </div>
+    <a href="{% url 'creare_invitatie' %}" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:.625rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; background:#172A1E; color:#FBF9F4; text-decoration:none; padding:.75rem 1.5rem; border-radius:0.125rem 0.125rem 0.75rem 0.125rem; display:inline-flex; align-items:center; gap:.375rem; flex-shrink:0;">
+      <span class="material-symbols-outlined" style="font-size:.875rem;">add</span>
+      Creează invitație
+    </a>
+  </div>
+</div>
 {% endblock %}
 
 {% block content %}
-  <div class="container">
-    <header class="section-head">
-      <h1>Invitațiile mele</h1>
-      <div class="head-actions">
-        <a class="btn btn-primary" href="{% url 'creare_invitatie' %}">Creează invitație</a>
-      </div>
-    </header>
 
-    <form class="filters-card" action="" method="get">
-      <div class="filters-bar" role="group" aria-label="Filtre catalog">
-        <div class="filter">
-          <label for="q">Caută</label>
-          <input id="q" name="q" type="search" placeholder="nume, alias..." value="{{ request.GET.q|default_if_none:'' }}" />
-        </div>
-        <div class="filter">
-          <label for="status">Status</label>
-          <select id="status" name="status">
-            <option value="" {% if not request.GET.status %}selected{% endif %}>Toate</option>
-            <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
-            <option value="live" {% if request.GET.status == 'live' %}selected{% endif %}>Publicată</option>
-          </select>
-        </div>
-        <div class="filter">
-          <label for="sort">Sortare</label>
-          <select id="sort" name="sort">
-            <option value="-created_at" {% if request.GET.sort == '-created_at' or not request.GET.sort %}selected{% endif %}>Ultima creare</option>
-            <option value="data_nunti" {% if request.GET.sort == 'data_nunti' %}selected{% endif %}>Data eveniment</option>
-            <option value="-confirmed_people" {% if request.GET.sort == '-confirmed_people' %}selected{% endif %}>Confirmări</option>
-          </select>
-        </div>
-        <button class="btn btn-sm btn-primary" type="submit">Aplică</button>
-      </div>
-    </form>
-
-    <div class="cards-grid">
-      {% for inv in invitatii %}
-        <article class="invite-card">
-          {% if inv.imagine_coperta %}
-            <div class="invite-card__thumb">
-              <img src="{{ inv.imagine_coperta.url }}" alt="Preview invitație" loading="lazy" decoding="async" />
-              {% if inv.rsvp_activ %}<span class="badge badge--live">Publicată</span>{% else %}<span class="badge badge--draft">Draft</span>{% endif %}
-            </div>
-          {% else %}
-            <div class="invite-card__thumb thumb-empty">
-              {% if inv.rsvp_activ %}<span class="badge badge--live">Publicată</span>{% else %}<span class="badge badge--draft">Draft</span>{% endif %}
-            </div>
-          {% endif %}
-
-          <div class="invite-card__body">
-            <h3 class="invite-card__title">
-              {{ inv.prenume_mireasa|default:'Mireasă' }} &amp; {{ inv.prenume_mire|default:'Mire' }}
-            </h3>
-
-            <div class="invite-card__meta">
-              {% if inv.data_nunti %}<span>{{ inv.data_nunti|date:"d M Y" }}</span>{% endif %}
-              {% if inv.oras %}<span class="separator">•</span><span>{{ inv.oras }}</span>{% endif %}
-            </div>
-
-            <ul class="invite-card__kpis">
-              <li>Persoane confirmate / estimate: <strong>{{ inv.confirmed_people|default:0 }}</strong> / <strong>—</strong></li>
-            </ul>
-
-            <div class="invite-card__actions">
-              <a class="btn btn-sm btn-outline" href="{% url 'raspunsurile_mele' %}">Răspunsuri</a>
-              <a class="btn btn-sm btn-ghost" href="{% url 'invitatie_statistici' inv.id %}">Statistici</a>
-              <a class="btn btn-sm btn-ghost" href="{{ inv.public_path }}" target="_blank" rel="noopener">Preview</a>
-              <a class="btn btn-sm btn-ghost" href="{% url 'export_jpg' inv.id %}" title="WhatsApp JPG">↓ JPG</a>
-              <a class="btn btn-sm btn-ghost" href="{% url 'export_pdf' inv.id %}" title="PDF printabil">↓ PDF</a>
-              <a class="btn btn-sm btn-primary" href="{% url 'edit' %}?inv={{ inv.id }}">Editează</a>
-            </div>
-
-            <div class="invite-card__alias">
-              <code>{{ request.scheme }}://{{ request.get_host }}{{ inv.public_path }}</code>
-              <button class="btn btn-xs" type="button" data-copy-link data-link="{{ request.scheme }}://{{ request.get_host }}{{ inv.public_path }}">Copiază</button>
-            </div>
-          </div>
-        </article>
-      {% empty %}
-        <div class="empty-state" id="empty">
-          <div class="empty-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-          </div>
-          <h3>Nu ai încă invitații</h3>
-          <p>Pornește cu un șablon și publică invitația în câteva minute.</p>
-          <a class="btn btn-primary" href="{% url 'catalog' %}">Alege șablonul</a>
-        </div>
-      {% endfor %}
-    </div>
+<!-- Filter bar -->
+<form class="inv-filter-bar" action="" method="get">
+  <div class="inv-filter-search">
+    <span class="material-symbols-outlined">search</span>
+    <input type="search" name="q" placeholder="Caută după nume, alias..." value="{{ request.GET.q|default_if_none:'' }}">
   </div>
-  <div class="toast" id="toast" aria-live="polite">Link copiat</div>
+  <span class="inv-filter-sep"></span>
+  <select class="inv-filter-select" name="sort">
+    <option value="-created_at" {% if request.GET.sort == '-created_at' or not request.GET.sort %}selected{% endif %}>Ultima creare</option>
+    <option value="data_nunti" {% if request.GET.sort == 'data_nunti' %}selected{% endif %}>Data eveniment</option>
+    <option value="-confirmed_people" {% if request.GET.sort == '-confirmed_people' %}selected{% endif %}>Confirmări</option>
+  </select>
+  <button class="inv-filter-apply" type="submit">Aplică</button>
+  <div class="inv-filter-pills">
+    <a class="inv-filter-pill {% if not request.GET.status %}is-active{% endif %}" href="?{% if request.GET.q %}q={{ request.GET.q }}&{% endif %}sort={{ request.GET.sort|default:'-created_at' }}">Toate</a>
+    <a class="inv-filter-pill {% if request.GET.status == 'draft' %}is-active{% endif %}" href="?status=draft{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}&sort={{ request.GET.sort|default:'-created_at' }}">Draft</a>
+    <a class="inv-filter-pill {% if request.GET.status == 'live' %}is-active{% endif %}" href="?status=live{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}&sort={{ request.GET.sort|default:'-created_at' }}">Publicată</a>
+  </div>
+</form>
+
+<!-- Cards grid -->
+<div class="inv-grid">
+  {% for inv in invitatii %}
+  <article class="inv-card">
+
+    <div class="inv-card__thumb">
+      {% if inv.imagine_coperta %}
+        <img src="{{ inv.imagine_coperta.url }}" alt="Preview — {{ inv.prenume_mireasa }} & {{ inv.prenume_mire }}" loading="lazy" decoding="async">
+      {% else %}
+        <div class="inv-card__thumb-placeholder">
+          <span class="material-symbols-outlined">card_membership</span>
+        </div>
+      {% endif %}
+      {% if inv.rsvp_activ %}
+        <span class="inv-card__badge inv-card__badge--live">Publicată</span>
+      {% else %}
+        <span class="inv-card__badge inv-card__badge--draft">Draft</span>
+      {% endif %}
+    </div>
+
+    <div class="inv-card__info">
+      <h3 class="inv-card__names">{{ inv.prenume_mireasa|default:'Mireasă' }} &amp; {{ inv.prenume_mire|default:'Mire' }}</h3>
+      <div class="inv-card__meta">
+        {% if inv.data_nunti %}<span>{{ inv.data_nunti|date:"d M Y" }}</span>{% endif %}
+        {% if inv.oras %}<span class="inv-card__meta-sep">·</span><span>{{ inv.oras }}</span>{% endif %}
+      </div>
+      <div class="inv-card__confirmed">
+        <span>Confirmați:</span>
+        <strong>{{ inv.confirmed_people|default:0 }}</strong>
+      </div>
+
+      <div class="inv-card__actions">
+        <a class="inv-card__action-btn inv-card__action-btn--primary" href="{% url 'invitatie_hub' inv.id %}">
+          <span class="material-symbols-outlined" style="font-size:.75rem;">open_in_new</span>
+          Gestionează
+        </a>
+        <a class="inv-card__action-btn" href="{{ inv.public_path }}" target="_blank" rel="noopener">Preview</a>
+      </div>
+
+      <div class="inv-card__link-row">
+        <span class="inv-card__link-text">{{ request.scheme }}://{{ request.get_host }}{{ inv.public_path }}</span>
+        <button class="inv-card__copy-btn" type="button" data-copy-link data-link="{{ request.scheme }}://{{ request.get_host }}{{ inv.public_path }}">Copiază</button>
+      </div>
+    </div>
+
+  </article>
+  {% empty %}
+  <div class="inv-empty">
+    <div class="inv-empty__icon">
+      <span class="material-symbols-outlined">card_membership</span>
+    </div>
+    <h3>Nu ai încă invitații</h3>
+    <p>Pornește cu un șablon și publică invitația în câteva minute.</p>
+    <a class="inv-empty__btn" href="{% url 'catalog' %}">Alege șablonul</a>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Toast -->
+<div class="inv-toast" id="toast" aria-live="polite">Link copiat</div>
+
 {% endblock %}
 
 {% block extra_js %}
@@ -117,14 +443,13 @@
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 1500);
   }
-
-  document.addEventListener('click', async (event) => {
-    const btn = event.target.closest('[data-copy-link]');
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy-link]');
     if (!btn) return;
     try {
       await navigator.clipboard.writeText(btn.getAttribute('data-link'));
       showToast('Link copiat');
-    } catch (err) {
+    } catch {
       showToast('Nu am putut copia');
     }
   });

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Living Archive Seating - Table Arranger</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "surface-dim": "#dbdad5",
+                "surface-container-high": "#eae8e3",
+                "primary-container": "#172a1e",
+                "surface-variant": "#e4e2dd",
+                "primary-fixed-dim": "#b6ccba",
+                "on-tertiary": "#ffffff",
+                "error": "#ba1a1a",
+                "on-error": "#ffffff",
+                "secondary-fixed-dim": "#becca3",
+                "on-tertiary-fixed-variant": "#5c3f42",
+                "surface-container-lowest": "#ffffff",
+                "surface-bright": "#fbf9f4",
+                "primary-fixed": "#d1e8d6",
+                "inverse-on-surface": "#f2f1ec",
+                "on-primary-fixed-variant": "#374b3e",
+                "tertiary-fixed-dim": "#e6bcc0",
+                "inverse-surface": "#30312e",
+                "outline": "#737873",
+                "surface-container": "#f0eee9",
+                "secondary-container": "#d7e5bb",
+                "inverse-primary": "#b6ccba",
+                "tertiary-fixed": "#ffd9dc",
+                "on-surface-variant": "#434843",
+                "surface-container-highest": "#e4e2dd",
+                "on-secondary-fixed-variant": "#3f4b2c",
+                "on-primary": "#ffffff",
+                "surface": "#fbf9f4",
+                "secondary": "#566342",
+                "secondary-fixed": "#dae8be",
+                "on-primary-fixed": "#0c1f14",
+                "on-error-container": "#93000a",
+                "on-tertiary-fixed": "#2c1518",
+                "on-surface": "#1b1c19",
+                "on-secondary": "#ffffff",
+                "tertiary-container": "#381f22",
+                "outline-variant": "#c3c8c1",
+                "background": "#fbf9f4",
+                "error-container": "#ffdad6",
+                "on-secondary-fixed": "#141f05",
+                "on-primary-container": "#7d9282",
+                "on-tertiary-container": "#a98487",
+                "surface-tint": "#4f6355",
+                "on-secondary-container": "#5a6745",
+                "primary": "#03150a",
+                "tertiary": "#200b0e",
+                "surface-container-low": "#f5f3ee",
+                "on-background": "#1b1c19"
+              },
+              fontFamily: {
+                "headline": ["Noto Serif"],
+                "body": ["Plus Jakarta Sans"],
+                "label": ["Plus Jakarta Sans"]
+              },
+              borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+            },
+          },
+        }
+      </script>
+<style>
+        .dot-grid {
+            background-image: radial-gradient(#172a1e 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.08;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .archival-leaf {
+            border-radius: 0.125rem 0.125rem 0.125rem 9999px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-container overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="bg-[#FBF9F4]/85 dark:bg-[#1B1C19]/85 backdrop-blur-xl docked full-width top-0 z-50 fixed">
+<div class="flex justify-between items-center px-8 py-4 w-full max-w-[1920px] mx-auto">
+<div class="flex items-center gap-8">
+<span class="font-['Noto_Serif'] font-black text-[#172A1E] dark:text-[#FBF9F4] text-xl tracking-wider">Living Archive Seating</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-[#1B1C19]/60 dark:text-[#FBF9F4]/60 font-['Plus_Jakarta_Sans'] hover:text-[#172A1E] transition-colors duration-300" href="#">Project Settings</a>
+<a class="text-[#1B1C19]/60 dark:text-[#FBF9F4]/60 font-['Plus_Jakarta_Sans'] hover:text-[#172A1E] transition-colors duration-300" href="#">Guest List</a>
+<a class="text-[#172A1E] dark:text-[#DAE8BE] border-b-2 border-[#172A1E] dark:border-[#DAE8BE] pb-1 font-bold" href="#">Floor Plan</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 transition-opacity active:opacity-70"><span class="material-symbols-outlined text-primary-container">notifications</span></button>
+<button class="p-2 transition-opacity active:opacity-70"><span class="material-symbols-outlined text-primary-container">settings</span></button>
+<div class="h-10 w-10 archival-leaf overflow-hidden ml-4">
+<img class="w-full h-full object-cover" data-alt="close-up portrait of professional event manager in a minimal studio setting with soft natural light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQQL5qpBPctdVTIggtbcqd_dKHc30lQxg1zFVz9yo68Afqz_s3cobyvqRzk2V5EUqlyPJSxhPrODdyz7_zOHNmZopLN9d1a2USNGVgRXWn1q860ppKM4jG-XGsIgndFRzuu7mvbk8wGlAdl_cglGwCUYcnqo_C16QnVGpP6vW_3jBxE6vHKYJhOFYJTpB76w_bu-w7HxHZPYYyRK1SKbixDQWigJ7RvubQg0Rt1_CLJ3lu-4KTPz99jlzmmuP8MySDcqu0_bn3Pnw"/>
+</div>
+</div>
+</div>
+<div class="bg-[#F5F3EE] dark:bg-[#2A2B27] h-[1px] w-full"></div>
+</header>
+<div class="flex h-screen pt-[73px]">
+<!-- Left Side Navigation -->
+<aside class="bg-[#F5F3EE] dark:bg-[#1B1C19] h-screen w-72 left-0 border-r-0 shadow-[20px_0_40px_rgba(27,28,25,0.05)] flex flex-col h-full py-8 gap-6 z-40">
+<div class="px-8">
+<div class="flex items-center gap-3 mb-1">
+<div class="h-8 w-8 archival-leaf bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-surface text-sm">filter_vintage</span>
+</div>
+<h2 class="font-['Noto_Serif'] font-bold text-[#172A1E] dark:text-[#FBF9F4]">Autumn Gala 2024</h2>
+</div>
+<p class="font-['Plus_Jakarta_Sans'] text-sm tracking-wide uppercase text-on-surface/50 opacity-60">Botanical Garden Venue</p>
+</div>
+<nav class="flex flex-col gap-1 pr-4">
+<a class="flex items-center gap-4 py-3 px-8 text-[#1B1C19]/70 dark:text-[#FBF9F4]/70 hover:bg-[#E4E2DD]/50 transition-all duration-300 ease-in-out hover:pl-2" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm tracking-wide uppercase">Guest Manager</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-8 bg-[#E4E2DD] dark:bg-[#2A2B27] text-[#172A1E] dark:text-[#DAE8BE] font-bold rounded-r-full transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm tracking-wide uppercase">Table Layout</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-8 text-[#1B1C19]/70 dark:text-[#FBF9F4]/70 hover:bg-[#E4E2DD]/50 transition-all duration-300 ease-in-out hover:pl-2" href="#">
+<span class="material-symbols-outlined">event_available</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm tracking-wide uppercase">RSVP Tracking</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-8 text-[#1B1C19]/70 dark:text-[#FBF9F4]/70 hover:bg-[#E4E2DD]/50 transition-all duration-300 ease-in-out hover:pl-2" href="#">
+<span class="material-symbols-outlined">restaurant</span>
+<span class="font-['Plus_Jakarta_Sans'] text-sm tracking-wide uppercase">Menu Planning</span>
+</a>
+</nav>
+<div class="mt-auto px-8">
+<button class="w-full bg-primary-container text-on-primary py-4 rounded-xl font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">add</span>
+                    Add New Guest
+                </button>
+</div>
+</aside>
+<!-- Main Workspace Canvas -->
+<main class="flex-1 relative bg-surface overflow-hidden">
+<div class="absolute inset-0 dot-grid pointer-events-none"></div>
+<!-- Canvas UI Header -->
+<div class="absolute top-8 left-8 z-10">
+<h1 class="font-headline text-3xl font-bold text-primary-container tracking-tight">Ballroom East Wing</h1>
+<p class="font-body text-on-surface/60 mt-1 italic">Drafting active • 14 guests unseated</p>
+</div>
+<!-- Table Elements (Mock Interactive Canvas) -->
+<div class="relative w-full h-full flex items-center justify-center">
+<!-- Table 1 - Round -->
+<div class="absolute top-[20%] left-[25%] w-48 h-48 rounded-full border-2 border-primary-container bg-surface-container/30 flex flex-col items-center justify-center transition-all hover:bg-surface-container shadow-xl shadow-primary-container/5 group">
+<span class="font-headline font-black text-primary-container">Table 1</span>
+<div class="mt-2 text-[10px] text-primary-container/60 font-bold tracking-tighter uppercase text-center px-4">
+                        Elena D. • Mihai I. • <span class="text-error">Empty</span> • <span class="text-error">Empty</span>
+</div>
+<div class="absolute -top-2 -right-2 bg-primary-container text-on-primary text-[10px] px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">Edit</div>
+</div>
+<!-- Table 2 - Round -->
+<div class="absolute top-[45%] left-[10%] w-40 h-40 rounded-full border-2 border-primary-container bg-surface-container/30 flex flex-col items-center justify-center shadow-lg shadow-primary-container/5">
+<span class="font-headline font-black text-primary-container">Table 2</span>
+<p class="text-[10px] font-bold tracking-widest uppercase opacity-40">Fully Seated</p>
+</div>
+<!-- Table 3 - Round -->
+<div class="absolute bottom-[20%] left-[30%] w-44 h-44 rounded-full border-2 border-primary-container bg-surface-container/30 flex flex-col items-center justify-center shadow-lg shadow-primary-container/5">
+<span class="font-headline font-black text-primary-container">Table 3</span>
+<p class="text-[10px] font-bold tracking-widest uppercase opacity-40">6 Seats</p>
+</div>
+<!-- Table 4 - Rectangular -->
+<div class="absolute top-[15%] right-[25%] w-64 h-32 border-2 border-primary-container bg-surface-container/30 flex flex-col items-center justify-center shadow-xl shadow-primary-container/5">
+<span class="font-headline font-black text-primary-container">Table 4</span>
+<div class="grid grid-cols-4 gap-2 mt-2">
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+<div class="w-2 h-2 rounded-full bg-primary-container"></div>
+<div class="w-2 h-2 rounded-full bg-outline-variant"></div>
+</div>
+</div>
+<!-- Table 5 - Rectangular -->
+<div class="absolute bottom-[25%] right-[20%] w-80 h-36 border-2 border-primary-container bg-surface-container/30 flex flex-col items-center justify-center shadow-xl shadow-primary-container/5 archival-leaf">
+<span class="font-headline font-black text-primary-container">Table 5</span>
+<p class="text-[10px] font-bold tracking-widest uppercase text-primary-container/60 mt-2">VIP Reservation</p>
+</div>
+</div>
+<!-- Floating Canvas Controls -->
+<div class="fixed bottom-24 left-[320px] flex gap-2 z-50">
+<div class="bg-primary-container text-surface flex items-center rounded-full px-4 py-2 shadow-2xl shadow-primary-container/30">
+<button class="p-2 hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">zoom_in</span></button>
+<div class="w-[1px] h-4 bg-surface/20 mx-2"></div>
+<button class="p-2 hover:scale-110 transition-transform"><span class="material-symbols-outlined text-lg">zoom_out</span></button>
+</div>
+<button class="bg-surface-container-highest text-primary-container px-6 py-2 rounded-full font-bold text-xs uppercase tracking-widest shadow-lg active:scale-95 transition-transform">Reset View</button>
+</div>
+</main>
+<!-- Right Sidebar: Unassigned Guests -->
+<aside class="w-80 bg-surface-container-low h-full flex flex-col p-8 z-40">
+<div class="mb-8">
+<h3 class="font-headline text-xl font-bold text-primary-container">Unassigned</h3>
+<p class="text-xs text-on-surface/50 font-medium mt-1">14 guests remaining</p>
+</div>
+<div class="relative mb-6">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface/40 text-sm">search</span>
+<input class="w-full bg-surface border-none border-b-2 border-surface-variant focus:border-primary-container focus:ring-0 text-sm py-3 pl-10 pr-4 transition-colors" placeholder="Find a guest..." type="text"/>
+</div>
+<div class="flex flex-col gap-3 overflow-y-auto pr-2 custom-scrollbar">
+<!-- Guest Pill 1 -->
+<div class="bg-surface p-4 flex items-center justify-between group cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow border-l-2 border-transparent hover:border-primary-container">
+<div class="flex flex-col">
+<span class="font-bold text-primary-container text-sm">Elena Dumitru</span>
+<span class="text-[10px] uppercase tracking-widest opacity-50">Botanical Society</span>
+</div>
+<span class="material-symbols-outlined text-on-surface/20 group-hover:text-primary-container">drag_indicator</span>
+</div>
+<!-- Guest Pill 2 -->
+<div class="bg-surface p-4 flex items-center justify-between group cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow border-l-2 border-transparent hover:border-primary-container">
+<div class="flex flex-col">
+<span class="font-bold text-primary-container text-sm">Mihai Ionescu</span>
+<span class="text-[10px] uppercase tracking-widest opacity-50">Press Envoy</span>
+</div>
+<span class="material-symbols-outlined text-on-surface/20 group-hover:text-primary-container">drag_indicator</span>
+</div>
+<!-- Guest Pill 3 -->
+<div class="bg-surface p-4 flex items-center justify-between group cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow border-l-2 border-transparent hover:border-primary-container">
+<div class="flex flex-col">
+<span class="font-bold text-primary-container text-sm">Alice Popescu</span>
+<span class="text-[10px] uppercase tracking-widest opacity-50">Guest of Honor</span>
+</div>
+<span class="material-symbols-outlined text-on-surface/20 group-hover:text-primary-container">drag_indicator</span>
+</div>
+<!-- Guest Pill 4 -->
+<div class="bg-surface p-4 flex items-center justify-between group cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow border-l-2 border-transparent hover:border-primary-container">
+<div class="flex flex-col">
+<span class="font-bold text-primary-container text-sm">Victor Vlad</span>
+<span class="text-[10px] uppercase tracking-widest opacity-50">Sponsor Rep</span>
+</div>
+<span class="material-symbols-outlined text-on-surface/20 group-hover:text-primary-container">drag_indicator</span>
+</div>
+</div>
+<div class="mt-auto pt-8 flex flex-col gap-3">
+<button class="bg-secondary-fixed text-on-secondary-fixed w-full py-4 font-bold flex items-center justify-center gap-2 hover:brightness-95 transition-all">
+<span class="material-symbols-outlined text-xl">picture_as_pdf</span>
+                    Export PDF
+                </button>
+<button class="bg-primary-container text-on-primary w-full py-4 font-bold flex items-center justify-center gap-2 hover:brightness-110 transition-all">
+<span class="material-symbols-outlined text-xl">save</span>
+                    Save Progress
+                </button>
+</div>
+</aside>
+</div>
+<!-- Bottom Action Bar (Mobile/Auxiliary) -->
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 z-50 flex gap-8 items-center rounded-full mb-6 mx-auto w-max px-6 py-2 bg-[#172A1E] dark:bg-[#DAE8BE] shadow-2xl shadow-[#1B1C19]/20">
+<button class="flex flex-col items-center gap-1 group transition-transform duration-200 hover:scale-110">
+<span class="material-symbols-outlined text-[#FBF9F4]/60 dark:text-[#172A1E]/60 group-hover:text-[#DAE8BE]">zoom_in</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold tracking-widest uppercase text-[#FBF9F4]/60 dark:text-[#172A1E]/60">Zoom In</span>
+</button>
+<button class="flex flex-col items-center gap-1 group transition-transform duration-200 hover:scale-110">
+<span class="material-symbols-outlined text-[#FBF9F4]/60 dark:text-[#172A1E]/60 group-hover:text-[#DAE8BE]">zoom_out</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold tracking-widest uppercase text-[#FBF9F4]/60 dark:text-[#172A1E]/60">Zoom Out</span>
+</button>
+<div class="w-[1px] h-6 bg-surface/20"></div>
+<button class="flex flex-col items-center gap-1 group transition-transform duration-200 hover:scale-110">
+<span class="material-symbols-outlined text-[#FBF9F4]/60 dark:text-[#172A1E]/60 group-hover:text-[#DAE8BE]">picture_as_pdf</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold tracking-widest uppercase text-[#FBF9F4]/60 dark:text-[#172A1E]/60">Export PDF</span>
+</button>
+<button class="flex flex-col items-center gap-1 group transition-transform duration-200 hover:scale-110">
+<span class="material-symbols-outlined text-[#FBF9F4]/60 dark:text-[#172A1E]/60 group-hover:text-[#DAE8BE]">ios_share</span>
+<span class="font-['Plus_Jakarta_Sans'] text-[10px] font-bold tracking-widest uppercase text-[#FBF9F4]/60 dark:text-[#172A1E]/60">Share Project</span>
+</button>
+</div>
+</body></html>

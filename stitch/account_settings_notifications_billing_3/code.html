@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html class="light" lang="ro"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-dim": "#dbdad5",
+            "on-surface": "#1b1c19",
+            "on-tertiary-container": "#a98487",
+            "surface-variant": "#e4e2dd",
+            "outline-variant": "#c3c8c1",
+            "on-tertiary-fixed-variant": "#5c3f42",
+            "surface-container-highest": "#e4e2dd",
+            "on-primary-container": "#7d9282",
+            "tertiary": "#200b0e",
+            "on-tertiary": "#ffffff",
+            "outline": "#737873",
+            "on-surface-variant": "#434843",
+            "secondary-fixed-dim": "#becca3",
+            "secondary-container": "#d7e5bb",
+            "secondary": "#566342",
+            "primary-fixed": "#d1e8d6",
+            "error-container": "#ffdad6",
+            "on-background": "#1b1c19",
+            "on-tertiary-fixed": "#2c1518",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#dae8be",
+            "primary": "#03150a",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#4f6355",
+            "background": "#fbf9f4",
+            "inverse-primary": "#b6ccba",
+            "surface-container": "#f0eee9",
+            "inverse-surface": "#30312e",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#e6bcc0",
+            "on-secondary-fixed-variant": "#3f4b2c",
+            "inverse-on-surface": "#f2f1ec",
+            "on-secondary-fixed": "#141f05",
+            "primary-container": "#172a1e",
+            "surface-bright": "#fbf9f4",
+            "primary-fixed-dim": "#b6ccba",
+            "on-primary": "#ffffff",
+            "on-secondary-container": "#5a6745",
+            "on-primary-fixed": "#0c1f14",
+            "on-error": "#ffffff",
+            "tertiary-fixed": "#ffd9dc",
+            "surface": "#fbf9f4",
+            "on-primary-fixed-variant": "#374b3e",
+            "on-error-container": "#93000a",
+            "tertiary-container": "#381f22",
+            "surface-container-high": "#eae8e3",
+            "surface-container-low": "#f5f3ee"
+          },
+          fontFamily: {
+            "headline": ["Noto Serif"],
+            "body": ["Plus Jakarta Sans"],
+            "label": ["Plus Jakarta Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .archival-leaf {
+      border-radius: 0.125rem 0.125rem 9999px 0.125rem;
+    }
+  </style>
+</head>
+<body class="bg-background font-body text-on-surface antialiased">
+<!-- Top Navigation (Shared Component Integration) -->
+<header class="fixed top-0 w-full z-50 bg-[#FBF9F4]/85 backdrop-blur-md">
+<div class="flex justify-between items-center px-12 py-6 w-full max-w-screen-2xl mx-auto">
+<div class="text-2xl font-headline font-bold text-primary tracking-widest uppercase">Living Archive Events</div>
+<nav class="hidden md:flex gap-10">
+<a class="text-primary/60 font-medium hover:text-primary transition-colors duration-300" href="#">Portfolio</a>
+<a class="text-primary/60 font-medium hover:text-primary transition-colors duration-300" href="#">Services</a>
+<a class="text-primary/60 font-medium hover:text-primary transition-colors duration-300" href="#">Concierge</a>
+</nav>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-primary cursor-pointer">notifications</span>
+<span class="material-symbols-outlined text-primary cursor-pointer">settings</span>
+<div class="w-10 h-10 rounded-full bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Professional curator headshot in soft natural lighting against a neutral gallery background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZFQ5p5kIkaeeSGTqg4yShu3oel_oHYWqxl86MDExkhhg1DcUvIMkEJCdV24HShtXif0o9bYc_1u3d_u6JA2REpuSAvawYPHpgzPdPF9fric4jR4Is_9HOQLGACAVEa4NYAKGUFdEeojI0RPVCQcHin2RgyvxVoz0BUKCIvf6QWDb2zP51VGpyUhCV9QfC9CsWgCyLq05kiiqirzXMgrzAFj1K1_ywR61nhlZbEkuex-U94mLSvAhjUmQdq8qTtl54VPMPXmTwNn0"/>
+</div>
+</div>
+</div>
+<div class="bg-[#F5F3EE] h-[1px] w-full"></div>
+</header>
+<div class="flex pt-24 min-h-screen">
+<!-- SideNavBar (Shared Component Integration) -->
+<aside class="fixed left-0 top-0 h-full w-72 bg-[#F5F3EE] flex flex-col pt-24 pb-12 border-r-0 z-40">
+<div class="px-8 mb-12">
+<h2 class="font-headline text-lg font-bold text-primary">The Living Archive</h2>
+<p class="text-xs font-label uppercase tracking-widest text-primary/60 mt-1">Premium Account</p>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="text-primary/70 py-4 px-8 hover:bg-[#E4E2DD]/50 transition-all flex items-center gap-4" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-sm font-semibold tracking-wide">Profile</span>
+</a>
+<a class="text-primary/70 py-4 px-8 hover:bg-[#E4E2DD]/50 transition-all flex items-center gap-4" href="#">
+<span class="material-symbols-outlined">shield</span>
+<span class="text-sm font-semibold tracking-wide">Security</span>
+</a>
+<!-- Active Tab: Notifications & Payments mapping -->
+<a class="bg-[#E4E2DD] text-primary font-semibold rounded-r-full py-4 px-8 translate-x-1 transition-transform flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">notifications_active</span>
+<span class="text-sm font-semibold tracking-wide">Notifications</span>
+</a>
+<a class="bg-[#E4E2DD] text-primary font-semibold rounded-r-full py-4 px-8 translate-x-1 transition-transform flex items-center gap-4" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">payments</span>
+<span class="text-sm font-semibold tracking-wide">Payments</span>
+</a>
+</nav>
+<div class="px-8 mt-auto flex flex-col gap-4">
+<button class="bg-primary-container text-on-primary py-3 px-6 rounded-lg text-sm font-semibold tracking-wide hover:opacity-90 transition-opacity">
+          Book Consultation
+        </button>
+<div class="flex flex-col gap-2 pt-6">
+<a class="flex items-center gap-3 text-primary/70 text-sm hover:text-primary" href="#">
+<span class="material-symbols-outlined text-sm">help</span> Support
+          </a>
+<a class="flex items-center gap-3 text-primary/70 text-sm hover:text-primary" href="#">
+<span class="material-symbols-outlined text-sm">logout</span> Sign Out
+          </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-72 flex-1 px-16 py-12 max-w-5xl mx-auto">
+<!-- Header -->
+<header class="mb-16">
+<h1 class="font-headline text-5xl font-bold tracking-tight text-primary">Notificări și Plăți</h1>
+<p class="mt-4 text-on-surface-variant max-w-2xl leading-relaxed">
+          Gestionați preferințele de comunicare și detaliile de facturare pentru experiența dvs. în cadrul arhivei noastre curatoriate.
+        </p>
+</header>
+<div class="space-y-20">
+<!-- Section 1: Notificări -->
+<section>
+<div class="flex items-baseline justify-between mb-8">
+<h2 class="font-headline text-2xl font-bold text-primary">Notificări</h2>
+<span class="text-xs font-label uppercase tracking-[0.15em] text-on-surface-variant">Preferințe canal</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+<!-- Category: Updates -->
+<div class="space-y-6">
+<h3 class="text-xs font-label uppercase tracking-widest text-primary/40 border-b border-outline-variant/20 pb-2">Actualizări Activitate</h3>
+<div class="flex items-center justify-between group">
+<div>
+<p class="font-semibold text-primary">Email Updates</p>
+<p class="text-sm text-on-surface-variant">Rezumat săptămânal al evenimentelor noi.</p>
+</div>
+<button class="w-12 h-6 bg-primary-container rounded-full relative transition-colors">
+<span class="absolute right-1 top-1 bg-white w-4 h-4 rounded-full shadow-sm"></span>
+</button>
+</div>
+<div class="flex items-center justify-between group">
+<div>
+<p class="font-semibold text-primary">RSVP Alerts</p>
+<p class="text-sm text-on-surface-variant">Notificări imediate pentru confirmări.</p>
+</div>
+<button class="w-12 h-6 bg-primary-container rounded-full relative transition-colors">
+<span class="absolute right-1 top-1 bg-white w-4 h-4 rounded-full shadow-sm"></span>
+</button>
+</div>
+</div>
+<!-- Category: Marketing -->
+<div class="space-y-6">
+<h3 class="text-xs font-label uppercase tracking-widest text-primary/40 border-b border-outline-variant/20 pb-2">Comunicări Brand</h3>
+<div class="flex items-center justify-between group">
+<div>
+<p class="font-semibold text-primary">Marketing</p>
+<p class="text-sm text-on-surface-variant">Oferte exclusive și noutăți de design.</p>
+</div>
+<button class="w-12 h-6 bg-surface-container-highest rounded-full relative transition-colors">
+<span class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full shadow-sm"></span>
+</button>
+</div>
+<div class="flex items-center justify-between group">
+<div>
+<p class="font-semibold text-primary">Concierge Access</p>
+<p class="text-sm text-on-surface-variant">Mesaje directe de la curatorul tău.</p>
+</div>
+<button class="w-12 h-6 bg-primary-container rounded-full relative transition-colors">
+<span class="absolute right-1 top-1 bg-white w-4 h-4 rounded-full shadow-sm"></span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Plan Curent -->
+<section>
+<div class="flex items-baseline justify-between mb-8">
+<h2 class="font-headline text-2xl font-bold text-primary">Plan Curent</h2>
+<span class="text-xs font-label uppercase tracking-[0.15em] text-on-surface-variant">Abonament</span>
+</div>
+<div class="bg-surface-container-low archival-leaf p-10 flex flex-col md:flex-row items-center gap-12 relative overflow-hidden">
+<!-- Decorative Background Element -->
+<div class="absolute -right-12 -bottom-12 w-64 h-64 bg-secondary-container/20 rounded-full blur-3xl"></div>
+<div class="w-full md:w-1/3 aspect-[4/5] overflow-hidden archival-leaf shadow-xl z-10">
+<img class="w-full h-full object-cover" data-alt="Exquisite yellow botanical bloom with dew drops, macro photography with soft editorial focus" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkXf3IJw-w6YJkRct5qLysz-MPUxoc-JNzOzYRXC8283ULSZGgzl3z3Xr3Ug1JaJEvpkIC-YydXXTU6LfiQxEajxfrxOU8oDj967IgR1MhF-TV0Viy3guN2CF83aP5bY45lnXmXmGGV5Ug_dJTwzCaR70aPTEi6fSz-tO0r0rq0qZMJjLy-632c332ngPh1fQBsfv-g5M2OrqAzRgmqXAF-z0wm7Gn5k0_4tXGP682VOrIK7LpPYws0GWksVc4WKHRiX8T2ZeECDk"/>
+</div>
+<div class="flex-1 space-y-6 z-10">
+<div class="inline-block px-4 py-1.5 bg-primary-container text-white text-[10px] font-label uppercase tracking-[0.2em] rounded-full">
+                Premium Plan
+              </div>
+<h3 class="font-headline text-4xl text-primary font-bold">Curator's Circle</h3>
+<p class="text-on-surface-variant leading-relaxed max-w-md">
+                Acces nelimitat la portofoliul de evenimente, servicii prioritare de concierge și previzualizări exclusive ale noilor arhive.
+              </p>
+<div class="pt-4 flex items-center gap-8">
+<div class="text-sm">
+<span class="block font-label uppercase text-[10px] text-primary/40 tracking-widest mb-1">Preț</span>
+<span class="text-xl font-bold text-primary">€450 / an</span>
+</div>
+<div class="text-sm">
+<span class="block font-label uppercase text-[10px] text-primary/40 tracking-widest mb-1">Următoarea plată</span>
+<span class="text-xl font-bold text-primary">12 Dec 2024</span>
+</div>
+</div>
+<div class="pt-4">
+<button class="text-primary font-semibold text-sm hover:underline decoration-primary/30 underline-offset-8 transition-all">
+                  Change Plan
+                </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Istoric Facturi -->
+<section class="pb-24">
+<div class="flex items-baseline justify-between mb-8">
+<h2 class="font-headline text-2xl font-bold text-primary">Istoric Facturi</h2>
+<span class="text-xs font-label uppercase tracking-[0.15em] text-on-surface-variant">Arhivă documente</span>
+</div>
+<div class="space-y-2">
+<!-- Invoice Row 1 -->
+<div class="flex items-center justify-between py-6 px-8 hover:bg-surface-container transition-colors rounded-xl">
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-primary/40">description</span>
+<div>
+<p class="font-bold text-primary">Abonament Anual - 2024</p>
+<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest">12 Decembrie 2023</p>
+</div>
+</div>
+<div class="flex items-center gap-12">
+<span class="font-bold text-primary">€450.00</span>
+<a class="text-primary text-sm font-semibold hover:underline underline-offset-4 flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-sm">download</span> Download PDF
+                </a>
+</div>
+</div>
+<!-- Invoice Row 2 -->
+<div class="flex items-center justify-between py-6 px-8 hover:bg-surface-container transition-colors rounded-xl">
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-primary/40">description</span>
+<div>
+<p class="font-bold text-primary">Servicii Concierge - Event G</p>
+<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest">05 Noiembrie 2023</p>
+</div>
+</div>
+<div class="flex items-center gap-12">
+<span class="font-bold text-primary">€1,200.00</span>
+<a class="text-primary text-sm font-semibold hover:underline underline-offset-4 flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-sm">download</span> Download PDF
+                </a>
+</div>
+</div>
+<!-- Invoice Row 3 -->
+<div class="flex items-center justify-between py-6 px-8 hover:bg-surface-container transition-colors rounded-xl">
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-primary/40">description</span>
+<div>
+<p class="font-bold text-primary">Taxă Rezervare Portofoliu</p>
+<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest">28 Octombrie 2023</p>
+</div>
+</div>
+<div class="flex items-center gap-12">
+<span class="font-bold text-primary">€85.00</span>
+<a class="text-primary text-sm font-semibold hover:underline underline-offset-4 flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-sm">download</span> Download PDF
+                </a>
+</div>
+</div>
+<!-- Invoice Row 4 -->
+<div class="flex items-center justify-between py-6 px-8 hover:bg-surface-container transition-colors rounded-xl opacity-60">
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-primary/40">description</span>
+<div>
+<p class="font-bold text-primary">Abonament Anual - 2023</p>
+<p class="text-xs font-label text-on-surface-variant uppercase tracking-widest">12 Decembrie 2022</p>
+</div>
+</div>
+<div class="flex items-center gap-12">
+<span class="font-bold text-primary">€450.00</span>
+<a class="text-primary text-sm font-semibold hover:underline underline-offset-4 flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-sm">download</span> Download PDF
+                </a>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+<!-- Mobile Bottom Nav Suppression: Hidden on focused task desktop views as per hierarchy -->
+<nav class="md:hidden fixed bottom-0 w-full bg-[#FBF9F4]/95 backdrop-blur-md flex justify-around items-center py-4 z-50">
+<span class="material-symbols-outlined text-primary-container">home</span>
+<span class="material-symbols-outlined text-on-surface-variant">explore</span>
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant">person</span>
+</nav>
+</body></html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="light" lang="ro"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e4e2dd",
+              "on-primary-container": "#7d9282",
+              "surface-variant": "#e4e2dd",
+              "outline-variant": "#c3c8c1",
+              "on-tertiary-fixed-variant": "#5c3f42",
+              "on-tertiary-container": "#a98487",
+              "surface-dim": "#dbdad5",
+              "on-surface": "#1b1c19",
+              "on-tertiary": "#ffffff",
+              "tertiary": "#200b0e",
+              "on-surface-variant": "#434843",
+              "outline": "#737873",
+              "secondary": "#566342",
+              "primary-fixed": "#d1e8d6",
+              "secondary-fixed-dim": "#becca3",
+              "secondary-container": "#d7e5bb",
+              "on-tertiary-fixed": "#2c1518",
+              "on-background": "#1b1c19",
+              "error-container": "#ffdad6",
+              "surface-container-lowest": "#ffffff",
+              "secondary-fixed": "#dae8be",
+              "primary": "#03150a",
+              "on-secondary": "#ffffff",
+              "inverse-primary": "#b6ccba",
+              "surface-tint": "#4f6355",
+              "background": "#fbf9f4",
+              "surface-container": "#f0eee9",
+              "inverse-surface": "#30312e",
+              "error": "#ba1a1a",
+              "tertiary-fixed-dim": "#e6bcc0",
+              "on-secondary-fixed": "#141f05",
+              "inverse-on-surface": "#f2f1ec",
+              "on-secondary-fixed-variant": "#3f4b2c",
+              "on-secondary-container": "#5a6745",
+              "on-primary-fixed": "#0c1f14",
+              "on-error": "#ffffff",
+              "surface-bright": "#fbf9f4",
+              "primary-fixed-dim": "#b6ccba",
+              "on-primary": "#ffffff",
+              "primary-container": "#172a1e",
+              "on-error-container": "#93000a",
+              "on-primary-fixed-variant": "#374b3e",
+              "tertiary-fixed": "#ffd9dc",
+              "surface": "#fbf9f4",
+              "surface-container-low": "#f5f3ee",
+              "tertiary-container": "#381f22",
+              "surface-container-high": "#eae8e3"
+            },
+            fontFamily: {
+              "headline": ["Noto Serif", "serif"],
+              "body": ["Plus Jakarta Sans", "sans-serif"],
+              "label": ["Plus Jakarta Sans", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fbf9f4; color: #1b1c19; }
+        .font-serif { font-family: 'Noto Serif', serif; }
+        .archival-leaf { border-radius: 0.125rem 0.125rem 0.75rem 0.125rem; }
+    </style>
+</head>
+<body class="flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 overflow-y-auto bg-[#F5F3EE] dark:bg-[#03150A] flex flex-col py-8 space-y-2 z-40">
+<div class="px-6 mb-10">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 archival-leaf bg-primary-container flex items-center justify-center text-secondary-fixed overflow-hidden">
+<img alt="Logo" data-alt="minimalist botanical logo with a single dark green leaf on a cream background, high-end editorial style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfPuecl6WR1kwTueY68tLv_dRUmvJ_vVN9h1sR6jn-kQo64U8HeNwo-l9edVSJAQadr4zkH0lS4bR7d3FJYg7tyXSJ_hgCZxgqWB7HJ1xZkM592JpPfrtEDUabBM4fQwpBj2PELEQjXVxyJPFYdmZJqnRMYFNWZv_Du6cGCMvSufiN3VXL578VzmISofjflwUbKwTo2BrwpjRVy_XC_WCRRZmrV6nO5galdpsHxgt0-hwMTn-JsCIJfcvdgTSydkzfSs1V-nPdGic"/>
+</div>
+<div>
+<h2 class="font-serif text-xl text-[#172A1E] dark:text-[#DAE8BE]">Event Archive</h2>
+<p class="font-sans text-[10px] tracking-widest uppercase text-[#172A1E]/60">Spring Gala 2024</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 py-3 px-6 hover:bg-[#E4E2DD] dark:hover:bg-[#172A1E]/50 rounded-r-full mr-4 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-sans text-sm tracking-wide uppercase">Dashboard</span>
+</a>
+<a class="flex items-center gap-4 bg-[#172A1E] text-[#FBF9F4] dark:bg-[#DAE8BE] dark:text-[#03150A] rounded-r-full py-3 px-6 mr-4 transition-all scale-98 duration-150" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-sans text-sm tracking-wide uppercase">Budget</span>
+</a>
+<a class="flex items-center gap-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 py-3 px-6 hover:bg-[#E4E2DD] dark:hover:bg-[#172A1E]/50 rounded-r-full mr-4 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-sans text-sm tracking-wide uppercase">Guests</span>
+</a>
+<a class="flex items-center gap-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 py-3 px-6 hover:bg-[#E4E2DD] dark:hover:bg-[#172A1E]/50 rounded-r-full mr-4 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="font-sans text-sm tracking-wide uppercase">Timeline</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 space-y-1">
+<a class="flex items-center gap-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 py-3 px-6 hover:bg-[#E4E2DD] dark:hover:bg-[#172A1E]/50 rounded-r-full mr-4 transition-all" href="#">
+<span class="material-symbols-outlined">settings_heart</span>
+<span class="font-sans text-sm tracking-wide uppercase">Archive Settings</span>
+</a>
+<a class="flex items-center gap-4 text-[#172A1E]/70 dark:text-[#DAE8BE]/70 py-3 px-6 hover:bg-[#E4E2DD] dark:hover:bg-[#172A1E]/50 rounded-r-full mr-4 transition-all" href="#">
+<span class="material-symbols-outlined">help_outline</span>
+<span class="font-sans text-sm tracking-wide uppercase">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-64 flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-12 py-6 sticky top-0 bg-[#FBF9F4]/85 dark:bg-[#03150A]/85 backdrop-blur-md z-30">
+<h1 class="text-2xl font-serif italic text-[#172A1E] dark:text-[#DAE8BE]">Botanist's Archive</h1>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4">
+<button class="text-[#172A1E]/60 dark:text-[#DAE8BE]/60 hover:text-[#172A1E] transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-[#172A1E]/60 dark:text-[#DAE8BE]/60 hover:text-[#172A1E] transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+<div class="w-10 h-10 rounded-full border border-outline-variant/20 p-0.5">
+<img alt="User avatar" class="w-full h-full rounded-full object-cover" data-alt="portrait of a professional woman in elegant attire, soft natural lighting, high-end editorial photography style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbV860PdTnTumn39HemWO0-dOCDIoF1fp9mIwz44zBeK7aTdf7vb5RHnClwRDkd49-6WpRbqKSkyO778iLChUIQQ5yhyrBUwDoD-9O9omrWz2KlJUbUTXJeqxdvb6zwOfNgbc6hIH_pjglXsTGcb_RXLa2QYQZJzDX_0Y5wdGby6-76I6pCtGO0AX0ba88vjPBaqCl9egN_8BLQ9efyhwuQnbbGEIN6iQjjj5jM4MBBec_n2be14hg53de_soYGzd_-B_Dsrch5CQ"/>
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<div class="px-12 py-8 max-w-7xl mx-auto w-full">
+<!-- Budget Summary Section -->
+<section class="mb-16">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-10">
+<div>
+<span class="font-label text-xs uppercase tracking-[0.2em] text-on-surface-variant mb-2 block">Centralizator Financiar</span>
+<h2 class="font-serif text-5xl text-primary tracking-tight">Budget Summary</h2>
+</div>
+<div class="text-right">
+<p class="font-label text-xs uppercase tracking-widest text-on-surface-variant mb-1">Total Planificat</p>
+<p class="font-serif text-4xl text-primary">€45,000.00</p>
+</div>
+</div>
+<div class="bg-surface-container-low archival-leaf p-8">
+<div class="flex justify-between items-center mb-4">
+<div class="flex items-baseline gap-2">
+<span class="font-serif text-2xl text-primary">€28,450.00</span>
+<span class="text-sm text-on-surface-variant font-body italic">cheltuiți până în prezent</span>
+</div>
+<span class="font-body font-bold text-primary">63%</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[63%] transition-all duration-1000"></div>
+</div>
+<div class="flex justify-between mt-4 text-[10px] uppercase tracking-widest text-on-surface-variant/70">
+<span>Punct de start</span>
+<span>Prag Critic</span>
+<span>Obiectiv Final</span>
+</div>
+</div>
+</section>
+<!-- Visualization & Insights Bento -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-20">
+<!-- Pie Chart Representation -->
+<div class="lg:col-span-5 bg-surface-container p-10 archival-leaf flex flex-col justify-center items-center relative min-h-[400px]">
+<h3 class="font-serif text-xl mb-8 self-start">Distribuție Categorii</h3>
+<div class="relative w-64 h-64 rounded-full border-[24px] border-surface-container-highest flex items-center justify-center">
+<!-- Simulated Pie Segments with Conic Gradient -->
+<div class="absolute inset-0 rounded-full" style="background: conic-gradient(#172A1E 0% 35%, #566342 35% 55%, #DAE8BE 55% 75%, #E4E2DD 75% 90%, #F5F3EE 90% 100%);"></div>
+<div class="absolute inset-4 bg-surface-container rounded-full flex flex-col items-center justify-center text-center">
+<span class="text-xs uppercase tracking-tighter text-on-surface-variant">Top Spending</span>
+<span class="font-serif text-lg">Locație</span>
+</div>
+</div>
+<div class="mt-8 grid grid-cols-2 gap-x-8 gap-y-2 w-full">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-[#172A1E]"></div>
+<span class="text-xs font-body">Locație (35%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-[#566342]"></div>
+<span class="text-xs font-body">Catering (20%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-[#DAE8BE]"></div>
+<span class="text-xs font-body">Florărie (20%)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-[#E4E2DD]"></div>
+<span class="text-xs font-body">Muzică (15%)</span>
+</div>
+</div>
+</div>
+<!-- Insights / Cards Area -->
+<div class="lg:col-span-7 flex flex-col justify-between">
+<div class="space-y-6">
+<div class="p-6 bg-surface-container-low archival-leaf flex items-start gap-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">tips_and_updates</span>
+<div>
+<h4 class="font-serif text-lg mb-1">Optimizare Buget</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Costurile pentru Catering au scăzut cu 5% față de estimarea inițială. Sugerăm redistribuirea către categoria 'Florărie' pentru aranjamentele de exterior.</p>
+</div>
+</div>
+<div class="p-6 bg-surface-container-low archival-leaf flex items-start gap-4">
+<span class="material-symbols-outlined text-error">warning</span>
+<div>
+<h4 class="font-serif text-lg mb-1">Plăți Scadente</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Depozitul pentru 'Muzică &amp; Entertainment' trebuie achitat până pe 15 Martie pentru a păstra rezervarea artistului.</p>
+</div>
+</div>
+</div>
+<div class="mt-12 flex justify-between items-center border-t border-outline-variant/10 pt-8">
+<div>
+<p class="text-sm italic font-serif text-on-surface-variant">Ultima actualizare</p>
+<p class="text-xs font-body uppercase tracking-wider">Acum 2 ore • Maria Popescu</p>
+</div>
+<button class="bg-primary text-on-primary px-8 py-4 archival-leaf font-label text-sm uppercase tracking-widest hover:bg-primary-container transition-all flex items-center gap-3">
+<span class="material-symbols-outlined text-sm">add</span>
+                            Adaugă Cheltuială
+                        </button>
+</div>
+</div>
+</section>
+<!-- Categorized Budget List -->
+<section class="space-y-8">
+<h3 class="font-serif text-3xl mb-10 border-b border-outline-variant/10 pb-4">Detaliere Categorii</h3>
+<!-- Category Card: Locație -->
+<div class="group">
+<div class="bg-surface-container-low p-8 flex items-center justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-8">
+<span class="font-serif text-4xl text-on-surface-variant/20 italic">01</span>
+<div>
+<h4 class="font-serif text-2xl text-primary">Locație</h4>
+<p class="text-xs uppercase tracking-widest text-on-surface-variant mt-1">Contract Semnat</p>
+</div>
+</div>
+<div class="flex items-center gap-16">
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Alocat</p>
+<p class="font-body font-semibold">€15,000</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Ramas</p>
+<p class="font-body font-semibold text-secondary">€2,500</p>
+</div>
+<span class="material-symbols-outlined text-primary group-hover:rotate-180 transition-transform">expand_more</span>
+</div>
+</div>
+<!-- Expanded Items (Hidden by default in static, shown for visual layout) -->
+<div class="bg-surface-container/30 px-24 py-6 space-y-4">
+<div class="flex justify-between items-center text-sm py-2 border-b border-outline-variant/5">
+<span class="font-body">Închiriere domeniu sâmbătă</span>
+<span class="font-body font-medium">€12,000.00</span>
+</div>
+<div class="flex justify-between items-center text-sm py-2 border-b border-outline-variant/5">
+<span class="font-body">Taxă logistică &amp; setup</span>
+<span class="font-body font-medium">€500.00</span>
+</div>
+</div>
+</div>
+<!-- Category Card: Catering -->
+<div class="group">
+<div class="bg-surface-container-low p-8 flex items-center justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-8">
+<span class="font-serif text-4xl text-on-surface-variant/20 italic">02</span>
+<div>
+<h4 class="font-serif text-2xl text-primary">Catering</h4>
+<p class="text-xs uppercase tracking-widest text-on-surface-variant mt-1">În negociere</p>
+</div>
+</div>
+<div class="flex items-center gap-16">
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Alocat</p>
+<p class="font-body font-semibold">€12,000</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Ramas</p>
+<p class="font-body font-semibold">€12,000</p>
+</div>
+<span class="material-symbols-outlined text-primary">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Category Card: Florărie -->
+<div class="group">
+<div class="bg-surface-container-low p-8 flex items-center justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-8">
+<span class="font-serif text-4xl text-on-surface-variant/20 italic">03</span>
+<div>
+<h4 class="font-serif text-2xl text-primary">Florărie</h4>
+<p class="text-xs uppercase tracking-widest text-on-surface-variant mt-1">Avans Plătit</p>
+</div>
+</div>
+<div class="flex items-center gap-16">
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Alocat</p>
+<p class="font-body font-semibold">€8,500</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Ramas</p>
+<p class="font-body font-semibold text-secondary">€5,500</p>
+</div>
+<span class="material-symbols-outlined text-primary">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Category Card: Muzică -->
+<div class="group">
+<div class="bg-surface-container-low p-8 flex items-center justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-8">
+<span class="font-serif text-4xl text-on-surface-variant/20 italic">04</span>
+<div>
+<h4 class="font-serif text-2xl text-primary">Muzică &amp; Entertainment</h4>
+<p class="text-xs uppercase tracking-widest text-on-surface-variant mt-1">Selecție finalizată</p>
+</div>
+</div>
+<div class="flex items-center gap-16">
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Alocat</p>
+<p class="font-body font-semibold">€5,500</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Ramas</p>
+<p class="font-body font-semibold">€1,500</p>
+</div>
+<span class="material-symbols-outlined text-primary">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Category Card: Foto & Video -->
+<div class="group">
+<div class="bg-surface-container-low p-8 flex items-center justify-between hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="flex items-center gap-8">
+<span class="font-serif text-4xl text-on-surface-variant/20 italic">05</span>
+<div>
+<h4 class="font-serif text-2xl text-primary">Foto &amp; Video</h4>
+<p class="text-xs uppercase tracking-widest text-on-surface-variant mt-1">Contract Semnat</p>
+</div>
+</div>
+<div class="flex items-center gap-16">
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Alocat</p>
+<p class="font-body font-semibold">€4,000</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] uppercase tracking-tighter text-on-surface-variant">Ramas</p>
+<p class="font-body font-semibold text-secondary">€1,000</p>
+</div>
+<span class="material-symbols-outlined text-primary">expand_more</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Footer -->
+<footer class="mt-auto px-12 py-12 border-t border-outline-variant/10">
+<div class="flex flex-col md:flex-row justify-between items-center gap-8">
+<p class="font-serif italic text-primary/60">© 2024 Botanist's Archive. Curating Timeless Moments.</p>
+<div class="flex gap-8">
+<a class="text-[10px] uppercase tracking-widest hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="text-[10px] uppercase tracking-widest hover:text-primary transition-colors" href="#">Export Ledger</a>
+<a class="text-[10px] uppercase tracking-widest hover:text-primary transition-colors" href="#">Contact Archivist</a>
+</div>
+</div>
+</footer>
+<!-- Floating Action Button for Mobile / Quick Access -->
+<button class="fixed bottom-10 right-10 w-16 h-16 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-105 transition-transform z-50 md:hidden">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+</main>
+<!-- Modal Backdrop (Simulated/Hidden) -->
+<div class="fixed inset-0 bg-primary/20 backdrop-blur-sm z-[60] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+<div class="bg-surface-container-lowest max-w-lg w-full p-10 archival-leaf shadow-2xl transform scale-95 transition-transform duration-300">
+<div class="flex justify-between items-center mb-8">
+<h3 class="font-serif text-3xl text-primary">Adaugă Cheltuială</h3>
+<button class="material-symbols-outlined text-on-surface-variant">close</button>
+</div>
+<form class="space-y-6">
+<div class="space-y-1">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Nume Cheltuială</label>
+<input class="w-full bg-transparent border-0 border-b-2 border-surface-variant focus:ring-0 focus:border-primary px-0 py-2 placeholder:text-outline-variant/50" placeholder="ex: Aranjamente Prezidiu" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-6">
+<div class="space-y-1">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Suma (€)</label>
+<input class="w-full bg-transparent border-0 border-b-2 border-surface-variant focus:ring-0 focus:border-primary px-0 py-2" placeholder="0.00" type="number"/>
+</div>
+<div class="space-y-1">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Categorie</label>
+<select class="w-full bg-transparent border-0 border-b-2 border-surface-variant focus:ring-0 focus:border-primary px-0 py-2">
+<option>Florărie</option>
+<option>Catering</option>
+<option>Muzică</option>
+</select>
+</div>
+</div>
+<div class="pt-6 flex justify-end gap-6">
+<button class="text-sm font-label uppercase tracking-widest text-primary/60 hover:text-primary" type="button">Renunță</button>
+<button class="bg-primary text-on-primary px-8 py-3 archival-leaf font-label text-sm uppercase tracking-widest" type="submit">Salvează</button>
+</div>
+</form>
+</div>
+</div>
+</body></html>

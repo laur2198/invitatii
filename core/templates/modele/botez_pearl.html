@@ -1,0 +1,162 @@
+{% load static %}
+{% with detalii=detalii|default:obj %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invitație Botez — {{ detalii.prenume_mireasa|default:"Micuța noastră" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'preview_templates_css/botez_pearl.css' %}">
+  {% include 'modele/_public_head.html' %}
+</head>
+{% with data=obj|default:detalii %}
+<body>
+{% include 'modele/_public_nav.html' %}
+
+<!-- HERO -->
+<header class="bp-hero">
+  {% if data.imagine_coperta %}
+  <div class="bp-hero-bg" style="background-image:url('{{ data.imagine_coperta.url }}')"></div>
+  {% endif %}
+  <p class="bp-hero-eyebrow">Invitație la botez</p>
+  <h1 class="bp-hero-name">{{ data.prenume_mireasa|default:"Micuța noastră" }}</h1>
+  <div class="bp-hero-ornament">
+    <span class="bp-hero-ornament-icon">✦</span>
+  </div>
+  {% if data.data_nunti %}<p class="bp-hero-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+  {% if data.oras %}<p class="bp-hero-city">{{ data.oras }}</p>{% endif %}
+  {% if data.data_nunti %}
+  <div class="bp-countdown"
+    data-countdown-date="{{ data.data_nunti|date:'Y-m-d' }}"
+    data-countdown-time="{% firstof data.ora_biserica data.ora_locatie '00:00' %}">
+    <div class="bp-cd-unit"><span class="bp-cd-val" data-role="days">00</span><span class="bp-cd-lbl">Zile</span></div>
+    <div class="bp-cd-unit"><span class="bp-cd-val" data-role="hours">00</span><span class="bp-cd-lbl">Ore</span></div>
+    <div class="bp-cd-unit"><span class="bp-cd-val" data-role="minutes">00</span><span class="bp-cd-lbl">Minute</span></div>
+    <div class="bp-cd-unit"><span class="bp-cd-val" data-role="seconds">00</span><span class="bp-cd-lbl">Secunde</span></div>
+  </div>
+  {% endif %}
+</header>
+
+<!-- MESAJ -->
+<section class="bp-section" data-reveal>
+  <div class="bp-label">Un nou înger a sosit</div>
+  <h2>Cu bucurie vă invităm</h2>
+  <p class="bp-intro-text">
+    {{ data.intro_miri|default:data.gand_miri|default:"Cu sufletele pline de bucurie și recunoștință, vă invităm să fiți alături de noi în ziua în care micuța noastră primește lumina Sfântului Botez." }}
+  </p>
+  {% if data.gand_miri %}<p class="bp-quote">"{{ data.gand_miri }}"</p>{% endif %}
+  {% if data.mireasa_poza or data.imagine_coperta %}
+  <div style="margin-top:2rem;">
+    {% if data.mireasa_poza %}
+      <img src="{{ data.mireasa_poza.url }}" alt="{{ data.prenume_mireasa|default:'Bebe' }}" style="width:220px;max-width:100%;border-radius:50%;aspect-ratio:1;object-fit:cover;box-shadow:0 8px 32px rgba(201,144,144,.2);" loading="lazy">
+    {% elif data.imagine_coperta %}
+      <img src="{{ data.imagine_coperta.url }}" alt="{{ data.prenume_mireasa|default:'Bebe' }}" style="width:220px;max-width:100%;border-radius:50%;aspect-ratio:1;object-fit:cover;box-shadow:0 8px 32px rgba(201,144,144,.2);" loading="lazy">
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<!-- VENUES -->
+<div class="bp-venues">
+  <div class="bp-venues-inner" data-reveal>
+    <div class="bp-label">Programul zilei</div>
+    <h2>Ne vedem la</h2>
+    <div class="bp-venue-cards">
+
+      {% if data.biserica_nume or data.religioasa_link_maps %}
+      <div class="bp-venue-card">
+        <h3>Ceremonia Botezului</h3>
+        <div class="bp-venue-name">
+          {% if data.religioasa_link_maps %}
+            <a href="{{ data.religioasa_link_maps }}" target="_blank" rel="noopener">{{ data.biserica_nume|default:"Locație religioasă" }}</a>
+          {% else %}
+            {{ data.biserica_nume|default:"Locație religioasă" }}
+          {% endif %}
+        </div>
+        {% if data.ora_biserica %}<p class="bp-venue-time">ora {{ data.ora_biserica }}</p>{% endif %}
+        {% if data.religioasa_poza_locatie %}<div class="bp-loc-photo"><img src="{{ data.religioasa_poza_locatie.url }}" alt="Locație botez" loading="lazy"></div>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if data.locatie_eveniment or data.petrecere_link_maps %}
+      <div class="bp-venue-card">
+        <h3>Petrecerea</h3>
+        <div class="bp-venue-name">
+          {% if data.petrecere_link_maps %}
+            <a href="{{ data.petrecere_link_maps }}" target="_blank" rel="noopener">{{ data.locatie_eveniment|default:"Locație petrecere" }}</a>
+          {% else %}
+            {{ data.locatie_eveniment|default:"Locație petrecere" }}
+          {% endif %}
+        </div>
+        {% if data.ora_locatie %}<p class="bp-venue-time">ora {{ data.ora_locatie }}</p>{% endif %}
+        {% if data.petrecere_poza_locatie %}<div class="bp-loc-photo"><img src="{{ data.petrecere_poza_locatie.url }}" alt="Locație petrecere" loading="lazy"></div>{% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- NASI -->
+{% if data.nume_nas or data.nume_nasa %}
+<div class="bp-nasi">
+  <div class="bp-nasi-inner" data-reveal>
+    <div class="bp-label">Nașii de botez</div>
+    <h2>Cu binecuvântarea lor</h2>
+    <p class="bp-nasi-names">{{ data.nume_nasa|default:"Nașa" }} &amp; {{ data.nume_nas|default:"Nașul" }}</p>
+    {% if data.gand_nasi %}<p class="bp-nasi-quote">"{{ data.gand_nasi }}"</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- RSVP -->
+{% if data.rsvp_activ %}
+<div class="bp-rsvp">
+  <div class="bp-rsvp-inner" data-reveal>
+    <h2>Confirmă prezența</h2>
+    {% if data.rsvp_deadline %}
+      <p class="bp-rsvp-sub">Vă rugăm să confirmați până pe <strong>{{ data.rsvp_deadline|date:"d F Y" }}</strong>.</p>
+    {% else %}
+      <p class="bp-rsvp-sub">Completează formularul de mai jos.</p>
+    {% endif %}
+    {% include 'modele/partials/rsvp_form.html' %}
+  </div>
+</div>
+{% endif %}
+
+<!-- FOOTER -->
+<footer class="bp-footer">
+  <p class="bp-footer-name">Familia {{ data.nume_mireasa|default:"noastră" }}</p>
+  {% if data.data_nunti %}<p class="bp-footer-sub">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
+</footer>
+
+<script>
+(function(){
+  // countdown
+  var el = document.querySelector('[data-countdown-date]');
+  if (el) {
+    var target = new Date(el.dataset.countdownDate + 'T' + (el.dataset.countdownTime || '00:00') + ':00');
+    if (!isNaN(target.getTime())) {
+      function pad(n){ return String(n).padStart(2,'0'); }
+      function tick(){
+        var diff = target - Date.now(); if (diff <= 0) return;
+        var r = { days: Math.floor(diff/86400000), hours: pad(Math.floor((diff%86400000)/3600000)), minutes: pad(Math.floor((diff%3600000)/60000)), seconds: pad(Math.floor((diff%60000)/1000)) };
+        Object.keys(r).forEach(function(k){ var v=el.querySelector('[data-role="'+k+'"]'); if(v)v.textContent=r[k]; });
+      }
+      tick(); setInterval(tick,1000);
+    }
+  }
+  // scroll reveal
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(e){ e.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add('revealed'); io.unobserve(x.target); } }); }, {threshold:.1});
+    document.querySelectorAll('[data-reveal]').forEach(function(el){ io.observe(el); });
+  } else { document.querySelectorAll('[data-reveal]').forEach(function(el){ el.classList.add('revealed'); }); }
+})();
+</script>
+</body>
+{% endwith %}
+</html>
+{% endwith %}

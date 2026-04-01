@@ -1,139 +1,283 @@
 {% extends "base.html" %}
 
+{% block page_title %}Politica de Confidențialitate — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Politica de confidențialitate Fiori Uniti Events Planner — cum colectăm, procesăm și protejăm datele tale personale conform GDPR.">
+<link rel="canonical" href="https://fioriuniti.ro/privacy/">
+<style>
+/* ── Legal header ──────────────────────────────────────────────── */
+.lg-header {
+  background: #172A1E;
+  padding: 4rem 2rem 3rem;
+}
+.lg-header-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 720px) { .lg-header-inner { grid-template-columns: 1fr; } }
+.lg-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.lg-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #FBF9F4;
+  margin-bottom: .875rem;
+  line-height: 1.2;
+}
+.lg-sub {
+  font-size: .875rem;
+  color: rgba(251,249,244,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+}
+.lg-pills {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.lg-pill {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .25rem .625rem;
+  border-radius: 999px;
+  background: rgba(251,249,244,.08);
+  color: rgba(251,249,244,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-decoration: none;
+  transition: background .15s;
+}
+.lg-pill:hover { background: rgba(251,249,244,.14); color: rgba(251,249,244,.7); }
+.lg-note {
+  background: rgba(251,249,244,.06);
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  padding: 1.25rem;
+  font-size: .8125rem;
+  color: rgba(251,249,244,.55);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.65;
+  align-self: center;
+}
+.lg-note strong { color: rgba(251,249,244,.75); font-weight: 700; }
+
+/* ── Body layout ───────────────────────────────────────────────── */
+.lg-body {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 5rem;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+@media (max-width: 760px) { .lg-body { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+/* ── TOC ───────────────────────────────────────────────────────── */
+.lg-toc {
+  position: sticky;
+  top: 5rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  padding: 1.25rem;
+}
+.lg-toc-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.lg-toc a {
+  display: block;
+  font-size: .6875rem;
+  color: rgba(23,42,30,.5);
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  padding: .25rem 0;
+  transition: color .15s;
+  line-height: 1.5;
+}
+.lg-toc a:hover { color: #172A1E; }
+
+/* ── Article content ───────────────────────────────────────────── */
+.lg-article section {
+  margin-bottom: 2.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(23,42,30,.06);
+}
+.lg-article section:last-child { border-bottom: none; }
+.lg-article h2 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin-bottom: .875rem;
+}
+.lg-article p {
+  font-size: .875rem;
+  color: rgba(23,42,30,.65);
+  line-height: 1.8;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.lg-article ul, .lg-article ol {
+  padding-left: 1.25rem;
+  margin-bottom: .875rem;
+}
+.lg-article li {
+  font-size: .875rem;
+  color: rgba(23,42,30,.65);
+  line-height: 1.75;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .25rem;
+}
+.lg-article strong { color: #172A1E; font-weight: 700; }
+.lg-article em { font-style: italic; }
+.lg-article a { color: #172A1E; font-weight: 600; }
+</style>
+{% endblock %}
+
 {% block content %}
 
-  <section class="hero hero--legal">
-    <div class="container hero-grid">
-      <div>
-        <h1>Politica de Confidențialitate</h1>
-        <p class="muted">Această politică explică ce date colectăm, în ce scop, pe ce temei legal (GDPR), cât timp le păstrăm, cu cine le împărtășim și ce drepturi ai.</p>
-        <div class="pill-row">
-          <span class="pill">Ultima actualizare: <time datetime="2025-10-20">20 octombrie 2025</time></span>
-          <a class="pill" href="#contact">Întrebări? Contactează-ne</a>
-        </div>
-      </div>
-      <div class="note">
-        <strong>Pe scurt:</strong> colectăm strict minimalul necesar pentru a-ți livra invitația digitală și pentru RSVP. Nu vindem datele tale. Poți oricând cere acces, rectificare sau ștergere.
+<div class="lg-header">
+  <div class="lg-header-inner">
+    <div>
+      <div class="lg-eyebrow">Legal</div>
+      <h1 class="lg-h1">Politica de Confidențialitate</h1>
+      <p class="lg-sub">Această politică explică ce date colectăm, în ce scop, pe ce temei legal (GDPR), cât timp le păstrăm, cu cine le împărtășim și ce drepturi ai.</p>
+      <div class="lg-pills">
+        <span class="lg-pill">Ultima actualizare: <time datetime="2025-10-20">20 octombrie 2025</time></span>
+        <a class="lg-pill" href="#contact">Întrebări? Contactează-ne</a>
       </div>
     </div>
-  </section>
-
-  <section class="section container legal-section">
-    <div class="legal-wrap">
-      <aside class="toc">
-        <h4>Cuprins</h4>
-        <a href="#cine">1. Cine suntem</a>
-        <a href="#cecolectam">2. Ce date colectăm</a>
-        <a href="#temei">3. Temeiuri legale (GDPR)</a>
-        <a href="#scopuri">4. Scopuri și utilizări</a>
-        <a href="#retentie">5. Păstrarea datelor</a>
-        <a href="#partajare">6. Partajare & împuterniciți</a>
-        <a href="#transferuri">7. Transferuri internaționale</a>
-        <a href="#securitate">8. Securitate</a>
-        <a href="#drepturi">9. Drepturile tale</a>
-        <a href="#copii">10. Copii și minori</a>
-        <a href="#cookie">11. Cookie-uri & tehnologii similare</a>
-        <a href="#modificari">12. Modificări ale politicii</a>
-        <a href="#contact">13. Contact & reclamații</a>
-      </aside>
-
-      <article class="article">
-        <section id="cine">
-          <h2>1. Cine suntem</h2>
-          <p><strong>La Te Invit</strong> oferă invitații digitale și instrumente pentru gestionarea RSVP. Suntem operator de date pentru relația cu clienții noștri. Pentru datele invitaților tăi, acționăm de regulă ca <em>persoană împuternicită</em> (procesor) în numele tău.</p>
-        </section>
-
-        <section id="cecolectam">
-          <h2>2. Ce date colectăm</h2>
-          <ul>
-            <li><strong>Date de cont/client:</strong> nume, email, telefon, parolă hash-uită.</li>
-            <li><strong>Date eveniment:</strong> numele cuplului/organizatorului, data, locația, program, link invitație, preferințe de stil.</li>
-            <li><strong>Date invitați (RSVP):</strong> nume, răspuns (DA/NU/POATE), opțional preferințe (meniuri, alergii, copii), mesaje.</li>
-            <li><strong>Date tehnice:</strong> log-uri server, IP, user agent, evenimente de securitate; folosite pentru funcționare și prevenirea abuzului.</li>
-            <li><strong>Suport & comunicare:</strong> conținutul mesajelor trimise prin formular/email/WhatsApp.</li>
-          </ul>
-        </section>
-
-        <section id="temei">
-          <h2>3. Temeiuri legale (GDPR)</h2>
-          <ul>
-            <li><strong>Executarea contractului</strong> (art. 6(1)(b)) — crearea și livrarea invitației digitale.</li>
-            <li><strong>Interes legitim</strong> (art. 6(1)(f)) — securitate, prevenirea abuzului, îmbunătățirea serviciului.</li>
-            <li><strong>Consimțământ</strong> (art. 6(1)(a)) — marketing opțional, cookie-uri neesențiale.</li>
-            <li><strong>Obligație legală</strong> (art. 6(1)(c)) — contabilitate, facturare și arhivare fiscală.</li>
-          </ul>
-        </section>
-
-        <section id="scopuri">
-          <h2>4. Scopuri și utilizări</h2>
-          <ul>
-            <li>Crearea, personalizarea și găzduirea invitației digitale.</li>
-            <li>Gestionarea RSVP și preferințelor invitaților.</li>
-            <li>Comunicare operațională și suport.</li>
-            <li>Îmbunătățirea experienței și siguranței platformei.</li>
-            <li>Respectarea obligațiilor legale.</li>
-          </ul>
-        </section>
-
-        <section id="retentie">
-          <h2>5. Păstrarea datelor</h2>
-          <p>Păstrăm datele cât timp este necesar pentru scopurile de mai sus:</p>
-          <ul>
-            <li>Proiecte active: pe durata utilizării și până la 12 luni după închiderea invitației, dacă nu soliciți ștergerea mai devreme.</li>
-            <li>Documente contabile: conform legislației aplicabile (de regulă 5-10 ani).</li>
-            <li>Log-uri de securitate: tipic 30–180 zile.</li>
-          </ul>
-        </section>
-
-        <section id="partajare">
-          <h2>6. Partajare & împuterniciți</h2>
-          <p>Nu vindem datele tale. Putem partaja date cu furnizori/împuterniciți care ne ajută să prestăm serviciul (de ex. găzduire, email, plăți). Acești furnizori procesează datele conform instrucțiunilor noastre și cu garanții adecvate.</p>
-        </section>
-
-        <section id="transferuri">
-          <h2>7. Transferuri internaționale</h2>
-          <p>Dacă datele sunt transferate în afara SEE, folosim mecanisme legale adecvate (clauze standard, decizii de adecvare) și măsuri suplimentare când este necesar.</p>
-        </section>
-
-        <section id="securitate">
-          <h2>8. Securitate</h2>
-          <p>Aplicăm măsuri tehnice și organizatorice rezonabile: criptare în tranzit (HTTPS), control acces, backup-uri, monitorizare și politici de minimizare a datelor.</p>
-        </section>
-
-        <section id="drepturi">
-          <h2>9. Drepturile tale</h2>
-          <ul>
-            <li>Dreptul de acces, rectificare, ștergere ("dreptul de a fi uitat").</li>
-            <li>Restricționare și opoziție la prelucrare.</li>
-            <li>Portabilitatea datelor.</li>
-            <li>Retragerea consimțământului (acolo unde se aplică).</li>
-            <li>Dreptul de a depune plângere la autoritatea de supraveghere (ANSPDCP).</li>
-          </ul>
-          <p>Pentru a-ți exercita drepturile, scrie-ne la <a href="mailto:hello@lateinvit.ro">hello@lateinvit.ro</a>. Vom răspunde, de regulă, în 30 de zile.</p>
-        </section>
-
-        <section id="copii">
-          <h2>10. Copii și minori</h2>
-          <p>Serviciul nu este destinat copiilor sub 16 ani. Dacă aflăm că am colectat date ale unui minor fără consimțământul părintelui/tutorelui, le vom șterge.</p>
-        </section>
-
-        <section id="cookie">
-          <h2>11. Cookie-uri & tehnologii similare</h2>
-          <p>Folosim cookie-uri strict necesare pentru funcționare (autentificare, preferințe). Cookie-urile analitice/marketing sunt opționale și se setează doar cu consimțământul tău, prin bannerul de cookie-uri. Poți modifica preferințele oricând.</p>
-        </section>
-
-        <section id="modificari">
-          <h2>12. Modificări ale politicii</h2>
-          <p>Putem actualiza această politică. Vom publica versiunea nouă pe site și vom actualiza data de mai sus. Dacă schimbările sunt semnificative, te vom informa pe canalele adecvate.</p>
-        </section>
-
-        <section id="contact">
-          <h2>13. Contact & reclamații</h2>
-          <p>Pentru orice întrebare, ne poți scrie la <a href="mailto:hello@lateinvit.ro">hello@lateinvit.ro</a> sau pe WhatsApp la <a href="https://wa.me/0000000000" target="_blank" rel="noopener">+40&nbsp;00&nbsp;000&nbsp;0000</a>.</p>
-          <p>Ai dreptul să depui o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP). Te încurajăm să ne contactezi mai întâi pentru a încerca să rezolvăm pe cale amiabilă.</p>
-        </section>
-      </article>
+    <div class="lg-note">
+      <strong>Pe scurt:</strong> colectăm strict minimalul necesar pentru a-ți livra invitația digitală și pentru RSVP. Nu vindem datele tale. Poți oricând cere acces, rectificare sau ștergere.
     </div>
-  </section>
+  </div>
+</div>
 
+<div class="lg-body">
+
+  <aside class="lg-toc" aria-label="Cuprins">
+    <div class="lg-toc-label">Cuprins</div>
+    <a href="#cine">1. Cine suntem</a>
+    <a href="#cecolectam">2. Ce date colectăm</a>
+    <a href="#temei">3. Temeiuri legale (GDPR)</a>
+    <a href="#scopuri">4. Scopuri și utilizări</a>
+    <a href="#retentie">5. Păstrarea datelor</a>
+    <a href="#partajare">6. Partajare & împuterniciți</a>
+    <a href="#transferuri">7. Transferuri internaționale</a>
+    <a href="#securitate">8. Securitate</a>
+    <a href="#drepturi">9. Drepturile tale</a>
+    <a href="#copii">10. Copii și minori</a>
+    <a href="#cookie">11. Cookie-uri</a>
+    <a href="#modificari">12. Modificări</a>
+    <a href="#contact">13. Contact</a>
+  </aside>
+
+  <article class="lg-article">
+    <section id="cine">
+      <h2>1. Cine suntem</h2>
+      <p><strong>Fiori Uniti Events Planner</strong> oferă invitații digitale și instrumente pentru gestionarea RSVP. Suntem operator de date pentru relația cu clienții noștri. Pentru datele invitaților tăi, acționăm de regulă ca <em>persoană împuternicită</em> (procesor) în numele tău.</p>
+    </section>
+    <section id="cecolectam">
+      <h2>2. Ce date colectăm</h2>
+      <ul>
+        <li><strong>Date de cont/client:</strong> nume, email, telefon, parolă hash-uită.</li>
+        <li><strong>Date eveniment:</strong> numele cuplului/organizatorului, data, locația, program, link invitație, preferințe de stil.</li>
+        <li><strong>Date invitați (RSVP):</strong> nume, răspuns (DA/NU/POATE), opțional preferințe (meniuri, alergii, copii), mesaje.</li>
+        <li><strong>Date tehnice:</strong> log-uri server, IP, user agent, evenimente de securitate; folosite pentru funcționare și prevenirea abuzului.</li>
+        <li><strong>Suport & comunicare:</strong> conținutul mesajelor trimise prin formular/email/WhatsApp.</li>
+      </ul>
+    </section>
+    <section id="temei">
+      <h2>3. Temeiuri legale (GDPR)</h2>
+      <ul>
+        <li><strong>Executarea contractului</strong> (art. 6(1)(b)) — crearea și livrarea invitației digitale.</li>
+        <li><strong>Interes legitim</strong> (art. 6(1)(f)) — securitate, prevenirea abuzului, îmbunătățirea serviciului.</li>
+        <li><strong>Consimțământ</strong> (art. 6(1)(a)) — marketing opțional, cookie-uri neesențiale.</li>
+        <li><strong>Obligație legală</strong> (art. 6(1)(c)) — contabilitate, facturare și arhivare fiscală.</li>
+      </ul>
+    </section>
+    <section id="scopuri">
+      <h2>4. Scopuri și utilizări</h2>
+      <ul>
+        <li>Crearea, personalizarea și găzduirea invitației digitale.</li>
+        <li>Gestionarea RSVP și preferințelor invitaților.</li>
+        <li>Comunicare operațională și suport.</li>
+        <li>Îmbunătățirea experienței și siguranței platformei.</li>
+        <li>Respectarea obligațiilor legale.</li>
+      </ul>
+    </section>
+    <section id="retentie">
+      <h2>5. Păstrarea datelor</h2>
+      <p>Păstrăm datele cât timp este necesar pentru scopurile de mai sus:</p>
+      <ul>
+        <li>Proiecte active: pe durata utilizării și până la 12 luni după închiderea invitației, dacă nu soliciți ștergerea mai devreme.</li>
+        <li>Documente contabile: conform legislației aplicabile (de regulă 5–10 ani).</li>
+        <li>Log-uri de securitate: tipic 30–180 zile.</li>
+      </ul>
+    </section>
+    <section id="partajare">
+      <h2>6. Partajare & împuterniciți</h2>
+      <p>Nu vindem datele tale. Putem partaja date cu furnizori/împuterniciți care ne ajută să prestăm serviciul (de ex. găzduire, email, plăți). Acești furnizori procesează datele conform instrucțiunilor noastre și cu garanții adecvate.</p>
+    </section>
+    <section id="transferuri">
+      <h2>7. Transferuri internaționale</h2>
+      <p>Dacă datele sunt transferate în afara SEE, folosim mecanisme legale adecvate (clauze standard, decizii de adecvare) și măsuri suplimentare când este necesar.</p>
+    </section>
+    <section id="securitate">
+      <h2>8. Securitate</h2>
+      <p>Aplicăm măsuri tehnice și organizatorice rezonabile: criptare în tranzit (HTTPS), control acces, backup-uri, monitorizare și politici de minimizare a datelor.</p>
+    </section>
+    <section id="drepturi">
+      <h2>9. Drepturile tale</h2>
+      <ul>
+        <li>Dreptul de acces, rectificare, ștergere ("dreptul de a fi uitat").</li>
+        <li>Restricționare și opoziție la prelucrare.</li>
+        <li>Portabilitatea datelor.</li>
+        <li>Retragerea consimțământului (acolo unde se aplică).</li>
+        <li>Dreptul de a depune plângere la autoritatea de supraveghere (ANSPDCP).</li>
+      </ul>
+      <p>Pentru a-ți exercita drepturile, scrie-ne la <a href="mailto:hello@fioriuniti.ro">hello@fioriuniti.ro</a>. Vom răspunde, de regulă, în 30 de zile.</p>
+    </section>
+    <section id="copii">
+      <h2>10. Copii și minori</h2>
+      <p>Serviciul nu este destinat copiilor sub 16 ani. Dacă aflăm că am colectat date ale unui minor fără consimțământul părintelui/tutorelui, le vom șterge.</p>
+    </section>
+    <section id="cookie">
+      <h2>11. Cookie-uri & tehnologii similare</h2>
+      <p>Folosim cookie-uri strict necesare pentru funcționare (autentificare, preferințe). Cookie-urile analitice/marketing sunt opționale și se setează doar cu consimțământul tău, prin bannerul de cookie-uri. Poți modifica preferințele oricând.</p>
+    </section>
+    <section id="modificari">
+      <h2>12. Modificări ale politicii</h2>
+      <p>Putem actualiza această politică. Vom publica versiunea nouă pe site și vom actualiza data de mai sus. Dacă schimbările sunt semnificative, te vom informa pe canalele adecvate.</p>
+    </section>
+    <section id="contact">
+      <h2>13. Contact & reclamații</h2>
+      <p>Pentru orice întrebare, ne poți scrie la <a href="mailto:hello@fioriuniti.ro">hello@fioriuniti.ro</a> sau pe WhatsApp la <a href="https://wa.me/0000000000" target="_blank" rel="noopener">+40 00 000 0000</a>.</p>
+      <p>Ai dreptul să depui o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP). Te încurajăm să ne contactezi mai întâi pentru a încerca să rezolvăm pe cale amiabilă.</p>
+    </section>
+  </article>
+
+</div>
 {% endblock %}

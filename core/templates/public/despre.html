@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Despre noi — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Fiori Uniti a luat naștere dintr-o dorință simplă: ca fiecare invitație de nuntă sau botez să fie la fel de frumoasă ca evenimentul în sine. Află povestea brandului.">
+<meta property="og:title" content="Despre noi — Fiori Uniti Events Planner">
+<meta property="og:description" content="Povestea Fiori Uniti — de la dorința de a transforma invitațiile digitale din simple notificări în experiențe emoționante.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="/despre/">
+<style>
+/* ── Despre ───────────────────────────────────────────────────────────── */
+.dp-hero { padding: 7rem 2rem 4rem; max-width: 720px; margin: 0 auto; }
+.dp-eyebrow { font-size: .5rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 1rem; }
+.dp-hero h1 { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; font-style: italic; color: #172A1E; line-height: 1.15; margin-bottom: 1.5rem; }
+.dp-hero-lead { font-size: 1.125rem; color: rgba(23,42,30,.65); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.75; }
+
+/* Story */
+.dp-story { padding: 4rem 2rem; max-width: 720px; margin: 0 auto; }
+.dp-story p { font-size: .9375rem; color: rgba(23,42,30,.7); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.8; margin-bottom: 1.25rem; }
+.dp-story p:last-child { margin-bottom: 0; }
+.dp-story strong { color: #172A1E; font-weight: 700; }
+.dp-pull { font-family: 'Noto Serif', Georgia, serif; font-size: 1.375rem; font-weight: 700; font-style: italic; color: #172A1E; border-left: 3px solid rgba(23,42,30,.15); padding-left: 1.5rem; margin: 2.5rem 0; line-height: 1.5; }
+
+/* Values */
+.dp-values { background: #F5F3EE; padding: 5rem 2rem; }
+.dp-values-inner { max-width: 1000px; margin: 0 auto; }
+.dp-section-label { font-size: .5rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; text-align: center; margin-bottom: .75rem; }
+.dp-section-title { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; font-style: italic; color: #172A1E; text-align: center; margin-bottom: 3.5rem; }
+.dp-values-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+.dp-value { background: #FBF9F4; border-radius: 0.125rem 0.125rem 1rem 0.125rem; padding: 2rem 1.75rem; }
+.dp-value-num { font-family: 'Noto Serif', Georgia, serif; font-size: 1.75rem; font-weight: 700; font-style: italic; color: rgba(23,42,30,.1); line-height: 1; margin-bottom: .75rem; }
+.dp-value-title { font-family: 'Noto Serif', Georgia, serif; font-size: 1rem; font-weight: 700; font-style: italic; color: #172A1E; margin-bottom: .5rem; }
+.dp-value-desc { font-size: .875rem; color: rgba(23,42,30,.6); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.65; }
+
+/* Team / founder */
+.dp-founder { padding: 5rem 2rem; max-width: 720px; margin: 0 auto; }
+.dp-founder-card { background: #F5F3EE; border-radius: 0.125rem 0.125rem 2rem 0.125rem; padding: 2.5rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; }
+.dp-founder-avatar { width: 5rem; height: 5rem; border-radius: 50%; background: #E8E5DE; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.dp-founder-avatar .material-symbols-outlined { font-size: 2.5rem; color: rgba(23,42,30,.3); font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 40; }
+.dp-founder-name { font-family: 'Noto Serif', Georgia, serif; font-size: 1.125rem; font-weight: 700; font-style: italic; color: #172A1E; margin-bottom: .25rem; }
+.dp-founder-role { font-size: .5625rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: rgba(23,42,30,.4); font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: .875rem; }
+.dp-founder-quote { font-size: .9375rem; color: rgba(23,42,30,.65); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.75; }
+
+/* CTA */
+.dp-cta { padding: 5rem 2rem; text-align: center; max-width: 600px; margin: 0 auto; }
+.dp-cta h2 { font-family: 'Noto Serif', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; font-style: italic; color: #172A1E; margin-bottom: 1rem; }
+.dp-cta p { font-size: .9375rem; color: rgba(23,42,30,.55); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.7; margin-bottom: 2rem; }
+.dp-cta-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.dp-btn { display: inline-flex; align-items: center; gap: .5rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .5625rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; padding: .75rem 1.75rem; border-radius: 0.125rem 0.125rem 0.75rem 0.125rem; text-decoration: none; transition: opacity .15s; }
+.dp-btn--primary { background: #172A1E; color: #FBF9F4; }
+.dp-btn--primary:hover { opacity: .85; }
+.dp-btn--ghost { background: transparent; border: 1.5px solid rgba(23,42,30,.2); color: rgba(23,42,30,.65); }
+.dp-btn--ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.dp-btn .material-symbols-outlined { font-size: 1rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="dp-hero">
+  <div class="dp-eyebrow">Povestea noastră</div>
+  <h1>Invitații digitale care <em>înseamnă</em> ceva</h1>
+  <p class="dp-hero-lead">Fiori Uniti s-a născut dintr-o convingere simplă: că o invitație de nuntă sau botez nu e un simplu bilet de intrare — e prima emoție pe care o transmiți înainte ca evenimentul să înceapă.</p>
+</section>
+
+<!-- Story -->
+<section class="dp-story">
+  <p>Am văzut prea multe invitații digitale care arătau ca niște formulare de birou. Link-uri trimise pe WhatsApp, pagini anonime, fonturi generice. Niciunul dintre ele nu pregătea invitatii pentru ziua cea mare.</p>
+  <p>Fiori Uniti a pornit de la o întrebare: <strong>cum ar arăta o invitație digitală dacă ar fi tratată ca un obiect de design?</strong> Cu tipografie gândită, cu spațiu alb intenționat, cu imagini care respiră.</p>
+  <blockquote class="dp-pull">„O invitație bine gândită îți spune povestea înainte să rostești un cuvânt."</blockquote>
+  <p>Am construit platforma în România, pentru evenimente românești — cu suport pentru nuntă, botez, majorat, aniversare. Am adăugat RSVP, galerie foto colaborativă, organizare mese, checklist de nuntă, playlist DJ și multe altele. Nu dintr-un capriciu de produs, ci fiindcă fiecare funcție rezolvă o problemă reală pe care organizatorii ne-au spus că o au.</p>
+  <p>Astăzi, Fiori Uniti ajută sute de cupluri și familii să creeze experiențe digitale memorabile pentru cele mai importante zile din viața lor.</p>
+</section>
+
+<!-- Values -->
+<section class="dp-values">
+  <div class="dp-values-inner">
+    <div class="dp-section-label">Principii</div>
+    <h2 class="dp-section-title">Ce ne ghidează</h2>
+    <div class="dp-values-grid">
+      <div class="dp-value">
+        <div class="dp-value-num">01</div>
+        <h3 class="dp-value-title">Design înaintea funcției</h3>
+        <p class="dp-value-desc">O funcție utilă în ambalaj urât nu ajunge la inimă. La Fiori Uniti, estetica și funcționalitatea se nasc împreună.</p>
+      </div>
+      <div class="dp-value">
+        <div class="dp-value-num">02</div>
+        <h3 class="dp-value-title">Simplitate fără compromisuri</h3>
+        <p class="dp-value-desc">Oricine poate crea o invitație frumoasă în câteva minute. Nu trebuie să fii designer sau developer.</p>
+      </div>
+      <div class="dp-value">
+        <div class="dp-value-num">03</div>
+        <h3 class="dp-value-title">Respectul pentru momentul tău</h3>
+        <p class="dp-value-desc">Ziua nunții sau botezului nu are repetiție. Construim fiecare funcție cu această responsabilitate în minte.</p>
+      </div>
+      <div class="dp-value">
+        <div class="dp-value-num">04</div>
+        <h3 class="dp-value-title">Produs construit în România</h3>
+        <p class="dp-value-desc">Înțelegem specificul evenimentelor românești — tradiții, gust estetic local, obiceiuri de organizare. Nu suntem o soluție generică adaptată.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Founder -->
+<section class="dp-founder">
+  <div class="dp-founder-card">
+    <div class="dp-founder-avatar">
+      <span class="material-symbols-outlined">person</span>
+    </div>
+    <div>
+      <div class="dp-founder-name">Echipa Fiori Uniti</div>
+      <div class="dp-founder-role">Fondatori &amp; echipă de produs</div>
+      <p class="dp-founder-quote">Construim Fiori Uniti cu convingerea că fiecare pereche sau familie merită o invitație la fel de frumoasă ca ziua pe care o celebrează. Suntem recunoscători fiecărui utilizator care ne-a ales și ne-a ajutat să devenim mai buni.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="dp-cta">
+  <h2>Hai să creăm ceva frumos împreună</h2>
+  <p>Creează contul tău gratuit și descoperă de ce sute de cupluri aleg Fiori Uniti pentru invitațiile lor.</p>
+  <div class="dp-cta-row">
+    <a class="dp-btn dp-btn--primary" href="{% url 'register' %}">
+      <span class="material-symbols-outlined">arrow_forward</span>
+      Începe gratuit
+    </a>
+    <a class="dp-btn dp-btn--ghost" href="{% url 'contact' %}">
+      <span class="material-symbols-outlined">mail</span>
+      Contactează-ne
+    </a>
+  </div>
+</section>
+
+{% endblock %}

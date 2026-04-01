@@ -1,350 +1,1636 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Fiori Uniti Events Planner — Invitații digitale elegante pentru nuntă, botez & majorat{% endblock %}
+
+{% block extra_css %}
+<meta name="description" content="Creează invitații digitale elegante pentru nuntă, botez, majorat și aniversare. RSVP online, galerie foto, plan mese, buget — totul dintr-un singur loc. Gratuit.">
+<meta name="keywords" content="invitatii digitale, invitatii nunta online, invitatii botez, rsvp online, invitatii digitale romania">
+<meta property="og:title" content="Fiori Uniti Events Planner — Invitații digitale elegante">
+<meta property="og:description" content="Trimite un link, colectează RSVP-uri, gestionează bugetul și galeria foto — totul dintr-un singur loc.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://fioriuniti.ro/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Fiori Uniti Events Planner",
+  "description": "Platformă de invitații digitale pentru evenimente din România",
+  "applicationCategory": "EventManagementApplication",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RON"}
+}
+</script>
+<style>
+/* ── Hero ──────────────────────────────────────────────────────── */
+.hero {
+  padding: 5rem 0 4rem;
+  overflow: hidden;
+}
+.hero-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+@media (max-width: 860px) {
+  .hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .hero-visual { display: none; }
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.125rem;
+  background: rgba(23,42,30,.05);
+  padding: .3125rem .75rem;
+  border-radius: 999px;
+}
+.hero-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  color: #172A1E;
+  line-height: 1.15;
+  margin-bottom: 1.25rem;
+}
+.hero-h1 em { font-style: italic; }
+.hero-sub {
+  font-size: .9375rem;
+  color: rgba(23,42,30,.55);
+  max-width: 440px;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.hero-actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.hero-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .6875rem 1.5rem;
+  border-radius: 0 0 .375rem 0;
+  background: #172A1E;
+  color: #FBF9F4;
+  text-decoration: none;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.hero-cta-primary:hover { opacity: .85; }
+.hero-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .625rem 1.375rem;
+  border-radius: 0 0 .375rem 0;
+  border: 1.5px solid rgba(23,42,30,.18);
+  background: none;
+  color: rgba(23,42,30,.6);
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.hero-cta-ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.hero-cta-primary .material-symbols-outlined,
+.hero-cta-ghost .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.hero-disclaimer {
+  font-size: .625rem;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.hero-visual {
+  position: relative;
+}
+.hero-mockup {
+  background: #172A1E;
+  border-radius: 0.125rem 0.125rem 1.5rem 0.125rem;
+  padding: 1.25rem;
+  box-shadow: 0 32px 64px rgba(23,42,30,.18);
+}
+.hero-mockup-bar {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  margin-bottom: 1rem;
+  padding-bottom: .875rem;
+  border-bottom: 1px solid rgba(251,249,244,.08);
+}
+.hero-mockup-dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: rgba(251,249,244,.2);
+}
+.hero-mockup-title {
+  flex: 1;
+  font-size: .5rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: rgba(251,249,244,.35);
+  letter-spacing: .1em;
+  text-align: center;
+}
+.hero-mockup-card {
+  background: rgba(251,249,244,.06);
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  padding: 1rem;
+  margin-bottom: .625rem;
+}
+.hero-mockup-card-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .75rem;
+  color: rgba(251,249,244,.9);
+  margin-bottom: .5rem;
+}
+.hero-mockup-bar-mini {
+  height: .25rem;
+  background: rgba(251,249,244,.1);
+  border-radius: 999px;
+  margin-bottom: .375rem;
+  overflow: hidden;
+}
+.hero-mockup-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(251,249,244,.4);
+}
+.hero-mockup-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  margin-top: .625rem;
+}
+.hero-mockup-kpi {
+  background: rgba(251,249,244,.05);
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  padding: .625rem .5rem;
+  text-align: center;
+}
+.hero-mockup-kpi-num {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .875rem;
+  color: rgba(251,249,244,.85);
+  font-weight: 700;
+}
+.hero-mockup-kpi-label {
+  font-size: .4rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .125rem;
+}
+
+/* ── Stats bar ─────────────────────────────────────────────────── */
+.stats-bar {
+  background: #172A1E;
+  padding: 2rem 0;
+}
+.stats-bar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 4rem;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.stat-num {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #FBF9F4;
+  margin-bottom: .25rem;
+}
+.stat-label {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* ── Section shared ────────────────────────────────────────────── */
+.pub-section {
+  padding: 5rem 0;
+}
+.pub-section--alt {
+  background: #F5F3EE;
+}
+.pub-section-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+.section-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.section-h2 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  margin-bottom: .875rem;
+  line-height: 1.2;
+}
+.section-sub {
+  font-size: .875rem;
+  color: rgba(23,42,30,.5);
+  max-width: 540px;
+  line-height: 1.7;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.section-head-center { text-align: center; margin-bottom: 3rem; }
+.section-head-center .section-sub { margin: 0 auto; }
+
+/* ── Feature grid ──────────────────────────────────────────────── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 860px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .features-grid { grid-template-columns: 1fr; } }
+
+.feature-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.75rem 1.5rem;
+}
+.pub-section--alt .feature-card {
+  background: #FBF9F4;
+}
+.feature-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  background: rgba(23,42,30,.07);
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+.feature-icon .material-symbols-outlined {
+  font-size: 1.125rem;
+  color: #172A1E;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+.feature-title {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .875rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin-bottom: .5rem;
+}
+.feature-desc {
+  font-size: .75rem;
+  color: rgba(23,42,30,.5);
+  line-height: 1.65;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* ── Split section ─────────────────────────────────────────────── */
+.split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+@media (max-width: 720px) { .split-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+.split-check-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  margin: 1.5rem 0 2rem;
+}
+.split-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: .625rem;
+  font-size: .8125rem;
+  color: rgba(23,42,30,.7);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.5;
+}
+.split-check-list li .material-symbols-outlined {
+  font-size: .875rem;
+  color: #172A1E;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  flex-shrink: 0;
+  margin-top: .1rem;
+}
+
+.split-visual {
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 1rem 0.125rem;
+  padding: 2rem;
+}
+.gallery-mock-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+.gallery-mock-cell {
+  aspect-ratio: 1;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gallery-mock-cell .material-symbols-outlined {
+  font-size: 1.25rem;
+  color: rgba(23,42,30,.3);
+  font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24;
+}
+.gallery-mock-meta {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-align: center;
+}
+
+/* ── Event types ───────────────────────────────────────────────── */
+.event-types-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 720px) { .event-types-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 400px) { .event-types-grid { grid-template-columns: 1fr; } }
+
+.event-type-card {
+  background: #172A1E;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  transition: opacity .15s;
+}
+.event-type-card:hover { opacity: .88; }
+.event-type-card--light {
+  background: #F5F3EE;
+}
+.event-type-icon {
+  font-size: 1.75rem;
+  margin-bottom: .875rem;
+}
+.event-type-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+  font-weight: 700;
+  color: #FBF9F4;
+  margin-bottom: .375rem;
+}
+.event-type-card--light .event-type-title { color: #172A1E; }
+.event-type-sub {
+  font-size: .625rem;
+  color: rgba(251,249,244,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.5;
+}
+.event-type-card--light .event-type-sub { color: rgba(23,42,30,.4); }
+
+/* ── Process / accordion ───────────────────────────────────────── */
+.process-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.proc-item {
+  border-bottom: 1px solid rgba(23,42,30,.07);
+}
+.proc-item:first-child { border-top: 1px solid rgba(23,42,30,.07); }
+.proc-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.125rem 0;
+  cursor: pointer;
+  user-select: none;
+}
+.proc-num {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: rgba(23,42,30,.2);
+  min-width: 2.5rem;
+  flex-shrink: 0;
+  transition: color .15s;
+}
+.proc-item.open .proc-num { color: #172A1E; }
+.proc-title {
+  flex: 1;
+  font-size: .875rem;
+  font-weight: 700;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.proc-toggle {
+  color: rgba(23,42,30,.3);
+  transition: transform .2s, color .15s;
+}
+.proc-toggle .material-symbols-outlined {
+  font-size: 1rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+.proc-item.open .proc-toggle { transform: rotate(45deg); color: #172A1E; }
+.proc-body {
+  display: none;
+  padding: 0 0 1.125rem 3.75rem;
+  font-size: .8125rem;
+  color: rgba(23,42,30,.55);
+  line-height: 1.7;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.proc-item.open .proc-body { display: block; }
+
+/* ── Before / after ────────────────────────────────────────────── */
+.before-after-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 580px) { .before-after-grid { grid-template-columns: 1fr; } }
+
+.ba-card {
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.75rem;
+}
+.ba-card--before { background: rgba(186,26,26,.04); }
+.ba-card--after  { background: #F5F3EE; }
+.ba-card-title {
+  font-size: .875rem;
+  font-weight: 700;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.ba-card--before .ba-card-title { color: #93000a; }
+.ba-card--after  .ba-card-title { color: #172A1E; }
+.ba-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+}
+.ba-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: .625rem;
+  font-size: .8125rem;
+  line-height: 1.5;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  color: rgba(23,42,30,.6);
+}
+.ba-list li .material-symbols-outlined {
+  font-size: .875rem;
+  flex-shrink: 0;
+  margin-top: .1rem;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+.ba-card--before .ba-list li .material-symbols-outlined { color: #ba1a1a; }
+.ba-card--after  .ba-list li .material-symbols-outlined { color: #172A1E; }
+
+/* ── Pricing preview ───────────────────────────────────────────── */
+.pricing-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+@media (max-width: 720px) { .pricing-preview-grid { grid-template-columns: 1fr; max-width: 360px; margin-left: auto; margin-right: auto; } }
+
+.price-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.75rem 1.5rem;
+  position: relative;
+}
+.price-card--featured {
+  background: #172A1E;
+}
+.price-badge {
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #FBF9F4;
+  color: #172A1E;
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.price-name {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .5rem;
+}
+.price-card--featured .price-name { color: rgba(251,249,244,.4); }
+.price-amount {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #172A1E;
+  line-height: 1;
+  margin-bottom: .25rem;
+}
+.price-card--featured .price-amount { color: #FBF9F4; }
+.price-period {
+  font-size: .625rem;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1.25rem;
+}
+.price-card--featured .price-period { color: rgba(251,249,244,.35); }
+.price-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+}
+.price-features li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .75rem;
+  color: rgba(23,42,30,.6);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.price-card--featured .price-features li { color: rgba(251,249,244,.6); }
+.price-features li .material-symbols-outlined {
+  font-size: .75rem;
+  flex-shrink: 0;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  color: #172A1E;
+}
+.price-card--featured .price-features li .material-symbols-outlined { color: rgba(251,249,244,.7); }
+.price-cta {
+  display: block;
+  text-align: center;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  border-radius: 0 0 .3125rem 0;
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  transition: opacity .15s, border-color .15s;
+  border: 1.5px solid rgba(23,42,30,.15);
+  color: rgba(23,42,30,.6);
+}
+.price-cta:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.price-card--featured .price-cta {
+  background: #FBF9F4;
+  color: #172A1E;
+  border-color: transparent;
+}
+.price-card--featured .price-cta:hover { opacity: .9; }
+
+/* ── Trust grid ────────────────────────────────────────────────── */
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 600px) { .trust-grid { grid-template-columns: 1fr; } }
+
+.trust-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.75rem 1.5rem;
+}
+.trust-icon .material-symbols-outlined {
+  font-size: 1.5rem;
+  color: #172A1E;
+  font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 40;
+  margin-bottom: .875rem;
+}
+.trust-title {
+  font-size: .875rem;
+  font-weight: 700;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .5rem;
+}
+.trust-desc {
+  font-size: .75rem;
+  color: rgba(23,42,30,.5);
+  line-height: 1.6;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* ── FAQ ───────────────────────────────────────────────────────── */
+.faq-list {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.faq-item {
+  border-bottom: 1px solid rgba(23,42,30,.07);
+}
+.faq-item:first-child { border-top: 1px solid rgba(23,42,30,.07); }
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  cursor: pointer;
+  user-select: none;
+}
+.faq-question h4 {
+  font-size: .875rem;
+  font-weight: 700;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  flex: 1;
+}
+.faq-toggle .material-symbols-outlined {
+  font-size: .875rem;
+  color: rgba(23,42,30,.3);
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  transition: transform .2s;
+}
+.faq-item.open .faq-toggle .material-symbols-outlined { transform: rotate(45deg); color: #172A1E; }
+.faq-answer {
+  display: none;
+  padding: 0 0 1rem;
+  font-size: .8125rem;
+  color: rgba(23,42,30,.55);
+  line-height: 1.7;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.faq-item.open .faq-answer { display: block; }
+
+/* ── Template Showcase ─────────────────────────────────────────── */
+.tpl-showcase {
+  background: #0F1A12;
+  padding: 5rem 0 4rem;
+  overflow: hidden;
+}
+.tpl-showcase-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+.tpl-showcase-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+}
+.tpl-showcase-eyebrow {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .4em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .75rem;
+}
+.tpl-showcase-h2 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #FBF9F4;
+  margin: 0;
+  line-height: 1.2;
+}
+.tpl-showcase-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.4);
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  transition: color .15s;
+  flex-shrink: 0;
+}
+.tpl-showcase-link:hover { color: #FBF9F4; }
+.tpl-showcase-link .material-symbols-outlined { font-size: .875rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+
+/* horizontal scroll track */
+.tpl-track {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding-bottom: 1.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(251,249,244,.1) transparent;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+}
+.tpl-track::-webkit-scrollbar { height: 4px; }
+.tpl-track::-webkit-scrollbar-track { background: transparent; }
+.tpl-track::-webkit-scrollbar-thumb { background: rgba(251,249,244,.1); border-radius: 2px; }
+
+.tpl-card {
+  flex-shrink: 0;
+  width: clamp(220px, 30vw, 300px);
+  border-radius: 0 0 1.5rem 0;
+  overflow: hidden;
+  text-decoration: none;
+  scroll-snap-align: start;
+  position: relative;
+  transition: transform .25s;
+}
+.tpl-card:hover { transform: translateY(-4px); }
+.tpl-card-preview {
+  aspect-ratio: 3/4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+/* Each template has its own bg */
+.tpl-card--velvet .tpl-card-preview { background: #1A1208; }
+.tpl-card--sage   .tpl-card-preview { background: linear-gradient(160deg, #3E5540 0%, #2E4D3A 100%); }
+.tpl-card--midnight .tpl-card-preview { background: radial-gradient(ellipse at 50% 30%, #1E3050 0%, #0C1628 70%); }
+.tpl-card--riviera  .tpl-card-preview { background: linear-gradient(140deg, #F7E8E0 0%, #C1705A 100%); }
+.tpl-card--noir     .tpl-card-preview { background: #0D0D0D; }
+
+.tpl-card-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .06;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 30px,
+    rgba(255,255,255,.3) 30px,
+    rgba(255,255,255,.3) 31px
+  );
+}
+.tpl-names {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  position: relative;
+  z-index: 1;
+  margin-bottom: .75rem;
+}
+.tpl-card--velvet   .tpl-names { color: #C9A566; }
+.tpl-card--sage     .tpl-names { color: #D4E6D9; }
+.tpl-card--midnight .tpl-names { color: #E8D5A3; }
+.tpl-card--riviera  .tpl-names { color: #2C3E2D; }
+.tpl-card--noir     .tpl-names { color: #F8F6F3; }
+
+.tpl-date-mock {
+  font-size: .5rem;
+  font-weight: 500;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 1.25rem;
+}
+.tpl-card--velvet   .tpl-date-mock { color: rgba(201,165,102,.5); }
+.tpl-card--sage     .tpl-date-mock { color: rgba(212,230,217,.5); }
+.tpl-card--midnight .tpl-date-mock { color: rgba(232,213,163,.4); }
+.tpl-card--riviera  .tpl-date-mock { color: rgba(44,62,45,.45); }
+.tpl-card--noir     .tpl-date-mock { color: rgba(248,246,243,.3); }
+
+.tpl-line {
+  width: 30px;
+  height: 1px;
+  position: relative;
+  z-index: 1;
+  margin: 0 auto .75rem;
+}
+.tpl-card--velvet   .tpl-line { background: rgba(201,165,102,.4); }
+.tpl-card--sage     .tpl-line { background: rgba(212,230,217,.3); }
+.tpl-card--midnight .tpl-line { background: rgba(232,213,163,.3); }
+.tpl-card--riviera  .tpl-line { background: rgba(44,62,45,.25); }
+.tpl-card--noir     .tpl-line { background: rgba(107,15,26,.5); }
+
+.tpl-badge-mock {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: .4rem;
+  font-weight: 700;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  position: relative;
+  z-index: 1;
+}
+.tpl-card--velvet   .tpl-badge-mock { background: rgba(201,165,102,.15); color: rgba(201,165,102,.7); }
+.tpl-card--sage     .tpl-badge-mock { background: rgba(212,230,217,.12); color: rgba(212,230,217,.6); }
+.tpl-card--midnight .tpl-badge-mock { background: rgba(232,213,163,.1); color: rgba(232,213,163,.5); }
+.tpl-card--riviera  .tpl-badge-mock { background: rgba(44,62,45,.1); color: rgba(44,62,45,.55); }
+.tpl-card--noir     .tpl-badge-mock { background: rgba(107,15,26,.2); color: rgba(248,246,243,.45); }
+
+.tpl-card-info {
+  padding: 1rem 1.25rem 1.25rem;
+  background: rgba(251,249,244,.05);
+  border-top: 1px solid rgba(251,249,244,.07);
+}
+.tpl-card-name {
+  font-size: .75rem;
+  font-weight: 700;
+  color: #FBF9F4;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .25rem;
+}
+.tpl-card-stil {
+  font-size: .4375rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.tpl-card-cta {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(251,249,244,.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s;
+}
+.tpl-card:hover .tpl-card-cta { background: rgba(251,249,244,.18); }
+.tpl-card-cta .material-symbols-outlined {
+  font-size: .875rem;
+  color: rgba(251,249,244,.5);
+  font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20;
+}
+
+/* ── Testimonials ──────────────────────────────────────────────── */
+.testimonials {
+  background: #F5F3EE;
+  padding: 5rem 2rem;
+  overflow: hidden;
+}
+.testimonials-inner { max-width: 1100px; margin: 0 auto; }
+.tst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+.tst-card {
+  background: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 1.25rem 0.125rem;
+  padding: 1.75rem;
+}
+.tst-stars {
+  display: flex;
+  gap: .125rem;
+  margin-bottom: 1rem;
+  color: #C9A566;
+  font-size: .875rem;
+}
+.tst-text {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .9375rem;
+  color: #172A1E;
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
+}
+.tst-author {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.tst-event {
+  font-size: .5rem;
+  color: rgba(23,42,30,.25);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .2rem;
+}
+
+/* ── CTA final ─────────────────────────────────────────────────── */
+.cta-final {
+  background: #172A1E;
+  padding: 5rem 2rem;
+  text-align: center;
+}
+.cta-final-eyebrow {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .875rem;
+}
+.cta-final-h2 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #FBF9F4;
+  margin-bottom: 1rem;
+}
+.cta-final-sub {
+  font-size: .875rem;
+  color: rgba(251,249,244,.45);
+  max-width: 420px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.cta-final-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .75rem 2rem;
+  border-radius: 0 0 .5rem 0;
+  background: #FBF9F4;
+  color: #172A1E;
+  text-decoration: none;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.cta-final-btn:hover { opacity: .9; }
+.cta-final-btn .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+</style>
+{% endblock %}
 
 {% block content %}
 
-    <!-- ===== Hero ===== -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="tag" style="margin-bottom:16px;display:inline-block">🇷🇴 Prima platformă completă din România</span>
-          <h1 style="line-height:1.15">Invitația digitală care îți <em>organizează</em> evenimentul</h1>
-          <p style="font-size:1.1rem;max-width:480px;margin-bottom:24px">Trimite un link, colectează RSVP-uri, gestionează bugetul, galeria foto, planul de mese și echipa — totul dintr-un singur loc.</p>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 20px">
-            <a class="btn" href="{% url 'register' %}">Creează evenimentul gratuit →</a>
-            <a class="btn btn--ghost" href="{% url 'catalog' %}">Vezi modele</a>
+{# ── Hero ── #}
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">Prima platformă completă din România</div>
+      <h1 class="hero-h1">Invitația digitală care îți <em>organizează</em> evenimentul</h1>
+      <p class="hero-sub">Trimite un link, colectează RSVP-uri, gestionează bugetul, galeria foto, planul de mese și echipa — totul dintr-un singur loc.</p>
+      <div class="hero-actions">
+        <a class="hero-cta-primary" href="{% url 'register' %}">
+          <span class="material-symbols-outlined">add_circle</span>
+          Creează evenimentul gratuit
+        </a>
+        <a class="hero-cta-ghost" href="{% url 'catalog' %}">
+          <span class="material-symbols-outlined">style</span>
+          Vezi modele
+        </a>
+      </div>
+      <p class="hero-disclaimer">Fără card. Fără instalări. Funcționează pe orice telefon.</p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-mockup">
+        <div class="hero-mockup-bar">
+          <div class="hero-mockup-dot"></div>
+          <div class="hero-mockup-dot"></div>
+          <div class="hero-mockup-dot"></div>
+          <div class="hero-mockup-title">Dashboard — Nunta Noastră</div>
+        </div>
+        <div class="hero-mockup-card">
+          <div class="hero-mockup-card-title">Confirmări RSVP</div>
+          <div class="hero-mockup-bar-mini"><div class="hero-mockup-bar-fill" style="width:76%"></div></div>
+          <div style="font-size:.4rem;color:rgba(251,249,244,.3);font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-top:.25rem">76% răspuns · 48 confirmați</div>
+        </div>
+        <div class="hero-mockup-kpis">
+          <div class="hero-mockup-kpi">
+            <div class="hero-mockup-kpi-num">48</div>
+            <div class="hero-mockup-kpi-label">Confirmați</div>
           </div>
-          <p style="font-size:.8125rem;color:#9ca3af">Fără card. Fără instalări. Funcționează pe orice telefon.</p>
-        </div>
-        <div class="hero-illu" aria-hidden="true">
-          <svg viewBox="0 0 560 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="30" y="30" width="500" height="340" rx="20" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
-            <rect x="30" y="30" width="500" height="56" rx="20" fill="#172a1e"/>
-            <rect x="30" y="66" width="500" height="20" rx="0" fill="#172a1e"/>
-            <circle cx="58" cy="58" r="10" fill="#566342"/>
-            <circle cx="90" cy="58" r="10" fill="#8aab5c"/>
-            <circle cx="122" cy="58" r="10" fill="#c3dab0"/>
-            <text x="280" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#fff">Invitație Digitală — Fiori Uniti</text>
-            <rect x="60" y="110" width="200" height="130" rx="12" fill="#f0f7ed"/>
-            <rect x="72" y="124" width="120" height="8" rx="4" fill="#566342"/>
-            <rect x="72" y="140" width="80" height="6" rx="3" fill="#c3dab0"/>
-            <rect x="72" y="156" width="150" height="6" rx="3" fill="#e5e7eb"/>
-            <rect x="72" y="170" width="130" height="6" rx="3" fill="#e5e7eb"/>
-            <rect x="72" y="194" width="60" height="22" rx="8" fill="#172a1e"/>
-            <text x="102" y="209" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#fff">Confirmă ✓</text>
-            <rect x="290" y="110" width="200" height="60" rx="12" fill="#566342" opacity=".15"/>
-            <rect x="302" y="124" width="90" height="8" rx="4" fill="#566342"/>
-            <rect x="302" y="140" width="130" height="6" rx="3" fill="#c3dab0"/>
-            <rect x="290" y="186" width="200" height="60" rx="12" fill="#f0f7ed"/>
-            <rect x="302" y="200" width="60" height="8" rx="4" fill="#172a1e"/>
-            <rect x="302" y="216" width="100" height="6" rx="3" fill="#c3dab0"/>
-            <rect x="60" y="260" width="430" height="50" rx="10" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
-            <text x="80" y="288" font-family="sans-serif" font-size="10" fill="#566342">✓ 48 confirmați</text>
-            <text x="200" y="288" font-family="sans-serif" font-size="10" fill="#9ca3af">3 refuzuri</text>
-            <text x="300" y="288" font-family="sans-serif" font-size="10" fill="#9ca3af">12 fără răspuns</text>
-            <text x="430" y="288" font-family="sans-serif" font-size="10" fill="#172a1e">→</text>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Social proof counters ===== -->
-    <section style="background:#172a1e;padding:28px 0">
-      <div class="container" style="display:flex;justify-content:center;gap:48px;flex-wrap:wrap;text-align:center">
-        <div>
-          <div style="font-size:1.75rem;font-weight:800;color:#fff">{% if total_events > 0 %}{{ total_events }}+{% else %}100+{% endif %}</div>
-          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">Evenimente create</div>
-        </div>
-        <div>
-          <div style="font-size:1.75rem;font-weight:800;color:#fff">{% if total_photos > 0 %}{{ total_photos }}+{% else %}5,000+{% endif %}</div>
-          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">Amintiri în galerie</div>
-        </div>
-        <div>
-          <div style="font-size:1.75rem;font-weight:800;color:#fff">4 tipuri</div>
-          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">De evenimente</div>
-        </div>
-        <div>
-          <div style="font-size:1.75rem;font-weight:800;color:#fff">100%</div>
-          <div style="font-size:.875rem;color:#c3dab0;margin-top:2px">Gratuit să începi</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 6 Feature cards ===== -->
-    <section id="features" class="section container reveal">
-      <div class="services-head">
-        <span class="tag">Tot ce ai nevoie</span>
-        <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.75rem,3vw,2.5rem);font-weight:600;color:#172a1e;margin:8px 0 0">O platformă. Toate instrumentele.</h2>
-        <p class="services-sub" style="max-width:560px;margin:12px auto 0">De la invitație la raportul final — fiecare feature construit special pentru organizatori din România.</p>
-      </div>
-      <div class="grid-3" style="margin-top:32px">
-        <div class="card" style="border-left:3px solid #566342">
-          <div style="font-size:1.5rem;margin-bottom:8px">💌</div>
-          <strong>Invitație elegantă</strong>
-          <p class="muted" style="margin-top:6px">Link instant, fără instalări. 9+ modele de design pentru nuntă, botez, majorat, aniversare.</p>
-        </div>
-        <div class="card" style="border-left:3px solid #566342">
-          <div style="font-size:1.5rem;margin-bottom:8px">✅</div>
-          <strong>RSVP & confirmare automată</strong>
-          <p class="muted" style="margin-top:6px">Invitații confirmă în 1 click. Colectezi meniu, alergii, număr persoane — totul centralizat.</p>
-        </div>
-        <div class="card" style="border-left:3px solid #566342">
-          <div style="font-size:1.5rem;margin-bottom:8px">📸</div>
-          <strong>Galerie foto cronologică</strong>
-          <p class="muted" style="margin-top:6px">Invitații uploadează direct din telefon. Tu moderezi, downloadezi ZIP sau printezi guestbook-ul.</p>
-        </div>
-        <div class="card" style="border-left:3px solid #566342">
-          <div style="font-size:1.5rem;margin-bottom:8px">💰</div>
-          <strong>Buget & organizare</strong>
-          <p class="muted" style="margin-top:6px">Categorii, cheltuieli, checklist, timeline — gestionezi totul fără foi Excel.</p>
-        </div>
-        <div class="card" style="border-left:3px solid #566342">
-          <div style="font-size:1.5rem;margin-bottom:8px">🪑</div>
-          <strong>Plan mese interactiv</strong>
-          <p class="muted" style="margin-top:6px">Drag & drop invitații pe mese. Generezi etichete PDF gata de printat în 1 click.</p>
-        </div>
-        <div class="card" style="border-left:3px solid #566342">
-          <div style="font-size:1.5rem;margin-bottom:8px">👥</div>
-          <strong>Colaboratori cu roluri</strong>
-          <p class="muted" style="margin-top:6px">Nași, planificatori, fotografi — fiecare cu accesul potrivit la eveniment.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Galerie — produsul de intrare ===== -->
-    <section id="galerie" class="section alt container reveal">
-      <div class="grid-2" style="align-items:center;gap:48px">
-        <div>
-          <span class="tag">Galerie foto</span>
-          <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,2.5vw,2rem);font-weight:600;color:#172a1e;margin:10px 0 14px">Prima galerie foto cronologică pentru evenimente din România</h2>
-          <p class="muted" style="margin-bottom:18px;line-height:1.65">Invitații tăi uploadează pozele direct din telefon, în timp real. Tu le moderezi, le aprobi și le colectezi într-un singur loc — pentru totdeauna.</p>
-          <ul style="list-style:none;padding:0;display:grid;gap:10px">
-            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Upload direct din galeria telefonului</span></li>
-            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Moderare: aprobi sau respingi</span></li>
-            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Download ZIP complet sau per fotograf</span></li>
-            <li style="display:flex;gap:10px;align-items:flex-start"><span style="color:#566342;font-weight:700;margin-top:2px">✓</span><span>Guestbook cu mesaje și urări</span></li>
-          </ul>
-          <a class="btn" href="{% url 'register' %}" style="margin-top:20px;display:inline-block">Încearcă galeria →</a>
-        </div>
-        <div style="background:#f0f7ed;border-radius:16px;padding:24px;text-align:center">
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
-            {% for i in "123456789" %}
-            <div style="aspect-ratio:1;background:{% cycle '#c3dab0' '#8aab5c' '#566342' '#e8eede' '#c3dab0' '#8aab5c' '#566342' '#e8eede' '#c3dab0' %};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.25rem">📷</div>
-            {% endfor %}
+          <div class="hero-mockup-kpi">
+            <div class="hero-mockup-kpi-num">3</div>
+            <div class="hero-mockup-kpi-label">Refuzuri</div>
           </div>
-          <div style="font-size:.8125rem;color:#566342;font-weight:600">9 fotografii • 3 uploaderi • 0 moderate</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Tipuri de evenimente ===== -->
-    <section id="services" class="section container reveal">
-      <div class="services-head">
-        <span class="tag">Tipuri de evenimente</span>
-        <p class="services-sub">Alege tipul, selectează stilul — noi potrivim culorile și fonturile ca să iasă „wow".</p>
-      </div>
-      <div class="services-grid">
-        <article class="svc svc--wedding"><h3 class="svc-title">Nuntă</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Adelina & Alexandru, Fiori Uniti, Belvedere Nocturn și altele</p></article>
-        <article class="svc svc--baptism"><h3 class="svc-title">Botez</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Modele delicate pentru cel mai important moment</p></article>
-        <article class="svc svc--birthday"><h3 class="svc-title">Aniversare & Majorat</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Elegant sau festiv — alegerea ta</p></article>
-        <article class="svc svc--corporate"><h3 class="svc-title">Corporate & Evenimente</h3><p style="font-size:.8125rem;color:#9ca3af;margin-top:6px">Professional, branding propriu</p></article>
-      </div>
-    </section>
-
-    <!-- ===== Cum funcționează ===== -->
-    <section id="process" class="section alt container reveal">
-      <div class="services-head">
-        <span class="tag">Cum funcționează</span>
-        <p class="services-sub">Gata în 5 minute. Fără cunoștințe tehnice.</p>
-      </div>
-      <div class="process-list">
-        <div class="acc open">
-          <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">01</span><span class="acc-title">Alege un model din catalog</span></div>
-            <div class="toggle">＋</div>
+          <div class="hero-mockup-kpi">
+            <div class="hero-mockup-kpi-num">12</div>
+            <div class="hero-mockup-kpi-label">Fără răspuns</div>
           </div>
-          <div class="acc-body">Deschizi catalogul, filtrezi pe stil și tip de eveniment, selectezi modelul preferat. 9+ modele disponibile.</div>
         </div>
-        <div class="acc">
-          <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">02</span><span class="acc-title">Personalizează conținutul</span></div>
-            <div class="toggle">＋</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── Stats bar ── #}
+<div class="stats-bar">
+  <div class="stats-bar-inner">
+    <div>
+      <div class="stat-num">{% if total_events > 0 %}{{ total_events }}+{% else %}100+{% endif %}</div>
+      <div class="stat-label">Evenimente create</div>
+    </div>
+    <div>
+      <div class="stat-num">{% if total_photos > 0 %}{{ total_photos }}+{% else %}5 000+{% endif %}</div>
+      <div class="stat-label">Amintiri în galerie</div>
+    </div>
+    <div>
+      <div class="stat-num">4 tipuri</div>
+      <div class="stat-label">De evenimente</div>
+    </div>
+    <div>
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Gratuit să începi</div>
+    </div>
+  </div>
+</div>
+
+{# ── Features ── #}
+<section class="pub-section pub-section--alt" id="features" aria-labelledby="features-title">
+  <div class="pub-section-inner">
+    <div class="section-head-center">
+      <div class="section-eyebrow">Tot ce ai nevoie</div>
+      <h2 class="section-h2" id="features-title">O platformă. Toate instrumentele.</h2>
+      <p class="section-sub">De la invitație la raportul final — fiecare feature construit special pentru organizatori din România.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-symbols-outlined">mail</span></div>
+        <div class="feature-title">Invitație elegantă</div>
+        <p class="feature-desc">Link instant, fără instalări. 9+ modele de design pentru nuntă, botez, majorat, aniversare.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-symbols-outlined">check_circle</span></div>
+        <div class="feature-title">RSVP & confirmare automată</div>
+        <p class="feature-desc">Invitații confirmă în 1 click. Colectezi meniu, alergii, număr persoane — totul centralizat.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-symbols-outlined">photo_library</span></div>
+        <div class="feature-title">Galerie foto cronologică</div>
+        <p class="feature-desc">Invitații uploadează direct din telefon. Tu moderezi, downloadezi ZIP sau printezi guestbook-ul.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-symbols-outlined">account_balance_wallet</span></div>
+        <div class="feature-title">Buget & organizare</div>
+        <p class="feature-desc">Categorii, cheltuieli, checklist, timeline — gestionezi totul fără foi Excel.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-symbols-outlined">chair</span></div>
+        <div class="feature-title">Plan mese interactiv</div>
+        <p class="feature-desc">Drag & drop invitații pe mese. Generezi etichete PDF gata de printat în 1 click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><span class="material-symbols-outlined">group</span></div>
+        <div class="feature-title">Colaboratori cu roluri</div>
+        <p class="feature-desc">Nași, planificatori, fotografi — fiecare cu accesul potrivit la eveniment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── Gallery split ── #}
+<section class="pub-section" id="galerie" aria-labelledby="gallery-title">
+  <div class="pub-section-inner">
+    <div class="split-grid">
+      <div>
+        <div class="section-eyebrow">Galerie foto</div>
+        <h2 class="section-h2" id="gallery-title">Prima galerie foto cronologică pentru evenimente din România</h2>
+        <p class="section-sub">Invitații tăi uploadează pozele direct din telefon, în timp real. Tu le moderezi, le aprobi și le colectezi într-un singur loc — pentru totdeauna.</p>
+        <ul class="split-check-list">
+          <li><span class="material-symbols-outlined">check</span>Upload direct din galeria telefonului</li>
+          <li><span class="material-symbols-outlined">check</span>Moderare: aprobi sau respingi</li>
+          <li><span class="material-symbols-outlined">check</span>Download ZIP complet sau per fotograf</li>
+          <li><span class="material-symbols-outlined">check</span>Guestbook cu mesaje și urări</li>
+        </ul>
+        <a class="hero-cta-primary" href="{% url 'register' %}">
+          <span class="material-symbols-outlined">arrow_forward</span>
+          Încearcă galeria
+        </a>
+      </div>
+      <div class="split-visual">
+        <div class="gallery-mock-grid">
+          {% for bg in "123456789" %}
+          <div class="gallery-mock-cell" style="background:{% cycle '#E8EDE4' '#DDE6D9' '#D2DFCD' '#C7D8C2' '#BCCFB5' '#B1C8A8' '#A6C09B' '#9BB88E' '#90B081' %}">
+            <span class="material-symbols-outlined">photo_camera</span>
           </div>
-          <div class="acc-body">Completezi numele, data, ora, locația și mesajul. Adaugi fotografie de copertă. Totul se vede instant în preview.</div>
+          {% endfor %}
         </div>
-        <div class="acc">
-          <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">03</span><span class="acc-title">Activezi RSVP-ul</span></div>
-            <div class="toggle">＋</div>
+        <div class="gallery-mock-meta">9 fotografii · 3 uploaderi · 0 moderate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── Event types ── #}
+<section class="pub-section pub-section--alt" id="services" aria-labelledby="events-title">
+  <div class="pub-section-inner">
+    <div class="section-head-center">
+      <div class="section-eyebrow">Tipuri de evenimente</div>
+      <h2 class="section-h2" id="events-title">Oricare ar fi momentul</h2>
+      <p class="section-sub">Alege tipul, selectează stilul — noi potrivim culorile și fonturile ca să iasă „wow".</p>
+    </div>
+    <div class="event-types-grid">
+      <div class="event-type-card">
+        <div class="event-type-icon">💍</div>
+        <div class="event-type-title">Nuntă</div>
+        <p class="event-type-sub">Adelina & Alexandru, Fiori Uniti, Belvedere Nocturn și altele</p>
+      </div>
+      <div class="event-type-card event-type-card--light">
+        <div class="event-type-icon">🍼</div>
+        <div class="event-type-title">Botez</div>
+        <p class="event-type-sub">Modele delicate pentru cel mai important moment</p>
+      </div>
+      <div class="event-type-card">
+        <div class="event-type-icon">🎂</div>
+        <div class="event-type-title">Aniversare & Majorat</div>
+        <p class="event-type-sub">Elegant sau festiv — alegerea ta</p>
+      </div>
+      <div class="event-type-card event-type-card--light">
+        <div class="event-type-icon">🏢</div>
+        <div class="event-type-title">Corporate & Evenimente</div>
+        <p class="event-type-sub">Professional, branding propriu</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── How it works ── #}
+<section class="pub-section" id="process" aria-labelledby="process-title">
+  <div class="pub-section-inner">
+    <div class="section-head-center">
+      <div class="section-eyebrow">Cum funcționează</div>
+      <h2 class="section-h2" id="process-title">Gata în 5 minute</h2>
+      <p class="section-sub">Fără cunoștințe tehnice. Fără instalări.</p>
+    </div>
+    <div class="process-list">
+      <div class="proc-item open">
+        <div class="proc-header" data-proc>
+          <span class="proc-num">01</span>
+          <span class="proc-title">Alege un model din catalog</span>
+          <span class="proc-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="proc-body">Deschizi catalogul, filtrezi pe stil și tip de eveniment, selectezi modelul preferat. 9+ modele disponibile.</div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-header" data-proc>
+          <span class="proc-num">02</span>
+          <span class="proc-title">Personalizează conținutul</span>
+          <span class="proc-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="proc-body">Completezi numele, data, ora, locația și mesajul. Adaugi fotografie de copertă. Totul se vede instant în preview.</div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-header" data-proc>
+          <span class="proc-num">03</span>
+          <span class="proc-title">Activezi RSVP-ul</span>
+          <span class="proc-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="proc-body">Cu un toggle activezi confirmările. Setezi deadline, câmpuri de colectat (meniu, alergii, copii) și dacă vrei limită de invitați.</div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-header" data-proc>
+          <span class="proc-num">04</span>
+          <span class="proc-title">Trimiți invitația</span>
+          <span class="proc-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="proc-body">Distribui linkul pe WhatsApp, email sau prin codul QR. Fiecare invitat are aceeași experiență elegantă, pe orice telefon.</div>
+      </div>
+      <div class="proc-item">
+        <div class="proc-header" data-proc>
+          <span class="proc-num">05</span>
+          <span class="proc-title">Urmărești totul în dashboard</span>
+          <span class="proc-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="proc-body">Confirmări, galerie, buget, plan mese — toate în timp real din dashboard. La eveniment marchezi prezențele direct din telefon.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── Before / after ── #}
+<section class="pub-section pub-section--alt" aria-label="Comparație">
+  <div class="pub-section-inner">
+    <div class="section-head-center">
+      <div class="section-eyebrow">De ce Fiori Uniti</div>
+      <h2 class="section-h2">Înainte și după</h2>
+    </div>
+    <div class="before-after-grid">
+      <div class="ba-card ba-card--before">
+        <div class="ba-card-title">
+          <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20">cancel</span>
+          Fără invitație digitală
+        </div>
+        <ul class="ba-list">
+          <li><span class="material-symbols-outlined">close</span>Mesaje și liste răspândite în 5 aplicații</li>
+          <li><span class="material-symbols-outlined">close</span>Nu știi câți vin până în ultima săptămână</li>
+          <li><span class="material-symbols-outlined">close</span>Schimbi ora — trimiți din nou la 200 de persoane</li>
+          <li><span class="material-symbols-outlined">close</span>Excel-uri cu bugetul pe 3 variante</li>
+          <li><span class="material-symbols-outlined">close</span>Pozele de la eveniment — risipite pe 50 de telefoane</li>
+        </ul>
+      </div>
+      <div class="ba-card ba-card--after">
+        <div class="ba-card-title">
+          <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20">check_circle</span>
+          Cu Fiori Uniti Events Planner
+        </div>
+        <ul class="ba-list">
+          <li><span class="material-symbols-outlined">check</span>Un singur link, toate informațiile</li>
+          <li><span class="material-symbols-outlined">check</span>Confirmări în timp real, filtrare avansată</li>
+          <li><span class="material-symbols-outlined">check</span>Actualizarea se vede instant la toți</li>
+          <li><span class="material-symbols-outlined">check</span>Buget, checklist și timeline integrate</li>
+          <li><span class="material-symbols-outlined">check</span>Galerie colectivă cu moderare automată</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── Pricing preview ── #}
+<section class="pub-section" id="preturi" aria-labelledby="pricing-title">
+  <div class="pub-section-inner">
+    <div class="section-head-center">
+      <div class="section-eyebrow">Pachete & Prețuri</div>
+      <h2 class="section-h2" id="pricing-title">Simplu și transparent</h2>
+      <p class="section-sub">Începi gratuit. Upgradezi când vrei.</p>
+    </div>
+    <div class="pricing-preview-grid">
+      <div class="price-card">
+        <div class="price-name">Gratuit</div>
+        <div class="price-amount">0 lei</div>
+        <div class="price-period">per eveniment</div>
+        <ul class="price-features">
+          <li><span class="material-symbols-outlined">check</span>1 invitație activă</li>
+          <li><span class="material-symbols-outlined">check</span>RSVP nelimitat</li>
+          <li><span class="material-symbols-outlined">check</span>Plan mese</li>
+          <li><span class="material-symbols-outlined">check</span>Galerie 500 MB</li>
+        </ul>
+        <a class="price-cta" href="{% url 'register' %}">Începe gratuit</a>
+      </div>
+      <div class="price-card price-card--featured">
+        <div class="price-badge">Popular</div>
+        <div class="price-name">Premium</div>
+        <div class="price-amount">99 lei</div>
+        <div class="price-period">per eveniment</div>
+        <ul class="price-features">
+          <li><span class="material-symbols-outlined">check</span>Invitații nelimitate</li>
+          <li><span class="material-symbols-outlined">check</span>Galerie 5 GB</li>
+          <li><span class="material-symbols-outlined">check</span>Buget + Checklist</li>
+          <li><span class="material-symbols-outlined">check</span>Colaboratori (3)</li>
+          <li><span class="material-symbols-outlined">check</span>Export PDF & ZIP</li>
+        </ul>
+        <a class="price-cta" href="{% url 'register' %}">Alege Premium</a>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Business</div>
+        <div class="price-amount">199 lei</div>
+        <div class="price-period">per eveniment</div>
+        <ul class="price-features">
+          <li><span class="material-symbols-outlined">check</span>Galerie 20 GB</li>
+          <li><span class="material-symbols-outlined">check</span>Colaboratori nelimitați</li>
+          <li><span class="material-symbols-outlined">check</span>Branding propriu</li>
+          <li><span class="material-symbols-outlined">check</span>Suport prioritar</li>
+          <li><span class="material-symbols-outlined">check</span>API acces</li>
+        </ul>
+        <a class="price-cta" href="{% url 'contact' %}">Contactează-ne</a>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <a class="hero-cta-ghost" href="{% url 'preturi' %}">
+        <span class="material-symbols-outlined">compare</span>
+        Compară toate planurile
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ── Trust ── #}
+<section class="pub-section pub-section--alt" aria-labelledby="trust-title">
+  <div class="pub-section-inner">
+    <div class="section-head-center">
+      <div class="section-eyebrow">Siguranță & confidențialitate</div>
+      <h2 class="section-h2" id="trust-title">Datele tale, în siguranță</h2>
+      <p class="section-sub">Invitația ta, datele tale. Control total.</p>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card">
+        <div class="trust-icon"><span class="material-symbols-outlined">lock</span></div>
+        <div class="trust-title">Link privat</div>
+        <p class="trust-desc">Distribui doar cui dorești. Poți proteja cu parolă sau dată de expirare.</p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon"><span class="material-symbols-outlined">block</span></div>
+        <div class="trust-title">Fără reclame</div>
+        <p class="trust-desc">Colectăm doar ce e necesar. Fără tracking terți sau reclame intruzive.</p>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon"><span class="material-symbols-outlined">shield</span></div>
+        <div class="trust-title">Date în România · GDPR</div>
+        <p class="trust-desc">Server EU, GDPR-compliant. Exportezi și ștergi datele oricând.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── FAQ ── #}
+<section class="pub-section" id="faq" aria-labelledby="faq-title">
+  <div class="pub-section-inner">
+    <div class="section-head-center">
+      <div class="section-eyebrow">Întrebări frecvente</div>
+      <h2 class="section-h2" id="faq-title">Răspunsuri rapide</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item open">
+        <div class="faq-question" data-faq>
+          <h4>Pot modifica invitația după ce am trimis linkul?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Da, actualizările apar instant pentru toți invitații — pe același link.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" data-faq>
+          <h4>Au nevoie invitații de cont sau aplicație?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Nu. Deschid linkul în browser, pe orice telefon sau laptop — fără instalări, fără cont, fără fricțiune.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" data-faq>
+          <h4>Pot colecta preferințe (meniuri, alergii, copii)?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Da. Formularul de confirmare are câmpuri configurabile: meniu, alergii, număr copii, mesaj liber.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" data-faq>
+          <h4>Cum funcționează galeria foto?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Invitații accesează un link unic și uploadează direct din galeria telefonului. Tu moderezi și descarci totul ca ZIP.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" data-faq>
+          <h4>Pot adăuga mai mulți organizatori?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Da — sistemul de colaboratori permite nași, planificatori, fotografi, fiecare cu rolul și accesul potrivit.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" data-faq>
+          <h4>Se vede bine pe telefon?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Da, toate invitațiile și dashboard-ul sunt optimizate mobil-first și funcționează pe orice ecran.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" data-faq>
+          <h4>Pot descărca datele?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Da — export CSV invitați, ZIP galerie, PDF buget, PDF guestbook. Datele tale rămân ale tale.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" data-faq>
+          <h4>Ce se întâmplă după eveniment?</h4>
+          <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
+        </div>
+        <div class="faq-answer">Galeria și raportul rămân accesibile. Poți trimite eCard-uri de mulțumire invitaților care au confirmat.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── Template Showcase ── #}
+<section class="tpl-showcase" aria-label="Modele invitații">
+  <div class="tpl-showcase-inner">
+    <div class="tpl-showcase-head" data-reveal>
+      <div>
+        <div class="tpl-showcase-eyebrow">Design premium</div>
+        <h2 class="tpl-showcase-h2">Modele pentru fiecare poveste</h2>
+      </div>
+      <a class="tpl-showcase-link" href="{% url 'catalog' %}">
+        Vezi toate modelele
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </a>
+    </div>
+    <div class="tpl-track-wrap">
+      <div class="tpl-track">
+
+        <a class="tpl-card tpl-card--velvet" href="{% url 'afisare_model' model='velvetivory' %}" target="_blank" rel="noopener">
+          <div class="tpl-card-inner">
+            <span class="tpl-card-badge">Luxury</span>
+            <div class="tpl-card-names">Andreea &amp; Mihai</div>
+            <div class="tpl-card-title">Velvet Ivory</div>
+            <div class="tpl-card-cat">Nuntă · Elegant</div>
           </div>
-          <div class="acc-body">Cu un toggle activezi confirmările. Setezi deadline, câmpuri de colectat (meniu, alergii, copii) și dacă vrei limită de invitați.</div>
-        </div>
-        <div class="acc">
-          <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">04</span><span class="acc-title">Trimiți invitația</span></div>
-            <div class="toggle">＋</div>
+        </a>
+
+        <a class="tpl-card tpl-card--celestial" href="{% url 'afisare_model' model='celestialmidnight' %}" target="_blank" rel="noopener">
+          <div class="tpl-card-inner">
+            <span class="tpl-card-badge">Dark luxury</span>
+            <div class="tpl-card-names">Raluca &amp; Alexandru</div>
+            <div class="tpl-card-title">Celestial Midnight</div>
+            <div class="tpl-card-cat">Nuntă · Seară</div>
           </div>
-          <div class="acc-body">Distribui linkul pe WhatsApp, email sau prin codul QR. Fiecare invitat are aceeași experiență elegantă, pe orice telefon.</div>
-        </div>
-        <div class="acc">
-          <div class="acc-h" data-acc>
-            <div class="acc-left"><span class="num">05</span><span class="acc-title">Urmărești totul în dashboard</span></div>
-            <div class="toggle">＋</div>
+        </a>
+
+        <a class="tpl-card tpl-card--sage" href="{% url 'afisare_model' model='sagebotanical' %}" target="_blank" rel="noopener">
+          <div class="tpl-card-inner">
+            <span class="tpl-card-badge">Botanical</span>
+            <div class="tpl-card-names">Ioana &amp; Cristian</div>
+            <div class="tpl-card-title">Sage Botanical</div>
+            <div class="tpl-card-cat">Nuntă · Garden</div>
           </div>
-          <div class="acc-body">Confirmări, galerie, buget, plan mese — toate în timp real din dashboard. La eveniment marchezi prezențele direct din telefon.</div>
+        </a>
+
+        <a class="tpl-card tpl-card--riviera" href="{% url 'afisare_model' model='rivierablush' %}" target="_blank" rel="noopener">
+          <div class="tpl-card-inner">
+            <span class="tpl-card-badge">Mediteranean</span>
+            <div class="tpl-card-names">Diana &amp; Bogdan</div>
+            <div class="tpl-card-title">Riviera Blush</div>
+            <div class="tpl-card-cat">Nuntă · Vară</div>
+          </div>
+        </a>
+
+        <a class="tpl-card tpl-card--noir" href="{% url 'afisare_model' model='editorialnoir' %}" target="_blank" rel="noopener">
+          <div class="tpl-card-inner">
+            <span class="tpl-card-badge">Editorial</span>
+            <div class="tpl-card-names">Laura &amp; Radu</div>
+            <div class="tpl-card-title">Editorial Noir</div>
+            <div class="tpl-card-cat">Nuntă · Modern</div>
+          </div>
+        </a>
+
+        <a class="tpl-card tpl-card--botez" href="{% url 'afisare_model' model='botezlumina' %}" target="_blank" rel="noopener">
+          <div class="tpl-card-inner">
+            <span class="tpl-card-badge">Botez</span>
+            <div class="tpl-card-names">Bebe Alexandru</div>
+            <div class="tpl-card-title">Botez Lumina</div>
+            <div class="tpl-card-cat">Botez · Clasic</div>
+          </div>
+        </a>
+
+        <a class="tpl-card tpl-card--majorat" href="{% url 'afisare_model' model='majoratroyal' %}" target="_blank" rel="noopener">
+          <div class="tpl-card-inner">
+            <span class="tpl-card-badge">Majorat</span>
+            <div class="tpl-card-names">Elena — 18 ani</div>
+            <div class="tpl-card-title">Majorat Royal</div>
+            <div class="tpl-card-cat">Majorat · Festiv</div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ── Testimonials ── #}
+<section class="testimonials" aria-label="Recenzii clienți">
+  <div class="testimonials-inner">
+    <div class="tst-head" data-reveal>
+      <div class="tst-eyebrow">Ce spun cuplurile noastre</div>
+      <h2 class="tst-h2">Povești reale, invitații reale</h2>
+    </div>
+    <div class="tst-grid" data-reveal>
+      <div class="tst-card">
+        <div class="tst-stars">★★★★★</div>
+        <p class="tst-text">„Am creat invitația în 20 de minute și arăta mai bine decât orice tipăritură. Nașii au primit link-ul și au confirmat instant."</p>
+        <div class="tst-author">
+          <div class="tst-avatar">AM</div>
+          <div>
+            <div class="tst-name">Ana &amp; Mihai</div>
+            <div class="tst-event">Nuntă · Cluj-Napoca</div>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- ===== Înainte / după ===== -->
-    <section class="section container reveal">
-      <div class="grid-2">
-        <div class="card" style="border-top:3px solid #fee2e2">
-          <div style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#b91c1c">❌ Fără invitație digitală</div>
-          <ul class="stack-s muted" style="padding-left:18px;line-height:1.8">
-            <li>Mesaje și liste răspândite în 5 aplicații</li>
-            <li>Nu știi câți vin până în ultima săptămână</li>
-            <li>Schimbi ora — trimiți din nou la 200 de persoane</li>
-            <li>Excel-uri cu bugetul pe 3 variante</li>
-            <li>Pozele de la eveniment — risipite pe 50 de telefoane</li>
-          </ul>
-        </div>
-        <div class="card" style="border-top:3px solid #566342">
-          <div style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:#566342">✅ Cu Fiori Uniti</div>
-          <ul class="stack-s muted" style="padding-left:18px;line-height:1.8">
-            <li>Un singur link, toate informațiile</li>
-            <li>Confirmări în timp real, filtrare avansată</li>
-            <li>Actualizarea se vede instant la toți</li>
-            <li>Buget, checklist și timeline integrate</li>
-            <li>Galerie colectivă cu moderare automată</li>
-          </ul>
+      <div class="tst-card">
+        <div class="tst-stars">★★★★★</div>
+        <p class="tst-text">„Galeria foto a fost un hit — invitații uploadau poze în timp real, iar noi le vedeam imediat. Cel mai frumos cadou după nuntă."</p>
+        <div class="tst-author">
+          <div class="tst-avatar">RI</div>
+          <div>
+            <div class="tst-name">Raluca &amp; Ionuț</div>
+            <div class="tst-event">Nuntă · București</div>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- ===== Pachete ===== -->
-    <section id="preturi" class="section alt container reveal">
-      <div class="services-head">
-        <span class="tag">Pachete & Prețuri</span>
-        <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,2.5vw,2rem);font-weight:600;color:#172a1e;margin:8px 0 0">Simplu și transparent</h2>
-        <p class="services-sub">Începi gratuit. Upgradezi când vrei.</p>
-      </div>
-      <div class="grid-3" style="margin-top:28px;gap:16px">
-        <div class="card" style="border:1px solid #e5e7eb;border-radius:14px;padding:24px">
-          <div style="font-weight:700;font-size:1rem;color:#172a1e;margin-bottom:4px">Gratuit</div>
-          <div style="font-size:1.75rem;font-weight:800;color:#172a1e">0 lei<span style="font-size:.875rem;font-weight:400;color:#9ca3af">/eveniment</span></div>
-          <div style="font-size:.8125rem;color:#6b7280;margin:12px 0">O invitație · RSVP · Plan mese</div>
-          <ul style="list-style:none;padding:0;font-size:.8125rem;line-height:2;color:#374151">
-            <li>✓ 1 invitație activă</li>
-            <li>✓ RSVP nelimitat</li>
-            <li>✓ Plan mese</li>
-            <li>✓ Galerie 500 MB</li>
-          </ul>
-          <a class="btn" href="{% url 'register' %}" style="margin-top:16px;display:block;text-align:center">Începe gratuit</a>
-        </div>
-        <div class="card" style="border:2px solid #566342;border-radius:14px;padding:24px;position:relative">
-          <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#566342;color:#fff;border-radius:999px;padding:3px 14px;font-size:.75rem;font-weight:700;white-space:nowrap">POPULAR</div>
-          <div style="font-weight:700;font-size:1rem;color:#172a1e;margin-bottom:4px">Premium</div>
-          <div style="font-size:1.75rem;font-weight:800;color:#172a1e">99 lei<span style="font-size:.875rem;font-weight:400;color:#9ca3af">/eveniment</span></div>
-          <div style="font-size:.8125rem;color:#6b7280;margin:12px 0">Tot ce ai nevoie pentru un eveniment complet</div>
-          <ul style="list-style:none;padding:0;font-size:.8125rem;line-height:2;color:#374151">
-            <li>✓ Invitații nelimitate</li>
-            <li>✓ Galerie 5 GB</li>
-            <li>✓ Buget + Checklist</li>
-            <li>✓ Colaboratori (3)</li>
-            <li>✓ Export PDF & ZIP</li>
-          </ul>
-          <a class="btn" href="{% url 'register' %}" style="margin-top:16px;display:block;text-align:center;background:#566342">Alege Premium</a>
-        </div>
-        <div class="card" style="border:1px solid #e5e7eb;border-radius:14px;padding:24px">
-          <div style="font-weight:700;font-size:1rem;color:#172a1e;margin-bottom:4px">Business</div>
-          <div style="font-size:1.75rem;font-weight:800;color:#172a1e">199 lei<span style="font-size:.875rem;font-weight:400;color:#9ca3af">/eveniment</span></div>
-          <div style="font-size:.8125rem;color:#6b7280;margin:12px 0">Pentru planificatori și agenții</div>
-          <ul style="list-style:none;padding:0;font-size:.8125rem;line-height:2;color:#374151">
-            <li>✓ Galerie 20 GB</li>
-            <li>✓ Colaboratori nelimitați</li>
-            <li>✓ Branding propriu</li>
-            <li>✓ Suport prioritar</li>
-            <li>✓ API acces</li>
-          </ul>
-          <a href="{% url 'contact' %}" style="margin-top:16px;display:block;text-align:center;padding:10px;border:1px solid #e5e7eb;border-radius:8px;font-size:.875rem;font-weight:600;color:#172a1e;text-decoration:none">Contactează-ne</a>
+      <div class="tst-card">
+        <div class="tst-stars">★★★★★</div>
+        <p class="tst-text">„Pentru botezul băiețelului nostru am ales Botez Lumina și toată lumea a comentat cât de elegantă era invitația. Countdown-ul i-a impresionat pe toți."</p>
+        <div class="tst-author">
+          <div class="tst-avatar">CB</div>
+          <div>
+            <div class="tst-name">Cristina &amp; Bogdan</div>
+            <div class="tst-event">Botez · Timișoara</div>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <!-- ===== Siguranță ===== -->
-    <section class="section container reveal">
-      <div class="services-head">
-        <span class="tag">Siguranță & confidențialitate</span>
-        <p class="services-sub">Invitația ta, datele tale. Control total.</p>
-      </div>
-      <div class="trust-grid">
-        <div class="card"><strong>🔒 Link privat</strong><p class="muted" style="margin-top:6px">Distribui doar cui dorești. Poți proteja cu parolă sau dată de expirare.</p></div>
-        <div class="card"><strong>🚫 Fără reclame</strong><p class="muted" style="margin-top:6px">Colectăm doar ce e necesar. Fără tracking terți sau reclame intruzive.</p></div>
-        <div class="card"><strong>🇷🇴 Date în România</strong><p class="muted" style="margin-top:6px">Server EU, GDPR-compliant. Exportezi și ștergi datele oricând.</p></div>
-      </div>
-    </section>
+{# ── CTA final ── #}
+<section class="cta-final" aria-label="Înregistrare">
+  <div class="cta-final-eyebrow">Începe azi</div>
+  <h2 class="cta-final-h2">Gata să organizezi evenimentul perfect?</h2>
+  <p class="cta-final-sub">Creează prima invitație în 5 minute, gratuit. Fără card, fără angajament.</p>
+  <a class="cta-final-btn" href="{% url 'register' %}">
+    <span class="material-symbols-outlined">add_circle</span>
+    Creează evenimentul gratuit
+  </a>
+</section>
 
-    <!-- ===== FAQ ===== -->
-    <section id="faq" class="section alt container reveal">
-      <div class="services-head">
-        <span class="tag">Întrebări frecvente</span>
-        <p class="services-sub">Răspundem pe scurt la cele mai comune întrebări.</p>
-      </div>
-      <div class="faq">
-        <div class="q"><h4>Pot modifica invitația după ce am trimis linkul?</h4><p class="muted">Da, actualizările apar instant pentru toți invitații — pe același link.</p></div>
-        <div class="q"><h4>Au nevoie invitații de cont sau aplicație?</h4><p class="muted">Nu. Deschid linkul în browser, pe orice telefon sau laptop — fără instalări, fără cont, fără fricțiune.</p></div>
-        <div class="q"><h4>Pot colecta preferințe (meniuri, alergii, copii)?</h4><p class="muted">Da. Formularul de confirmare are câmpuri configurabile: meniu, alergii, număr copii, mesaj liber.</p></div>
-        <div class="q"><h4>Cum funcționează galeria foto?</h4><p class="muted">Invitații accesează un link unic și uploadează direct din galeria telefonului. Tu moderezi și descarci totul ca ZIP.</p></div>
-        <div class="q"><h4>Pot adăuga mai mulți organizatori?</h4><p class="muted">Da — sistemul de colaboratori permite nași, planificatori, fotografi, fiecare cu rolul și accesul potrivit.</p></div>
-        <div class="q"><h4>Se vede bine pe telefon?</h4><p class="muted">Da, toate invitațiile și dashboard-ul sunt optimizate mobil-first și funcționează pe orice ecran.</p></div>
-        <div class="q"><h4>Pot descărca datele?</h4><p class="muted">Da — export CSV invitați, ZIP galerie, PDF buget, PDF guestbook. Datele tale rămân ale tale.</p></div>
-        <div class="q"><h4>Ce se întâmplă după eveniment?</h4><p class="muted">Galeria și raportul rămân accesibile. Poți trimite eCard-uri de mulțumire invitaților care au confirmat.</p></div>
-      </div>
-    </section>
+{% endblock %}
 
-    <!-- ===== CTA final ===== -->
-    <section style="background:#172a1e;padding:64px 20px;text-align:center">
-      <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.75rem,3vw,2.5rem);font-weight:600;color:#fff;margin-bottom:14px">Gata să organizezi evenimentul perfect?</h2>
-      <p style="font-size:1rem;color:#c3dab0;margin-bottom:28px;max-width:480px;margin-left:auto;margin-right:auto">Creează prima invitație în 5 minute, gratuit. Fără card, fără angajament.</p>
-      <a class="btn" href="{% url 'register' %}" style="background:#fff;color:#172a1e;font-size:1rem;padding:14px 32px">Creează evenimentul gratuit →</a>
-    </section>
-
+{% block extra_js %}
 <script>
-  // Accordions
-  document.querySelectorAll('[data-acc]').forEach(h => {
-    h.addEventListener('click', () => {
-      const acc = h.closest('.acc');
-      acc.classList.toggle('open');
-    });
-  });
+// Process accordion
+document.querySelectorAll('[data-proc]').forEach(h => {
+  h.addEventListener('click', () => h.closest('.proc-item').classList.toggle('open'));
+});
 
-  // Reveal on scroll
-  const reveals = Array.from(document.querySelectorAll('.reveal'));
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('inview'); });
-  }, {rootMargin: '0px 0px -10% 0px', threshold: 0.1});
-  reveals.forEach(el=> io.observe(el));
+// FAQ accordion
+document.querySelectorAll('[data-faq]').forEach(h => {
+  h.addEventListener('click', () => h.closest('.faq-item').classList.toggle('open'));
+});
 
-  const progress = document.getElementById('scrollProgress');
-  const links = Array.from(document.querySelectorAll('.nav__link[href^="#"]'));
-  const sections = links.map(a=> document.querySelector(a.getAttribute('href'))).filter(Boolean);
-
-  const onScrollAdvanced = () => {
-    const h = document.documentElement;
-    const max = h.scrollHeight - h.clientHeight;
-    if (progress) progress.style.width = Math.max(0, (window.scrollY / max) * 100) + '%';
-    let activeIndex = -1;
-    sections.forEach((sec, i)=>{
-      const r = sec.getBoundingClientRect();
-      if(r.top <= 120 && r.bottom > 120) activeIndex = i;
-    });
-    links.forEach((a, i)=> a.classList.toggle('is-active', i === activeIndex));
-  };
-  document.addEventListener('scroll', onScrollAdvanced, {passive:true});
-  window.addEventListener('resize', onScrollAdvanced);
-  onScrollAdvanced();
-
-  const y = document.getElementById('year'); if(y){ y.textContent = new Date().getFullYear(); }
+// Scroll reveal
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.style.opacity = '1'; });
+}, { threshold: 0.08 });
+document.querySelectorAll('.pub-section').forEach(s => {
+  s.style.opacity = '0';
+  s.style.transition = 'opacity .5s ease';
+  io.observe(s);
+});
+document.querySelectorAll('.stats-bar, .cta-final').forEach(s => {
+  s.style.opacity = '1';
+});
 </script>
-
 {% endblock %}

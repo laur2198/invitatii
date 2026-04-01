@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+
+<html class="light" lang="ro"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "secondary": "#566342",
+                        "on-primary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3f4b2c",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#0c1f14",
+                        "inverse-primary": "#b6ccba",
+                        "primary-fixed": "#d1e8d6",
+                        "on-surface-variant": "#434843",
+                        "on-surface": "#1b1c19",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#dbdad5",
+                        "error-container": "#ffdad6",
+                        "surface-tint": "#4f6355",
+                        "surface-variant": "#e4e2dd",
+                        "on-tertiary-fixed": "#2c1518",
+                        "on-primary-fixed-variant": "#374b3e",
+                        "surface-bright": "#fbf9f4",
+                        "on-primary-container": "#7d9282",
+                        "outline": "#737873",
+                        "on-secondary-container": "#5a6745",
+                        "surface": "#fbf9f4",
+                        "on-background": "#1b1c19",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#200b0e",
+                        "secondary-container": "#d7e5bb",
+                        "on-error-container": "#93000a",
+                        "outline-variant": "#c3c8c1",
+                        "on-secondary-fixed": "#141f05",
+                        "inverse-on-surface": "#f2f1ec",
+                        "inverse-surface": "#30312e",
+                        "tertiary-fixed": "#ffd9dc",
+                        "on-tertiary-container": "#a98487",
+                        "background": "#fbf9f4",
+                        "primary": "#03150a",
+                        "on-tertiary-fixed-variant": "#5c3f42",
+                        "primary-container": "#172a1e",
+                        "surface-container": "#f0eee9",
+                        "secondary-fixed-dim": "#becca3",
+                        "primary-fixed-dim": "#b6ccba",
+                        "surface-container-highest": "#e4e2dd",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#381f22",
+                        "surface-container-high": "#eae8e3",
+                        "tertiary-fixed-dim": "#e6bcc0",
+                        "surface-container-low": "#f5f3ee",
+                        "secondary-fixed": "#dae8be"
+                    },
+                    fontFamily: {
+                        "headline": ["Noto Serif"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .archival-leaf {
+            border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+        }
+        input:focus {
+            outline: none;
+            border-bottom-color: #03150a !important;
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased overflow-x-hidden">
+<!-- TopNavBar Suppressed for Transactional screen as per "Semantic Shell" mandate -->
+<main class="min-h-screen grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+<!-- Left Side: Editorial Botanical Visual -->
+<section class="hidden md:flex md:col-span-5 lg:col-span-6 relative bg-primary-container overflow-hidden">
+<div class="absolute inset-0 opacity-80 mix-blend-overlay">
+<img alt="Vintage Botanical" class="w-full h-full object-cover" data-alt="Macro photography of a rare vintage botanical flower with deep green leaves and delicate textures in a moody, high-end editorial lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqHLudyTYXrTQgSlUxbRSyo7xdjD3T-DlmSQML_zKNIjI25RrFWt6CopgOxop7_rpDYybvXxVQc7_ntVPatyp63eZh6f1vcerdxoQeLDYtLdtSECR0pKyI0V3SjkJXDB_awL__7QmquUOlTZf8HzJiuNmH2ccleiR9Hp7vUUEK3zhtyLEa3TLKAwTpsPZ76XL5JQysiQTTytR1CwhdcOn-RqAfaiMtAOk6-iT3W8pXiMPuj_x5sGJ5HUYU9D8euQp3WYnwMv_gbPI"/>
+</div>
+<div class="relative z-10 flex flex-col justify-between p-12 lg:p-20 text-surface">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-4xl" data-icon="potted_plant">potted_plant</span>
+<span class="font-headline text-2xl font-semibold tracking-tight">The Living Archive</span>
+</div>
+<div class="max-w-md">
+<p class="font-label text-[10px] uppercase tracking-[0.2em] opacity-60 mb-4">Botanical Heritage</p>
+<h2 class="font-headline text-4xl lg:text-5xl leading-tight mb-8">Conservăm frumusețea efemeră a naturii.</h2>
+</div>
+<div class="flex gap-4">
+<div class="w-12 h-[1px] bg-surface/30 self-center"></div>
+<p class="font-body text-sm italic opacity-80">Ediția I, 2024</p>
+</div>
+</div>
+<!-- Asymmetric Decor Overlay -->
+<div class="absolute bottom-[-10%] right-[-5%] w-64 h-64 border border-surface/10 rounded-full"></div>
+</section>
+<!-- Right Side: Registration Form -->
+<section class="md:col-span-7 lg:col-span-6 flex flex-col justify-center items-center bg-surface px-6 py-12 lg:px-24">
+<div class="w-full max-w-md">
+<!-- Brand Mobile Anchor -->
+<div class="md:hidden flex flex-col items-center mb-12">
+<span class="material-symbols-outlined text-primary-container text-5xl mb-2" data-icon="potted_plant">potted_plant</span>
+<span class="font-headline text-xl font-bold text-primary-container">The Living Archive</span>
+</div>
+<!-- Header -->
+<header class="mb-12 text-left md:text-left">
+<h1 class="font-headline text-4xl lg:text-5xl font-bold text-primary-container mb-4 tracking-tight">Creează un cont</h1>
+<p class="text-on-surface-variant font-body leading-relaxed max-w-xs">Alătură-te arhivei noastre botanice și explorează patrimoniul natural curatoriat.</p>
+</header>
+<!-- Form Section -->
+<form action="#" class="space-y-8" method="POST">
+<!-- MD3 Style Inputs (Minimalist) -->
+<div class="relative group">
+<label class="block font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-1 group-focus-within:text-primary transition-colors" for="name">Nume Complet</label>
+<input class="w-full bg-transparent border-t-0 border-l-0 border-r-0 border-b-2 border-surface-variant px-0 py-3 font-body focus:ring-0 text-primary-container placeholder-on-surface-variant/30" id="name" name="name" placeholder="Ex. Adrian Marinescu" required="" type="text"/>
+</div>
+<div class="relative group">
+<label class="block font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-1 group-focus-within:text-primary transition-colors" for="email">Adresă Email</label>
+<input class="w-full bg-transparent border-t-0 border-l-0 border-r-0 border-b-2 border-surface-variant px-0 py-3 font-body focus:ring-0 text-primary-container placeholder-on-surface-variant/30" id="email" name="email" placeholder="nume@exemplu.ro" required="" type="email"/>
+</div>
+<div class="relative group">
+<label class="block font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-1 group-focus-within:text-primary transition-colors" for="password">Parolă</label>
+<input class="w-full bg-transparent border-t-0 border-l-0 border-r-0 border-b-2 border-surface-variant px-0 py-3 font-body focus:ring-0 text-primary-container placeholder-on-surface-variant/30" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+</div>
+<div class="pt-4">
+<button class="w-full py-4 bg-primary-container text-on-primary font-body font-semibold tracking-wide rounded-xl shadow-lg hover:opacity-90 transition-all flex justify-center items-center gap-2 group" type="submit">
+                            Creează cont
+                            <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</form>
+<!-- Divider -->
+<div class="my-12 flex items-center gap-4">
+<div class="flex-1 h-[1px] bg-surface-variant"></div>
+<span class="font-label text-[10px] uppercase tracking-widest text-on-surface-variant/60">Sau înregistrează-te cu</span>
+<div class="flex-1 h-[1px] bg-surface-variant"></div>
+</div>
+<!-- Social Logins -->
+<div class="grid grid-cols-3 gap-4 mb-12">
+<button class="flex justify-center items-center py-3 bg-surface-container-low border border-outline-variant/20 rounded-xl hover:bg-surface-container-highest transition-colors">
+<img alt="Google" class="w-5 h-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9UkNoCdRnuE6VyHCBFEIfXMmcDAXMlDt1abHQAAwnbflXjgtstESbroqgpTmryrax6R-B7YeN9DnI18_TfzmL0AbhPebTxaWtKdjy1gnvYIbPPHObAIbdDAu8RA4ePTSMrpZN5GDzGOLKR8T9Je3bJgOESe1C5uH9HEj9bchyenPNp8bYRGMZ5446sPHXR633SAjK90jSoAzhM-ARTc78_Rx41FkhMJ8Ws71ObPBY0dZgDZ_pZDbFTmRHjWun87EWf5MUynSJUwI"/>
+</button>
+<button class="flex justify-center items-center py-3 bg-surface-container-low border border-outline-variant/20 rounded-xl hover:bg-surface-container-highest transition-colors">
+<img alt="Facebook" class="w-5 h-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfq4GszVTKB-IY9MnV1ubjt-gh-rkq15Qk7wefk1MjgrRgL6UwH28tepvzDZoKDd504Wazi4JZKS-Ro6IufdaKe3NGgJUh2Y2j4IP7_6pLn8JiM4oPli_dGPYvds2z6B3mixPGe26HAgiF5JtaWO3E_lZuZIJIySBFDnzXlsp1XOocRMIBUatL2oDRZgMpHzw4WlQG2s5Gt9N2EOtq99efTOLcyziZWQ4K57oVOGS7QBGkf9aUHQicFDccWfZR8XRYf58DtTUrCS4"/>
+</button>
+<button class="flex justify-center items-center py-3 bg-surface-container-low border border-outline-variant/20 rounded-xl hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-2xl" data-icon="apple" data-weight="fill">ios</span>
+</button>
+</div>
+<!-- Footer Link -->
+<footer class="text-center">
+<p class="font-body text-sm text-on-surface-variant">
+                        Ai deja un cont? 
+                        <a class="text-primary-container font-bold underline underline-offset-4 hover:text-primary transition-colors ml-1" href="#">Loghează-te</a>
+</p>
+</footer>
+</div>
+</section>
+</main>
+<!-- Footer Script: From JSON with Casing & Style Integrity -->
+<footer class="w-full py-8 px-12 flex flex-col md:flex-row justify-between items-center bg-[#F5F3EE] dark:bg-[#172A1E]">
+<div class="text-[#172A1E] dark:text-[#DAE8BE] font-plus-jakarta text-[10px] uppercase tracking-widest mb-4 md:mb-0">
+            © 2024 The Living Archive. Botanical Heritage.
+        </div>
+<div class="flex gap-8">
+<a class="font-plus-jakarta text-[10px] uppercase tracking-widest text-[#172A1E]/50 hover:text-[#172A1E] dark:hover:text-white transition-colors" href="#">Privacy</a>
+<a class="font-plus-jakarta text-[10px] uppercase tracking-widest text-[#172A1E]/50 hover:text-[#172A1E] dark:hover:text-white transition-colors" href="#">Terms</a>
+<a class="font-plus-jakarta text-[10px] uppercase tracking-widest text-[#172A1E]/50 hover:text-[#172A1E] dark:hover:text-white transition-colors" href="#">Contact</a>
+</div>
+</footer>
+</body></html>

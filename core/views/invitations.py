@@ -344,6 +344,41 @@ def invitatiile_mele(request):
     )
 
 
+@login_required
+def invitatie_hub(request, pk):
+    """Per-invitation management hub — all tools scoped to one event."""
+    from django.db.models import Case, IntegerField, Sum, When
+
+    accessible = _get_accessible_events(request.user)
+    inv = get_object_or_404(accessible, pk=pk)
+
+    confirmed = inv.raspunsuri.filter(confirmare=True).aggregate(
+        total=Sum(
+            Case(
+                When(confirmare=True, then="numar_persoane"),
+                default=0,
+                output_field=IntegerField(),
+            )
+        )
+    )["total"] or 0
+
+    refused = inv.raspunsuri.filter(confirmare=False).count()
+    pending = inv.raspunsuri.filter(confirmare__isnull=True).count()
+
+    slug = inv.link_personalizat or str(inv.id)
+    public_url = f"/inv/{slug}/"
+
+    return render(request, "utilizator/invitatie_hub.html", {
+        "inv": inv,
+        "confirmed": confirmed,
+        "refused": refused,
+        "pending": pending,
+        "public_url": public_url,
+        "inv_id": str(inv.id),
+        "sidebar_active": "invitatiile_mele",
+    })
+
+
 def invitatie_publica_by_slug(request, slug_or_id: str):
     import hashlib
     from datetime import date as _date
@@ -429,7 +464,7 @@ def invitatie_publica_by_slug(request, slug_or_id: str):
     if redirect_response:
         return redirect_response
 
-    template_url = f"modele/{inv.sablon}"
+    template_url = f"modele/{inv.sablon or 'nunta_minimalist.html'}"
     slug_public = inv.link_personalizat or str(inv.id)
     session_token = request.session.get(_gallery_session_key(inv.id), "")
     gallery_access_url = (

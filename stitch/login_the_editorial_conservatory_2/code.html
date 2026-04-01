@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+
+<html class="light" lang="ro"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "secondary": "#566342",
+              "on-primary": "#ffffff",
+              "on-secondary-fixed-variant": "#3f4b2c",
+              "on-tertiary": "#ffffff",
+              "on-primary-fixed": "#0c1f14",
+              "inverse-primary": "#b6ccba",
+              "primary-fixed": "#d1e8d6",
+              "on-surface-variant": "#434843",
+              "on-surface": "#1b1c19",
+              "error": "#ba1a1a",
+              "surface-dim": "#dbdad5",
+              "error-container": "#ffdad6",
+              "surface-tint": "#4f6355",
+              "surface-variant": "#e4e2dd",
+              "on-tertiary-fixed": "#2c1518",
+              "on-primary-fixed-variant": "#374b3e",
+              "surface-bright": "#fbf9f4",
+              "on-primary-container": "#7d9282",
+              "outline": "#737873",
+              "on-secondary-container": "#5a6745",
+              "surface": "#fbf9f4",
+              "on-background": "#1b1c19",
+              "surface-container-lowest": "#ffffff",
+              "on-secondary": "#ffffff",
+              "tertiary": "#200b0e",
+              "secondary-container": "#d7e5bb",
+              "on-error-container": "#93000a",
+              "outline-variant": "#c3c8c1",
+              "on-secondary-fixed": "#141f05",
+              "inverse-on-surface": "#f2f1ec",
+              "inverse-surface": "#30312e",
+              "tertiary-fixed": "#ffd9dc",
+              "on-tertiary-container": "#a98487",
+              "background": "#fbf9f4",
+              "primary": "#03150a",
+              "on-tertiary-fixed-variant": "#5c3f42",
+              "primary-container": "#172a1e",
+              "surface-container": "#f0eee9",
+              "secondary-fixed-dim": "#becca3",
+              "primary-fixed-dim": "#b6ccba",
+              "surface-container-highest": "#e4e2dd",
+              "on-error": "#ffffff",
+              "tertiary-container": "#381f22",
+              "surface-container-high": "#eae8e3",
+              "tertiary-fixed-dim": "#e6bcc0",
+              "surface-container-low": "#f5f3ee",
+              "secondary-fixed": "#dae8be"
+            },
+            fontFamily: {
+              "headline": ["Noto Serif", "serif"],
+              "body": ["Plus Jakarta Sans", "sans-serif"],
+              "label": ["Plus Jakarta Sans", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .botanical-leaf-shape {
+            border-radius: 0.5rem 0.5rem 0.5rem 9999px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-container selection:text-on-secondary-container">
+<main class="min-h-screen flex flex-col md:flex-row overflow-hidden">
+<!-- Left Side: Editorial Botanical Image -->
+<section class="hidden md:flex md:w-1/2 lg:w-3/5 bg-surface-container relative items-center justify-center p-12 lg:p-24 overflow-hidden">
+<!-- Subtle Tonal Gradient Overlay -->
+<div class="absolute inset-0 bg-gradient-to-br from-primary-container/10 to-transparent pointer-events-none z-10"></div>
+<div class="relative z-0 w-full h-full max-w-2xl flex items-center justify-center">
+<!-- Main Image: Archival Leaf Philosophy -->
+<div class="w-full aspect-[4/5] relative botanical-leaf-shape overflow-hidden shadow-2xl shadow-primary-container/5">
+<img alt="Botanical fern" class="w-full h-full object-cover grayscale-[0.2] contrast-[1.05]" data-alt="Detailed vintage botanical illustration of a single lush fern leaf on aged ivory parchment paper with delicate pencil sketches and natural texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJtn1g4K33OEY1RAm3dNfqlpfLJm5Vauxlyiv-oZgFOLX9gHObSP33-7r3LjWP8RBLKuYgCBH2HvcVHlHNLDCL_PUsnyOgppEurHE7QgC5HBjPdRe6z8IVPHYB3uj4vc3Ol253ueuBoE0hQnMqoBzu6MA-AnKLPNFq6I_Q8d65qBZNLkOciFh1hr9huYhSew9dRfPyJhihTUEPnXtWUyNFAvbuC2qTEV9-FIux2HKeYCh4MuQZF11ufIZVk9jLmP5Grw9Y9U3qE9A"/>
+</div>
+<!-- Floating Overlap Decorative Element -->
+<div class="absolute -bottom-8 -right-8 w-48 h-48 bg-secondary-fixed/30 backdrop-blur-sm botanical-leaf-shape -rotate-12 pointer-events-none border border-white/10"></div>
+</div>
+<!-- Brand Identity Anchor -->
+<div class="absolute top-12 left-12 z-20">
+<h1 class="font-headline text-2xl font-bold tracking-tight text-primary-container">The Living Archive</h1>
+<p class="font-label text-[10px] uppercase tracking-[0.2em] text-on-surface-variant/70 mt-1">Editorial Conservatory</p>
+</div>
+</section>
+<!-- Right Side: Login Form -->
+<section class="flex-1 bg-surface flex flex-col justify-center items-center p-8 md:p-16 lg:p-24">
+<div class="w-full max-w-md space-y-12">
+<!-- Header -->
+<header class="space-y-4">
+<h2 class="font-headline text-4xl lg:text-5xl font-semibold tracking-tight text-primary leading-tight">Bine ai venit</h2>
+<p class="text-on-surface-variant font-body font-light text-lg">Intră în universul conservatorului nostru botanic.</p>
+</header>
+<!-- Form -->
+<form class="space-y-8" onsubmit="return false;">
+<div class="space-y-6">
+<!-- Email Input -->
+<div class="relative group">
+<label class="block font-label text-[11px] uppercase tracking-widest text-on-surface-variant/80 mb-2 px-1" for="email">Email Address</label>
+<input class="w-full bg-surface-container-low border-none border-b-2 border-surface-variant focus:border-primary focus:ring-0 px-4 py-4 font-body transition-all duration-300 rounded-t-xl" id="email" name="email" placeholder="name@example.com" required="" type="email"/>
+</div>
+<!-- Password Input -->
+<div class="relative group">
+<div class="flex justify-between items-end mb-2 px-1">
+<label class="block font-label text-[11px] uppercase tracking-widest text-on-surface-variant/80" for="password">Password</label>
+<a class="font-label text-[10px] uppercase tracking-widest text-secondary hover:text-primary transition-colors" href="#">Ai uitat parola?</a>
+</div>
+<input class="w-full bg-surface-container-low border-none border-b-2 border-surface-variant focus:border-primary focus:ring-0 px-4 py-4 font-body transition-all duration-300 rounded-t-xl" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+</div>
+</div>
+<!-- Primary Action -->
+<button class="w-full bg-primary-container text-on-primary py-5 rounded-xl font-body font-semibold tracking-wide hover:opacity-90 active:scale-[0.98] transition-all shadow-xl shadow-primary-container/10" type="submit">
+                        Log in
+                    </button>
+</form>
+<!-- Divider -->
+<div class="relative flex items-center py-4">
+<div class="flex-grow border-t border-surface-variant/40"></div>
+<span class="flex-shrink mx-4 font-label text-[10px] uppercase tracking-widest text-on-surface-variant/50">Sau continuă cu</span>
+<div class="flex-grow border-t border-surface-variant/40"></div>
+</div>
+<!-- Social Login -->
+<div class="grid grid-cols-3 gap-4">
+<button class="flex items-center justify-center p-4 bg-surface-container-low rounded-xl hover:bg-surface-container-highest transition-colors group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors" data-icon="google">google</span>
+</button>
+<button class="flex items-center justify-center p-4 bg-surface-container-low rounded-xl hover:bg-surface-container-highest transition-colors group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors" data-icon="facebook">social_leaderboard</span>
+</button>
+<button class="flex items-center justify-center p-4 bg-surface-container-low rounded-xl hover:bg-surface-container-highest transition-colors group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors" data-icon="apple">ios</span>
+</button>
+</div>
+<!-- Footer Link -->
+<footer class="text-center pt-8">
+<p class="font-body text-sm text-on-surface-variant">
+                        Nu ai un cont? 
+                        <a class="text-primary font-semibold hover:underline decoration-secondary-fixed decoration-2 underline-offset-4 ml-1" href="#">Creează unul</a>
+</p>
+</footer>
+</div>
+</section>
+</main>
+<!-- Contextual Footer (as per JSON requirement) -->
+<footer class="w-full py-8 px-12 flex flex-col md:flex-row justify-between items-center bg-surface-container-low text-on-surface">
+<div class="font-plus-jakarta text-[10px] uppercase tracking-widest text-on-surface/50 mb-4 md:mb-0">
+            © 2024 The Living Archive. Botanical Heritage.
+        </div>
+<nav class="flex gap-8">
+<a class="font-plus-jakarta text-[10px] uppercase tracking-widest text-on-surface/50 hover:text-primary transition-colors" href="#">Privacy</a>
+<a class="font-plus-jakarta text-[10px] uppercase tracking-widest text-on-surface/50 hover:text-primary transition-colors" href="#">Terms</a>
+<a class="font-plus-jakarta text-[10px] uppercase tracking-widest text-on-surface/50 hover:text-primary transition-colors" href="#">Contact</a>
+</nav>
+</footer>
+</body></html>

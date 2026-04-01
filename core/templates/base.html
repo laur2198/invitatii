@@ -4,112 +4,536 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>La Te Invit - invitații digitale elegante</title>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'base.css' %}">
-  <link rel="stylesheet" href="{% static 'catalog.css' %}">
-  <link rel="stylesheet" href="{% static 'login.css' %}">
-  <link rel="stylesheet" href="{% static 'register.css' %}">
-  <link rel="stylesheet" href="{% static 'style.css' %}">
-  <script src="{% static 'scripts/app.js' %}" defer></script>
+  <title>{% block page_title %}Fiori Uniti Events Planner — Invitații digitale elegante{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  {% block extra_css %}{% endblock %}
+<style>
+/* ── Reset & base ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background: #FBF9F4;
+  color: #172A1E;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* ── Scroll progress ───────────────────────────────────────────── */
+#scrollProgress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0;
+  background: #172A1E;
+  z-index: 9999;
+  transition: width .1s linear;
+}
+
+/* ── Nav ───────────────────────────────────────────────────────── */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #FBF9F4;
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s, box-shadow .2s;
+}
+.site-header.is-scrolled {
+  border-bottom-color: rgba(23,42,30,.08);
+  box-shadow: 0 1px 12px rgba(23,42,30,.06);
+}
+
+.nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav-brand {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: .9375rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  list-style: none;
+  margin-left: 1rem;
+}
+@media (max-width: 760px) { .nav-links { display: none; } }
+
+.nav-links a {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.5);
+  text-decoration: none;
+  transition: color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.nav-links a:hover,
+.nav-links a.is-active { color: #172A1E; }
+
+.nav-spacer { flex: 1; }
+
+.nav-cta {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .4375rem .875rem;
+  border-radius: 0 0 .3125rem 0;
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  transition: opacity .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+}
+.nav-btn--ghost {
+  border: 1.5px solid rgba(23,42,30,.18);
+  background: none;
+  color: rgba(23,42,30,.6);
+}
+.nav-btn--ghost:hover { border-color: rgba(23,42,30,.4); color: #172A1E; }
+.nav-btn--solid {
+  background: #172A1E;
+  border: 1.5px solid #172A1E;
+  color: #FBF9F4;
+}
+.nav-btn--solid:hover { opacity: .85; }
+
+/* hamburger */
+.nav-hamb {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #172A1E;
+  padding: .25rem;
+}
+.nav-hamb .material-symbols-outlined {
+  font-size: 1.25rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+@media (max-width: 760px) { .nav-hamb { display: flex; } }
+
+/* ── Mobile drawer ─────────────────────────────────────────────── */
+.nav-drawer {
+  display: none;
+  flex-direction: column;
+  background: #FBF9F4;
+  border-top: 1px solid rgba(23,42,30,.07);
+  padding: 1.25rem 2rem 1.75rem;
+  gap: .125rem;
+}
+.nav-drawer.open { display: flex; }
+.nav-drawer a {
+  font-size: .75rem;
+  font-weight: 600;
+  color: rgba(23,42,30,.6);
+  text-decoration: none;
+  padding: .5rem 0;
+  border-bottom: 1px solid rgba(23,42,30,.05);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.nav-drawer a:hover { color: #172A1E; }
+.nav-drawer-cta {
+  display: flex;
+  gap: .5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ── Container ─────────────────────────────────────────────────── */
+.pub-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* ── Footer ────────────────────────────────────────────────────── */
+.site-footer {
+  background: #172A1E;
+  padding: 3rem 0 0;
+  margin-top: 5rem;
+}
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 2rem 2.5rem;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 2.5rem;
+}
+@media (max-width: 720px) {
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .footer-inner { grid-template-columns: 1fr; }
+}
+.footer-brand-name {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #FBF9F4;
+  margin-bottom: .625rem;
+}
+.footer-brand-desc {
+  font-size: .75rem;
+  color: rgba(251,249,244,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+}
+.footer-social {
+  display: flex;
+  gap: .75rem;
+}
+.footer-social a {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid rgba(251,249,244,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .625rem;
+  font-weight: 700;
+  color: rgba(251,249,244,.5);
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.footer-social a:hover { border-color: rgba(251,249,244,.4); color: #FBF9F4; }
+.footer-col-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: 1rem;
+}
+.footer-col-links {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+.footer-col-links a {
+  font-size: .75rem;
+  color: rgba(251,249,244,.5);
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  transition: color .15s;
+}
+.footer-col-links a:hover { color: #FBF9F4; }
+.footer-legal {
+  border-top: 1px solid rgba(251,249,244,.07);
+  padding: 1.125rem 2rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.footer-legal span,
+.footer-legal a {
+  font-size: .5625rem;
+  color: rgba(251,249,244,.25);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  text-decoration: none;
+}
+.footer-legal a:hover { color: rgba(251,249,244,.55); }
+.footer-legal-right { display: flex; gap: 1.25rem; }
+
+/* ── Custom select (.csel) ─────────────────────────────────────────────── */
+.csel { position: relative; display: inline-flex; flex-direction: column; }
+.csel-native { display: none !important; }
+.csel-trigger { display:flex; align-items:center; justify-content:space-between; gap:.5rem; border:none; border-bottom:1.5px solid rgba(23,42,30,.2); background:transparent; font-family:'Plus Jakarta Sans',sans-serif; font-size:.8125rem; color:#172A1E; padding:.375rem .25rem; width:100%; cursor:pointer; text-align:left; outline:none; transition:border-color .15s; user-select:none; }
+.csel-trigger:focus, .csel.is-open .csel-trigger { border-bottom-color:#172A1E; }
+.csel-arrow { font-size:.875rem; color:rgba(23,42,30,.35); flex-shrink:0; transition:transform .2s; font-variation-settings:'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+.csel.is-open .csel-arrow { transform:rotate(180deg); }
+.csel-dropdown { position:absolute; top:calc(100% + .375rem); left:0; min-width:100%; background:#FBF9F4; border-radius:0.125rem 0.125rem 0.75rem 0.125rem; box-shadow:0 8px 32px rgba(23,42,30,.12); z-index:9000; overflow:hidden; display:none; animation:cseldrop .15s ease both; list-style:none; padding:0; margin:0; }
+@keyframes cseldrop { from{opacity:0;transform:translateY(-.5rem);}to{opacity:1;transform:none;} }
+.csel.is-open .csel-dropdown { display:block; }
+.csel-option { font-family:'Plus Jakarta Sans',sans-serif; font-size:.8125rem; color:rgba(23,42,30,.65); padding:.625rem 1rem; cursor:pointer; transition:background .1s,color .1s; display:flex; align-items:center; gap:.5rem; white-space:nowrap; }
+.csel-option:hover { background:#F5F3EE; color:#172A1E; }
+.csel-option.is-selected { color:#172A1E; font-weight:700; background:#F0EEE9; }
+.csel-option.is-disabled { opacity:.4; cursor:not-allowed; }
+.csel-option .csel-check { font-size:.75rem; color:#172A1E; flex-shrink:0; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; }
+.csel-option:not(.is-selected) .csel-check { opacity:0; }
+</style>
 </head>
 <body>
-  <div id="scrollProgress" aria-hidden="true"></div>
-  <header class="site" id="siteHeader">
-    <div class="nav container">
-      <div class="brand"><span class="brand-icon">✨</span> La Te Invit</div>
-      <ul class="nav__links">
-        <li><a class="nav__link is-active" href="{% url 'home' %}">Acasă</a></li>
-        <li><a class="nav__link" href="{% url 'catalog' %}">Invitații</a></li>
-        <li><a class="nav__link" href="{% url 'contact' %}">Contact</a></li>
-      </ul>
-      <div class="nav-cta">
-        {% if user.is_authenticated %}
-          <a class="btn" href="{% url 'dashboard' %}" aria-label="Deschide Dashboard">Dashboard</a>
-        {% else %}
-          <a class="btn btn--ghost user-btn" href="{% url 'login' %}" aria-label="Autentificare">Log in</a>
-          <a class="btn" href="{% url 'register' %}" aria-label="Creează cont">Creează cont</a>
-        {% endif %}
-        <button class="hamb" id="hamb" aria-label="Deschide meniul">☰</button>
+<div id="scrollProgress" aria-hidden="true"></div>
+
+<header class="site-header" id="siteHeader">
+  <div class="nav-inner">
+    <a href="{% url 'home' %}" class="nav-brand">Fiori Uniti</a>
+    <ul class="nav-links">
+      <li><a href="{% url 'home' %}">Acasă</a></li>
+      <li><a href="{% url 'catalog' %}">Modele</a></li>
+      <li><a href="{% url 'preturi' %}">Prețuri</a></li>
+      <li><a href="{% url 'blog' %}">Blog</a></li>
+      <li><a href="{% url 'contact' %}">Contact</a></li>
+    </ul>
+    <div class="nav-spacer"></div>
+    <div class="nav-cta">
+      {% if user.is_authenticated %}
+        <a class="nav-btn nav-btn--solid" href="{% url 'dashboard' %}">Dashboard</a>
+      {% else %}
+        <a class="nav-btn nav-btn--ghost" href="{% url 'login' %}">Intră în cont</a>
+        <a class="nav-btn nav-btn--solid" href="{% url 'register' %}">Creează cont</a>
+      {% endif %}
+      <button class="nav-hamb" id="navHamb" aria-label="Meniu">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-drawer" id="navDrawer" aria-label="Meniu mobil">
+    <a href="{% url 'home' %}">Acasă</a>
+    <a href="{% url 'catalog' %}">Modele invitații</a>
+    <a href="{% url 'preturi' %}">Prețuri</a>
+    <a href="{% url 'blog' %}">Blog</a>
+    <a href="{% url 'despre' %}">Despre noi</a>
+    <a href="{% url 'contact' %}">Contact</a>
+    <a href="{% url 'terms' %}">Termeni și Condiții</a>
+    <a href="{% url 'privacy' %}">Confidențialitate</a>
+    <div class="nav-drawer-cta">
+      {% if user.is_authenticated %}
+        <a class="nav-btn nav-btn--solid" href="{% url 'dashboard' %}">Dashboard</a>
+      {% else %}
+        <a class="nav-btn nav-btn--ghost" href="{% url 'login' %}">Intră în cont</a>
+        <a class="nav-btn nav-btn--solid" href="{% url 'register' %}">Creează cont</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">Fiori Uniti Events Planner</div>
+      <div class="footer-brand-desc">Invitații digitale elegante pentru evenimente memorabile din România.</div>
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">Fb</a>
+        <a href="#" aria-label="Instagram">Ig</a>
+        <a href="#" aria-label="LinkedIn">Ln</a>
       </div>
     </div>
-    <nav class="nav-drawer" id="navDrawer" aria-hidden="true">
-      <div class="nav-drawer__inner container">
-        <ul>
-          <li><a href="{% url 'home' %}">Acasă</a></li>
-          <li><a href="#services">Invitații</a></li>
-          <li><a href="#cases">Cum te ajutăm?</a></li>
-          <li><a href="#process">Cum funcționează</a></li>
-          <li><a href="{% url 'terms' %}">Termeni</a></li>
-          <li><a href="{% url 'privacy' %}">Confidențialitate</a></li>
-          <li><a href="{% url 'contact' %}">Contact</a></li>
-        </ul>
-        <div class="drawer-cta" aria-label="Acțiuni cont">
-          {% if user.is_authenticated %}
-            <a class="btn" href="{% url 'dashboard' %}" aria-label="Deschide Dashboard">Dashboard</a>
-          {% else %}
-            <a class="btn btn--ghost" href="{% url 'login' %}" aria-label="Autentificare">Log in</a>
-            <a class="btn" href="{% url 'register' %}" aria-label="Creează cont">Creează cont</a>
-          {% endif %}
-        </div>
-      </div>
-    </nav>
-  </header>
-
-  <main>
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer>
-    <div class="container foot-top">
-      <div class="foot">
-        <div class="brand"><span class="brand-icon">✨</span> La Te Invit</div>
-        <p>Invitații digitale elegante pentru evenimente memorabile.</p>
-        <div class="foot-social">
-          <a href="#" aria-label="Facebook">Fb</a>
-          <a href="#" aria-label="Instagram">Ig</a>
-          <a href="#" aria-label="LinkedIn">Ln</a>
-        </div>
-      </div>
-      <div class="foot">
-        <h4>Companie</h4>
-        <div class="stack-s">
-          <a href="#services">Servicii</a>
-          <a href="#cases">Cum te ajutăm?</a>
-          <a href="#process">Cum funcționează</a>
-          <a href="{% url 'terms' %}">Termeni și Condiții</a>
-          <a href="{% url 'privacy' %}">Politica de confidențialitate</a>
-          <a href="{% url 'contact' %}">Contact</a>
-        </div>
+    <div>
+      <div class="footer-col-label">Platformă</div>
+      <div class="footer-col-links">
+        <a href="{% url 'catalog' %}">Modele invitații</a>
+        <a href="{% url 'preturi' %}">Prețuri</a>
+        <a href="{% url 'galerie_landing' %}">Galerie foto</a>
+        <a href="{% url 'register' %}">Creează cont gratuit</a>
+        <a href="{% url 'login' %}">Autentificare</a>
       </div>
     </div>
-    <div class="container legal">
-      <span>&copy; 2025 La Te Invit. Toate drepturile rezervate.</span>
-      <span>
+    <div>
+      <div class="footer-col-label">Company</div>
+      <div class="footer-col-links">
+        <a href="{% url 'despre' %}">Despre noi</a>
+        <a href="{% url 'blog' %}">Blog</a>
+        <a href="{% url 'contact' %}">Contact</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-label">Legal & suport</div>
+      <div class="footer-col-links">
+        <a href="{% url 'suport' %}">Centru ajutor</a>
         <a href="{% url 'terms' %}">Termeni și Condiții</a>
-        <span aria-hidden="true">•</span>
-        <a href="{% url 'privacy' %}">Politica de confidențialitate</a>
-      </span>
+        <a href="{% url 'privacy' %}">Politică Confidențialitate</a>
+      </div>
     </div>
-  </footer>
+  </div>
+  <div class="footer-legal">
+    <span>&copy; <span id="year"></span> Fiori Uniti Events Planner. Toate drepturile rezervate.</span>
+    <div class="footer-legal-right">
+      <a href="{% url 'terms' %}">Termeni</a>
+      <a href="{% url 'privacy' %}">Confidențialitate</a>
+    </div>
+  </div>
+</footer>
+
+{% block extra_js %}{% endblock %}
 
 <script>
-  // Header shadow on scroll
-  const header = document.getElementById('siteHeader');
-  const onScroll = () => {
-    if (window.scrollY > 6) header.classList.add('is-scrolled');
-    else header.classList.remove('is-scrolled');
+/* ── Custom select auto-converter (.csel) ───────────────────────────────── */
+(function () {
+  function buildCsel(sel) {
+    if (sel.dataset.noCsel !== undefined) return;
+    if (sel.parentElement && sel.parentElement.classList.contains('csel')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'csel';
+
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'csel-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    var valSpan = document.createElement('span');
+    valSpan.className = 'csel-val';
+    var selectedOpt = sel.options[sel.selectedIndex];
+    valSpan.textContent = selectedOpt ? selectedOpt.text : '';
+
+    var arrow = document.createElement('span');
+    arrow.className = 'material-symbols-outlined csel-arrow';
+    arrow.textContent = 'expand_more';
+    arrow.setAttribute('aria-hidden', 'true');
+
+    trigger.appendChild(valSpan);
+    trigger.appendChild(arrow);
+
+    var list = document.createElement('ul');
+    list.className = 'csel-dropdown';
+    list.setAttribute('role', 'listbox');
+
+    Array.from(sel.options).forEach(function (opt) {
+      var li = document.createElement('li');
+      li.className = 'csel-option' + (opt.selected ? ' is-selected' : '') + (opt.disabled ? ' is-disabled' : '');
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
+      li.dataset.value = opt.value;
+
+      var check = document.createElement('span');
+      check.className = 'material-symbols-outlined csel-check';
+      check.textContent = 'check';
+      check.setAttribute('aria-hidden', 'true');
+
+      li.appendChild(check);
+      li.appendChild(document.createTextNode(opt.text));
+
+      if (!opt.disabled) {
+        li.addEventListener('click', function () {
+          sel.value = opt.value;
+          valSpan.textContent = opt.text;
+          list.querySelectorAll('.csel-option').forEach(function (o) {
+            o.classList.toggle('is-selected', o.dataset.value === opt.value);
+            o.setAttribute('aria-selected', o.dataset.value === opt.value ? 'true' : 'false');
+          });
+          wrap.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+      list.appendChild(li);
+    });
+
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var isOpen = wrap.classList.contains('is-open');
+      document.querySelectorAll('.csel.is-open').forEach(function (w) {
+        w.classList.remove('is-open');
+        w.querySelector('.csel-trigger').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        wrap.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    sel.classList.add('csel-native');
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    wrap.appendChild(list);
+  }
+
+  window.initCsels = function (root) {
+    (root || document).querySelectorAll('select:not(.csel-native):not([data-no-csel])').forEach(buildCsel);
   };
+
+  document.addEventListener('DOMContentLoaded', function () { window.initCsels(); });
+
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.csel.is-open').forEach(function (w) {
+      w.classList.remove('is-open');
+      var t = w.querySelector('.csel-trigger');
+      if (t) t.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.csel.is-open').forEach(function (w) {
+        w.classList.remove('is-open');
+        var t = w.querySelector('.csel-trigger');
+        if (t) t.setAttribute('aria-expanded', 'false');
+      });
+    }
+  });
+})();
+</script>
+
+<script>
+  // Header scroll shadow
+  const hdr = document.getElementById('siteHeader');
+  const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 6);
   document.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Mobile nav drawer
-  const hamb = document.getElementById('hamb');
+  // Mobile nav
+  const hamb = document.getElementById('navHamb');
   const drawer = document.getElementById('navDrawer');
-  hamb.addEventListener('click', () => drawer.classList.toggle('open'));
-  drawer.addEventListener('click', (e) => {
-    if (e.target.tagName === 'A') drawer.classList.remove('open');
+  hamb.addEventListener('click', () => {
+    const open = drawer.classList.toggle('open');
+    hamb.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'menu';
   });
+  drawer.addEventListener('click', e => {
+    if (e.target.tagName === 'A') {
+      drawer.classList.remove('open');
+      hamb.querySelector('.material-symbols-outlined').textContent = 'menu';
+    }
+  });
+
+  // Year
+  const y = document.getElementById('year');
+  if (y) y.textContent = new Date().getFullYear();
+
+  // Scroll progress
+  const prog = document.getElementById('scrollProgress');
+  if (prog) {
+    document.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      prog.style.width = Math.max(0, (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100) + '%';
+    }, { passive: true });
+  }
 </script>
 </body>
 </html>

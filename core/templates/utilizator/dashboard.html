@@ -1,355 +1,783 @@
 {% extends "utilizator/base_dashboard.html" %}
 {% load static %}
 
-{% block page_title %}Fiori Uniti — Dashboard{% endblock %}
-{% block topbar_title %}Fiori Uniti{% endblock %}
-{% block sidebar_active %}dashboard{% endblock %}
+{% block page_title %}Dashboard — Fiori Uniti Events Planner{% endblock %}
 
 {% block extra_css %}
 <style>
-/* ── Onboarding banner ─────────────────────────────────────────── */
-.onboarding {
-  background: var(--surface-card);
-  border-radius: var(--radius-xl);
-  padding: 2rem 2rem 2rem 2.5rem;
-  box-shadow: var(--shadow-ambient);
+/* ── Page header ───────────────────────────────────────────────── */
+.db-page-header {
+  padding: 2.5rem 2.5rem 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.db-editorial-label {
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.db-h1 {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 3rem;
+  font-weight: 700;
+  color: #172A1E;
+  line-height: 1.05;
+  margin: 0;
+}
+.db-event-meta {
+  text-align: right;
+}
+.db-event-date {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 1.125rem;
+  color: #172A1E;
+  margin-bottom: .25rem;
+}
+.db-event-city {
+  font-size: .75rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.db-create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .625rem 1.5rem;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  text-decoration: none;
+  transition: opacity .15s;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.db-create-btn:hover { opacity: .85; }
+.db-create-btn .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Body ──────────────────────────────────────────────────────── */
+.db-body {
+  padding: 2rem 2.5rem 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+
+/* ── KPI Grid ──────────────────────────────────────────────────── */
+.db-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 1024px) { .db-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px)  { .db-kpi-grid { grid-template-columns: 1fr; } }
+
+.db-kpi-card {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 10rem;
   position: relative;
   overflow: hidden;
 }
-.onboarding::before {
-  content: "";
-  position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
-  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-container) 100%);
+.db-kpi-bg-icon {
+  position: absolute;
+  right: -.5rem;
+  bottom: -.5rem;
+  font-size: 5rem;
+  color: rgba(23,42,30,.035);
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 48;
+  pointer-events: none;
+  user-select: none;
 }
-.onboarding-head { margin: 0 0 1.375rem; }
-.onboarding-head h2 {
+.db-kpi-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .5rem;
+}
+.db-kpi-num {
   font-family: "Noto Serif", Georgia, serif;
-  font-size: 1.1875rem; font-weight: 600;
-  color: var(--on-surface); margin: 0 0 0.25rem;
+  font-size: 3rem;
+  font-weight: 700;
+  color: #172A1E;
+  line-height: 1;
 }
-.onboarding-head p { margin: 0; font-size: 0.875rem; color: var(--muted); }
-.onboarding-steps { display: flex; gap: 0.625rem; flex-wrap: wrap; }
-.step {
-  display: flex; align-items: center; gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--radius-xl);
-  background: var(--surface-low);
-  font-size: 0.8rem; font-weight: 500; color: var(--on-surface);
+.db-kpi-footer {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .6875rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: 1rem;
 }
-.step--done { background: var(--success-bg); color: var(--success); }
-.step--active { background: var(--surface-mid); font-weight: 700; }
-.step-num {
-  width: 20px; height: 20px; border-radius: 50%;
-  background: rgba(27,28,25,0.1);
-  font-size: 0.6875rem; font-weight: 700;
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+.db-kpi-footer .material-symbols-outlined {
+  font-size: .875rem;
+  color: rgba(23,42,30,.3);
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
 }
-.step--done .step-num { background: var(--success); color: #fff; }
-.step-cta {
-  display: inline-flex; align-items: center;
-  padding: 0.1875rem 0.625rem;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-container) 100%);
-  color: var(--on-primary);
-  font-size: 0.75rem; font-weight: 700;
-  text-decoration: none; margin-left: 0.375rem;
+.db-kpi-bar {
+  height: 3px;
+  background: rgba(23,42,30,.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: .75rem;
 }
-.step-cta--pay {
-  background: linear-gradient(135deg, var(--secondary) 0%, #3f6b3e 100%);
+.db-kpi-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #172A1E;
 }
+.db-kpi-link {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .75rem;
+  display: inline-block;
+  transition: color .15s;
+}
+.db-kpi-link:hover { color: #172A1E; }
 
-/* ── Activity table enhancements ───────────────────────────────── */
-.meta { font-size: 0.75rem; color: var(--muted); }
-.cell-secondary { font-size: 0.8125rem; color: var(--muted); margin-top: 0.125rem; }
-
-/* ── Invitation card badge ─────────────────────────────────────── */
-.inv-badge {
-  display: inline-flex; align-items: center; gap: 0.25rem;
-  font-size: 0.6875rem; font-weight: 700;
-  letter-spacing: 0.04em; text-transform: uppercase;
-  padding: 0.25rem 0.5rem; border-radius: 999px;
-  margin-bottom: 0.375rem;
+/* ── Bento Grid ────────────────────────────────────────────────── */
+.db-section-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
 }
-.inv-badge--live { background: var(--success-bg); color: var(--success); }
-.inv-badge--draft { background: var(--warning-bg); color: var(--warning); }
-
-/* ── Section label ─────────────────────────────────────────────── */
-.section-label {
+.db-section-title {
   font-family: "Noto Serif", Georgia, serif;
-  font-size: 1rem; font-weight: 600;
-  color: var(--on-surface); margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+}
+.db-section-divider {
+  flex: 1;
+  height: 1px;
+  background: rgba(23,42,30,.07);
+}
+.db-section-more {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  transition: color .15s;
+}
+.db-section-more:hover { color: #172A1E; }
+
+.db-bento-row1 {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 1rem;
+  min-height: 320px;
+}
+@media (max-width: 900px) { .db-bento-row1 { grid-template-columns: 1fr; } }
+
+.db-feature-card {
+  background: #172A1E;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  overflow: hidden;
+  position: relative;
+  display: block;
+  text-decoration: none;
+  min-height: 320px;
+}
+.db-feature-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .7s;
+}
+.db-feature-card:hover .db-feature-card-bg { transform: scale(1.04); }
+.db-feature-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(23,42,30,.92) 0%, rgba(23,42,30,.25) 60%, transparent 100%);
+}
+.db-feature-card-body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 2rem;
+  z-index: 2;
+}
+.db-feature-eyebrow {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: rgba(251,249,244,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .625rem;
+  display: block;
+}
+.db-feature-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #FBF9F4;
+  margin-bottom: .75rem;
+  line-height: 1.2;
+}
+.db-feature-desc {
+  font-size: .8125rem;
+  color: rgba(251,249,244,.65);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+  max-width: 360px;
+}
+.db-feature-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .5rem 1.25rem;
+  border-radius: 0 0 .375rem 0;
+  background: #FBF9F4;
+  color: #172A1E;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  transition: opacity .15s;
+}
+.db-feature-cta:hover { opacity: .9; }
+
+.db-bento-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.db-mini-card {
+  flex: 1;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-decoration: none;
+  color: #172A1E;
+  transition: background .15s, transform .2s;
+}
+.db-mini-card:hover { background: #F0EEE9; transform: translateY(-2px); }
+.db-mini-card--accent { background: #EBF0E5; }
+.db-mini-card--accent:hover { background: #E2EBD9; }
+.db-mini-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.db-mini-card-icon .material-symbols-outlined {
+  font-size: 2.25rem;
+  color: #172A1E;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 40;
+}
+.db-mini-card--accent .db-mini-card-icon .material-symbols-outlined {
+  color: rgba(23,42,30,.5);
+}
+.db-mini-card-arrow .material-symbols-outlined {
+  font-size: 1.125rem;
+  color: rgba(23,42,30,.2);
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  transition: transform .15s, color .15s;
+}
+.db-mini-card:hover .db-mini-card-arrow .material-symbols-outlined { transform: translateX(3px); color: rgba(23,42,30,.5); }
+.db-mini-card-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin-bottom: .375rem;
+  margin-top: 1.25rem;
+}
+.db-mini-card-desc {
+  font-size: .75rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.55;
 }
 
-/* ── Empty mini state ──────────────────────────────────────────── */
-.mini-empty {
-  grid-column: 1 / -1;
-  padding: 2.5rem 1.5rem;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  background: var(--surface-low);
-  border-radius: var(--radius-xl);
+.db-bento-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
 }
-.mini-empty a { color: var(--secondary); font-weight: 600; }
+@media (max-width: 640px) { .db-bento-row2 { grid-template-columns: 1fr; } }
+
+.db-link-card {
+  background: #F0EEE9;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  text-decoration: none;
+  color: #172A1E;
+  transition: background .15s;
+}
+.db-link-card:hover { background: #EAE8E3; }
+.db-link-card-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.db-link-card-icon .material-symbols-outlined {
+  font-size: 1.5rem;
+  color: #172A1E;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 40;
+}
+.db-link-card-text { flex: 1; min-width: 0; }
+.db-link-card-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin-bottom: .25rem;
+}
+.db-link-card-desc {
+  font-size: .6875rem;
+  color: rgba(23,42,30,.45);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.5;
+}
+.db-link-card-arrow .material-symbols-outlined {
+  font-size: 1rem;
+  color: rgba(23,42,30,.2);
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+}
+
+/* ── Activity section ──────────────────────────────────────────── */
+.db-activity-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+@media (max-width: 860px) { .db-activity-grid { grid-template-columns: 1fr; gap: 2rem; } }
+
+.db-activity-aside {
+  position: sticky;
+  top: 1.5rem;
+}
+.db-activity-aside-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  line-height: 1.1;
+  margin-bottom: .75rem;
+}
+.db-activity-aside-sub {
+  font-size: .8125rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+}
+.db-activity-tip {
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  padding: 1rem 1.25rem;
+}
+.db-activity-tip-label {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .375rem;
+}
+.db-activity-tip-text {
+  font-family: "Noto Serif", Georgia, serif;
+  font-style: italic;
+  font-size: .75rem;
+  color: rgba(23,42,30,.55);
+  line-height: 1.65;
+}
+
+.db-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.db-timeline-entry {
+  display: flex;
+  gap: 1.5rem;
+}
+.db-timeline-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.db-timeline-dot {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
+  border: 1.5px solid rgba(23,42,30,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.db-timeline-dot--yes {
+  border-color: #172A1E;
+  background: rgba(23,42,30,.04);
+}
+.db-timeline-dot--no {
+  border-color: rgba(186,26,26,.25);
+  background: rgba(186,26,26,.03);
+}
+.db-timeline-dot .material-symbols-outlined {
+  font-size: .875rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  color: rgba(23,42,30,.4);
+}
+.db-timeline-dot--yes .material-symbols-outlined { color: #172A1E; }
+.db-timeline-dot--no .material-symbols-outlined { color: #ba1a1a; }
+.db-timeline-line {
+  flex: 1;
+  width: 1px;
+  background: rgba(23,42,30,.07);
+  margin: .25rem 0;
+}
+.db-timeline-content {
+  padding-bottom: 1.75rem;
+  flex: 1;
+}
+.db-timeline-date {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.3);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-bottom: .25rem;
+}
+.db-timeline-title {
+  font-family: "Noto Serif", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #172A1E;
+  margin-bottom: .25rem;
+}
+.db-timeline-desc {
+  font-size: .75rem;
+  color: rgba(23,42,30,.5);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  line-height: 1.55;
+}
+.db-timeline-more {
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.35);
+  text-decoration: none;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  margin-top: .5rem;
+  display: inline-block;
+  transition: color .15s;
+}
+.db-timeline-more:hover { color: #172A1E; }
+
+/* ── FAB ───────────────────────────────────────────────────────── */
+.db-fab {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: #172A1E;
+  color: #FBF9F4;
+  border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(23,42,30,.2);
+  transition: transform .2s;
+  z-index: 50;
+}
+.db-fab:hover { transform: scale(1.1); }
+.db-fab .material-symbols-outlined {
+  font-size: 1.5rem;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  transition: transform .2s;
+}
+.db-fab:hover .material-symbols-outlined { transform: rotate(90deg); }
 </style>
 {% endblock %}
 
+{% block page_header %}
+<div class="db-page-header">
+  <div>
+    <div class="db-editorial-label">Centralizează magia</div>
+    <h1 class="db-h1">Dashboard</h1>
+  </div>
+  {% if latest_invites %}
+    <div class="db-event-meta">
+      {% if latest_invites.0.data_nunti %}
+        <div class="db-event-date">{{ latest_invites.0.data_nunti|date:"d F Y" }}</div>
+      {% endif %}
+      {% if latest_invites.0.oras %}
+        <div class="db-event-city">{{ latest_invites.0.oras }}</div>
+      {% endif %}
+    </div>
+  {% else %}
+    <a href="{% url 'creare_invitatie' %}" class="db-create-btn">
+      <span class="material-symbols-outlined">add</span>Crează primul eveniment
+    </a>
+  {% endif %}
+</div>
+{% endblock %}
+
 {% block content %}
+<div class="db-body">
 
-  {# ── Page head ──────────────────────────────────────────────────────── #}
-  <header class="page-head">
-    <div class="title-wrap">
-      <h1 class="title">
-        {% with user_name=request.user.get_full_name|default:request.user.username|default:"Invitat" %}
-          Bun venit, {{ user_name }}
-        {% endwith %}
-      </h1>
-      <p class="subtitle">Gestionează invitațiile și răspunsurile tale.</p>
-    </div>
-    <div class="actions">
-      <a class="btn ghost" href="{% url 'invitatiile_mele' %}">Invitațiile mele</a>
-      <a class="btn primary" href="{% url 'creare_invitatie' %}">Crează invitație</a>
-    </div>
-  </header>
-
-  {# ── Onboarding (only for new users) ────────────────────────────────── #}
-  {% if show_onboarding %}
-  <div class="onboarding">
-    <div class="onboarding-head">
-      <h2>Bun venit la Fiori Uniti</h2>
-      <p>Ești la un pas de prima ta invitație digitală. Urmează pașii de mai jos.</p>
-    </div>
-    <div class="onboarding-steps">
-      <div class="step step--done">
-        <span class="step-num">✓</span>
-        <span>Cont creat</span>
-      </div>
-      <div class="step{% if can_create_event %} step--active{% endif %}">
-        <span class="step-num">2</span>
-        <span>Primul eveniment</span>
-        {% if can_create_event %}
-          <a href="{% url 'creare_invitatie' %}" class="step-cta">Începe</a>
-        {% else %}
-          <a href="{% url 'preturi' %}" class="step-cta step-cta--pay">Cumpără pachet</a>
-        {% endif %}
-      </div>
-      <div class="step">
-        <span class="step-num">3</span>
-        <span>Alege șablon</span>
-      </div>
-      <div class="step">
-        <span class="step-num">4</span>
-        <span>Distribuie invitația</span>
-      </div>
-    </div>
-  </div>
-  {% endif %}
-
-  {# ── KPI strip ───────────────────────────────────────────────────────── #}
-  <section class="kpis" aria-label="Statistici rapide">
-    <article class="kpi-card">
-      <div class="label">Invitații active</div>
-      <div class="value">{{ kpis.active }}</div>
-      <div class="hint">{{ kpis.total }} totale</div>
-    </article>
-    <article class="kpi-card">
-      <div class="label">Confirmări RSVP</div>
-      <div class="value">{{ kpis.confirmed_people }}</div>
-      <div class="hint">
-        {% if kpis.trend_confirmed %}
-          {% if kpis.trend_confirmed >= 0 %}+{% endif %}{{ kpis.trend_confirmed }} în ultimele 7 zile
-        {% else %}
-          nicio schimbare recentă
-        {% endif %}
-      </div>
-    </article>
-    <article class="kpi-card">
-      <div class="label">Fără răspuns</div>
-      <div class="value">{{ kpis.responses_without_answer }}</div>
-      <div class="hint">Invitații în așteptare</div>
-    </article>
-    <article class="kpi-card">
-      <div class="label">Grad de ocupare</div>
-      <div class="value">{{ kpis.occupancy_pct }}%</div>
-      <div class="hint">{{ kpis.confirmed_people }} persoane confirmate</div>
-    </article>
-    <article class="kpi-card">
-      <div class="label">Vizualizări invitații</div>
-      <div class="value">{{ kpis.total_views }}</div>
-      <div class="hint">+{{ kpis.views_last_7 }} în ultimele 7 zile</div>
-    </article>
-  </section>
-
-  {# ── Checklist "Pornit bine" ──────────────────────────────────────────── #}
-  {% if checklist.done_count < 5 %}
-  <section class="card" style="padding:1.5rem" aria-label="Pornit bine">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:1rem;flex-wrap:wrap">
+  {# ── KPIs ── #}
+  <section class="db-kpi-grid">
+    <div class="db-kpi-card">
+      <span class="material-symbols-outlined db-kpi-bg-icon">how_to_reg</span>
       <div>
-        <h2 style="font-family:'Noto Serif',Georgia,serif;font-size:1rem;font-weight:600;margin:0 0 .2rem">Pornit bine — {{ checklist.done_count }}/5</h2>
-        <p style="margin:0;font-size:.8125rem;color:var(--muted)">Urmează pașii pentru a lansa prima invitație.</p>
+        <div class="db-kpi-label">Invitați confirmați</div>
+        <div class="db-kpi-num">{{ kpis.confirmed_people }}</div>
       </div>
-      <div style="height:6px;flex:1;min-width:120px;background:var(--surface-high);border-radius:999px;overflow:hidden">
-        <div style="height:100%;width:{{ checklist.done_count|floatformat:0 }}0%;background:linear-gradient(90deg,var(--primary),var(--primary-container));border-radius:999px;transition:width .4s ease"></div>
+      <div>
+        <div class="db-kpi-bar"><div class="db-kpi-bar-fill" style="width:{{ kpis.occupancy_pct }}%"></div></div>
+        <div class="db-kpi-footer">
+          <span class="material-symbols-outlined">trending_up</span>
+          Confirmări primite{% if kpis.trend_confirmed %} · {% if kpis.trend_confirmed > 0 %}+{% endif %}{{ kpis.trend_confirmed }} săpt.{% endif %}
+        </div>
       </div>
     </div>
-    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem">
-      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_invitation %}var(--success-bg){% else %}var(--surface-low){% endif %}">
-        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_invitation %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_invitation %}✓{% else %}1{% endif %}</span>
-        <span style="flex:1;font-size:.875rem;{% if checklist.has_invitation %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Creează prima invitație</span>
-        {% if not checklist.has_invitation %}<a href="{% url 'creare_invitatie' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Creare</a>{% endif %}
-      </li>
-      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_template %}var(--success-bg){% else %}var(--surface-low){% endif %}">
-        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_template %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_template %}✓{% else %}2{% endif %}</span>
-        <span style="flex:1;font-size:.875rem;{% if checklist.has_template %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Alege un șablon</span>
-        {% if not checklist.has_template %}<a href="{% url 'catalog' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Catalog</a>{% endif %}
-      </li>
-      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_photo %}var(--success-bg){% else %}var(--surface-low){% endif %}">
-        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_photo %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_photo %}✓{% else %}3{% endif %}</span>
-        <span style="flex:1;font-size:.875rem;{% if checklist.has_photo %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Adaugă poza copertă</span>
-        {% if not checklist.has_photo %}<a href="{% url 'edit' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Editor</a>{% endif %}
-      </li>
-      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_rsvp %}var(--success-bg){% else %}var(--surface-low){% endif %}">
-        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_rsvp %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_rsvp %}✓{% else %}4{% endif %}</span>
-        <span style="flex:1;font-size:.875rem;{% if checklist.has_rsvp %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Activează RSVP</span>
-        {% if not checklist.has_rsvp %}<a href="{% url 'edit' %}" style="font-size:.75rem;font-weight:600;color:var(--primary)">→ Editor</a>{% endif %}
-      </li>
-      <li style="display:flex;align-items:center;gap:.75rem;padding:.5rem .75rem;border-radius:var(--radius-md);background:{% if checklist.has_response %}var(--success-bg){% else %}var(--surface-low){% endif %}">
-        <span style="width:20px;height:20px;border-radius:50%;background:{% if checklist.has_response %}var(--success){% else %}var(--surface-high){% endif %};display:grid;place-items:center;color:#fff;font-size:.625rem;font-weight:800;flex-shrink:0">{% if checklist.has_response %}✓{% else %}5{% endif %}</span>
-        <span style="flex:1;font-size:.875rem;{% if checklist.has_response %}color:var(--success){% else %}color:var(--on-surface){% endif %}">Primești primul RSVP</span>
-        {% if not checklist.has_response %}<span style="font-size:.75rem;color:var(--muted)">Distribuie invitația</span>{% endif %}
-      </li>
-    </ul>
+
+    <div class="db-kpi-card">
+      <span class="material-symbols-outlined db-kpi-bg-icon">visibility</span>
+      <div>
+        <div class="db-kpi-label">Vizualizări</div>
+        <div class="db-kpi-num">{{ kpis.total_views }}</div>
+      </div>
+      <div>
+        <div class="db-kpi-footer">
+          <span class="material-symbols-outlined">bar_chart</span>
+          +{{ kpis.views_last_7 }} în ultimele 7 zile
+        </div>
+        <a class="db-kpi-link" href="{% url 'galerie_foto' %}">→ Galerie foto</a>
+      </div>
+    </div>
+
+    <div class="db-kpi-card">
+      <span class="material-symbols-outlined db-kpi-bg-icon">mark_email_read</span>
+      <div>
+        <div class="db-kpi-label">Invitații active</div>
+        <div class="db-kpi-num">{{ kpis.active }}</div>
+      </div>
+      <div>
+        {% if kpis.total > 0 %}
+        <div class="db-kpi-bar"><div class="db-kpi-bar-fill" style="width:{% widthratio kpis.active kpis.total 100 %}%"></div></div>
+        {% endif %}
+        <div class="db-kpi-footer">
+          <span class="material-symbols-outlined">mail</span>
+          Din {{ kpis.total }} totale
+        </div>
+      </div>
+    </div>
+
+    <div class="db-kpi-card">
+      <span class="material-symbols-outlined db-kpi-bg-icon">checklist</span>
+      <div>
+        <div class="db-kpi-label">Pornit bine</div>
+        <div class="db-kpi-num">{{ checklist.done_count }}/5</div>
+      </div>
+      <div>
+        <div class="db-kpi-footer">
+          <span class="material-symbols-outlined">flag</span>
+          Pași de configurare finalizați
+        </div>
+        {% if show_onboarding %}
+          <a class="db-kpi-link" href="{% url 'creare_invitatie' %}">→ Primul eveniment</a>
+        {% else %}
+          <a class="db-kpi-link" href="{% url 'checklist' %}">→ Checklist</a>
+        {% endif %}
+      </div>
+    </div>
   </section>
-  {% endif %}
 
-  {# ── Activity + Shortcuts ────────────────────────────────────────────── #}
-  <div class="grid">
-
-    <article class="card" aria-label="Activitate recentă">
-      <div class="card-head">
-        <h2 class="section-label">Activitate recentă</h2>
-        <a class="btn btn-xs ghost" href="{% url 'raspunsurile_mele' %}">Toate răspunsurile</a>
+  {# ── Planning modules ── #}
+  <section>
+    <div class="db-section-head">
+      <div>
+        <div class="db-editorial-label">Instrumente</div>
+        <div class="db-section-title">Module de Planificare</div>
       </div>
-      <div class="table-wrap" style="border-radius:0 0 var(--radius-xl) var(--radius-xl);box-shadow:none;">
-        <table aria-label="Activitate recentă">
-          <thead>
-            <tr>
-              <th>Invitație</th>
-              <th>Eveniment</th>
-              <th>Răspuns</th>
-              <th>Stare</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% if recent_activity %}
-              {% for entry in recent_activity %}
-                <tr>
-                  <td><strong>{{ entry.invitatie }}</strong></td>
-                  <td>
-                    {% if entry.invitatie.data_nunti %}
-                      {{ entry.invitatie.data_nunti|date:"d M Y" }}
-                    {% else %}
-                      <span class="muted">Fără dată</span>
-                    {% endif %}
-                    {% if entry.invitatie.oras %}
-                      <div class="cell-secondary">{{ entry.invitatie.oras }}</div>
-                    {% endif %}
-                  </td>
-                  <td>
-                    {% if entry.confirmare %}
-                      Confirmare, {{ entry.numar_persoane }} pers.
-                    {% else %}
-                      Nu poate veni ({{ entry.numar_persoane }} pers.)
-                    {% endif %}
-                    <div class="meta">{{ entry.created_at|date:"d.m.Y H:i" }}</div>
-                  </td>
-                  <td>
-                    {% if entry.confirmare %}
-                      <span class="badge badge--ok">confirmat</span>
-                    {% else %}
-                      <span class="badge badge--warn">nu vine</span>
-                    {% endif %}
-                  </td>
-                </tr>
-              {% endfor %}
-            {% else %}
-              <tr>
-                <td colspan="4">
-                  <div class="empty-state" style="padding:2rem">
-                    <div class="empty-icon">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    </div>
-                    <h3>Niciun răspuns încă</h3>
-                    <p>Răspunsurile invitaților vor apărea aici după ce distribui invitația.</p>
-                  </div>
-                </td>
-              </tr>
-            {% endif %}
-          </tbody>
-        </table>
-      </div>
-    </article>
-
-    <article class="card" aria-label="Scurtături">
-      <div class="card-head">
-        <h2 class="section-label">Scurtături</h2>
-      </div>
-      <div class="card-body">
-        <ul class="list">
-          <li><a href="{% url 'creare_invitatie' %}"><span>Crează o invitație nouă</span><span>→</span></a></li>
-          <li><a href="{% url 'raspunsurile_mele' %}"><span>Vezi toate răspunsurile</span><span>→</span></a></li>
-          <li><a href="{% url 'organizare_mese' %}"><span>Organizare mese</span><span>→</span></a></li>
-          <li><a href="{% url 'budget_summary' %}"><span>Budget eveniment</span><span>→</span></a></li>
-          <li><a href="{% url 'galerie_foto' %}"><span>Galerie foto</span><span>→</span></a></li>
-        </ul>
-      </div>
-    </article>
-
-  </div>
-
-  {# ── Invitation cards ────────────────────────────────────────────────── #}
-  <section class="card" aria-label="Invitațiile tale">
-    <div class="card-head">
-      <h2 class="section-label">Invitațiile tale</h2>
-      <a class="btn btn-xs ghost" href="{% url 'invitatiile_mele' %}">Toate invitațiile</a>
+      <div class="db-section-divider"></div>
+      <a class="db-section-more" href="{% url 'invitatiile_mele' %}">Vezi Toate →</a>
     </div>
-    <div class="card-body">
-      <div class="cards">
-        {% if latest_invites %}
-          {% for inv in latest_invites %}
-            <div class="mini">
-              <div class="thumb">
-                {% if inv.imagine_coperta %}
-                  <img src="{{ inv.imagine_coperta.url }}" alt="Preview {{ inv }}" loading="lazy" />
-                {% endif %}
+
+    <div class="db-bento-row1">
+      <a href="{% url 'edit' %}" class="db-feature-card">
+        {% if latest_invites and latest_invites.0.imagine_coperta %}
+          <img class="db-feature-card-bg" src="{{ latest_invites.0.imagine_coperta.url }}" alt="Preview invitație">
+        {% endif %}
+        <div class="db-feature-card-overlay"></div>
+        <div class="db-feature-card-body">
+          <span class="db-feature-eyebrow">Design Personalizat</span>
+          <div class="db-feature-title">Editor Invitație</div>
+          <p class="db-feature-desc">Creează invitații digitale unice prin ilustrații botanice și tipografie atemporală.</p>
+          <span class="db-feature-cta">Configurează Acum</span>
+        </div>
+      </a>
+
+      <div class="db-bento-col">
+        <a href="{% url 'raspunsurile_mele' %}" class="db-mini-card db-mini-card--accent">
+          <div class="db-mini-card-top">
+            <div class="db-mini-card-icon"><span class="material-symbols-outlined">groups</span></div>
+            <div class="db-mini-card-arrow"><span class="material-symbols-outlined">arrow_forward</span></div>
+          </div>
+          <div>
+            <div class="db-mini-card-title">Lista de Oaspeți</div>
+            <p class="db-mini-card-desc">Gestionează RSVP-urile, preferințe culinare și confirmările.</p>
+          </div>
+        </a>
+        <a href="{% url 'organizare_mese' %}" class="db-mini-card">
+          <div class="db-mini-card-top">
+            <div class="db-mini-card-icon"><span class="material-symbols-outlined">restaurant</span></div>
+            <div class="db-mini-card-arrow"><span class="material-symbols-outlined">arrow_forward</span></div>
+          </div>
+          <div>
+            <div class="db-mini-card-title">Aranjament Mese</div>
+            <p class="db-mini-card-desc">Schițează planul sălii și așază invitații prin drag-and-drop.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="db-bento-row2">
+      <a href="{% url 'budget_summary' %}" class="db-link-card">
+        <div class="db-link-card-icon"><span class="material-symbols-outlined">account_balance_wallet</span></div>
+        <div class="db-link-card-text">
+          <div class="db-link-card-title">Planificator Buget</div>
+          <div class="db-link-card-desc">Control total asupra cheltuielilor și plăților.</div>
+        </div>
+        <div class="db-link-card-arrow"><span class="material-symbols-outlined">chevron_right</span></div>
+      </a>
+      <a href="{% url 'galerie_foto' %}" class="db-link-card">
+        <div class="db-link-card-icon"><span class="material-symbols-outlined">collections</span></div>
+        <div class="db-link-card-text">
+          <div class="db-link-card-title">Galeria Foto</div>
+          <div class="db-link-card-desc">Spațiu privat pentru amintirile digitale ale evenimentului.</div>
+        </div>
+        <div class="db-link-card-arrow"><span class="material-symbols-outlined">chevron_right</span></div>
+      </a>
+    </div>
+  </section>
+
+  {# ── Recent activity ── #}
+  <section>
+    <div class="db-activity-grid">
+      <div class="db-activity-aside">
+        <div class="db-editorial-label">În Direct</div>
+        <div class="db-activity-aside-title">Activități Recente</div>
+        <p class="db-activity-aside-sub">Urmărește progresul evenimentului în timp real. De la RSVP-uri noi la confirmări, totul este sub control.</p>
+        <div class="db-activity-tip">
+          <div class="db-activity-tip-label">Sfatul Plannerului</div>
+          <p class="db-activity-tip-text">"Trimite memento-ul pentru confirmarea meniului special cu cel puțin 2 săptămâni înainte de eveniment."</p>
+        </div>
+      </div>
+
+      <div class="db-timeline">
+        {% if recent_activity %}
+          {% for entry in recent_activity %}
+          <div class="db-timeline-entry">
+            <div class="db-timeline-connector">
+              <div class="db-timeline-dot db-timeline-dot--{% if entry.confirmare %}yes{% else %}no{% endif %}">
+                <span class="material-symbols-outlined">{% if entry.confirmare %}check{% else %}close{% endif %}</span>
               </div>
-              <div class="inner">
-                {% if inv.is_published %}
-                  <span class="inv-badge inv-badge--live">● Live</span>
+              {% if not forloop.last %}<div class="db-timeline-line"></div>{% endif %}
+            </div>
+            <div class="db-timeline-content">
+              <div class="db-timeline-date">{{ entry.created_at|date:"d M, H:i" }}</div>
+              <div class="db-timeline-title">
+                {% if entry.confirmare %}RSVP Confirmat: {{ entry.invitatie }}
+                {% else %}RSVP Refuzat: {{ entry.invitatie }}{% endif %}
+              </div>
+              <div class="db-timeline-desc">
+                {% if entry.confirmare %}
+                  {{ entry.numar_persoane }} {% if entry.numar_persoane == 1 %}persoană a confirmat{% else %}persoane au confirmat{% endif %} prezența.
                 {% else %}
-                  <span class="inv-badge inv-badge--draft">● Draft</span>
+                  {{ entry.numar_persoane }} {% if entry.numar_persoane == 1 %}persoană nu poate{% else %}persoane nu pot{% endif %} participa.
                 {% endif %}
-                <b>{{ inv }}</b>
-                <small>
-                  {% if inv.oras %}{{ inv.oras }}{% endif %}
-                  {% if inv.data_nunti %} · {{ inv.data_nunti|date:"d M Y" }}{% endif %}
-                </small>
-                <div class="actions" style="margin-top:0.5rem">
-                  <a class="btn btn-xs" href="{% url 'edit' %}?inv={{ inv.id }}">Editează</a>
-                  <a class="btn btn-xs ghost" href="{{ inv.public_path }}" target="_blank" rel="noopener">Preview</a>
-                  <a class="btn btn-xs danger" href="{% url 'sterge_invitatie' inv.id %}">Șterge</a>
-                </div>
               </div>
             </div>
+          </div>
           {% endfor %}
+          <a href="{% url 'raspunsurile_mele' %}" class="db-timeline-more">→ Toate răspunsurile</a>
         {% else %}
-          <div class="mini-empty">
-            <p>Nu ai nicio invitație creată încă.</p>
-            <a href="{% url 'creare_invitatie' %}">Crează prima invitație</a>
+          <div class="db-timeline-entry">
+            <div class="db-timeline-connector">
+              <div class="db-timeline-dot">
+                <span class="material-symbols-outlined">hourglass_empty</span>
+              </div>
+            </div>
+            <div class="db-timeline-content">
+              <div class="db-timeline-date">În așteptare</div>
+              <div class="db-timeline-title">Niciun răspuns încă</div>
+              <div class="db-timeline-desc">Răspunsurile invitaților vor apărea aici după ce distribui invitația.</div>
+              <a href="{% url 'creare_invitatie' %}" class="db-timeline-more">→ Crează prima invitație</a>
+            </div>
           </div>
         {% endif %}
       </div>
     </div>
   </section>
 
+</div>
+
+<a href="{% url 'creare_invitatie' %}" class="db-fab" title="Crează eveniment nou">
+  <span class="material-symbols-outlined">add</span>
+</a>
 {% endblock %}

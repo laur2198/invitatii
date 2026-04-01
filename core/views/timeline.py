@@ -224,13 +224,9 @@ def timeline_export_pdf(request):
 
 def timeline_public(request, slug_or_id):
     """Pagină publică read-only pentru desfășuratorul evenimentului."""
-    from django.db.models import Q
-    try:
-        inv = Invitatie.objects.get(
-            Q(link_personalizat=slug_or_id) | Q(id=slug_or_id)
-        )
-    except (Invitatie.DoesNotExist, Exception):
-        raise Http404
+    inv = Invitatie.objects.filter(link_personalizat=slug_or_id).first()
+    if not inv:
+        inv = get_object_or_404(Invitatie, id=slug_or_id)
 
     momente = MomentEveniment.objects.filter(invitation=inv)
     return render(request, "utilizator/timeline_public.html", {

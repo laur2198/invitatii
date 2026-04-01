@@ -344,7 +344,7 @@ def galerie_publica_media_api(request, slug_or_id: str):
             "has_next": has_next,
             "total": total,
         },
-        json_dumps_params={"cls": DjangoJSONEncoder},
+        encoder=DjangoJSONEncoder,
     )
 
 
@@ -418,7 +418,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
     return JsonResponse(
         response_payload,
         status=status_code,
-        json_dumps_params={"cls": DjangoJSONEncoder},
+        encoder=DjangoJSONEncoder,
     )
 
 
@@ -526,7 +526,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
     return JsonResponse(
         response_payload,
         status=status_code,
-        json_dumps_params={"cls": DjangoJSONEncoder},
+        encoder=DjangoJSONEncoder,
     )
 
 
@@ -615,7 +615,7 @@ def galerie_pending_api(request, slug_or_id: str):
     items = [_serialize_gallery_media(m, invitation) for m in pending_qs]
     return JsonResponse(
         {"items": items, "count": len(items)},
-        json_dumps_params={"cls": DjangoJSONEncoder},
+        encoder=DjangoJSONEncoder,
     )
 
 
@@ -735,7 +735,7 @@ def galerie_cereri_stergere_list_api(request, slug_or_id: str):
     ]
     return JsonResponse(
         {"cereri": data, "count": len(data)},
-        json_dumps_params={"cls": DjangoJSONEncoder},
+        encoder=DjangoJSONEncoder,
     )
 
 
@@ -770,7 +770,7 @@ def galerie_guestbook_api(request, slug_or_id: str):
         pending_count = GuestbookMessage.objects.filter(invitation=invitation, approved=False).count() if is_owner else 0
         return JsonResponse(
             {"mesaje": data, "count": len(data), "pending_count": pending_count},
-            json_dumps_params={"cls": DjangoJSONEncoder},
+            encoder=DjangoJSONEncoder,
         )
 
     # POST — adaugă mesaj nou

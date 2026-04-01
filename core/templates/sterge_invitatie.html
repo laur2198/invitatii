@@ -1,13 +1,124 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
+
+{% block page_title %}Șterge invitația — Fiori Uniti Events Planner{% endblock %}
+
+{% block extra_css %}
+<meta name="robots" content="noindex">
+<style>
+.del-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 4rem 1.5rem;
+}
+.del-card {
+  max-width: 480px;
+  width: 100%;
+  background: #F5F3EE;
+  border-radius: 0.125rem 0.125rem 1.5rem 0.125rem;
+  padding: 3rem 2.5rem;
+  text-align: center;
+}
+.del-icon {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: rgba(186,26,26,.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+.del-icon .material-symbols-outlined {
+  font-size: 2rem;
+  color: #BA1A1A;
+  font-variation-settings: 'FILL' 0,'wght' 200,'GRAD' 0,'opsz' 40;
+}
+.del-eyebrow {
+  font-size: .5rem;
+  font-weight: 700;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: rgba(23,42,30,.4);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin-bottom: .5rem;
+}
+.del-h1 {
+  font-family: 'Noto Serif', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #172A1E;
+  margin: 0 0 .75rem;
+}
+.del-body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  color: rgba(23,42,30,.55);
+  line-height: 1.7;
+  margin: 0 0 2rem;
+}
+.del-body strong { color: #172A1E; }
+.del-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.del-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .5625rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: .625rem 1.25rem;
+  border-radius: 0.125rem 0.125rem 0.5rem 0.125rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: opacity .15s, border-color .15s, color .15s;
+}
+.del-btn--ghost {
+  border: 1.5px solid rgba(23,42,30,.15);
+  background: transparent;
+  color: rgba(23,42,30,.55);
+}
+.del-btn--ghost:hover { border-color: rgba(23,42,30,.35); color: #172A1E; }
+.del-btn--danger { background: #BA1A1A; color: #fff; }
+.del-btn--danger:hover { opacity: .85; }
+.del-btn .material-symbols-outlined { font-size: .75rem; font-variation-settings: 'FILL' 0,'wght' 300,'GRAD' 0,'opsz' 20; }
+</style>
+{% endblock %}
 
 {% block content %}
-
-<h1>Stergere articol</h1>
-<p>Esti sigur ca vrei sa stergi "{{ object }}"?</p>
-<form method="post">
-  {% csrf_token %}
-  <button type="submit">Da, sterge</button>
-  <a href="{% url 'invitatiile_mele' %}">Anuleaza</a>
-</form>
-
+<div class="del-wrap">
+  <div class="del-card">
+    <div class="del-icon">
+      <span class="material-symbols-outlined">delete</span>
+    </div>
+    <div class="del-eyebrow">Acțiune ireversibilă</div>
+    <h1 class="del-h1">Șterge invitația?</h1>
+    <p class="del-body">
+      Ești sigur că vrei să ștergi <strong>„{{ object }}"</strong>?<br>
+      Această acțiune nu poate fi anulată.
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="del-actions">
+        <a href="{% url 'invitatiile_mele' %}" class="del-btn del-btn--ghost">
+          <span class="material-symbols-outlined">arrow_back</span>
+          Anulează
+        </a>
+        <button type="submit" class="del-btn del-btn--danger">
+          <span class="material-symbols-outlined">delete_forever</span>
+          Șterge definitiv
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

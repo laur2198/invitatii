@@ -1,0 +1,29 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Confirmare dar digital — {{ invitation.titlu_eveniment }}{% endblock %}
+{% block body %}
+  <h2>Mulțumim, {{ dar.nume_donator }}!</h2>
+  <p>Darul tău de <strong>{{ dar.suma }} {{ dar.moneda }}</strong> pentru evenimentul <strong>{{ invitation.titlu_eveniment }}</strong> a fost procesat cu succes.</p>
+
+  <table style="margin:20px 0;border-collapse:collapse;font-size:14px;width:100%">
+    <tr>
+      <td style="padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;font-weight:600;width:40%">Donator</td>
+      <td style="padding:8px 12px;border:1px solid #e5e7eb">{{ dar.nume_donator }}</td>
+    </tr>
+    <tr>
+      <td style="padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;font-weight:600">Sumă</td>
+      <td style="padding:8px 12px;border:1px solid #e5e7eb"><strong>{{ dar.suma }} {{ dar.moneda }}</strong></td>
+    </tr>
+    <tr>
+      <td style="padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;font-weight:600">Data</td>
+      <td style="padding:8px 12px;border:1px solid #e5e7eb">{{ dar.paid_at|date:"d M Y, H:i" }}</td>
+    </tr>
+    {% if dar.mesaj %}
+    <tr>
+      <td style="padding:8px 12px;background:#f9fafb;border:1px solid #e5e7eb;font-weight:600">Mesajul tău</td>
+      <td style="padding:8px 12px;border:1px solid #e5e7eb;font-style:italic">{{ dar.mesaj }}</td>
+    </tr>
+    {% endif %}
+  </table>
+
+  <p style="color:#6b7280;font-size:13px">Acest email servește drept confirmare a donației tale. Mulțumim din suflet!</p>
+{% endblock %}

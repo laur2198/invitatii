@@ -75,7 +75,7 @@ def raport_eveniment(request):
     unique_views = InvitatieView.objects.filter(invitatie=invitation).values("ip_hash").distinct().count()
 
     # ── MELODII ───────────────────────────────────────────────────────────────
-    top_melodii = MelodieSugerate.objects.filter(invitation=invitation).order_by("-voturi")[:5]
+    top_melodii = MelodieSugerate.objects.filter(invitation=invitation).order_by("-votes")[:5]
 
     # ── CHECKLIST ─────────────────────────────────────────────────────────────
     tasks_total = ChecklistTask.objects.filter(invitation=invitation).count()
