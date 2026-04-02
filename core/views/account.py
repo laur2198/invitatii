@@ -11,7 +11,10 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from core.forms import AccountPasswordChangeForm, ProfileInfoForm
-from core.models import Invitatie, Profile, Raspunsuri
+from core.models import (
+    ActivityLog, EventCollaborator, GalleryMedia,
+    Invitatie, Profile, Purchase, Raspunsuri,
+)
 
 
 @login_required
@@ -66,8 +69,13 @@ def cont_sterge(request):
             return redirect("cont_setari")
 
         user = request.user
-        from core.emails import send_account_deletion_confirmation
-        send_account_deletion_confirmation(user)
+        # Soft-delete toate invitatiile detinute — pastreaza datele 30 zile
+        # inainte ca CASCADE-ul Django sa le stearga fizic odata cu userul.
+        for inv in Invitatie.objects.filter(owner=user):
+            try:
+                inv.soft_delete()
+            except Exception:
+                pass
         logout(request)
         user.delete()
         messages.success(request, "Contul și toate datele tale au fost șterse definitiv.")
@@ -96,6 +104,22 @@ def cont_export_date(request):
         invitatie__owner=user
     ).values("id", "nume", "prenume", "confirmare", "numar_persoane", "mesaj", "created_at")
 
+    colaborari = EventCollaborator.objects.filter(
+        user=user
+    ).values("id", "invitation_id", "role", "accepted", "created_at")
+
+    uploaduri_galerie = GalleryMedia.objects.filter(
+        owner=user
+    ).values("id", "invitation_id", "original_name", "media_type", "caption", "created_at")
+
+    achizitii = Purchase.objects.filter(
+        user=user
+    ).values("id", "plan_id", "status", "amount", "currency", "created_at", "paid_at")
+
+    activitate = ActivityLog.objects.filter(
+        user=user
+    ).values("id", "action", "description", "created_at")
+
     data = {
         "utilizator": {
             "username": user.username,
@@ -111,6 +135,10 @@ def cont_export_date(request):
         },
         "invitatii": list(invitatii),
         "raspunsuri_primite": list(raspunsuri),
+        "colaborari": list(colaborari),
+        "uploaduri_galerie": list(uploaduri_galerie),
+        "achizitii": list(achizitii),
+        "activitate": list(activitate),
     }
 
     response = HttpResponse(

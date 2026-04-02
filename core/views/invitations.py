@@ -14,6 +14,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, UpdateView
 
@@ -49,7 +50,8 @@ def catalog_viewer(request):
         "price-desc": "-pret",
         "title": "titlu",
     }
-    qs = qs.order_by(sort_map.get(sort_selectat, "-id"))
+    secondary = sort_map.get(sort_selectat, "-id")
+    qs = qs.order_by("categorie", secondary)
 
     return render(request, "catalog.html", {
         "valori_dic": qs,
@@ -106,49 +108,86 @@ class InvitatieDeleteView(LoginRequiredMixin, DeleteView):
             raise Http404("Invitatia nu a fost gasita.")
         return get_object_or_404(queryset, pk=invitation_id)
 
+    def form_valid(self, form):
+        obj = self.get_object()
+        obj.soft_delete()
+        from django.contrib import messages as _msg
+        _msg.success(self.request, "Invitația a fost ștearsă.")
+        return redirect(self.success_url)
+
+
+class _FakeImg:
+    """Obiect care simulează un ImageField Django pentru preview-ul invitațiilor."""
+    def __init__(self, url):
+        self.url = url
+
+    def __bool__(self):
+        return True
+
+    def __str__(self):
+        return self.url
+
 
 def _build_preview_invitation(template_obj):
     return SimpleNamespace(
+        # identitate
+        id="00000000-0000-0000-0000-000000000001",
+        link_personalizat="preview",
+        sablon=template_obj.template_url,
+        # cuplu / sărbătorit
         prenume_mireasa="Ana",
         nume_mireasa="Popescu",
         prenume_mire="Mihai",
         nume_mire="Ionescu",
-        intro_miri="Cu drag, alături de familiile noastre",
-        gand_miri="Abia așteptăm să sărbătorim împreună cu voi.",
-        data_nunti=date(2026, 3, 21),
+        intro_miri="Cu drag, alături de familiile noastre, vă invităm să fiți martori la începutul poveștii noastre.",
+        gand_miri="Abia așteptăm să sărbătorim împreună cu voi această zi de neuitat.",
+        data_nunti=date(2026, 9, 12),
         oras="Cluj-Napoca",
-        imagine_coperta=None,
-        mireasa_poza=None,
-        mire_poza=None,
+        varsta=18,
+        # fotografii demo pentru preview
+        imagine_coperta=_FakeImg("https://picsum.photos/seed/nunta-coperta/1200/800"),
+        mireasa_poza=_FakeImg("https://picsum.photos/seed/mireasa-preview/400/500"),
+        mire_poza=_FakeImg("https://picsum.photos/seed/mire-preview/400/500"),
+        # nași
         nume_nasa="Ioana Pop",
         nume_nas="Andrei Pop",
-        gand_nasi="Suntem onorați să fim alături de voi.",
-        nasa_poza=None,
-        nas_poza=None,
+        gand_nasi="Suntem onorați să fim alături de voi în această zi specială și să pășim împreună în această aventură.",
+        nasa_poza=_FakeImg("https://picsum.photos/seed/nasa-preview/400/500"),
+        nas_poza=_FakeImg("https://picsum.photos/seed/nas-preview/400/500"),
+        # părinți mireasă
         nume_mama_mireasa="Maria Popescu",
         nume_tata_mireasa="Ion Popescu",
-        gand_parinti_mireasa="Cu drag și emoție vă așteptăm.",
-        parinti_mireasa_mama_poza=None,
-        parinti_mireasa_tata_poza=None,
+        gand_parinti_mireasa="Cu drag și emoție, vă așteptăm alături de noi la cel mai frumos eveniment.",
+        parinti_mireasa_mama_poza=_FakeImg("https://picsum.photos/seed/mama-mireasa/400/500"),
+        parinti_mireasa_tata_poza=_FakeImg("https://picsum.photos/seed/tata-mireasa/400/500"),
+        # părinți mire
         nume_mama_mire="Elena Ionescu",
         nume_tata_mire="Gheorghe Ionescu",
-        gand_parinti_mire="Suntem recunoscători pentru sprijinul vostru.",
-        parinti_mire_mama_poza=None,
-        parinti_mire_tata_poza=None,
-        civila_nume_locatie="Primăria Centrală",
+        gand_parinti_mire="Suntem recunoscători pentru sprijinul și iubirea voastră necondiționată.",
+        parinti_mire_mama_poza=_FakeImg("https://picsum.photos/seed/mama-mire/400/500"),
+        parinti_mire_tata_poza=_FakeImg("https://picsum.photos/seed/tata-mire/400/500"),
+        # locații
+        civila_nume_locatie="Primăria Centrală Cluj-Napoca",
         civila_ora="12:00",
-        civila_link_maps="https://maps.google.com",
-        civila_poza_locatie=None,
+        civila_link_maps="https://maps.google.com/?q=Primaria+Cluj-Napoca",
+        civila_poza_locatie=_FakeImg("https://picsum.photos/seed/primarie-cluj/800/450"),
         biserica_nume="Biserica Sf. Mihail",
         ora_biserica="14:30",
-        religioasa_link_maps="https://maps.google.com",
-        religioasa_poza_locatie=None,
+        religioasa_link_maps="https://maps.google.com/?q=Biserica+Sf+Mihail+Cluj",
+        religioasa_poza_locatie=_FakeImg("https://picsum.photos/seed/biserica-sf-mihail/800/450"),
         locatie_eveniment="Hotel Grand Italia",
         ora_locatie="17:00",
-        petrecere_link_maps="https://maps.google.com",
-        petrecere_poza_locatie=None,
-        rsvp_deadline=date(2026, 2, 28),
-        sablon=template_obj.template_url,
+        petrecere_link_maps="https://maps.google.com/?q=Hotel+Grand+Italia+Cluj",
+        petrecere_poza_locatie=_FakeImg("https://picsum.photos/seed/hotel-grand/800/450"),
+        # rsvp & setări
+        rsvp_activ=True,
+        rsvp_deadline=date(2026, 8, 15),
+        total_guests_expected=150,
+        is_public=True,
+        access_password="",
+        expiry_date=None,
+        gallery_guest_message="Distribuie amintirile tale din această zi specială în galeria noastră foto!",
+        gallery_auto_approve=False,
     )
 
 
@@ -157,6 +196,8 @@ def afisare_model(request, model):
 
     preview_obj = _build_preview_invitation(preview)
 
+    from django.conf import settings as _settings
+    site_url = getattr(_settings, "SITE_URL", "http://localhost:8000").rstrip("/")
     return render(
         request,
         f"modele/{preview.template_url}",
@@ -164,6 +205,10 @@ def afisare_model(request, model):
             "obj": preview_obj,
             "detalii": preview_obj,
             "is_preview": True,
+            "rsvp_closed": False,
+            "gallery_access_url": "",
+            "is_public": True,
+            "site_url": site_url,
             "template_alias": preview.alias,
         },
     )
@@ -205,11 +250,19 @@ def sablon_viewer(request, sablon):
 
 
 def _hash_invitation_password(form, obj):
-    """Hash access_password if a new value was submitted; keep existing if blank."""
+    """Hash access_password if a new value was submitted; keep existing if blank.
+
+    If clear_password is checked, the password is explicitly removed.
+    """
     from django.contrib.auth.hashers import make_password
     raw = (form.cleaned_data.get("access_password") or "").strip()
+    clear = form.cleaned_data.get("clear_password", False)
+
     if raw:
         obj.access_password = make_password(raw)
+    elif clear:
+        # Explicit request to remove the password
+        obj.access_password = ""
     elif obj.pk:
         # Keep the existing hash — don't overwrite with empty
         obj.access_password = Invitatie.objects.filter(pk=obj.pk).values_list(
@@ -297,10 +350,15 @@ class CreateViewInfo(LoginRequiredMixin, UpdateView):
 @login_required
 def invitatiile_mele(request):
     """List logged-in user's invitations with filters and basic KPIs."""
+    from django.core.paginator import Paginator
     from django.db.models import Case, IntegerField, Q, Sum, When
+    from django.conf import settings as _settings
+
+    PAGE_SIZE = getattr(_settings, "INVITATII_PAGE_SIZE", 12)
 
     qs = (
         _get_accessible_events(request.user)
+        .select_related("owner")
         .annotate(
             confirmed_people=Sum(
                 Case(
@@ -337,10 +395,21 @@ def invitatiile_mele(request):
         sort = "-created_at"
     qs = qs.order_by(sort)
 
+    paginator = Paginator(qs, PAGE_SIZE)
+    try:
+        page_number = int(request.GET.get("page", 1))
+    except (ValueError, TypeError):
+        page_number = 1
+    page_obj = paginator.get_page(page_number)
+
     return render(
         request,
         "utilizator/invitatiile_mele.html",
-        {"invitatii": qs, "sidebar_active": "invitatiile_mele"},
+        {
+            "page_obj": page_obj,
+            "is_paginated": paginator.num_pages > 1,
+            "sidebar_active": "invitatiile_mele",
+        },
     )
 
 
@@ -379,6 +448,7 @@ def invitatie_hub(request, pk):
     })
 
 
+@xframe_options_sameorigin
 def invitatie_publica_by_slug(request, slug_or_id: str):
     import hashlib
     from datetime import date as _date
@@ -401,14 +471,25 @@ def invitatie_publica_by_slug(request, slug_or_id: str):
         return render(request, "utilizator/inv_expirata.html", {"inv": inv}, status=410)
 
     # ── Password protection ───────────────────────────────────────────────
-    from django.contrib.auth.hashers import check_password as _check_pw
+    from django.contrib.auth.hashers import check_password as _check_pw, is_password_usable, make_password as _make_pw
     _pw_session_key = f"inv_access_{inv.id}"
     if inv.access_password:
         unlocked = request.session.get(_pw_session_key, False)
         if not unlocked:
             if request.method == "POST" and request.POST.get("_pw_check"):
                 entered = request.POST.get("access_password", "").strip()
-                valid = _check_pw(entered, inv.access_password) or (entered == inv.access_password)
+                stored = inv.access_password
+
+                if is_password_usable(stored):
+                    # Normal path: properly hashed password
+                    valid = _check_pw(entered, stored)
+                else:
+                    # Legacy plain-text password: compare and immediately re-hash
+                    valid = (entered == stored)
+                    if valid:
+                        inv.access_password = _make_pw(entered)
+                        inv.save(update_fields=["access_password"])
+
                 if valid:
                     request.session[_pw_session_key] = True
                 else:
@@ -437,9 +518,9 @@ def invitatie_publica_by_slug(request, slug_or_id: str):
                 invitatie=inv, ip_hash=ip_hash, device=device
             )
             if is_first_view:
-                from core.emails import send_first_view_notification
+                from core.notificari import notifica_prima_vizualizare
                 try:
-                    send_first_view_notification(inv)
+                    notifica_prima_vizualizare(inv)
                 except Exception:
                     pass
 

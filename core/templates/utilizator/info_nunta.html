@@ -279,14 +279,14 @@
   padding: .625rem .875rem;
   background: rgba(23,42,30,.03);
   border-radius: 0.125rem 0.125rem 0.75rem 0.125rem;
-  border: 1.5px dashed rgba(23,42,30,.15);
+  border: 1.5px dashed rgba(23,42,30,.25);
   cursor: pointer;
   transition: border-color .15s, background .15s;
   position: relative;
 }
 .ed-file-uploader:hover {
-  border-color: rgba(23,42,30,.3);
-  background: rgba(23,42,30,.05);
+  border-color: rgba(23,42,30,.45);
+  background: rgba(23,42,30,.06);
 }
 .ed-file-uploader input[type="file"] {
   position: absolute; inset: 0; opacity: 0; cursor: pointer;
@@ -294,18 +294,31 @@
   padding: 0 !important; margin: 0 !important;
 }
 .ed-file-uploader .material-symbols-outlined {
-  font-size: 1rem;
-  color: rgba(23,42,30,.45);
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  font-size: 1.1rem;
+  color: rgba(23,42,30,.6);
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
   flex-shrink: 0;
 }
 .ed-file-uploader .file-name {
-  font-size: .6875rem;
-  color: rgba(23,42,30,.5);
+  font-size: .8125rem;
+  color: rgba(23,42,30,.75);
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-weight: 500;
+}
+/* Stare: poză deja setată */
+.ed-file-uploader[data-has-file="true"] {
+  border-style: solid;
+  border-color: #16a34a;
+  background: rgba(22,163,74,.05);
+}
+.ed-file-uploader[data-has-file="true"] .material-symbols-outlined {
+  color: #16a34a;
+}
+.ed-file-uploader[data-has-file="true"] .file-name {
+  color: #15803d;
 }
 .cover-ph { margin-top: .5rem; }
 .cover-ph img { max-height: 6rem; border-radius: 0.125rem 0.125rem 0.75rem 0.125rem; object-fit: cover; width: 100%; }
@@ -713,9 +726,9 @@
             {% endif %}
             <div class="ed-hint" id="linkHint">
               {% if current_invitation.rsvp_activ %}
-                🔒 fioriuniti.ro/<strong>{{ current_invitation.link_personalizat|default:current_invitation.id }}</strong>
+                🔒 fioriuniti.ro/inv/<strong>{{ current_invitation.link_personalizat|default:current_invitation.id }}</strong>
               {% else %}
-                fioriuniti.ro/<strong id="publicLinkPreview">—</strong>
+                fioriuniti.ro/inv/<strong id="publicLinkPreview">—</strong>
               {% endif %}
             </div>
           </div>
@@ -727,30 +740,30 @@
 
           <div class="ed-field">
             <label class="ed-label">Copertă invitație</label>
-            <div class="ed-file-uploader file-uploader">
-              <span class="material-symbols-outlined">upload_file</span>
-              <span class="file-name">PNG/JPG, 1600×900px recomandat</span>
+            <div class="ed-file-uploader file-uploader" {% if current_invitation.imagine_coperta %}data-has-file="true"{% endif %}>
+              <span class="material-symbols-outlined">{% if current_invitation.imagine_coperta %}check_circle{% else %}upload_file{% endif %}</span>
+              <span class="file-name">{% if current_invitation.imagine_coperta %}✓ Poză setată — apasă pentru a schimba{% else %}Apasă pentru a încărca · PNG/JPG, 1600×900px{% endif %}</span>
               {{ form.imagine_coperta }}
             </div>
             {% if form.imagine_coperta.errors %}<div class="ed-error">{{ form.imagine_coperta.errors.0 }}</div>{% endif %}
-            <div id="coverPh" class="cover-ph"></div>
+            <div id="coverPh" class="cover-ph">{% if current_invitation.imagine_coperta %}<img src="{{ current_invitation.imagine_coperta.url }}" alt="coperta">{% endif %}</div>
           </div>
 
           <div class="ed-row">
             <div class="ed-field">
               <label class="ed-label">Poză mireasă</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.mireasa_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.mireasa_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.mireasa_poza %}✓ Poză setată — apasă pentru a schimba{% else %}Apasă pentru a încărca{% endif %}</span>
                 {{ form.mireasa_poza }}
               </div>
               {% if form.mireasa_poza.errors %}<div class="ed-error">{{ form.mireasa_poza.errors.0 }}</div>{% endif %}
             </div>
             <div class="ed-field">
               <label class="ed-label">Poză mire</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.mire_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.mire_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.mire_poza %}✓ Poză setată — apasă pentru a schimba{% else %}Apasă pentru a încărca{% endif %}</span>
                 {{ form.mire_poza }}
               </div>
               {% if form.mire_poza.errors %}<div class="ed-error">{{ form.mire_poza.errors.0 }}</div>{% endif %}
@@ -776,17 +789,17 @@
           <div class="ed-row">
             <div class="ed-field">
               <label class="ed-label">Poză nașă</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.nasa_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.nasa_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.nasa_poza %}Poza setata — apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.nasa_poza }}
               </div>
             </div>
             <div class="ed-field">
               <label class="ed-label">Poză naș</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.nas_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.nas_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.nas_poza %}Poza setata — apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.nas_poza }}
               </div>
             </div>
@@ -811,17 +824,17 @@
           <div class="ed-row">
             <div class="ed-field">
               <label class="ed-label">Poză tată</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.parinti_mireasa_tata_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.parinti_mireasa_tata_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.parinti_mireasa_tata_poza %}Poza setata — apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.parinti_mireasa_tata_poza }}
               </div>
             </div>
             <div class="ed-field">
               <label class="ed-label">Poză mamă</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.parinti_mireasa_mama_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.parinti_mireasa_mama_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.parinti_mireasa_mama_poza %}Poza setata — apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.parinti_mireasa_mama_poza }}
               </div>
             </div>
@@ -841,17 +854,17 @@
           <div class="ed-row">
             <div class="ed-field">
               <label class="ed-label">Poză tată</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.parinti_mire_tata_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.parinti_mire_tata_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.parinti_mire_tata_poza %}Poza setata — apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.parinti_mire_tata_poza }}
               </div>
             </div>
             <div class="ed-field">
               <label class="ed-label">Poză mamă</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.parinti_mire_mama_poza %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.parinti_mire_mama_poza %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.parinti_mire_mama_poza %}Poza setata — apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.parinti_mire_mama_poza }}
               </div>
             </div>
@@ -878,9 +891,9 @@
             </div>
             <div class="ed-field">
               <label class="ed-label">Poză locație</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.civila_poza_locatie %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.civila_poza_locatie %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.civila_poza_locatie %}Poza setata â apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.civila_poza_locatie }}
               </div>
             </div>
@@ -904,9 +917,9 @@
             </div>
             <div class="ed-field">
               <label class="ed-label">Poză locație</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.religioasa_poza_locatie %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.religioasa_poza_locatie %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.religioasa_poza_locatie %}Poza setata â apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.religioasa_poza_locatie }}
               </div>
             </div>
@@ -930,9 +943,9 @@
             </div>
             <div class="ed-field">
               <label class="ed-label">Poză locație</label>
-              <div class="ed-file-uploader file-uploader">
-                <span class="material-symbols-outlined">upload_file</span>
-                <span class="file-name">Niciun fișier</span>
+              <div class="ed-file-uploader file-uploader" {% if current_invitation.petrecere_poza_locatie %}data-has-file="true"{% endif %}>
+                <span class="material-symbols-outlined">{% if current_invitation.petrecere_poza_locatie %}check_circle{% else %}upload_file{% endif %}</span>
+                <span class="file-name">{% if current_invitation.petrecere_poza_locatie %}Poza setata â apasa pentru a schimba{% else %}Apasa pentru a incarca{% endif %}</span>
                 {{ form.petrecere_poza_locatie }}
               </div>
             </div>
@@ -952,6 +965,12 @@
             <label class="ed-label" for="{{ form.rsvp_deadline.id_for_label }}">Deadline RSVP</label>
             {{ form.rsvp_deadline }}
             {% if form.rsvp_deadline.errors %}<div class="ed-error">{{ form.rsvp_deadline.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="ed-field">
+            <label class="ed-label" for="{{ form.total_guests_expected.id_for_label }}">Număr invitați așteptați</label>
+            {{ form.total_guests_expected }}
+            <div class="ed-hint">Folosit pentru KPI-uri (câți au confirmat din total).</div>
+            {% if form.total_guests_expected.errors %}<div class="ed-error">{{ form.total_guests_expected.errors.0 }}</div>{% endif %}
           </div>
 
           <p class="form-section-title">Vizibilitate</p>
@@ -1025,7 +1044,7 @@
     </div>
 
     {% if inv_public_url %}
-    <div class="canvas-url-chip" id="pLink">fioriuniti.ro/—</div>
+    <div class="canvas-url-chip" id="pLink">fioriuniti.ro/inv/—</div>
     {% endif %}
   </section>
 
@@ -1098,7 +1117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const preview = $('#publicLinkPreview');
     const chip    = $('#pLink');
     if (preview) preview.textContent = v;
-    if (chip) chip.textContent = 'fioriuniti.ro/' + v;
+    if (chip) chip.textContent = 'fioriuniti.ro/inv/' + v;
   }
   if (linkInput) {
     linkInput.addEventListener('input', updatePublicLink);

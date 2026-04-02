@@ -2,6 +2,7 @@ from django.conf import settings
 from django.urls import reverse
 
 from .models import EventCollaborator, Invitatie
+from .views._base import ACTIVE_INV_SESSION_KEY
 
 
 def sidebar_invitations(request):
@@ -40,6 +41,9 @@ def sidebar_invitations(request):
             })
 
         active_id = request.GET.get("inv") or request.POST.get("inv") or ""
+        if not active_id:
+            # Citeste din sesiune (setat de _get_selected_event)
+            active_id = request.session.get(ACTIVE_INV_SESSION_KEY, "")
         if not active_id and invitations:
             active_id = invitations[0]["id"]
 

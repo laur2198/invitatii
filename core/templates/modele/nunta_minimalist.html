@@ -152,6 +152,8 @@
   </section>
   {% endif %}
 
+{% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
+
   <footer class="footer">
     <div class="gold-line short"></div>
     <p class="footer-names">{{ data.prenume_mireasa|default:"Mireasa" }} &amp; {{ data.prenume_mire|default:"Mire" }}</p>

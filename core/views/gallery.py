@@ -3,6 +3,7 @@ Gallery views: authenticated gallery, public gallery, and related APIs.
 """
 import io
 import json
+import re
 import zipfile
 from types import SimpleNamespace
 
@@ -16,7 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
-from core.emails import send_gallery_upload_notification
+from core.notificari import notifica_foto_noua
 from core.models import (
     CerereStergere,
     GalleryAccessToken,
@@ -42,19 +43,37 @@ from ._base import (
     _gather_invitation_media,
     _get_accessible_events,
     _get_gallery_media_page,
+    _get_selected_event,
     _parse_positive_int,
     _resolve_invitation,
     _serialize_gallery_media,
 )
 
+# Permite doar caractere printabile Unicode; elimina null bytes si control chars
+_SAFE_TEXT_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _sanitize_uploader_name(value: str, max_length: int = 150) -> str:
+    """Sterge caractere de control si taie la lungimea maxima."""
+    from django.utils.html import strip_tags
+    cleaned = strip_tags(value)           # elimina orice tag HTML
+    cleaned = _SAFE_TEXT_RE.sub("", cleaned)  # elimina control chars
+    return cleaned.strip()[:max_length]
+
 
 @login_required
 def galerie_foto_viewer(request):
-    invitatii = _get_accessible_events(request.user).order_by("-created_at")
+    current_invitation, invitatii, _ = _get_selected_event(request)
+    invitatii = invitatii.select_related("owner").order_by("-created_at")
+
+    # Daca e selectata o invitatie specifica, afisam doar albumul ei
+    invitations_to_show = (
+        [current_invitation] if current_invitation else list(invitatii)
+    )
 
     albums = []
     media_items = []
-    for invitatie in invitatii:
+    for invitatie in invitations_to_show:
         assets = _gather_invitation_media(invitatie)
         if assets:
             slug_public = invitatie.link_personalizat or str(invitatie.id)
@@ -87,6 +106,7 @@ def galerie_foto_viewer(request):
         "albums": albums,
         "media_items": media_items,
         "invitatii": invitatii,
+        "current_invitation": current_invitation,
         "total_albums": len(albums),
         "total_media": len(media_items),
     }
@@ -334,6 +354,16 @@ def galerie_publica_media_api(request, slug_or_id: str):
     if not invitation:
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
 
+    # Daca invitatia are parola, verifica sesiunea de acces (setata in invitatie_publica_by_slug)
+    if invitation.access_password:
+        is_owner = request.user.is_authenticated and (
+            invitation.owner_id == request.user.id or request.user.is_staff
+        )
+        if not is_owner:
+            pw_session_key = f"inv_access_{invitation.id}"
+            if not request.session.get(pw_session_key, False):
+                return JsonResponse({"error": "Acces restrictionat"}, status=403)
+
     page = _parse_positive_int(request.GET.get("page"), default=1, minimum=1)
     items, has_next, total, _ = _get_gallery_media_page(invitation, page)
 
@@ -377,7 +407,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
         size = getattr(uploaded, "size", 0) or 0
         if size > GALLERY_MAX_FILE_SIZE:
             errors.append(
-                f"{uploaded.name}: fisierul depaseste limita de 25 MB."
+                f"{uploaded.name}: fisierul depaseste limita de {GALLERY_MAX_FILE_SIZE // (1024 * 1024)} MB."
             )
             continue
 
@@ -413,7 +443,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
 
     if saved_items:
         uploader_name = request.user.get_full_name() or request.user.username
-        send_gallery_upload_notification(invitation, uploader_name)
+        notifica_foto_noua(invitation, uploader_name)
 
     return JsonResponse(
         response_payload,
@@ -475,7 +505,9 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
         return JsonResponse({"error": "Galeria a atins limita maximă de fișiere."}, status=400)
 
     guest_name = token_obj.guest_name or ""
-    uploader_name_field = (request.POST.get("uploader_name") or guest_name).strip()[:255]
+    uploader_name_field = _sanitize_uploader_name(
+        request.POST.get("uploader_name") or guest_name
+    )
     auto_approve = invitation.gallery_auto_approve
 
     saved_items = []
@@ -487,7 +519,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
     for uploaded in files:
         size = getattr(uploaded, "size", 0) or 0
         if size > GALLERY_MAX_FILE_SIZE:
-            errors.append(f"{uploaded.name}: fisierul depaseste limita de 25 MB.")
+            errors.append(f"{uploaded.name}: fisierul depaseste limita de {GALLERY_MAX_FILE_SIZE // (1024 * 1024)} MB.")
             continue
 
         content_type = (uploaded.content_type or "").lower()
@@ -507,7 +539,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
             file=uploaded,
             original_name=(uploaded.name or "")[:255],
             media_type=media_type,
-            caption=(request.POST.get("caption") or "").strip()[:255],
+            caption=_sanitize_uploader_name((request.POST.get("caption") or ""), max_length=255),
             size=size,
             uploader_name=uploader_name_field,
             approved=auto_approve,
@@ -521,7 +553,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
         response_payload["errors"] = errors
 
     if saved_items:
-        send_gallery_upload_notification(invitation, uploader_name_field or "Invitat")
+        notifica_foto_noua(invitation, uploader_name_field or "Invitat")
 
     return JsonResponse(
         response_payload,

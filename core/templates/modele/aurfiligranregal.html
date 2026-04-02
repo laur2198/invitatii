@@ -46,7 +46,9 @@
           <!-- Mire (opțional, dacă ai câmpuri pentru mire în context) -->
           {% if detalii.prenume_mire or detalii.nume_mire %}
           <div class="person">
-            <img class="avatar" src="{% static 'img/groom.jpg' %}" alt="Fotografie mire" loading="lazy" decoding="async">
+            {% if detalii.mire_poza %}
+              <img class="avatar" src="{{ detalii.mire_poza.url }}" alt="Fotografie mire" loading="lazy" decoding="async">
+            {% endif %}
             <div class="pname">{{ detalii.prenume_mire }} {{ detalii.nume_mire }}</div>
             <div class="prole">Mire</div>
           </div>
@@ -54,7 +56,9 @@
 
           <!-- Mireasă (din modelul tău actual) -->
           <div class="person">
-            <img class="avatar" src="{% static 'img/bride.jpg' %}" alt="Fotografie mireasă" loading="lazy" decoding="async">
+            {% if detalii.mireasa_poza %}
+              <img class="avatar" src="{{ detalii.mireasa_poza.url }}" alt="Fotografie mireasă" loading="lazy" decoding="async">
+            {% endif %}
             <div class="pname">{{ detalii.prenume_mireasa }} {{ detalii.nume_mireasa }}</div>
             <div class="prole">Mireasă</div>
           </div>
@@ -90,7 +94,9 @@
       <div class="event-grid">
         <!-- Ceremonie -->
         <article class="event-card">
-          <img src="{% static 'img/ceremony.jpg' %}" alt="Wedding Ceremony" loading="lazy" decoding="async">
+          {% if detalii.religioasa_poza_locatie %}
+            <img src="{{ detalii.religioasa_poza_locatie.url }}" alt="Wedding Ceremony" loading="lazy" decoding="async">
+          {% endif %}
           <div class="event-content">
             <div class="event-title">Wedding Ceremony</div>
             <div class="event-meta">
@@ -101,7 +107,9 @@
         </article>
         <!-- Petrecere -->
         <article class="event-card">
-          <img src="{% static 'img/party.jpg' %}" alt="Wedding Party" loading="lazy" decoding="async">
+          {% if detalii.petrecere_poza_locatie %}
+            <img src="{{ detalii.petrecere_poza_locatie.url }}" alt="Wedding Party" loading="lazy" decoding="async">
+          {% endif %}
           <div class="event-content">
             <div class="event-title">Wedding Party</div>
             <div class="event-meta">
@@ -138,85 +146,70 @@
       <h2 class="section-title">Nașii Noștri</h2>
       <p class="subtitle">„{{ detalii.gand_nasi }}”</p>
 
-      <div class="family-row">
-        <div class="person-card">
-          <img src="{% static 'img/nasa.jpg' %}" alt="Nașă" loading="lazy" decoding="async">
+      <div class=”family-row”>
+        <div class=”person-card”>
+          {% if detalii.nasa_poza %}<img src=”{{ detalii.nasa_poza.url }}” alt=”Nașă” loading=”lazy” decoding=”async”>{% endif %}
           <h4>{{ detalii.nume_nasa }}</h4>
-          <div class="role">Nașă</div>
+          <div class=”role”>Nașă</div>
         </div>
 
-        <div class="person-card">
-          <img src="{% static 'img/nas.jpg' %}" alt="Naș" loading="lazy" decoding="async">
+        <div class=”person-card”>
+          {% if detalii.nas_poza %}<img src=”{{ detalii.nas_poza.url }}” alt=”Naș” loading=”lazy” decoding=”async”>{% endif %}
           <h4>{{ detalii.nume_nas }}</h4>
-          <div class="role">Naș</div>
+          <div class=”role”>Naș</div>
         </div>
       </div>
 
-      <h2 class="section-title">Părinții Miresei</h2>
-      <div class="family-row">
-        <div class="person-card">
-          <img src="{% static 'img/mama-mireasa.jpg' %}" alt="Mama miresei" loading="lazy" decoding="async">
+      <h2 class=”section-title”>Părinții Miresei</h2>
+      <div class=”family-row”>
+        <div class=”person-card”>
+          {% if detalii.parinti_mireasa_mama_poza %}<img src=”{{ detalii.parinti_mireasa_mama_poza.url }}” alt=”Mama miresei” loading=”lazy” decoding=”async”>{% endif %}
           <h4>{{ detalii.nume_mama_mireasa }}</h4>
-          <div class="role">Mama Miresei</div>
+          <div class=”role”>Mama Miresei</div>
         </div>
 
-        <div class="thank">„{{ detalii.gand_parinti_mireasa }}”</div>
+        <div class=”thank”>„{{ detalii.gand_parinti_mireasa }}”</div>
 
-        <div class="person-card">
-          <img src="{% static 'img/tata-mireasa.jpg' %}" alt="Tatăl miresei" loading="lazy" decoding="async">
+        <div class=”person-card”>
+          {% if detalii.parinti_mireasa_tata_poza %}<img src=”{{ detalii.parinti_mireasa_tata_poza.url }}” alt=”Tatăl miresei” loading=”lazy” decoding=”async”>{% endif %}
           <h4>{{ detalii.nume_tata_mireasa }}</h4>
-          <div class="role">Tatăl Miresei</div>
+          <div class=”role”>Tatăl Miresei</div>
         </div>
       </div>
 
-      <h2 class="section-title">Părinții Mirelui</h2>
-      <div class="family-row">
-        <div class="person-card">
-          <img src="{% static 'img/mama-mire.jpg' %}" alt="Mama mirelui" loading="lazy" decoding="async">
+      <h2 class=”section-title”>Părinții Mirelui</h2>
+      <div class=”family-row”>
+        <div class=”person-card”>
+          {% if detalii.parinti_mire_mama_poza %}<img src=”{{ detalii.parinti_mire_mama_poza.url }}” alt=”Mama mirelui” loading=”lazy” decoding=”async”>{% endif %}
           <h4>{{ detalii.nume_mama_mire }}</h4>
-          <div class="role">Mama Mirelui</div>
+          <div class=”role”>Mama Mirelui</div>
         </div>
 
-        <div class="thank">„{{ detalii.gand_parinti_mire }}”</div>
+        <div class=”thank”>„{{ detalii.gand_parinti_mire }}”</div>
 
-        <div class="person-card">
-          <img src="{% static 'img/tata-mire.jpg' %}" alt="Tatăl mirelui" loading="lazy" decoding="async">
+        <div class=”person-card”>
+          {% if detalii.parinti_mire_tata_poza %}<img src=”{{ detalii.parinti_mire_tata_poza.url }}” alt=”Tatăl mirelui” loading=”lazy” decoding=”async”>{% endif %}
           <h4>{{ detalii.nume_tata_mire }}</h4>
-          <div class="role">Tatăl Mirelui</div>
+          <div class=”role”>Tatăl Mirelui</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- RSVP (rămâne neschimbat; nu e în modelul tău) -->
-  <section id="rsvp" class="rsvp-section">
-    <div class="container">
-      <div class="rsvp-card card">
-        <h2 class="rsvp-title">RSVP</h2>
-
-        <form id="rsvp-form" class="rsvp-form" novalidate>
-          <label for="guest_name">Nume invitat</label>
-          <input type="text" id="guest_name" name="guest_name" placeholder="Ion Popescu" required>
-
-          <label for="attending">Veți participa?</label>
-          <select id="attending" name="attending" required>
-            <option value="" disabled selected>Selectați...</option>
-            <option value="yes">Da</option>
-            <option value="no">Nu</option>
-          </select>
-
-          <label for="guests">Câte persoane?</label>
-          <input type="number" id="guests" name="guests" min="1" max="20" placeholder="1" required>
-
-          <label for="message">Mesaj <span class="hint">(opțional)</span></label>
-          <textarea id="message" name="message" placeholder="Scrieți mesajul aici"></textarea>
-
-          <button type="submit" class="btn">Trimite</button>
-          <p class="hint">Dacă alegeți „Nu”, „Câte persoane” devine 0 și se dezactivează.</p>
-        </form>
+  <section id=”rsvp” class=”rsvp-section”>
+    <div class=”container”>
+      <div class=”rsvp-card card”>
+        <h2 class=”rsvp-title”>RSVP</h2>
+        {% if not rsvp_closed %}
+          {% include 'modele/partials/rsvp_form.html' with form_class=”rsvp-form” button_class=”btn” %}
+        {% else %}
+          <p class=”hint”>Perioada de confirmare s-a încheiat.</p>
+        {% endif %}
       </div>
     </div>
   </section>
+
+  {% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
 
   <section >
     Cu drag, {{ detalii.prenume_mireasa }} {{ detalii.nume_mireasa }}{% if detalii.prenume_mire %} &amp; {{ detalii.prenume_mire }} {{ detalii.nume_mire }}{% endif %} • Vă așteptăm cu bucurie!
@@ -255,38 +248,6 @@
       tick(); setInterval(tick, 1000);
     })();
 
-    // RSVP: gestionează "Câte persoane"
-    (function(){
-      const attending = document.getElementById('attending');
-      const guests = document.getElementById('guests');
-      const form = document.getElementById('rsvp-form');
-
-      function toggleGuests(){
-        if(attending.value === 'no'){
-          guests.value = 0; guests.disabled = true;
-        } else if(attending.value === 'yes'){
-          guests.disabled = false;
-          if(!guests.value || Number(guests.value) === 0) guests.value = 1;
-        } else {
-          guests.disabled = true; guests.value = '';
-        }
-      }
-      attending.addEventListener('change', toggleGuests);
-      toggleGuests();
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault(); if(!form.reportValidity()) return;
-        const payload = {
-          name: document.getElementById('guest_name').value.trim(),
-          attending: attending.value,
-          guests: Number(guests.value || 0),
-          message: document.getElementById('message').value.trim()
-        };
-        console.log('RSVP payload:', payload);
-        alert('Mulțumim pentru confirmare!');
-        form.reset(); toggleGuests();
-      });
-    })();
   </script>
 </body>
 

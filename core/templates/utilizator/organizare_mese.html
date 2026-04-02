@@ -413,22 +413,12 @@
 .seating-unassigned-row:hover .material-symbols-outlined { color: #172A1E; }
 .seating-right__actions { display: flex; flex-direction: column; gap: .5rem; padding-top: .5rem; }
 
-/* Bottom action bar */
+/* Action bar (in header) */
 .seating-bottom-bar {
-  position: fixed;
-  bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #172A1E;
-  color: #FBF9F4;
-  border-radius: 999px;
-  padding: .625rem 1.5rem;
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  box-shadow: 0 8px 32px rgba(23,42,30,.25);
-  z-index: 200;
-  white-space: nowrap;
+  gap: .75rem;
+  flex-wrap: wrap;
 }
 .seating-bottom-btn {
   display: flex;
@@ -439,20 +429,22 @@
   font-weight: 700;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: rgba(251,249,244,.6);
+  color: rgba(23,42,30,.5);
   background: transparent;
-  border: none;
+  border: 1.5px solid rgba(23,42,30,.15);
+  border-radius: .375rem;
   cursor: pointer;
-  padding: .375rem .25rem;
-  transition: color .15s;
+  padding: .375rem .625rem;
+  transition: color .15s, border-color .15s;
   text-decoration: none;
 }
-.seating-bottom-btn:hover { color: #FBF9F4; }
+.seating-bottom-btn:hover { color: #172A1E; border-color: rgba(23,42,30,.4); }
+.seating-bottom-btn:disabled { opacity: .4; cursor: default; }
 .seating-bottom-btn .material-symbols-outlined { font-size: .9375rem; }
 .seating-bottom-sep {
   width: 1px;
-  height: 1rem;
-  background: rgba(251,249,244,.15);
+  height: 1.25rem;
+  background: rgba(23,42,30,.12);
 }
 
 /* Dialogs */
@@ -499,10 +491,30 @@
 {% endblock %}
 
 {% block page_header %}
-<div class="page-header-wrap" style="padding: 1.5rem 2rem 0;">
+<div class="page-header-wrap" style="padding: 1.5rem 2rem 0; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
   <div class="editorial-pair" style="margin-bottom:1rem;">
     <span class="editorial-label">Planificare Spațiu</span>
     <h1 style="font-family:'Noto Serif',serif; font-size:2.25rem; color:#172A1E; line-height:1.1; margin:0;">Așezare la mese</h1>
+  </div>
+  <!-- Action bar -->
+  <div class="seating-bottom-bar" style="margin-bottom:1rem;">
+    <button class="seating-bottom-btn" id="printPlan" type="button" {% if not has_invitation %}disabled{% endif %}>
+      <span class="material-symbols-outlined">print</span>Printează
+    </button>
+    <span class="seating-bottom-sep"></span>
+    <button class="seating-bottom-btn" id="exportPlan" type="button" {% if not has_invitation %}disabled{% endif %}>
+      <span class="material-symbols-outlined">download</span>Export JSON
+    </button>
+    {% if has_invitation %}
+    <span class="seating-bottom-sep"></span>
+    <a class="seating-bottom-btn" href="{% url 'mese_export_pdf' %}?inv={{ current_invitation_id }}" style="text-decoration:none;">
+      <span class="material-symbols-outlined">picture_as_pdf</span>PDF Mese
+    </a>
+    {% endif %}
+    <span class="seating-bottom-sep"></span>
+    <button class="seating-bottom-btn" id="openAllocationBar" type="button">
+      <span class="material-symbols-outlined">auto_awesome</span>Repartizare automată
+    </button>
   </div>
 </div>
 {% endblock %}
@@ -681,30 +693,6 @@
 
 </div>
 
-<!-- Bottom action bar -->
-<div class="seating-bottom-bar">
-  <button class="seating-bottom-btn" id="printPlan" type="button" {% if not has_invitation %}disabled{% endif %}>
-    <span class="material-symbols-outlined">print</span>
-    Printează
-  </button>
-  <span class="seating-bottom-sep"></span>
-  <button class="seating-bottom-btn" id="exportPlan" type="button" {% if not has_invitation %}disabled{% endif %}>
-    <span class="material-symbols-outlined">download</span>
-    Export JSON
-  </button>
-  {% if has_invitation %}
-  <span class="seating-bottom-sep"></span>
-  <a class="seating-bottom-btn" href="{% url 'mese_export_pdf' %}?inv={{ current_invitation_id }}" style="text-decoration:none;">
-    <span class="material-symbols-outlined">picture_as_pdf</span>
-    PDF Mese
-  </a>
-  {% endif %}
-  <span class="seating-bottom-sep"></span>
-  <button class="seating-bottom-btn" id="openAllocationBar" type="button">
-    <span class="material-symbols-outlined">auto_awesome</span>
-    Repartizare automată
-  </button>
-</div>
 
 <!-- Allocation dialog -->
 <dialog id="allocationDialog" class="seating-dialog">
@@ -756,9 +744,10 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ initial_state_data|json_script:"seating-state-data" }}
 <script>
   const ensureArray = (value) => Array.isArray(value) ? value : [];
-  const state = JSON.parse('{{ initial_state_json|escapejs }}');
+  const state = JSON.parse(document.getElementById('seating-state-data').textContent);
   state.tables = ensureArray(state.tables);
   state.unassigned = ensureArray(state.unassigned);
 

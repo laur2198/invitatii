@@ -117,6 +117,8 @@
 {% endif %}
 
 <!-- FOOTER -->
+{% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
+
 <footer class="me-footer">
   <div class="me-footer-rule"></div>
   <div class="me-footer-name">{{ data.prenume_mireasa|default:"Aniversara" }}</div>

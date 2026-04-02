@@ -503,9 +503,7 @@
             {% if invitatie.imagine %}
               <img src="{{ invitatie.imagine.url }}" alt="{{ invitatie.titlu }}" loading="lazy">
             {% else %}
-              <div class="cat-card__media-placeholder">
-                <span class="material-symbols-outlined">photo_frame</span>
-              </div>
+              <img src="https://picsum.photos/seed/{{ invitatie.alias }}/480/360" alt="{{ invitatie.titlu }}" loading="lazy">
             {% endif %}
             <span class="cat-card__badge">
               {% if g.grouper == 'nunta' %}Nuntă

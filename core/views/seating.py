@@ -7,7 +7,6 @@ import json
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
-from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_http_methods
 
 from core.models import Invitatie, Raspunsuri, SeatingPlan
@@ -39,9 +38,8 @@ def organizare_mese_viewer(request):
     if not current_invitation:
         return render(request, "utilizator/organizare_mese.html", {
             "sidebar_active": "organizare_mese",
-            "initial_state_json": mark_safe(json.dumps({"tables": [], "unassigned": []})),
+            "initial_state_data": {"tables": [], "unassigned": []},
             "summary": _compute_seating_summary({}),
-            "summary_json": mark_safe(json.dumps(_compute_seating_summary({}))),
             "available_invitations": [],
             "current_invitation": None,
             "current_invitation_id": "",
@@ -136,9 +134,8 @@ def organizare_mese_viewer(request):
 
     context = {
         "sidebar_active": "organizare_mese",
-        "initial_state_json": mark_safe(json.dumps(plan_data)),
+        "initial_state_data": plan_data,
         "summary": summary,
-        "summary_json": mark_safe(json.dumps(summary)),
         "available_invitations": available_invitations,
         "current_invitation": current_invitation,
         "current_invitation_id": current_invitation_id,

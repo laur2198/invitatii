@@ -112,6 +112,8 @@
 {% endif %}
 
 <!-- FOOTER -->
+{% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
+
 <footer class="mn-footer">
   <div class="mn-footer-name">{{ data.prenume_mireasa|default:"Aniversara mea" }}</div>
   {% if data.data_nunti %}<p class="mn-footer-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}

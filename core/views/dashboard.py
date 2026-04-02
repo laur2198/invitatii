@@ -6,16 +6,38 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required
 from django.db.models import Case, Count, IntegerField, Sum, When
 from django.db.models.functions import Coalesce
+from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from core.models import Invitatie, InvitatieView, Raspunsuri
 
 from ._base import (
+    ACTIVE_INV_SESSION_KEY,
     _get_accessible_events,
     _user_can_create_event,
 )
+
+
+@login_required
+@require_POST
+def set_active_invitation(request):
+    """
+    Seteaza invitatia activa in sesiune.
+    Apelat de sidebar dropdown via fetch POST.
+    """
+    inv_id = (request.POST.get("inv") or "").strip()
+    if not inv_id:
+        return JsonResponse({"ok": False, "error": "Missing inv"}, status=400)
+
+    accessible = _get_accessible_events(request.user)
+    if not accessible.filter(id=inv_id).exists():
+        return JsonResponse({"ok": False, "error": "Not found"}, status=404)
+
+    request.session[ACTIVE_INV_SESSION_KEY] = inv_id
+    return JsonResponse({"ok": True, "inv": inv_id})
 
 
 @login_required

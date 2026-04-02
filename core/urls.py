@@ -53,6 +53,13 @@ urlpatterns = [
 
     # ── Dashboard ────────────────────────────────────────────────────────────
     path('dashboard/', views.dashboard_viewer, name='dashboard'),
+    path('dashboard/set-inv/', views.set_active_invitation, name='set_active_invitation'),
+
+    # ── Notificări in-app ────────────────────────────────────────────────────
+    path('notificari/', views.notificari_viewer, name='notificari'),
+    path('notificari/api/', views.notificari_api, name='notificari_api'),
+    path('notificari/<int:pk>/citit/', views.notificare_citita, name='notificare_citita'),
+    path('notificari/toate-citite/', views.notificari_toate_citite, name='notificari_toate_citite'),
 
     # ── Invitații (CRUD) ─────────────────────────────────────────────────────
     path('invitatie/creare/', views.InvitatieCreateView.as_view(), name='creare_invitatie'),
