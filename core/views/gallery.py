@@ -47,6 +47,16 @@ from ._base import (
     _serialize_gallery_media,
 )
 
+import re as _re
+_SAFE_TEXT_RE = _re.compile(r"[^\w\s\-.,!?@#()&'+/]", _re.UNICODE)
+
+
+def _sanitize_uploader_name(value: str, max_length: int = 150) -> str:
+    from django.utils.html import strip_tags
+    cleaned = strip_tags(value)
+    cleaned = _SAFE_TEXT_RE.sub("", cleaned)
+    return cleaned.strip()[:max_length]
+
 
 @login_required
 def galerie_foto_viewer(request):
@@ -377,7 +387,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
         size = getattr(uploaded, "size", 0) or 0
         if size > GALLERY_MAX_FILE_SIZE:
             errors.append(
-                f"{uploaded.name}: fisierul depaseste limita de 25 MB."
+                f"{uploaded.name}: fisierul depaseste limita de {GALLERY_MAX_FILE_SIZE // (1024 * 1024)} MB."
             )
             continue
 
@@ -475,7 +485,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
         return JsonResponse({"error": "Galeria a atins limita maximă de fișiere."}, status=400)
 
     guest_name = token_obj.guest_name or ""
-    uploader_name_field = (request.POST.get("uploader_name") or guest_name).strip()[:255]
+    uploader_name_field = _sanitize_uploader_name(request.POST.get("uploader_name") or guest_name)
     auto_approve = invitation.gallery_auto_approve
 
     saved_items = []
@@ -487,7 +497,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
     for uploaded in files:
         size = getattr(uploaded, "size", 0) or 0
         if size > GALLERY_MAX_FILE_SIZE:
-            errors.append(f"{uploaded.name}: fisierul depaseste limita de 25 MB.")
+            errors.append(f"{uploaded.name}: fisierul depaseste limita de {GALLERY_MAX_FILE_SIZE // (1024 * 1024)} MB.")
             continue
 
         content_type = (uploaded.content_type or "").lower()
@@ -507,7 +517,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
             file=uploaded,
             original_name=(uploaded.name or "")[:255],
             media_type=media_type,
-            caption=(request.POST.get("caption") or "").strip()[:255],
+            caption=_sanitize_uploader_name(request.POST.get("caption") or "", max_length=255),
             size=size,
             uploader_name=uploader_name_field,
             approved=auto_approve,

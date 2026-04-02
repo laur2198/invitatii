@@ -205,8 +205,11 @@ def sablon_viewer(request, sablon):
 
 
 def _hash_invitation_password(form, obj):
-    """Hash access_password if a new value was submitted; keep existing if blank."""
+    """Hash access_password if a new value was submitted; keep existing if blank; clear if flagged."""
     from django.contrib.auth.hashers import make_password
+    if form.cleaned_data.get("clear_password"):
+        obj.access_password = ""
+        return
     raw = (form.cleaned_data.get("access_password") or "").strip()
     if raw:
         obj.access_password = make_password(raw)
@@ -401,14 +404,21 @@ def invitatie_publica_by_slug(request, slug_or_id: str):
         return render(request, "utilizator/inv_expirata.html", {"inv": inv}, status=410)
 
     # ── Password protection ───────────────────────────────────────────────
-    from django.contrib.auth.hashers import check_password as _check_pw
+    from django.contrib.auth.hashers import check_password as _check_pw, make_password as _make_pw, is_password_usable
     _pw_session_key = f"inv_access_{inv.id}"
     if inv.access_password:
         unlocked = request.session.get(_pw_session_key, False)
         if not unlocked:
             if request.method == "POST" and request.POST.get("_pw_check"):
                 entered = request.POST.get("access_password", "").strip()
-                valid = _check_pw(entered, inv.access_password) or (entered == inv.access_password)
+                stored = inv.access_password
+                if is_password_usable(stored):
+                    valid = _check_pw(entered, stored)
+                else:
+                    valid = (entered == stored)
+                    if valid:
+                        inv.access_password = _make_pw(entered)
+                        inv.save(update_fields=["access_password"])
                 if valid:
                     request.session[_pw_session_key] = True
                 else:

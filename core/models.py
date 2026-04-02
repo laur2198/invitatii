@@ -84,7 +84,7 @@ class Invitatie(models.Model):
     petrecere_poza_locatie = models.ImageField(upload_to="locatii/petrecere/", blank=True, null=True)
 
     # RSVP
-    rsvp_activ = models.BooleanField(default=True)
+    rsvp_activ = models.BooleanField(default=True, db_index=True)
     rsvp_deadline = models.DateField(blank=True, null=True)
     total_guests_expected = models.PositiveIntegerField(
         default=0,
@@ -235,7 +235,7 @@ class GalleryMedia(models.Model):
     duration_seconds = models.FloatField(blank=True, null=True)
     uploader_name = models.CharField(max_length=255, blank=True, default="")
     uploader_email = models.EmailField(blank=True, default="")
-    approved = models.BooleanField(default=True)
+    approved = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

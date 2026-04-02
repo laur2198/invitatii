@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from core.emails import send_welcome_email
 from core.forms import SignupForm
@@ -23,7 +24,7 @@ def register_viewer(request):
             login(request, user)
             if user.email:
                 send_welcome_email(user)
-            if next_url and next_url.startswith("/"):
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect("dashboard")
     else:
@@ -67,7 +68,7 @@ def login_viewer(request):
             login(request, user)
 
             # Redirecționează la pagina cerută dacă e safe
-            if next_url and next_url.startswith("/"):
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect("dashboard")
     else:

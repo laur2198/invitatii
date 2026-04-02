@@ -11,6 +11,11 @@ LINK_RE = re.compile(r"^[A-Za-z0-9_-]+$")  # litere, cifre, '-' și '_'
 TIME_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")  # HH:MM 24h
 
 class InvitatieForm(forms.ModelForm):
+    clear_password = forms.BooleanField(
+        required=False,
+        label="Elimină parola de acces",
+        help_text="Bifează pentru a elimina parola de acces existentă.",
+    )
 
     def __init__(self, *args, owner=None, **kwargs):
         super().__init__(*args, **kwargs)
