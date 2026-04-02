@@ -756,9 +756,10 @@
 {% endblock %}
 
 {% block extra_js %}
+{{ initial_state_data|json_script:"seating-state-data" }}
 <script>
   const ensureArray = (value) => Array.isArray(value) ? value : [];
-  const state = JSON.parse('{{ initial_state_json|escapejs }}');
+  const state = JSON.parse(document.getElementById('seating-state-data').textContent);
   state.tables = ensureArray(state.tables);
   state.unassigned = ensureArray(state.unassigned);
 
