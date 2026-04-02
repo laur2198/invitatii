@@ -7,7 +7,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from core.emails import send_welcome_email
+from core.notificari import notifica_bun_venit
 from core.forms import SignupForm
 
 
@@ -22,8 +22,10 @@ def register_viewer(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
-            if user.email:
-                send_welcome_email(user)
+            try:
+                notifica_bun_venit(user)
+            except Exception:
+                pass
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect("dashboard")

@@ -17,6 +17,12 @@ class InvitatieForm(forms.ModelForm):
         help_text="Bifează pentru a elimina parola de acces existentă.",
     )
 
+    clear_password = forms.BooleanField(
+        required=False,
+        label="Sterge parola de acces",
+        help_text="Bifează pentru a elimina parola și a face invitația accesibilă fără parolă.",
+    )
+
     def __init__(self, *args, owner=None, **kwargs):
         super().__init__(*args, **kwargs)
         self._owner = owner
@@ -25,6 +31,8 @@ class InvitatieForm(forms.ModelForm):
         self.fields["access_password"].initial = ""
         if self.instance and self.instance.pk:
             self.initial["access_password"] = ""
+            # Show clear checkbox only if a password is currently set
+            self.fields["clear_password"].widget.attrs["data-show-if-password"] = "true"
 
 
 

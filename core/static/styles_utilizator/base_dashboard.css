@@ -310,16 +310,16 @@ main, .content, .main { min-width: 0; }
   padding: 0 0.25rem;
 }
 .sidebar-selector__select {
-  border: none;
-  border-bottom: 1px solid rgba(27,28,25,0.15);
-  border-radius: 0;
-  padding: 0.5rem 0.25rem;
-  background: transparent;
+  width: 100%;
+  border: 1px solid rgba(27,28,25,0.18);
+  border-radius: 6px;
+  padding: 0.45rem 0.625rem;
+  background: rgba(27,28,25,0.04);
   color: var(--on-surface);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   transition: border-color 0.18s ease;
-  appearance: none;
+  appearance: auto;
   cursor: pointer;
 }
 .sidebar-selector__select:focus {

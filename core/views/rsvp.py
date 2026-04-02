@@ -5,6 +5,7 @@ import csv
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db.models import Case, Count, IntegerField, Q, Sum, When
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse, JsonResponse
@@ -13,10 +14,13 @@ from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.utils.timezone import localtime
 
+RSVP_PAGE_SIZE = 50
+
 from core.models import ActivityLog, GrupInvitati, Invitatie, Raspunsuri
 
 from ._base import (
     _get_accessible_events,
+    _get_selected_event,
     _parse_confirmare,
     _parse_positive_int,
     user_can_access_event,
@@ -141,10 +145,19 @@ def raspunsurile_mele(request):
             )
         return redirect("raspunsurile_mele")
 
-    invitatii = _get_accessible_events(request.user).order_by("-created_at")
+    # _get_selected_event citeste ?inv= > sesiune > prima invitatie
+    current_invitation, invitatii, _ = _get_selected_event(request)
+    invitatii = invitatii.order_by("-created_at")
     accessible_inv_ids = invitatii.values_list("id", flat=True)
+
+    # Filtram implicit dupa invitatia selectata; daca nu exista, aratam toate
+    if current_invitation:
+        base_filter = {"invitatie": current_invitation}
+    else:
+        base_filter = {"invitatie_id__in": accessible_inv_ids}
+
     qs = (
-        Raspunsuri.objects.filter(invitatie_id__in=accessible_inv_ids)
+        Raspunsuri.objects.filter(**base_filter)
         .select_related("invitatie")
         .prefetch_related("grupuri")
         .order_by("-created_at")
@@ -167,10 +180,6 @@ def raspunsurile_mele(request):
         qs = qs.filter(raspuns=Raspunsuri.RASPUNS_NU)
     elif status == "poate":
         qs = qs.filter(raspuns=Raspunsuri.RASPUNS_POATE)
-
-    inv_id = (request.GET.get("inv") or "").strip()
-    if inv_id:
-        qs = qs.filter(invitatie_id=inv_id)
 
     grup_id = (request.GET.get("grup") or "").strip()
     if grup_id:
@@ -265,9 +274,19 @@ def raspunsurile_mele(request):
     )
     grupuri_all = GrupInvitati.objects.filter(invitatie_id__in=accessible_inv_ids).select_related("invitatie")
 
+    paginator = Paginator(qs, RSVP_PAGE_SIZE)
+    page_number = request.GET.get("page") or 1
+    try:
+        page_obj = paginator.page(page_number)
+    except Exception:
+        page_obj = paginator.page(1)
+
     context = {
         "invitatii": invitatii,
-        "raspunsuri": qs,
+        "current_invitation": current_invitation,
+        "raspunsuri": page_obj,
+        "page_obj": page_obj,
+        "is_paginated": paginator.num_pages > 1,
         "total_persons": total_persons,
         "confirmed_people": confirmed_people,
         "confirmed_pct": confirmed_pct,

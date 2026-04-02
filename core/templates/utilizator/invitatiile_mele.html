@@ -373,7 +373,7 @@
 
 <!-- Cards grid -->
 <div class="inv-grid">
-  {% for inv in invitatii %}
+  {% for inv in page_obj %}
   <article class="inv-card">
 
     <div class="inv-card__thumb">
@@ -408,6 +408,10 @@
           Gestionează
         </a>
         <a class="inv-card__action-btn" href="{{ inv.public_path }}" target="_blank" rel="noopener">Preview</a>
+        <a class="inv-card__action-btn" href="{% url 'sterge_invitatie' inv.id %}" style="color:rgba(186,26,26,.7)">
+          <span class="material-symbols-outlined" style="font-size:.75rem;">delete</span>
+          Șterge
+        </a>
       </div>
 
       <div class="inv-card__link-row">
@@ -428,6 +432,20 @@
   </div>
   {% endfor %}
 </div>
+
+{% if is_paginated %}
+<nav style="display:flex;gap:.5rem;justify-content:center;padding:2rem 0;flex-wrap:wrap">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}&sort={{ request.GET.sort|default:'-created_at' }}" class="btn btn--ghost btn--sm">&laquo; Anterior</a>
+  {% endif %}
+  <span style="display:flex;align-items:center;color:var(--muted);font-size:.875rem">
+    {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+  </span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}&sort={{ request.GET.sort|default:'-created_at' }}" class="btn btn--ghost btn--sm">Următor &raquo;</a>
+  {% endif %}
+</nav>
+{% endif %}
 
 <!-- Toast -->
 <div class="inv-toast" id="toast" aria-live="polite">Link copiat</div>

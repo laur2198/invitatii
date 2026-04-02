@@ -6,10 +6,17 @@ from django.db import models
 from django.db.models import Sum
 from django.db.models.functions import Coalesce
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.text import slugify
 import uuid
 
 HHMM_HELP = "Format 24h HH:MM"
+
+
+class _ActiveInvitatieManager(models.Manager):
+    """Default manager — excludes soft-deleted records."""
+    def get_queryset(self):
+        return super().get_queryset().filter(deleted_at__isnull=True)
 
 
 class Invitatie(models.Model):
@@ -39,6 +46,7 @@ class Invitatie(models.Model):
         max_length=64,
         blank=True,
         default="",
+        db_index=True,
         help_text="ex: ana-si-mihai (doar litere/cifre si - sau _)",
     )
 
@@ -117,12 +125,21 @@ class Invitatie(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     sablon = models.CharField(max_length=255, blank=True, null=True)
 
+    # Soft delete — GDPR: keeps FK relations intact until retention period
+    deleted_at = models.DateTimeField(
+        null=True, blank=True, db_index=True,
+        help_text="Data stergerii logice. Null = activ.",
+    )
+
+    objects = _ActiveInvitatieManager()
+    all_objects = models.Manager()  # bypass soft-delete (admin / migrations)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["owner", "link_personalizat"],
+                fields=["link_personalizat"],
                 condition=~Q(link_personalizat=""),
-                name="uniq_nonempty_link_per_owner",
+                name="uniq_nonempty_link_global",
             )
         ]
         ordering = ["-created_at"]
@@ -141,8 +158,8 @@ class Invitatie(models.Model):
     @property
     def public_path(self) -> str:
         if self.link_personalizat:
-            return f"/i/{self.link_personalizat}/"
-        return f"/i/{self.id}/"
+            return f"/inv/{self.link_personalizat}/"
+        return f"/inv/{self.id}/"
 
     def save(self, *args, **kwargs):
         if not self.link_personalizat:
@@ -155,12 +172,12 @@ class Invitatie(models.Model):
                 parts.append(self.data_nunti.strftime("%Y%m%d"))
 
             if parts:
-                base = slugify(" ".join(parts))[:60]
+                base = slugify(" ".join(parts))[:55]
                 candidate = base or None
                 unique = candidate
                 index = 1
+                # Unicitate globala — nu per owner
                 while unique and Invitatie.objects.filter(
-                    owner=self.owner,
                     link_personalizat=unique,
                 ).exclude(pk=self.pk).exists():
                     index += 1
@@ -169,6 +186,12 @@ class Invitatie(models.Model):
                     self.link_personalizat = unique
 
         super().save(*args, **kwargs)
+
+    def soft_delete(self):
+        """Marchează invitatia ca stearsa fara a sterge fizic randurile din BD."""
+        self.deleted_at = timezone.now()
+        self.rsvp_activ = False  # scoate din public imediat
+        self.save(update_fields=["deleted_at", "rsvp_activ"])
 
 
 class Templates(models.Model):
@@ -375,7 +398,8 @@ class Profile(models.Model):
     onboarding_done = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"Profile({self.user.username})"
+        # user_id e coloana locala — nu declanseaza query extra fara select_related
+        return f"Profile(user_id={self.user_id})"
 
     def get_avatar_url(self):
         if self.avatar:
@@ -604,7 +628,7 @@ class EventCollaborator(models.Model):
         related_name='sent_collab_invitations',
     )
     token       = models.CharField(max_length=64, unique=True, blank=True)
-    accepted    = models.BooleanField(default=False)
+    accepted    = models.BooleanField(default=False, db_index=True)
     accepted_at = models.DateTimeField(blank=True, null=True)
     created_at  = models.DateTimeField(auto_now_add=True)
 
@@ -1140,3 +1164,53 @@ class ArticolBlog(models.Model):
 
     def get_categorie_display_ro(self):
         return dict(self.CATEGORII).get(self.categorie, self.categorie)
+
+
+# ---------------------------------------------------------------------------
+# Notificări in-app
+# ---------------------------------------------------------------------------
+
+class Notificare(models.Model):
+    TIP_RSVP          = "rsvp_nou"
+    TIP_FOTO          = "foto_noua"
+    TIP_PRIMA_VIZITA  = "prima_vizualizare"
+    TIP_RAPORT        = "raport"
+    TIP_PLATA         = "plata"
+    TIP_BUN_VENIT     = "bun_venit"
+    TIP_COLABORATOR   = "colaborator"
+    TIP_SISTEM        = "sistem"
+
+    TIPURI = [
+        (TIP_RSVP,         "RSVP nou"),
+        (TIP_FOTO,         "Fotografie/video nouă"),
+        (TIP_PRIMA_VIZITA, "Prima vizualizare"),
+        (TIP_RAPORT,       "Raport eveniment"),
+        (TIP_PLATA,        "Plată confirmată"),
+        (TIP_BUN_VENIT,    "Bun venit"),
+        (TIP_COLABORATOR,  "Colaborator acceptat"),
+        (TIP_SISTEM,       "Sistem"),
+    ]
+
+    user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notificari")
+    tip        = models.CharField(max_length=30, choices=TIPURI, default=TIP_SISTEM)
+    titlu      = models.CharField(max_length=255)
+    mesaj      = models.TextField(blank=True)
+    link       = models.CharField(max_length=500, blank=True)
+    citita     = models.BooleanField(default=False, db_index=True)
+    invitation = models.ForeignKey(
+        "Invitatie", on_delete=models.CASCADE,
+        null=True, blank=True, related_name="notificari"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Notificare"
+        verbose_name_plural = "Notificări"
+        indexes = [
+            # Badge count: filter(user=X, citita=False).count() — folosit la fiecare request
+            models.Index(fields=["user", "citita"], name="notif_user_citita_idx"),
+        ]
+
+    def __str__(self):
+        return f"[{self.tip}] {self.titlu} → {self.user_id}"

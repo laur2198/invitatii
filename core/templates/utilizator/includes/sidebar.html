@@ -47,7 +47,7 @@
       </summary>
       <ul class="nav-list sb-group__list">
         <li>
-          <a class="nav-link{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'dashboard' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">dashboard</span>
             <span>Dashboard</span>
           </a>
@@ -60,7 +60,7 @@
         </li>
         {% if role != 'viewer' %}
         <li>
-          <a class="nav-link{% if current == 'edit' %} active{% endif %}" href="{% url 'edit' %}"{% if current == 'edit' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'edit' %} active{% endif %}" href="{% url 'edit' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'edit' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">edit_document</span>
             <span>Editor invitație</span>
           </a>
@@ -99,27 +99,27 @@
       </summary>
       <ul class="nav-list sb-group__list">
         <li>
-          <a class="nav-link{% if current == 'raspunsurile_mele' %} active{% endif %}" href="{% url 'raspunsurile_mele' %}"{% if current == 'raspunsurile_mele' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'raspunsurile_mele' %} active{% endif %}" href="{% url 'raspunsurile_mele' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'raspunsurile_mele' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">how_to_reg</span>
             <span>Răspunsuri RSVP</span>
           </a>
         </li>
         <li>
-          <a class="nav-link{% if current == 'grupuri' %} active{% endif %}" href="{% url 'grupuri_dashboard' %}"{% if current == 'grupuri' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'grupuri' %} active{% endif %}" href="{% url 'grupuri_dashboard' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'grupuri' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">group_work</span>
             <span>Grupuri</span>
           </a>
         </li>
         {% if role == 'owner' or role == 'admin' or role == 'event_planner' or role == '' %}
         <li>
-          <a class="nav-link{% if current == 'colaboratori' %} active{% endif %}" href="{% url 'colaboratori' %}"{% if current == 'colaboratori' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'colaboratori' %} active{% endif %}" href="{% url 'colaboratori' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'colaboratori' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">manage_accounts</span>
             <span>Colaboratori</span>
           </a>
         </li>
         {% endif %}
         <li>
-          <a class="nav-link{% if current == 'whatsapp' %} active{% endif %}" href="{% url 'whatsapp_generator' %}"{% if current == 'whatsapp' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'whatsapp' %} active{% endif %}" href="{% url 'whatsapp_generator' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'whatsapp' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">chat</span>
             <span>WhatsApp</span>
           </a>
@@ -140,33 +140,33 @@
       <ul class="nav-list sb-group__list">
         {% if role != 'nas' %}
         <li>
-          <a class="nav-link{% if current == 'checklist' %} active{% endif %}" href="{% url 'checklist' %}"{% if current == 'checklist' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'checklist' %} active{% endif %}" href="{% url 'checklist' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'checklist' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">checklist</span>
             <span>Checklist</span>
           </a>
         </li>
         <li>
-          <a class="nav-link{% if current == 'timeline' %} active{% endif %}" href="{% url 'timeline' %}"{% if current == 'timeline' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'timeline' %} active{% endif %}" href="{% url 'timeline' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'timeline' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">timeline</span>
             <span>Desfășurător</span>
           </a>
         </li>
         {% endif %}
         <li>
-          <a class="nav-link{% if current == 'organizare_mese' %} active{% endif %}" href="{% url 'organizare_mese' %}"{% if current == 'organizare_mese' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'organizare_mese' %} active{% endif %}" href="{% url 'organizare_mese' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'organizare_mese' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">restaurant</span>
             <span>Organizare mese</span>
           </a>
         </li>
         {% if role != 'nas' %}
         <li>
-          <a class="nav-link{% if current == 'transport' %} active{% endif %}" href="{% url 'transport_editor' %}"{% if current == 'transport' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'transport' %} active{% endif %}" href="{% url 'transport_editor' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'transport' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">directions_bus</span>
             <span>Transport & Cazare</span>
           </a>
         </li>
         <li>
-          <a class="nav-link{% if current == 'etichete' %} active{% endif %}" href="{% url 'etichete_preview' %}"{% if current == 'etichete' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'etichete' %} active{% endif %}" href="{% url 'etichete_preview' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'etichete' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">label</span>
             <span>Etichete invitați</span>
           </a>
@@ -186,32 +186,32 @@
       </summary>
       <ul class="nav-list sb-group__list">
         <li>
-          <a class="nav-link{% if current == 'galerie_foto' %} active{% endif %}" href="{% url 'galerie_foto' %}"{% if current == 'galerie_foto' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'galerie_foto' %} active{% endif %}" href="{% url 'galerie_foto' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'galerie_foto' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">photo_library</span>
             <span>Galerie foto</span>
           </a>
         </li>
         {% if role != 'fotograf' and role != 'viewer' %}
         <li>
-          <a class="nav-link{% if current == 'playlist' %} active{% endif %}" href="{% url 'playlist_dashboard' %}"{% if current == 'playlist' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'playlist' %} active{% endif %}" href="{% url 'playlist_dashboard' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'playlist' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">queue_music</span>
             <span>Playlist DJ</span>
           </a>
         </li>
         <li>
-          <a class="nav-link{% if current == 'sondaje' %} active{% endif %}" href="{% url 'sondaje_dashboard' %}"{% if current == 'sondaje' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'sondaje' %} active{% endif %}" href="{% url 'sondaje_dashboard' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'sondaje' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">poll</span>
             <span>Sondaje</span>
           </a>
         </li>
         <li>
-          <a class="nav-link{% if current == 'wishlist' %} active{% endif %}" href="{% url 'wishlist_dashboard' %}"{% if current == 'wishlist' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'wishlist' %} active{% endif %}" href="{% url 'wishlist_dashboard' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'wishlist' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">favorite</span>
             <span>Wishlist</span>
           </a>
         </li>
         <li>
-          <a class="nav-link{% if current == 'ecard' %} active{% endif %}" href="{% url 'ecard_editor' %}"{% if current == 'ecard' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'ecard' %} active{% endif %}" href="{% url 'ecard_editor' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'ecard' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">card_giftcard</span>
             <span>eCard mulțumire</span>
           </a>
@@ -231,14 +231,14 @@
       </summary>
       <ul class="nav-list sb-group__list">
         <li>
-          <a class="nav-link{% if current == 'budget' %} active{% endif %}" href="{% url 'budget_summary' %}"{% if current == 'budget' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'budget' %} active{% endif %}" href="{% url 'budget_summary' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'budget' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">payments</span>
             <span>Budget eveniment</span>
           </a>
         </li>
         {% if role == 'owner' or role == 'admin' or role == 'organizer' or role == 'event_planner' or role == '' %}
         <li>
-          <a class="nav-link{% if current == 'dar_digital' %} active{% endif %}" href="{% url 'dar_digital_dashboard' %}"{% if current == 'dar_digital' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'dar_digital' %} active{% endif %}" href="{% url 'dar_digital_dashboard' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'dar_digital' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">volunteer_activism</span>
             <span>Dar digital</span>
           </a>
@@ -259,14 +259,14 @@
       </summary>
       <ul class="nav-list sb-group__list">
         <li>
-          <a class="nav-link{% if current == 'stats' %} active{% endif %}" href="{% url 'stats_dashboard' %}"{% if current == 'stats' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'stats' %} active{% endif %}" href="{% url 'stats_dashboard' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'stats' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">insert_chart</span>
             <span>Statistici</span>
           </a>
         </li>
         {% if role == 'owner' or role == 'admin' or role == 'organizer' or role == 'event_planner' or role == '' %}
         <li>
-          <a class="nav-link{% if current == 'raport' %} active{% endif %}" href="{% url 'raport_eveniment' %}"{% if current == 'raport' %} aria-current="page"{% endif %}>
+          <a class="nav-link{% if current == 'raport' %} active{% endif %}" href="{% url 'raport_eveniment' %}{% if sidebar_active_invitation_id %}?inv={{ sidebar_active_invitation_id }}{% endif %}"{% if current == 'raport' %} aria-current="page"{% endif %}>
             <span class="material-symbols-outlined sb-ico">summarize</span>
             <span>Raport eveniment</span>
           </a>
@@ -281,6 +281,13 @@
 
     {# GROUP 7 — Cont (always visible) #}
     <ul class="nav-list">
+      <li>
+        <a class="nav-link{% if current == 'notificari' %} active{% endif %}" href="{% url 'notificari' %}" id="sb-notif-link"{% if current == 'notificari' %} aria-current="page"{% endif %}>
+          <span class="material-symbols-outlined sb-ico">notifications</span>
+          <span>Notificări</span>
+          <span id="sb-notif-badge" style="display:none;margin-left:auto;background:var(--accent,#6a8f3f);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;padding:.1rem .45rem;min-width:1.2rem;text-align:center"></span>
+        </a>
+      </li>
       <li>
         <a class="nav-link{% if current == 'setari' %} active{% endif %}" href="{% url 'cont_setari' %}"{% if current == 'setari' %} aria-current="page"{% endif %}>
           <span class="material-symbols-outlined sb-ico">manage_accounts</span>
@@ -487,8 +494,22 @@
     select.addEventListener('change', function () {
       const option = select.options[select.selectedIndex];
       if (!option) return;
-      const url = option.getAttribute('data-url');
-      if (url) window.location.href = url;
+      const invId = option.value;
+      const redirectUrl = option.getAttribute('data-url');
+      if (!invId) return;
+
+      // Salveaza in sesiune via POST, apoi redirecteaza
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value
+                     || document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+      fetch("{% url 'set_active_invitation' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrfToken },
+        body: 'inv=' + encodeURIComponent(invId),
+      }).finally(function () {
+        // Redirecteaza spre pagina curenta cu noul ?inv= (nu mereu spre dashboard)
+        const currentBase = window.location.pathname;
+        window.location.href = currentBase + '?inv=' + encodeURIComponent(invId);
+      });
     });
   })();
 
@@ -514,6 +535,30 @@
     btn.addEventListener('click', () => {
       applyCollapsed(!sidebar.classList.contains('sidebar--collapsed'));
     });
+  })();
+
+  // ── Notificări badge (polling la 60s) ─────────────────────────────────────
+  (function notifBadge() {
+    const badge = document.getElementById('sb-notif-badge');
+    if (!badge) return;
+
+    function refresh() {
+      fetch("{% url 'notificari_api' %}", { credentials: 'same-origin' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data) return;
+          if (data.unread > 0) {
+            badge.textContent = data.unread > 99 ? '99+' : data.unread;
+            badge.style.display = 'inline-block';
+          } else {
+            badge.style.display = 'none';
+          }
+        })
+        .catch(() => {});
+    }
+
+    refresh();
+    setInterval(refresh, 60000);
   })();
 </script>
 {% endwith %}

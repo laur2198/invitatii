@@ -21,7 +21,7 @@
   <div class="an-hero-photo"{% if data.imagine_coperta %} style="background-image:url('{{ data.imagine_coperta.url }}')"{% endif %}></div>
   <div class="an-hero-body">
     <p class="an-hero-eyebrow">Invitație la aniversare</p>
-    <div class="an-hero-number">{{ data.varsta|default:"" }}</div>
+    {% if data.varsta %}<div class="an-hero-number">{{ data.varsta }}</div>{% endif %}
     <h1 class="an-hero-names">
       <em>{{ data.prenume_mireasa|default:"Sărbătoritul" }}</em>
       {% if data.prenume_mire %}
@@ -131,6 +131,8 @@
   </div>
 </section>
 {% endif %}
+
+{% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
 
 <!-- FOOTER -->
 <footer class="an-footer">

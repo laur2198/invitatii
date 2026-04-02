@@ -46,7 +46,7 @@
       <div class="vi-item">
         <span class="vi-item-title">{{ articol.titlu }}</span>
         <div class="vi-item-actions">
-          <a class="vi-item-btn vi-item-btn--edit" href="{% url 'editeaza_invitatie' articol.pk %}">
+          <a class="vi-item-btn vi-item-btn--edit" href="{% url 'edit' %}?inv={{ articol.pk }}">
             <span class="material-symbols-outlined">edit</span>
             Editează
           </a>

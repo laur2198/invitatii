@@ -45,11 +45,11 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from django.core.exceptions import FieldDoesNotExist, ValidationError
 
-from core.emails import (
-    send_collaborator_invite,
-    send_gallery_upload_notification,
-    send_rsvp_notification,
-    send_welcome_email,
+from core.emails import send_collaborator_invite  # ramane email — destinatar extern
+from core.notificari import (
+    notifica_bun_venit,
+    notifica_foto_noua,
+    notifica_rsvp_nou,
 )
 from core.forms import (
     AccountPasswordChangeForm,
@@ -118,12 +118,15 @@ def _gather_invitation_media(invitation):
 
 
 # ---------------------------------------------------------------------------
-# Gallery constants
+# Gallery constants — valori preluate din settings (cu fallback pentru siguranta)
 # ---------------------------------------------------------------------------
+from django.conf import settings as _dj_settings
 
-GALLERY_MEDIA_PAGE_SIZE = 16
-GALLERY_MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
-GALLERY_MAX_FILES_PER_REQUEST = 10
+GALLERY_MEDIA_PAGE_SIZE = getattr(_dj_settings, "GALLERY_MEDIA_PAGE_SIZE", 16)
+GALLERY_MAX_FILE_SIZE = getattr(_dj_settings, "GALLERY_MAX_FILE_SIZE", 25 * 1024 * 1024)
+GALLERY_MAX_FILES_PER_REQUEST = getattr(_dj_settings, "GALLERY_MAX_FILES_PER_REQUEST", 10)
+GALLERY_MAX_MEDIA_PER_INVITATION = getattr(_dj_settings, "GALLERY_MAX_MEDIA_PER_INVITATION", 500)
+
 GALLERY_ALLOWED_IMAGE_TYPES = {
     "image/jpeg",
     "image/png",
@@ -150,7 +153,6 @@ GALLERY_ALLOWED_VIDEO_EXTENSIONS = {
     ".qt",
 }
 GALLERY_ALLOWED_EXTENSIONS = GALLERY_ALLOWED_IMAGE_EXTENSIONS | GALLERY_ALLOWED_VIDEO_EXTENSIONS
-GALLERY_MAX_MEDIA_PER_INVITATION = 500
 
 GALLERY_MAX_MP = 2_000_000  # 2 megapixeli pentru galerie web
 
@@ -516,8 +518,11 @@ def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=
             del request.session[session_key]
             request.session.modified = True
     messages.success(request, "Multumim! Ti-am inregistrat raspunsul.")
-    # Notifică organizatorul
-    send_rsvp_notification(invitatie, response)
+    # Notificare in-app catre organizator
+    try:
+        notifica_rsvp_nou(invitatie, response)
+    except Exception:
+        pass
     redirect_kwargs = redirect_kwargs or {}
     return redirect(redirect_name, **redirect_kwargs)
 
@@ -538,7 +543,7 @@ def _model_has_field(model, field_name: str) -> bool:
 # Event access / permission helpers
 # ---------------------------------------------------------------------------
 
-FREE_EVENTS_ALLOWED = 1  # câte evenimente gratuite are un user nou
+FREE_EVENTS_ALLOWED = getattr(_dj_settings, "FREE_EVENTS_ALLOWED", 1)  # câte evenimente gratuite are un user nou
 
 
 def _get_user_event_allowance(user) -> int:
@@ -617,15 +622,40 @@ def user_has_perm(user, event: Invitatie, perm: str) -> bool:
     return perm in EventCollaborator.ROLE_PERMISSIONS.get(role, set())
 
 
+ACTIVE_INV_SESSION_KEY = "active_inv_id"
+
+
 def _get_selected_event(request):
+    """
+    Returneaza invitația selectata de user, cu persistenta in sesiune.
+
+    Prioritate:
+      1. ?inv= / POST inv din request curent  →  salveaza in sesiune
+      2. Valoarea din sesiune (navigare anterioara)
+      3. Prima invitatie accesibila (fallback)
+    """
     accessible_events = _get_accessible_events(request.user)
     requested_inv = (request.GET.get("inv") or request.POST.get("inv") or "").strip()
+
     if requested_inv:
         selected = accessible_events.filter(id=requested_inv).first()
         if selected:
+            request.session[ACTIVE_INV_SESSION_KEY] = str(selected.id)
             return selected, accessible_events, True
         return None, accessible_events, False
-    return accessible_events.first(), accessible_events, True
+
+    # Incearca sesiunea
+    session_inv_id = request.session.get(ACTIVE_INV_SESSION_KEY, "")
+    if session_inv_id:
+        selected = accessible_events.filter(id=session_inv_id).first()
+        if selected:
+            return selected, accessible_events, True
+
+    # Fallback la prima invitatie, si o salveaza in sesiune
+    first = accessible_events.first()
+    if first:
+        request.session[ACTIVE_INV_SESSION_KEY] = str(first.id)
+    return first, accessible_events, bool(first)
 
 
 def _resolve_currency_code(event: Invitatie, user) -> str:

@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.db import transaction
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
@@ -115,12 +116,15 @@ def stripe_success(request):
                 stripe = _get_stripe()
                 session = stripe.checkout.Session.retrieve(session_id)
                 if session.payment_status == "paid":
-                    purchase.mark_paid(session.payment_intent or "")
-                    if not purchase.receipt_sent:
-                        from core.emails import send_payment_receipt
-                        send_payment_receipt(purchase, request.user)
-                        purchase.receipt_sent = True
-                        purchase.save(update_fields=["receipt_sent"])
+                    with transaction.atomic():
+                        purchase = Purchase.objects.select_for_update().get(pk=purchase.pk)
+                        if purchase.status != Purchase.STATUS_PAID:
+                            purchase.mark_paid(session.payment_intent or "")
+                        if not purchase.receipt_sent:
+                            from core.notificari import notifica_plata_confirmata
+                            notifica_plata_confirmata(purchase, request.user)
+                            purchase.receipt_sent = True
+                            purchase.save(update_fields=["receipt_sent"])
             except Exception as exc:
                 _stripe_logger.error("Stripe success verify error: %s", exc)
 
@@ -155,16 +159,17 @@ def stripe_webhook(request):
         purchase_id = session.get("metadata", {}).get("purchase_id")
         if purchase_id:
             try:
-                purchase = Purchase.objects.get(id=purchase_id)
-                if purchase.status != Purchase.STATUS_PAID:
-                    purchase.mark_paid(session.get("payment_intent", ""))
+                with transaction.atomic():
+                    purchase = Purchase.objects.select_for_update().get(id=purchase_id)
+                    if purchase.status != Purchase.STATUS_PAID:
+                        purchase.mark_paid(session.get("payment_intent", ""))
                     if not purchase.receipt_sent:
                         from django.contrib.auth import get_user_model
                         User = get_user_model()
                         user = User.objects.filter(id=purchase.user_id).first()
                         if user:
-                            from core.emails import send_payment_receipt
-                            send_payment_receipt(purchase, user)
+                            from core.notificari import notifica_plata_confirmata
+                            notifica_plata_confirmata(purchase, user)
                             purchase.receipt_sent = True
                             purchase.save(update_fields=["receipt_sent"])
             except Purchase.DoesNotExist:
@@ -188,11 +193,11 @@ def plati_retrimite_bon(request, purchase_id: int):
     purchase = get_object_or_404(Purchase, id=purchase_id, user=request.user)
     if purchase.status == Purchase.STATUS_PAID:
         try:
-            from core.emails import send_payment_receipt
-            send_payment_receipt(purchase, request.user)
+            from core.notificari import notifica_plata_confirmata
+            notifica_plata_confirmata(purchase, request.user)
             purchase.receipt_sent = True
             purchase.save(update_fields=["receipt_sent"])
-            messages.success(request, "Bonul a fost retrimis pe email.")
+            messages.success(request, "Bonul a fost retrimis.")
         except Exception as exc:
             _stripe_logger.error("Retrimite bon error: %s", exc)
             messages.error(request, "Eroare la trimiterea bonului. Încearcă din nou.")

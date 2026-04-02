@@ -129,6 +129,8 @@
 {% endif %}
 
 <!-- FOOTER -->
+{% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
+
 <footer class="bn-footer">
   <div class="bn-footer-name">Familia {{ data.nume_mireasa|default:"noastră" }}</div>
   {% if data.data_nunti %}<p class="bn-footer-sub">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}

@@ -1,0 +1,81 @@
+{% extends 'utilizator/base_dashboard.html' %}
+{% load static %}
+
+{% block page_help_text %}
+  <strong>Notificări</strong><br>
+  Toate notificările legate de evenimentele tale: RSVP-uri noi, fotografii, plăți și altele.
+{% endblock %}
+
+{% block content %}
+<section class="section-wrap" style="max-width:720px">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+    <h2 style="margin:0">Notificări</h2>
+    {% if page_obj %}
+    <form method="post" action="{% url 'notificari_toate_citite' %}" style="margin:0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--ghost btn--sm">Marchează toate ca citite</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if page_obj.object_list %}
+    <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.5rem">
+      {% for n in page_obj %}
+      <li style="display:flex;gap:1rem;align-items:flex-start;padding:1rem 1.25rem;border-radius:.75rem;background:{% if not n.citita %}var(--surface-high){% else %}var(--surface){% endif %};border:1px solid {% if not n.citita %}var(--accent-light,#d4e3c0){% else %}var(--border){% endif %}">
+
+        {# Icona dupa tip #}
+        <span style="font-size:1.4rem;line-height:1;flex-shrink:0">
+          {% if n.tip == 'rsvp_nou' %}💌
+          {% elif n.tip == 'foto_noua' %}📷
+          {% elif n.tip == 'prima_vizualizare' %}👁️
+          {% elif n.tip == 'raport' %}📊
+          {% elif n.tip == 'plata' %}✅
+          {% elif n.tip == 'bun_venit' %}🎉
+          {% elif n.tip == 'colaborator' %}🤝
+          {% else %}🔔
+          {% endif %}
+        </span>
+
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:{% if not n.citita %}600{% else %}400{% endif %};margin-bottom:.2rem">
+            {% if n.link %}<a href="{{ n.link }}" style="color:inherit;text-decoration:none">{{ n.titlu }}</a>
+            {% else %}{{ n.titlu }}{% endif %}
+          </div>
+          {% if n.mesaj %}<div style="color:var(--muted);font-size:.875rem;margin-bottom:.35rem">{{ n.mesaj }}</div>{% endif %}
+          <div style="font-size:.75rem;color:var(--muted)">{{ n.created_at|date:"d M Y, H:i" }}</div>
+        </div>
+
+        {% if not n.citita %}
+        <form method="post" action="{% url 'notificare_citita' n.pk %}" style="margin:0;flex-shrink:0">
+          {% csrf_token %}
+          <button type="submit" title="Marchează ca citită" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:.25rem">✕</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if is_paginated %}
+    <nav style="display:flex;gap:.5rem;justify-content:center;padding:1.5rem 0;flex-wrap:wrap">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn--ghost btn--sm">&laquo; Anterior</a>
+      {% endif %}
+      <span style="display:flex;align-items:center;color:var(--muted);font-size:.875rem">
+        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+      </span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn btn--ghost btn--sm">Următor &raquo;</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+
+  {% else %}
+    <div style="padding:3rem;text-align:center;color:var(--muted)">
+      <div style="font-size:2.5rem;margin-bottom:.75rem">🔔</div>
+      <p>Nu ai notificări momentan.</p>
+    </div>
+  {% endif %}
+
+</section>
+{% endblock %}

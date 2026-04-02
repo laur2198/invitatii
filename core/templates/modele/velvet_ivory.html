@@ -211,6 +211,8 @@
 {% endif %}
 
 <!-- FOOTER -->
+{% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
+
 <footer class="vi-footer">
   <div class="vi-footer-rule"></div>
   <div class="vi-footer-names">{{ data.prenume_mireasa|default:"Mireasa" }} &amp; {{ data.prenume_mire|default:"Mire" }}</div>

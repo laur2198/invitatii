@@ -223,7 +223,7 @@ def activitate_log(request):
 
     # Filtre
     filtru_action = request.GET.get("action", "")
-    filtru_user = request.GET.get("user", "")
+    filtru_user = (request.GET.get("user", "") or "").strip()[:100]
     filtru_zile = request.GET.get("zile", "")
 
     if filtru_action:
@@ -341,6 +341,12 @@ def colaborator_accepta(request, token: str):
         collab.accepted = True
         collab.accepted_at = timezone.now()
         collab.save(update_fields=["user", "email", "accepted", "accepted_at"])
+        # Notifica owner-ul ca colaboratorul a acceptat
+        try:
+            from core.notificari import notifica_colaborator_acceptat
+            notifica_colaborator_acceptat(collab)
+        except Exception:
+            pass
         messages.success(
             request,
             f"Ai acceptat invitația la evenimentul \"{collab.invitation.titlu_eveniment or 'eveniment'}\" "
@@ -348,6 +354,8 @@ def colaborator_accepta(request, token: str):
         )
         return redirect(f"{reverse('colaboratori')}?inv={collab.invitation_id}")
 
+    import time as _time
     request.session["pending_collab_token"] = token
+    request.session["pending_collab_token_ts"] = _time.time()
     messages.info(request, "Autentifică-te sau creează un cont pentru a accepta invitația.")
     return redirect(f"{reverse('login')}?next={request.path}")

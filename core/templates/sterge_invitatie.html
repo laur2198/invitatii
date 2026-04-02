@@ -100,11 +100,12 @@
     <div class="del-icon">
       <span class="material-symbols-outlined">delete</span>
     </div>
-    <div class="del-eyebrow">Acțiune ireversibilă</div>
+    <div class="del-eyebrow">Confirmare ștergere</div>
     <h1 class="del-h1">Șterge invitația?</h1>
     <p class="del-body">
       Ești sigur că vrei să ștergi <strong>„{{ object }}"</strong>?<br>
-      Această acțiune nu poate fi anulată.
+      Invitația va fi dezactivată și ascunsă imediat. Datele sunt păstrate
+      intern 30 de zile — contactează suportul dacă ai nevoie de restaurare.
     </p>
     <form method="post">
       {% csrf_token %}
@@ -114,8 +115,8 @@
           Anulează
         </a>
         <button type="submit" class="del-btn del-btn--danger">
-          <span class="material-symbols-outlined">delete_forever</span>
-          Șterge definitiv
+          <span class="material-symbols-outlined">delete</span>
+          Da, șterge
         </button>
       </div>
     </form>

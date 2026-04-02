@@ -372,14 +372,20 @@
 .gallery-mock-cell {
   aspect-ratio: 1;
   border-radius: 0.125rem 0.125rem 0.375rem 0.125rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
+  position: relative;
 }
-.gallery-mock-cell .material-symbols-outlined {
-  font-size: 1.25rem;
-  color: rgba(23,42,30,.3);
-  font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24;
+.gallery-mock-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.85);
+  transition: filter .3s, transform .3s;
+}
+.gallery-mock-cell:hover img {
+  filter: saturate(1);
+  transform: scale(1.05);
 }
 .gallery-mock-meta {
   font-size: .625rem;
@@ -801,6 +807,7 @@
   scroll-snap-align: start;
   position: relative;
   transition: transform .25s;
+  background: #1a1a1a;
 }
 .tpl-card:hover { transform: translateY(-4px); }
 .tpl-card-preview {
@@ -815,11 +822,27 @@
   overflow: hidden;
 }
 /* Each template has its own bg */
-.tpl-card--velvet .tpl-card-preview { background: #1A1208; }
-.tpl-card--sage   .tpl-card-preview { background: linear-gradient(160deg, #3E5540 0%, #2E4D3A 100%); }
-.tpl-card--midnight .tpl-card-preview { background: radial-gradient(ellipse at 50% 30%, #1E3050 0%, #0C1628 70%); }
-.tpl-card--riviera  .tpl-card-preview { background: linear-gradient(140deg, #F7E8E0 0%, #C1705A 100%); }
-.tpl-card--noir     .tpl-card-preview { background: #0D0D0D; }
+.tpl-card--velvet    .tpl-card-preview { background: #1A1208; }
+.tpl-card--sage      .tpl-card-preview { background: linear-gradient(160deg, #3E5540 0%, #2E4D3A 100%); }
+.tpl-card--midnight,
+.tpl-card--celestial { }
+.tpl-card--celestial .tpl-card-preview { background: radial-gradient(ellipse at 50% 30%, #1E3050 0%, #0C1628 70%); }
+.tpl-card--riviera   .tpl-card-preview { background: linear-gradient(140deg, #F7E8E0 0%, #C1705A 100%); }
+.tpl-card--noir      .tpl-card-preview { background: #0D0D0D; }
+.tpl-card--botez     .tpl-card-preview { background: linear-gradient(160deg, #EAF2F8 0%, #B8D4E8 100%); }
+.tpl-card--majorat   .tpl-card-preview { background: linear-gradient(160deg, #1A0A2E 0%, #3D1F6E 100%); }
+/* Photo overlay inside preview */
+.tpl-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+  mix-blend-mode: luminosity;
+  transition: opacity .3s;
+}
+.tpl-card:hover .tpl-card-bg { opacity: 0.28; }
 
 .tpl-card-preview::before {
   content: '';
@@ -843,11 +866,14 @@
   z-index: 1;
   margin-bottom: .75rem;
 }
-.tpl-card--velvet   .tpl-names { color: #C9A566; }
-.tpl-card--sage     .tpl-names { color: #D4E6D9; }
-.tpl-card--midnight .tpl-names { color: #E8D5A3; }
-.tpl-card--riviera  .tpl-names { color: #2C3E2D; }
-.tpl-card--noir     .tpl-names { color: #F8F6F3; }
+.tpl-card--velvet    .tpl-names { color: #C9A566; }
+.tpl-card--sage      .tpl-names { color: #D4E6D9; }
+.tpl-card--midnight  .tpl-names,
+.tpl-card--celestial .tpl-names { color: #E8D5A3; }
+.tpl-card--riviera   .tpl-names { color: #2C3E2D; }
+.tpl-card--noir      .tpl-names { color: #F8F6F3; }
+.tpl-card--botez     .tpl-names { color: #2C5F8A; }
+.tpl-card--majorat   .tpl-names { color: #D4B3F5; }
 
 .tpl-date-mock {
   font-size: .5rem;
@@ -858,11 +884,14 @@
   z-index: 1;
   margin-bottom: 1.25rem;
 }
-.tpl-card--velvet   .tpl-date-mock { color: rgba(201,165,102,.5); }
-.tpl-card--sage     .tpl-date-mock { color: rgba(212,230,217,.5); }
-.tpl-card--midnight .tpl-date-mock { color: rgba(232,213,163,.4); }
-.tpl-card--riviera  .tpl-date-mock { color: rgba(44,62,45,.45); }
-.tpl-card--noir     .tpl-date-mock { color: rgba(248,246,243,.3); }
+.tpl-card--velvet    .tpl-date-mock { color: rgba(201,165,102,.5); }
+.tpl-card--sage      .tpl-date-mock { color: rgba(212,230,217,.5); }
+.tpl-card--midnight  .tpl-date-mock,
+.tpl-card--celestial .tpl-date-mock { color: rgba(232,213,163,.4); }
+.tpl-card--riviera   .tpl-date-mock { color: rgba(44,62,45,.45); }
+.tpl-card--noir      .tpl-date-mock { color: rgba(248,246,243,.3); }
+.tpl-card--botez     .tpl-date-mock { color: rgba(44,95,138,.45); }
+.tpl-card--majorat   .tpl-date-mock { color: rgba(212,179,245,.4); }
 
 .tpl-line {
   width: 30px;
@@ -871,11 +900,14 @@
   z-index: 1;
   margin: 0 auto .75rem;
 }
-.tpl-card--velvet   .tpl-line { background: rgba(201,165,102,.4); }
-.tpl-card--sage     .tpl-line { background: rgba(212,230,217,.3); }
-.tpl-card--midnight .tpl-line { background: rgba(232,213,163,.3); }
-.tpl-card--riviera  .tpl-line { background: rgba(44,62,45,.25); }
-.tpl-card--noir     .tpl-line { background: rgba(107,15,26,.5); }
+.tpl-card--velvet    .tpl-line { background: rgba(201,165,102,.4); }
+.tpl-card--sage      .tpl-line { background: rgba(212,230,217,.3); }
+.tpl-card--midnight  .tpl-line,
+.tpl-card--celestial .tpl-line { background: rgba(232,213,163,.3); }
+.tpl-card--riviera   .tpl-line { background: rgba(44,62,45,.25); }
+.tpl-card--noir      .tpl-line { background: rgba(107,15,26,.5); }
+.tpl-card--botez     .tpl-line { background: rgba(44,95,138,.3); }
+.tpl-card--majorat   .tpl-line { background: rgba(212,179,245,.3); }
 
 .tpl-badge-mock {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -888,11 +920,14 @@
   position: relative;
   z-index: 1;
 }
-.tpl-card--velvet   .tpl-badge-mock { background: rgba(201,165,102,.15); color: rgba(201,165,102,.7); }
-.tpl-card--sage     .tpl-badge-mock { background: rgba(212,230,217,.12); color: rgba(212,230,217,.6); }
-.tpl-card--midnight .tpl-badge-mock { background: rgba(232,213,163,.1); color: rgba(232,213,163,.5); }
-.tpl-card--riviera  .tpl-badge-mock { background: rgba(44,62,45,.1); color: rgba(44,62,45,.55); }
-.tpl-card--noir     .tpl-badge-mock { background: rgba(107,15,26,.2); color: rgba(248,246,243,.45); }
+.tpl-card--velvet    .tpl-badge-mock { background: rgba(201,165,102,.15); color: rgba(201,165,102,.7); }
+.tpl-card--sage      .tpl-badge-mock { background: rgba(212,230,217,.12); color: rgba(212,230,217,.6); }
+.tpl-card--midnight  .tpl-badge-mock,
+.tpl-card--celestial .tpl-badge-mock { background: rgba(232,213,163,.1); color: rgba(232,213,163,.5); }
+.tpl-card--riviera   .tpl-badge-mock { background: rgba(44,62,45,.1); color: rgba(44,62,45,.55); }
+.tpl-card--noir      .tpl-badge-mock { background: rgba(107,15,26,.2); color: rgba(248,246,243,.45); }
+.tpl-card--botez     .tpl-badge-mock { background: rgba(44,95,138,.1); color: rgba(44,95,138,.6); }
+.tpl-card--majorat   .tpl-badge-mock { background: rgba(212,179,245,.12); color: rgba(212,179,245,.7); }
 
 .tpl-card-info {
   padding: 1rem 1.25rem 1.25rem;
@@ -1176,11 +1211,15 @@
       </div>
       <div class="split-visual">
         <div class="gallery-mock-grid">
-          {% for bg in "123456789" %}
-          <div class="gallery-mock-cell" style="background:{% cycle '#E8EDE4' '#DDE6D9' '#D2DFCD' '#C7D8C2' '#BCCFB5' '#B1C8A8' '#A6C09B' '#9BB88E' '#90B081' %}">
-            <span class="material-symbols-outlined">photo_camera</span>
-          </div>
-          {% endfor %}
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-1/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-2/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-3/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-4/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-5/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-6/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-7/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-8/200/200" alt="" loading="lazy"></div>
+          <div class="gallery-mock-cell"><img src="https://picsum.photos/seed/galerie-9/200/200" alt="" loading="lazy"></div>
         </div>
         <div class="gallery-mock-meta">9 fotografii · 3 uploaderi · 0 moderate</div>
       </div>
@@ -1483,66 +1522,108 @@
       <div class="tpl-track">
 
         <a class="tpl-card tpl-card--velvet" href="{% url 'afisare_model' model='velvetivory' %}" target="_blank" rel="noopener">
-          <div class="tpl-card-inner">
-            <span class="tpl-card-badge">Luxury</span>
-            <div class="tpl-card-names">Andreea &amp; Mihai</div>
-            <div class="tpl-card-title">Velvet Ivory</div>
-            <div class="tpl-card-cat">Nuntă · Elegant</div>
+          <div class="tpl-card-preview">
+            <img class="tpl-card-bg" src="https://picsum.photos/seed/velvet-ivory/300/400" alt="" loading="lazy">
+            <span class="tpl-badge-mock">Luxury</span>
+            <div class="tpl-names">Andreea &amp; Mihai</div>
+            <div class="tpl-date-mock">12 · 09 · 2026</div>
+            <div class="tpl-line"></div>
           </div>
+          <div class="tpl-card-info">
+            <div class="tpl-card-name">Velvet Ivory</div>
+            <div class="tpl-card-stil">Nuntă · Elegant</div>
+          </div>
+          <span class="tpl-card-cta"><span class="material-symbols-outlined">arrow_forward</span></span>
         </a>
 
         <a class="tpl-card tpl-card--celestial" href="{% url 'afisare_model' model='celestialmidnight' %}" target="_blank" rel="noopener">
-          <div class="tpl-card-inner">
-            <span class="tpl-card-badge">Dark luxury</span>
-            <div class="tpl-card-names">Raluca &amp; Alexandru</div>
-            <div class="tpl-card-title">Celestial Midnight</div>
-            <div class="tpl-card-cat">Nuntă · Seară</div>
+          <div class="tpl-card-preview">
+            <img class="tpl-card-bg" src="https://picsum.photos/seed/celestial-night/300/400" alt="" loading="lazy">
+            <span class="tpl-badge-mock">Dark luxury</span>
+            <div class="tpl-names">Raluca &amp; Alexandru</div>
+            <div class="tpl-date-mock">12 · 09 · 2026</div>
+            <div class="tpl-line"></div>
           </div>
+          <div class="tpl-card-info">
+            <div class="tpl-card-name">Celestial Midnight</div>
+            <div class="tpl-card-stil">Nuntă · Seară</div>
+          </div>
+          <span class="tpl-card-cta"><span class="material-symbols-outlined">arrow_forward</span></span>
         </a>
 
         <a class="tpl-card tpl-card--sage" href="{% url 'afisare_model' model='sagebotanical' %}" target="_blank" rel="noopener">
-          <div class="tpl-card-inner">
-            <span class="tpl-card-badge">Botanical</span>
-            <div class="tpl-card-names">Ioana &amp; Cristian</div>
-            <div class="tpl-card-title">Sage Botanical</div>
-            <div class="tpl-card-cat">Nuntă · Garden</div>
+          <div class="tpl-card-preview">
+            <img class="tpl-card-bg" src="https://picsum.photos/seed/sage-botanical/300/400" alt="" loading="lazy">
+            <span class="tpl-badge-mock">Botanical</span>
+            <div class="tpl-names">Ioana &amp; Cristian</div>
+            <div class="tpl-date-mock">12 · 09 · 2026</div>
+            <div class="tpl-line"></div>
           </div>
+          <div class="tpl-card-info">
+            <div class="tpl-card-name">Sage Botanical</div>
+            <div class="tpl-card-stil">Nuntă · Garden</div>
+          </div>
+          <span class="tpl-card-cta"><span class="material-symbols-outlined">arrow_forward</span></span>
         </a>
 
         <a class="tpl-card tpl-card--riviera" href="{% url 'afisare_model' model='rivierablush' %}" target="_blank" rel="noopener">
-          <div class="tpl-card-inner">
-            <span class="tpl-card-badge">Mediteranean</span>
-            <div class="tpl-card-names">Diana &amp; Bogdan</div>
-            <div class="tpl-card-title">Riviera Blush</div>
-            <div class="tpl-card-cat">Nuntă · Vară</div>
+          <div class="tpl-card-preview">
+            <img class="tpl-card-bg" src="https://picsum.photos/seed/riviera-blush/300/400" alt="" loading="lazy">
+            <span class="tpl-badge-mock">Mediteranean</span>
+            <div class="tpl-names">Diana &amp; Bogdan</div>
+            <div class="tpl-date-mock">12 · 09 · 2026</div>
+            <div class="tpl-line"></div>
           </div>
+          <div class="tpl-card-info">
+            <div class="tpl-card-name">Riviera Blush</div>
+            <div class="tpl-card-stil">Nuntă · Vară</div>
+          </div>
+          <span class="tpl-card-cta"><span class="material-symbols-outlined">arrow_forward</span></span>
         </a>
 
         <a class="tpl-card tpl-card--noir" href="{% url 'afisare_model' model='editorialnoir' %}" target="_blank" rel="noopener">
-          <div class="tpl-card-inner">
-            <span class="tpl-card-badge">Editorial</span>
-            <div class="tpl-card-names">Laura &amp; Radu</div>
-            <div class="tpl-card-title">Editorial Noir</div>
-            <div class="tpl-card-cat">Nuntă · Modern</div>
+          <div class="tpl-card-preview">
+            <img class="tpl-card-bg" src="https://picsum.photos/seed/editorial-noir/300/400" alt="" loading="lazy">
+            <span class="tpl-badge-mock">Editorial</span>
+            <div class="tpl-names">Laura &amp; Radu</div>
+            <div class="tpl-date-mock">12 · 09 · 2026</div>
+            <div class="tpl-line"></div>
           </div>
+          <div class="tpl-card-info">
+            <div class="tpl-card-name">Editorial Noir</div>
+            <div class="tpl-card-stil">Nuntă · Modern</div>
+          </div>
+          <span class="tpl-card-cta"><span class="material-symbols-outlined">arrow_forward</span></span>
         </a>
 
         <a class="tpl-card tpl-card--botez" href="{% url 'afisare_model' model='botezlumina' %}" target="_blank" rel="noopener">
-          <div class="tpl-card-inner">
-            <span class="tpl-card-badge">Botez</span>
-            <div class="tpl-card-names">Bebe Alexandru</div>
-            <div class="tpl-card-title">Botez Lumina</div>
-            <div class="tpl-card-cat">Botez · Clasic</div>
+          <div class="tpl-card-preview">
+            <img class="tpl-card-bg" src="https://picsum.photos/seed/botez-lumina/300/400" alt="" loading="lazy">
+            <span class="tpl-badge-mock">Botez</span>
+            <div class="tpl-names">Bebe Alexandru</div>
+            <div class="tpl-date-mock">12 · 09 · 2026</div>
+            <div class="tpl-line"></div>
           </div>
+          <div class="tpl-card-info">
+            <div class="tpl-card-name">Botez Lumina</div>
+            <div class="tpl-card-stil">Botez · Clasic</div>
+          </div>
+          <span class="tpl-card-cta"><span class="material-symbols-outlined">arrow_forward</span></span>
         </a>
 
         <a class="tpl-card tpl-card--majorat" href="{% url 'afisare_model' model='majoratroyal' %}" target="_blank" rel="noopener">
-          <div class="tpl-card-inner">
-            <span class="tpl-card-badge">Majorat</span>
-            <div class="tpl-card-names">Elena — 18 ani</div>
-            <div class="tpl-card-title">Majorat Royal</div>
-            <div class="tpl-card-cat">Majorat · Festiv</div>
+          <div class="tpl-card-preview">
+            <img class="tpl-card-bg" src="https://picsum.photos/seed/majorat-royal/300/400" alt="" loading="lazy">
+            <span class="tpl-badge-mock">Majorat</span>
+            <div class="tpl-names">Elena — 18 ani</div>
+            <div class="tpl-date-mock">12 · 09 · 2026</div>
+            <div class="tpl-line"></div>
           </div>
+          <div class="tpl-card-info">
+            <div class="tpl-card-name">Majorat Royal</div>
+            <div class="tpl-card-stil">Majorat · Festiv</div>
+          </div>
+          <span class="tpl-card-cta"><span class="material-symbols-outlined">arrow_forward</span></span>
         </a>
 
       </div>

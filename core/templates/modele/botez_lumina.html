@@ -118,6 +118,8 @@
   </section>
   {% endif %}
 
+{% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
+
   <footer class="footer">
     <p>Cu drag,</p>
     <p class="footer-family">Familia {{ data.nume_mireasa|default:"noastră" }}</p>

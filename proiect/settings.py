@@ -57,6 +57,7 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
+                'django.template.context_processors.tz',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.sidebar_invitations',
@@ -264,6 +265,13 @@ CSP_CONNECT_SRC = (
     "'self'",
     "https://api.stripe.com",
 )
+
+# ── Constante aplicație (pot fi suprascrise prin .env) ───────────────────────
+FREE_EVENTS_ALLOWED = config('FREE_EVENTS_ALLOWED', default=1, cast=int)
+GALLERY_MAX_FILE_SIZE = config('GALLERY_MAX_FILE_SIZE', default=25 * 1024 * 1024, cast=int)  # 25 MB
+GALLERY_MAX_FILES_PER_REQUEST = config('GALLERY_MAX_FILES_PER_REQUEST', default=10, cast=int)
+GALLERY_MAX_MEDIA_PER_INVITATION = config('GALLERY_MAX_MEDIA_PER_INVITATION', default=500, cast=int)
+GALLERY_MEDIA_PAGE_SIZE = config('GALLERY_MEDIA_PAGE_SIZE', default=16, cast=int)
 
 # ── Setări suplimentare producție (active doar când DEBUG=False) ───────────────
 if not DEBUG:

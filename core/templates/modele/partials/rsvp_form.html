@@ -1,66 +1,231 @@
 {% comment %}
-  Standard RSVP form markup.
-  Parameters allow custom class hooks per template.
+  RSVP Wizard — 4 pași cu progress bar și animații slide.
+  Pas 1: Răspuns (da/nu/poate) — auto-advance 360ms
+  Pas 2: Prenume / Nume / Email
+  Pas 3: Nr. persoane / Alergii — sărit automat dacă răspuns = "Nu"
+  Pas 4: Mesaj opțional
+  Parametri de personalizare: form_id, form_class, button_class
 {% endcomment %}
-<form id="{{ form_id|default:'rsvpForm' }}" class="{{ form_class|default:'form' }}" method="post" novalidate aria-describedby="{{ help_id|default:'rsvp-help' }}">
+
+<style>
+.rsvp-wizard{--accent:#22c55e;--radius:10px;width:100%;max-width:480px;margin:0 auto;font-family:inherit;}
+.rsvp-progress{display:flex;gap:6px;margin-bottom:1.5rem;}
+.rsvp-progress-step{flex:1;height:4px;border-radius:2px;background:rgba(0,0,0,.12);transition:background .3s;}
+.rsvp-progress-step.done{background:var(--accent);}
+.rsvp-step{display:none;animation:rsvp-in .3s ease;}
+.rsvp-step.active{display:block;}
+@keyframes rsvp-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes rsvp-out{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-24px)}}
+@keyframes rsvp-shake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.rsvp-shake{animation:rsvp-shake .35s ease;}
+.rsvp-answer-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:1rem 0;}
+.rsvp-answer-btn{flex:1;min-width:100px;padding:.75rem 1rem;border:2px solid currentColor;border-radius:var(--radius);background:transparent;cursor:pointer;font-size:1rem;font-family:inherit;transition:background .2s,color .2s;}
+.rsvp-answer-btn[data-val="da"]{color:#16a34a;}.rsvp-answer-btn[data-val="da"]:hover,.rsvp-answer-btn[data-val="da"].selected{background:#16a34a;color:#fff;}
+.rsvp-answer-btn[data-val="nu"]{color:#dc2626;}.rsvp-answer-btn[data-val="nu"]:hover,.rsvp-answer-btn[data-val="nu"].selected{background:#dc2626;color:#fff;}
+.rsvp-answer-btn[data-val="poate"]{color:#d97706;}.rsvp-answer-btn[data-val="poate"]:hover,.rsvp-answer-btn[data-val="poate"].selected{background:#d97706;color:#fff;}
+.rsvp-field{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem;}
+.rsvp-field label{font-size:.85rem;font-weight:600;opacity:.75;}
+.rsvp-field input,.rsvp-field select,.rsvp-field textarea{width:100%;padding:.6rem .8rem;border:1.5px solid rgba(0,0,0,.2);border-radius:var(--radius);font-size:1rem;font-family:inherit;background:transparent;box-sizing:border-box;}
+.rsvp-field input:focus,.rsvp-field select:focus,.rsvp-field textarea:focus{outline:none;border-color:var(--accent);}
+.rsvp-nav{display:flex;gap:10px;margin-top:1.2rem;}
+.rsvp-nav-back{padding:.6rem 1.2rem;border:1.5px solid rgba(0,0,0,.2);border-radius:var(--radius);background:transparent;cursor:pointer;font-family:inherit;}
+.rsvp-nav-next{flex:1;padding:.7rem 1.2rem;border:none;border-radius:var(--radius);background:var(--accent);color:#fff;font-size:1rem;font-family:inherit;cursor:pointer;transition:opacity .2s;}
+.rsvp-nav-next:hover{opacity:.88;}
+.rsvp-step-title{font-size:1.1rem;font-weight:700;margin-bottom:.3rem;}
+.rsvp-step-sub{font-size:.9rem;opacity:.6;margin-bottom:1rem;}
+.rsvp-success{text-align:center;padding:2rem 1rem;display:none;}
+.rsvp-success-icon{font-size:3rem;margin-bottom:.5rem;}
+.rsvp-error{color:#dc2626;font-size:.85rem;margin-top:.3rem;display:none;}
+</style>
+
+<form id="{{ form_id|default:'rsvpForm' }}" class="rsvp-wizard {{ form_class|default:'' }}" method="post" novalidate>
   {% csrf_token %}
-  <div class="{{ row_class|default:'form-row' }}">
-    <label for="confirmare">Confirmare</label>
-    <select id="confirmare" name="confirmare" required>
-      <option value="" disabled selected>Alege...</option>
-      <option value="da">Da</option>
-      <option value="nu">Nu</option>
-    </select>
+  <input type="hidden" name="confirmare" id="rsvp-confirmare-val">
+
+  <!-- PROGRESS -->
+  <div class="rsvp-progress" role="progressbar" aria-label="Progres formular">
+    <div class="rsvp-progress-step done" data-step-bar="1"></div>
+    <div class="rsvp-progress-step" data-step-bar="2"></div>
+    <div class="rsvp-progress-step" data-step-bar="3"></div>
+    <div class="rsvp-progress-step" data-step-bar="4"></div>
   </div>
-  <div class="{{ row_class|default:'form-row' }}">
-    <label for="nume">Nume</label>
-    <input id="nume" name="nume" type="text" autocomplete="family-name" required>
+
+  <!-- PAS 1: Răspuns -->
+  <div class="rsvp-step active" data-step="1">
+    <div class="rsvp-step-title">Vei fi prezent?</div>
+    <div class="rsvp-step-sub">Alege răspunsul tău</div>
+    <div class="rsvp-answer-row">
+      <button type="button" class="rsvp-answer-btn" data-val="da">Da, vin! 🎉</button>
+      <button type="button" class="rsvp-answer-btn" data-val="nu">Nu pot veni</button>
+      <button type="button" class="rsvp-answer-btn" data-val="poate">Poate vin</button>
+    </div>
   </div>
-  <div class="{{ row_class|default:'form-row' }}">
-    <label for="prenume">Prenume</label>
-    <input id="prenume" name="prenume" type="text" autocomplete="given-name" required>
+
+  <!-- PAS 2: Identitate -->
+  <div class="rsvp-step" data-step="2">
+    <div class="rsvp-step-title">Cine ești?</div>
+    <div class="rsvp-step-sub">Câteva date despre tine</div>
+    <div class="rsvp-field">
+      <label for="rsvp-prenume">Prenume *</label>
+      <input id="rsvp-prenume" name="prenume" type="text" autocomplete="given-name" required>
+    </div>
+    <div class="rsvp-field">
+      <label for="rsvp-nume">Nume *</label>
+      <input id="rsvp-nume" name="nume" type="text" autocomplete="family-name" required>
+    </div>
+    <div class="rsvp-nav">
+      <button type="button" class="rsvp-nav-back" data-go="1">← Înapoi</button>
+      <button type="button" class="rsvp-nav-next" data-go="3">Continuă →</button>
+    </div>
   </div>
-  <div class="{{ row_class|default:'form-row' }}">
-    <label for="numar_persoane">Num&#259;r persoane</label>
-    <select id="numar_persoane" name="numar_persoane" required>
-      <option value="" disabled selected>Alege...</option>
-      <option>1</option>
-      <option>2</option>
-      <option>3</option>
-      <option>4</option>
-      <option>5</option>
-      <option>6</option>
-      <option>7</option>
-      <option>8</option>
-      <option>9</option>
-      <option>10</option>
-    </select>
+
+  <!-- PAS 3: Detalii (sărit dacă răspuns = "Nu") -->
+  <div class="rsvp-step" data-step="3">
+    <div class="rsvp-step-title">Detalii participare</div>
+    <div class="rsvp-step-sub">Ajută-ne să ne organizăm mai bine</div>
+    <div class="rsvp-field">
+      <label for="rsvp-numar">Număr persoane *</label>
+      <select id="rsvp-numar" name="numar_persoane" required>
+        <option value="" disabled selected>Alege...</option>
+        <option>1</option><option>2</option><option>3</option>
+        <option>4</option><option>5</option><option>6</option>
+        <option>7</option><option>8</option><option>9</option><option>10</option>
+      </select>
+    </div>
+    <div class="rsvp-field">
+      <label for="rsvp-alergii">Alergii / restricții alimentare</label>
+      <input id="rsvp-alergii" name="alergii" type="text" placeholder="ex. gluten, lactate...">
+    </div>
+    <div class="rsvp-nav">
+      <button type="button" class="rsvp-nav-back" data-go="2">← Înapoi</button>
+      <button type="button" class="rsvp-nav-next" data-go="4">Continuă →</button>
+    </div>
   </div>
-  {% with extra=text_row_extra|default:'full' row=text_row_class|default:'form-row' %}
-  <div class="{{ row }}{% if extra %} {{ extra }}{% endif %}">
-    <label for="mesaj">Mesaj (op&#539;ional)</label>
-    <textarea id="mesaj" name="mesaj" rows="4" placeholder="Alergii, preferin&#539;e, detalii"></textarea>
+
+  <!-- PAS 4: Mesaj -->
+  <div class="rsvp-step" data-step="4">
+    <div class="rsvp-step-title">Un mesaj pentru ei?</div>
+    <div class="rsvp-step-sub">Opțional — orice gând din inimă</div>
+    <div class="rsvp-field">
+      <label for="rsvp-mesaj">Mesaj</label>
+      <textarea id="rsvp-mesaj" name="mesaj" rows="4" placeholder="Felicitări, urări, amintiri..."></textarea>
+    </div>
+    <div class="rsvp-nav">
+      <button type="button" class="rsvp-nav-back" data-go-back-from4>← Înapoi</button>
+      <button type="submit" class="rsvp-nav-next {{ button_class|default:'' }}" id="rsvpSubmitBtn">
+        <span class="btn-label">Trimite confirmarea ✓</span>
+        <span class="btn-loading" hidden aria-hidden="true">Se trimite…</span>
+      </button>
+    </div>
   </div>
-  {% endwith %}  {# extra, row #}
-  <div class="{{ actions_class|default:'form-actions' }}">
-    <button class="{{ button_class|default:'btn' }}" type="submit" id="rsvpSubmitBtn">
-      <span class="btn-label">{{ button_label|default:'Trimite confirmarea' }}</span>
-      <span class="btn-loading" hidden aria-hidden="true">Se trimite…</span>
-    </button>
+
+  <!-- SUCCESS (shown after submit) -->
+  <div class="rsvp-success" id="rsvpSuccess">
+    <div class="rsvp-success-icon">🎉</div>
+    <strong>Mulțumim!</strong>
+    <p>Confirmarea ta a fost înregistrată.</p>
   </div>
-  <script>
-    (function(){
-      var form = document.getElementById('{{ form_id|default:"rsvpForm" }}');
-      var btn = document.getElementById('rsvpSubmitBtn');
-      if (!form || !btn) return;
-      form.addEventListener('submit', function(){
-        btn.disabled = true;
-        var lbl = btn.querySelector('.btn-label');
-        var loading = btn.querySelector('.btn-loading');
-        if (lbl) lbl.hidden = true;
-        if (loading) loading.hidden = false;
-      });
-    })();
-  </script>
-  <p id="{{ help_id|default:'rsvp-help' }}" class="{{ help_class|default:'muted' }}">{{ help_text|default:'Datele sunt folosite strict pentru organizarea evenimentului.' }}</p>
+
+  <p class="rsvp-privacy" style="font-size:.75rem;opacity:.5;margin-top:1rem;text-align:center;">
+    {{ help_text|default:'Datele sunt folosite strict pentru organizarea evenimentului.' }}
+  </p>
 </form>
+
+<script>
+(function(){
+  var form = document.getElementById('{{ form_id|default:"rsvpForm" }}');
+  if (!form) return;
+
+  var answer = '';
+  var currentStep = 1;
+
+  function getStep(n){ return form.querySelector('[data-step="'+n+'"]'); }
+  function getBars(){ return form.querySelectorAll('[data-step-bar]'); }
+
+  function updateProgress(step){
+    getBars().forEach(function(bar){
+      var n = parseInt(bar.dataset.stepBar, 10);
+      bar.classList.toggle('done', n <= step);
+    });
+  }
+
+  function showStep(n, skipStep3){
+    if (skipStep3 && n === 3) { n = (currentStep < 3) ? 4 : 2; }
+    var current = getStep(currentStep);
+    var next = getStep(n);
+    if (!next) return;
+    if (current) current.classList.remove('active');
+    next.classList.add('active');
+    currentStep = n;
+    updateProgress(n);
+  }
+
+  function shake(el){
+    el.classList.remove('rsvp-shake');
+    void el.offsetWidth; // reflow
+    el.classList.add('rsvp-shake');
+    el.addEventListener('animationend', function(){ el.classList.remove('rsvp-shake'); }, {once:true});
+  }
+
+  function validateStep(n){
+    if (n === 2){
+      var pren = form.querySelector('#rsvp-prenume');
+      var num = form.querySelector('#rsvp-nume');
+      var ok = true;
+      if (!pren.value.trim()){ shake(pren); ok = false; }
+      if (!num.value.trim()){ shake(num); ok = false; }
+      return ok;
+    }
+    if (n === 3){
+      var sel = form.querySelector('#rsvp-numar');
+      if (!sel.value){ shake(sel); return false; }
+    }
+    return true;
+  }
+
+  // Answer buttons — step 1
+  form.querySelectorAll('.rsvp-answer-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      form.querySelectorAll('.rsvp-answer-btn').forEach(function(b){ b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      answer = btn.dataset.val;
+      form.querySelector('#rsvp-confirmare-val').value = answer;
+      setTimeout(function(){ showStep(2, false); }, 360);
+    });
+  });
+
+  // Next buttons
+  form.querySelectorAll('[data-go]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = parseInt(btn.dataset.go, 10);
+      if (target > currentStep && !validateStep(currentStep)) return;
+      showStep(target, answer === 'nu');
+    });
+  });
+
+  // Back from step 4 — if answer = "nu", go to 2, else 3
+  var backFrom4 = form.querySelector('[data-go-back-from4]');
+  if (backFrom4){
+    backFrom4.addEventListener('click', function(){
+      showStep(answer === 'nu' ? 2 : 3, false);
+    });
+  }
+
+  // Submit
+  var submitBtn = document.getElementById('rsvpSubmitBtn');
+  form.addEventListener('submit', function(e){
+    if (!answer){
+      shake(form.querySelector('.rsvp-answer-row') || form);
+      e.preventDefault();
+      return;
+    }
+    if (submitBtn){
+      submitBtn.disabled = true;
+      var lbl = submitBtn.querySelector('.btn-label');
+      var loading = submitBtn.querySelector('.btn-loading');
+      if (lbl) lbl.hidden = true;
+      if (loading) loading.hidden = false;
+    }
+  });
+})();
+</script>
