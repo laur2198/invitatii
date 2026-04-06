@@ -567,11 +567,13 @@ async function toggleActiv(id, el) {
   const sw  = el.closest('.sn-toggle-wrap').querySelector('.sn-switch');
   if (sw) sw.classList.toggle('on', el.checked);
   const url = `{% url 'sondaj_edit' sondaj_id=0 %}`.replace('/0/', `/${id}/`);
-  await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-    body: JSON.stringify({ activ: el.checked }),
-  });
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ activ: el.checked }),
+    });
+  } catch(_e) { el.checked = !el.checked; toast('Eroare la salvare.', 'error'); }
 }
 
 async function deleteSondaj(id, btn) {
