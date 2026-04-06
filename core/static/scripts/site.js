@@ -1,23 +1,24 @@
+'use strict';
 /* ── Custom select auto-converter (.csel) ───────────────────────────────── */
 (function () {
   function buildCsel(sel) {
     if (sel.dataset.noCsel !== undefined) return;
     if (sel.parentElement && sel.parentElement.classList.contains('csel')) return;
-    var wrap = document.createElement('div');
+    const wrap = document.createElement('div');
     wrap.className = 'csel';
 
-    var trigger = document.createElement('button');
+    const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'csel-trigger';
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
 
-    var valSpan = document.createElement('span');
+    const valSpan = document.createElement('span');
     valSpan.className = 'csel-val';
-    var selectedOpt = sel.options[sel.selectedIndex];
+    const selectedOpt = sel.options[sel.selectedIndex];
     valSpan.textContent = selectedOpt ? selectedOpt.text : '';
 
-    var arrow = document.createElement('span');
+    const arrow = document.createElement('span');
     arrow.className = 'material-symbols-outlined csel-arrow';
     arrow.textContent = 'expand_more';
     arrow.setAttribute('aria-hidden', 'true');
@@ -25,18 +26,18 @@
     trigger.appendChild(valSpan);
     trigger.appendChild(arrow);
 
-    var list = document.createElement('ul');
+    const list = document.createElement('ul');
     list.className = 'csel-dropdown';
     list.setAttribute('role', 'listbox');
 
     Array.from(sel.options).forEach(function (opt) {
-      var li = document.createElement('li');
+      const li = document.createElement('li');
       li.className = 'csel-option' + (opt.selected ? ' is-selected' : '') + (opt.disabled ? ' is-disabled' : '');
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
       li.dataset.value = opt.value;
 
-      var check = document.createElement('span');
+      const check = document.createElement('span');
       check.className = 'material-symbols-outlined csel-check';
       check.textContent = 'check';
       check.setAttribute('aria-hidden', 'true');
@@ -62,7 +63,7 @@
 
     trigger.addEventListener('click', function (e) {
       e.stopPropagation();
-      var isOpen = wrap.classList.contains('is-open');
+      const isOpen = wrap.classList.contains('is-open');
       document.querySelectorAll('.csel.is-open').forEach(function (w) {
         w.classList.remove('is-open');
         w.querySelector('.csel-trigger').setAttribute('aria-expanded', 'false');
@@ -88,7 +89,7 @@
   document.addEventListener('click', function () {
     document.querySelectorAll('.csel.is-open').forEach(function (w) {
       w.classList.remove('is-open');
-      var t = w.querySelector('.csel-trigger');
+      const t = w.querySelector('.csel-trigger');
       if (t) t.setAttribute('aria-expanded', 'false');
     });
   });
@@ -97,7 +98,7 @@
     if (e.key === 'Escape') {
       document.querySelectorAll('.csel.is-open').forEach(function (w) {
         w.classList.remove('is-open');
-        var t = w.querySelector('.csel-trigger');
+        const t = w.querySelector('.csel-trigger');
         if (t) t.setAttribute('aria-expanded', 'false');
       });
     }
@@ -106,18 +107,18 @@
 
 /* ── Header scroll / mobile nav / year / progress ──────────────────────── */
 (function () {
-  var hdr = document.getElementById('siteHeader');
+  const hdr = document.getElementById('siteHeader');
   if (hdr) {
-    var onScroll = function () { hdr.classList.toggle('is-scrolled', window.scrollY > 6); };
+    const onScroll = function () { hdr.classList.toggle('is-scrolled', window.scrollY > 6); };
     document.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
 
-  var hamb = document.getElementById('navHamb');
-  var drawer = document.getElementById('navDrawer');
+  const hamb = document.getElementById('navHamb');
+  const drawer = document.getElementById('navDrawer');
   if (hamb && drawer) {
     hamb.addEventListener('click', function () {
-      var open = drawer.classList.toggle('open');
+      const open = drawer.classList.toggle('open');
       hamb.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'menu';
     });
     drawer.addEventListener('click', function (e) {
@@ -128,13 +129,13 @@
     });
   }
 
-  var y = document.getElementById('year');
+  const y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
 
-  var prog = document.getElementById('scrollProgress');
+  const prog = document.getElementById('scrollProgress');
   if (prog) {
     document.addEventListener('scroll', function () {
-      var h = document.documentElement;
+      const h = document.documentElement;
       prog.style.width = Math.max(0, (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100) + '%';
     }, { passive: true });
   }
