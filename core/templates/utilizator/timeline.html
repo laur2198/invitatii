@@ -395,9 +395,9 @@ document.getElementById('btnShare').onclick = () => {
   const full = window.location.origin + PUBLIC_URL;
   navigator.clipboard.writeText(full).then(() => {
     const btn = document.getElementById('btnShare');
-    const orig = btn.innerHTML;
-    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Copiat!';
-    setTimeout(() => btn.innerHTML = orig, 2000);
+    const origNodes = Array.from(btn.childNodes).map(n => n.cloneNode(true));
+    btn.textContent=''; const ci=document.createElement('span'); ci.className='material-symbols-outlined'; ci.textContent='check'; btn.append(ci,'Copiat!');
+    setTimeout(() => { btn.textContent=''; origNodes.forEach(n=>btn.appendChild(n)); }, 2000);
   }).catch(() => { alert('Nu s-a putut copia linkul.'); });
 };
 

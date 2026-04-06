@@ -583,10 +583,10 @@ async function saveTransport() {
   btn.disabled = false;
   if (resp.ok) {
     btn.classList.add('saved');
-    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Salvat';
+    btn.textContent=''; let ci=document.createElement('span'); ci.className='material-symbols-outlined'; ci.textContent='check'; btn.append(ci,'Salvat');
     setTimeout(() => {
       btn.classList.remove('saved');
-      btn.innerHTML = '<span class="material-symbols-outlined">save</span>Salvează informații transport';
+      btn.textContent=''; let si=document.createElement('span'); si.className='material-symbols-outlined'; si.textContent='save'; btn.append(si,'Salvează informații transport');
     }, 2500);
   }
 }
@@ -595,9 +595,9 @@ async function saveTransport() {
 function copyPublicLink(btn) {
   const text = document.getElementById('publicLinkText').textContent.trim();
   navigator.clipboard.writeText(window.location.origin + text).then(() => {
-    const orig = btn.innerHTML;
-    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Copiat!';
-    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+    const origNodes = Array.from(btn.childNodes).map(n => n.cloneNode(true));
+    btn.textContent=''; const cci=document.createElement('span'); cci.className='material-symbols-outlined'; cci.textContent='check'; btn.append(cci,'Copiat!');
+    setTimeout(() => { btn.textContent=''; origNodes.forEach(n=>btn.appendChild(n)); }, 2000);
   }).catch(() => { alert('Nu s-a putut copia linkul.'); });
 }
 

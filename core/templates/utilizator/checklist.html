@@ -521,14 +521,14 @@ function appendTask(task) {
 async function generateSuggestions() {
   const btn = document.getElementById('btnSuggestii');
   btn.disabled = true;
-  btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:.875rem;animation:spin 1s linear infinite">sync</span> Se generează…';
+  btn.textContent = ''; const sIcon = document.createElement('span'); sIcon.className='material-symbols-outlined'; sIcon.style.cssText='font-size:.875rem;animation:spin 1s linear infinite'; sIcon.textContent='sync'; btn.append(sIcon, ' Se generează…');
   const resp = await fetch(SUGGESTIONS_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
     body: JSON.stringify({ inv: INV_ID }),
   });
   btn.disabled = false;
-  btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:.875rem">auto_awesome</span> Taskuri sugerate';
+  btn.textContent = ''; const rIcon = document.createElement('span'); rIcon.className='material-symbols-outlined'; rIcon.style.fontSize='.875rem'; rIcon.textContent='auto_awesome'; btn.append(rIcon, ' Taskuri sugerate');
   if (!resp.ok) {
     const d = await resp.json().catch(() => ({}));
     alert(d.error || 'Eroare. Asigură-te că ai setată data evenimentului.');
