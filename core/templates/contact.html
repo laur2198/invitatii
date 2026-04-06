@@ -423,8 +423,10 @@
     const data = Object.fromEntries(new FormData(form));
     if (data.website) return;
 
-    const origTxt = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<span class="material-symbols-outlined">hourglass_empty</span>Se trimite...';
+    const origChildren = Array.from(submitBtn.childNodes).map(n => n.cloneNode(true));
+    submitBtn.textContent = '';
+    const hIcon = document.createElement('span'); hIcon.className='material-symbols-outlined'; hIcon.textContent='hourglass_empty';
+    submitBtn.append(hIcon, 'Se trimite...');
     submitBtn.disabled = true;
 
     try {
@@ -438,7 +440,7 @@
       note.textContent = 'Nu am putut trimite mesajul acum. Scrie-ne direct la hello@fioriuniti.ro.';
       note.className = 'ct-form-note error';
     } finally {
-      submitBtn.innerHTML = origTxt;
+      submitBtn.textContent = ''; origChildren.forEach(n => submitBtn.appendChild(n));
       submitBtn.disabled = false;
     }
   });
