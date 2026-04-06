@@ -239,7 +239,7 @@ LOGGING = {
 CSP_DEFAULT_SRC = ("'self'",)
 CSP_SCRIPT_SRC = (
     "'self'",
-    "'unsafe-inline'",   # necesar pentru scripturi inline în template-uri
+    "'unsafe-inline'",   # TODO: elimină după migrarea scripturilor inline din dashboard
     "https://js.stripe.com",
     "https://fonts.googleapis.com",
 )
@@ -265,6 +265,8 @@ CSP_CONNECT_SRC = (
     "'self'",
     "https://api.stripe.com",
 )
+CSP_OBJECT_SRC = ("'none'",)
+CSP_BASE_URI = ("'self'",)
 
 # ── Constante aplicație (pot fi suprascrise prin .env) ───────────────────────
 FREE_EVENTS_ALLOWED = config('FREE_EVENTS_ALLOWED', default=1, cast=int)
@@ -284,3 +286,4 @@ if not DEBUG:
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
+    SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
