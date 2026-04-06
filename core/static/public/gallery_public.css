@@ -69,7 +69,8 @@ input[type="search"]{
 .grid{column-gap:10px}
 @media (min-width:480px){.grid{column-count:2}}
 @media (min-width:768px){.grid{column-count:3}}
-@media (min-width:1080px){.grid{column-count:4}}
+@media (min-width:1024px){.grid{column-count:4}}
+@media (min-width:1440px){.grid{column-count:5}}
 .card{display:inline-block;width:100%;margin:0 0 10px;position:relative;overflow:hidden;border-radius:12px;background:#ddd;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
 .card img{display:block;width:100%;height:auto;opacity:0;transition:opacity .25s ease}
 .card img.is-ready{opacity:1}

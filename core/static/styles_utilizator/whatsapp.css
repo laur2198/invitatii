@@ -170,7 +170,7 @@
   transform: translateX(-50%) translateY(0);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .wa-filters { flex-direction: column; }
   .wa-filter-field { min-width: 0; }
   .wa-card__head { flex-direction: column; align-items: flex-start; }

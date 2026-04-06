@@ -3,6 +3,13 @@
  * Core tokens, layout shell, sidebar, topbar, shared components.
  */
 
+/* ─── Breakpoints (referință — CSS @media nu suportă var()) ─────────────── */
+/* --bp-xs: 375px   — telefoane mici        */
+/* --bp-sm: 480px   — telefoane             */
+/* --bp-md: 768px   — tablete               */
+/* --bp-lg: 1024px  — tablete landscape     */
+/* --bp-xl: 1440px  — desktop larg          */
+
 /* ─── Design Tokens ──────────────────────────────────────────────────────── */
 :root {
   /* Surface hierarchy — depth through tonal layering, not shadows */
@@ -1131,6 +1138,38 @@ body.nav-open { overflow: hidden; }
 @media (max-width: 480px) {
   .onboard-body { padding: 1.5rem 1.25rem 1rem; }
   .onboard-foot { padding: 0.875rem 1.25rem 1.25rem; }
+}
+
+/* ─── Tablet breakpoint (768px) ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .page { padding: 1.25rem 1rem 4rem; }
+  .kpi .value { font-size: 1.625rem; }
+  .form-row { grid-template-columns: 1fr; }
+  #toastContainer { right: 1rem; left: 1rem; max-width: none; }
+  .actions { flex-wrap: wrap; }
+}
+
+/* ─── Wide desktop (1440px) ─────────────────────────────────────────────── */
+@media (min-width: 1440px) {
+  .page { max-width: 1200px; margin-inline: auto; }
+  .sidebar { width: 280px; }
+  .app { grid-template-columns: 280px 1fr; }
+  .title { font-size: var(--headline-lg); }
+  .kpi .value { font-size: 2.25rem; }
+}
+
+/* ─── Grid editorial (layout asimetric) ─────────────────────────────────── */
+.grid-editorial { display: grid; gap: var(--space-6); }
+.grid-editorial--2 { grid-template-columns: 1.15fr 0.85fr; }
+.grid-editorial--3 { grid-template-columns: 1fr 1.2fr 0.8fr; }
+.grid-editorial--sidebar { grid-template-columns: 1fr 320px; }
+
+@media (max-width: 1024px) {
+  .grid-editorial--sidebar { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .grid-editorial--2,
+  .grid-editorial--3 { grid-template-columns: 1fr; }
 }
 
 /* ─── Reduced motion ─────────────────────────────────────────────────────── */

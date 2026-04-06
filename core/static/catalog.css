@@ -73,10 +73,10 @@
   grid-template-columns: 1fr;     /* mobil: 1 coloană */
   align-items:center;
 }
-@media (min-width:700px){
+@media (min-width:768px){
   .filters-card .filters-bar{ grid-template-columns: repeat(2, minmax(220px, 1fr)); }
 }
-@media (min-width:980px){
+@media (min-width:1024px){
   .filters-card .filters-bar{ grid-template-columns: repeat(3, minmax(220px, 1fr)); }
 }
 
@@ -97,7 +97,7 @@
 .filters-card .filters-actions{
   order:3; display:flex; gap:.75rem; padding-top:.25rem;
 }
-@media (max-width:780px){
+@media (max-width:768px){
   .filters-card .filters-actions .btn{ flex:1 1 auto; text-align:center }
 }
 
@@ -128,11 +128,11 @@
   .page-catalog .card{ flex:1 1 100%; max-width:520px }
 }
 /* 2 coloane (tabletă) */
-@media (min-width:640px) and (max-width:979px){
+@media (min-width:640px) and (max-width:1023px){
   .page-catalog .card{ flex:0 1 calc((100% - var(--gap)) / 2); }
 }
 /* 3 coloane (desktop) — exact trei pe linie, centrate */
-@media (min-width:980px){
+@media (min-width:1024px){
   .page-catalog .card{ flex:0 1 calc((100% - (var(--gap) * 2)) / 3); }
 }
 
@@ -177,7 +177,7 @@
 .page-catalog .card-fav.active svg path{ fill:currentColor; color:#ef4444 }
 
 /* ---------- Extra small polish ---------- */
-@media (min-width:1200px){
+@media (min-width:1440px){
   .page-catalog section{ padding:36px 20px }
   .page-catalog .card{ border-radius:22px }
 }

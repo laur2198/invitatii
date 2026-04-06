@@ -143,7 +143,7 @@
   .info-content iframe{min-height:420px}
 }
 
-@media (max-width:720px){
+@media (max-width:768px){
   .info-content .page-head-card{flex-direction:column}
   .info-content .form-section-header{flex-direction:column;align-items:flex-start}
   .info-content .field.inline{grid-template-columns:1fr}

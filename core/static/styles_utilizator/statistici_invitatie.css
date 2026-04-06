@@ -128,11 +128,11 @@
 .chart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 220px; gap: 8px; }
 .chart-empty p { color: var(--muted); font-size: 14px; margin: 0; }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .charts-row { grid-template-columns: 1fr; }
   .device-grid { grid-template-columns: repeat(3, 1fr); }
 }
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .stats-page { padding: 16px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .device-grid { grid-template-columns: 1fr; }

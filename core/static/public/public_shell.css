@@ -93,7 +93,7 @@
   display: flex; align-items: flex-end; justify-content: center;
   padding: 0;
 }
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .pub-rsvp-overlay { align-items: center; padding: 1rem; }
 }
 .pub-rsvp-modal {
@@ -106,8 +106,14 @@
   padding: 1.75rem 1.5rem 2rem;
   position: relative;
 }
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .pub-rsvp-modal { border-radius: 20px; max-height: 85dvh; }
+}
+@media (min-width: 1024px) {
+  .pub-rsvp-modal { max-width: 560px; }
+}
+@media (min-width: 1440px) {
+  .pub-rsvp-modal { max-width: 600px; }
 }
 .pub-rsvp-close {
   position: absolute; top: 1rem; right: 1rem;

@@ -185,12 +185,15 @@
 [data-density="compact"] .mini .inner { padding: 0.875rem; }
 
 /* ─── Responsive ──────────────────────────────────────────────────────────── */
-@media (max-width: 1100px) {
+@media (min-width: 1440px) {
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 1024px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .grid { grid-template-columns: 1fr; }
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .cards { grid-template-columns: 1fr; }
   .search input { width: 100%; }
