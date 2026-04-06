@@ -249,22 +249,22 @@
         <label class="auth-label" for="ltinvXauth_b612_email">Email sau username</label>
         <div class="auth-input-wrap">
           <input id="ltinvXauth_b612_email" type="text" name="username"
-            placeholder="nume@exemplu.ro" autocomplete="username"
+            placeholder="nume@exemplu.ro" autocomplete="username" required
             value="{{ form.username.value|default:'' }}">
         </div>
-        {% if form.username.errors %}<div class="auth-field-error">{{ form.username.errors }}</div>{% endif %}
+        {% if form.username.errors %}<div class="auth-field-error" id="err_username" role="alert">{{ form.username.errors }}</div>{% endif %}
       </div>
 
       <div class="auth-field">
         <label class="auth-label" for="ltinvXauth_b612_pass">Parolă</label>
         <div class="auth-input-wrap">
           <input id="ltinvXauth_b612_pass" type="password" name="password"
-            placeholder="Parola ta" autocomplete="current-password">
+            placeholder="Parola ta" autocomplete="current-password" required>
           <button class="auth-pw-toggle" type="button" id="togglePw" aria-label="Arată/Ascunde parola">
             <span class="material-symbols-outlined">visibility</span>
           </button>
         </div>
-        {% if form.password.errors %}<div class="auth-field-error">{{ form.password.errors }}</div>{% endif %}
+        {% if form.password.errors %}<div class="auth-field-error" id="err_password" role="alert">{{ form.password.errors }}</div>{% endif %}
       </div>
 
       <div class="auth-row">
