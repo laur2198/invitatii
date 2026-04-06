@@ -283,6 +283,7 @@
   <div class="ct-form-card">
     <div class="ct-section-label">Trimite un mesaj</div>
     <form id="contactForm" novalidate>
+      {% csrf_token %}
       <div class="ct-form-grid">
         <div class="ct-field">
           <label class="ct-field-label" for="ct_name">Nume complet</label>

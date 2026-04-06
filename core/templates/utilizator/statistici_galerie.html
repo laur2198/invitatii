@@ -79,7 +79,7 @@
       <p>Date live · actualizate la fiecare vizită</p>
     </div>
     <div class="actions">
-      <a href="{{ gallery_public_url }}" target="_blank" class="btn-secondary" style="text-decoration:none;padding:6px 14px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.8125rem;color:var(--on-surface)">
+      <a href="{{ gallery_public_url }}" target="_blank" rel="noopener" class="btn-secondary" style="text-decoration:none;padding:6px 14px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.8125rem;color:var(--on-surface)">
         Deschide galeria
       </a>
       <a href="{% url 'galerie_qr' pk=invitation.id %}" class="btn-primary" style="text-decoration:none;padding:6px 14px;background:var(--primary);color:#fff;border-radius:.5rem;font-size:.8125rem">
@@ -201,13 +201,13 @@
           <a href="{% url 'galerie_qr' pk=invitation.id %}" class="btn-primary" style="text-decoration:none;padding:8px 18px;background:var(--primary);color:#fff;border-radius:.5rem;font-size:.875rem">
             Descarcă QR PNG
           </a>
-          <a href="{{ gallery_public_url }}" target="_blank" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
+          <a href="{{ gallery_public_url }}" target="_blank" rel="noopener" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
             Deschide galeria
           </a>
           <a href="{% url 'galerie_download_zip' pk=invitation.id %}" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
             ↓ Descarcă toate pozele (ZIP)
           </a>
-          <a href="{% url 'galerie_guestbook_print' pk=invitation.id %}" target="_blank" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
+          <a href="{% url 'galerie_guestbook_print' pk=invitation.id %}" target="_blank" rel="noopener" style="text-decoration:none;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;font-size:.875rem;color:var(--on-surface)">
             🖨 Printează Guestbook
           </a>
         </div>

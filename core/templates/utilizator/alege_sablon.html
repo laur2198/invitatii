@@ -62,7 +62,7 @@
             {% if inv.stil %} · {{ inv.get_stil_display|default:inv.stil }}{% endif %}
           </div>
           <div class="as-card-cta">
-            <a class="as-card-btn as-card-btn--prev" href="{% url 'afisare_model' model=inv.alias %}" target="_blank">
+            <a class="as-card-btn as-card-btn--prev" href="{% url 'afisare_model' model=inv.alias %}" target="_blank" rel="noopener">
               <span class="material-symbols-outlined">visibility</span>
               Preview
             </a>

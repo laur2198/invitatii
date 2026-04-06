@@ -1184,7 +1184,6 @@
       await response.json();
       markSaved(manual ? 'Planul a fost salvat' : 'Salvare automată reușită');
     } catch(error){
-      console.error(error);
       isDirty = true;
       if(manual) savePlanBtn?.removeAttribute('disabled');
       showStatus('Eroare la salvare. Încearcă din nou.', 'error');
