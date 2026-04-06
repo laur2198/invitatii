@@ -1033,7 +1033,7 @@
     <div class="editor-canvas__frame-wrap">
       {% if inv_public_url %}
         <div id="deviceFrame" data-device="desktop">
-          <iframe id="tplFrame" title="Previzualizare" sandbox="allow-same-origin allow-scripts" referrerpolicy="no-referrer"></iframe>
+          <iframe id="tplFrame" title="Previzualizare" sandbox="allow-same-origin allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
         </div>
       {% else %}
         <div class="canvas-empty">
@@ -1147,6 +1147,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#refreshPreviewBtn')?.addEventListener('click', updateFrame);
   $('#changeTplBtn')?.addEventListener('click', () => {
     if (INV_ID) window.location.href = '/catalog/?inv=' + INV_ID;
+  });
+  $('#previewBtn')?.addEventListener('click', () => {
+    if (INV_PUBLIC_URL) window.open(INV_PUBLIC_URL, '_blank');
   });
 
   // ── Autosave ──
