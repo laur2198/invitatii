@@ -415,6 +415,6 @@ img { display: block; max-width: 100%; }
 
 {% block extra_js %}{% endblock %}
 
-<script src="{% static 'scripts/site.js' %}" defer></script>
+<script src="{% static 'scripts/site.js' %}" defer nonce="{{ request.csp_nonce }}"></script>
 </body>
 </html>
