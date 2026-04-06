@@ -503,7 +503,7 @@
       fetch('{% url "onboarding_done" %}', {
         method: 'POST',
         headers: { 'X-CSRFToken': '{{ csrf_token }}' }
-      });
+      }).catch(function() {});
     }
 
     next.addEventListener('click', function () {

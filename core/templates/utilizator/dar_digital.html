@@ -458,11 +458,13 @@ document.getElementById('toggleActiv').addEventListener('change', function () {
 });
 
 async function toggleActivFn(val) {
-  await fetch(API_CONFIG, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-    body: JSON.stringify({ activ: val }),
-  });
+  try {
+    await fetch(API_CONFIG, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ activ: val }),
+    });
+  } catch(_e) { toast('Eroare la salvare. Încearcă din nou.', 'error'); }
 }
 
 async function saveConfig() {
