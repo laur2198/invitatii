@@ -1180,3 +1180,15 @@ body.nav-open { overflow: hidden; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Print ───────────────────────────────────────────────────────────────── */
+@media print {
+  .sidebar, .topbar, .drawer-overlay, #toastContainer, .cookie-banner,
+  .whatsapp-btn, .skip-link, .modal { display: none !important; }
+  .main-area { margin-left: 0 !important; padding: 1rem !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; color: #555; }
+}

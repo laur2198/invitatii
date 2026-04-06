@@ -296,6 +296,20 @@ img { display: block; max-width: 100%; }
 .csel-option.is-disabled { opacity:.4; cursor:not-allowed; }
 .csel-option .csel-check { font-size:.75rem; color:#172A1E; flex-shrink:0; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; }
 .csel-option:not(.is-selected) .csel-check { opacity:0; }
+
+/* ── Print ── */
+@media print {
+  header.site, .nav-drawer, .fav-drawer, #scrollProgress, .skip-link,
+  .csel-dropdown, .hamb, .nav-cta, .foot-social, .newsletter,
+  .btn, .btn--ghost { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  a { color: #000; text-decoration: underline; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: #555; }
+  .container { width: 100%; max-width: none; padding: 0; }
+  .section, .hero { padding: 1rem 0; }
+  footer { border-top: 1px solid #ccc; padding: 1rem 0; margin-top: 1rem; }
+  img { max-width: 100%; page-break-inside: avoid; }
+}
 </style>
 </head>
 <body>
