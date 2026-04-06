@@ -388,8 +388,8 @@ async function rateArticle(value, btn) {
     document.querySelectorAll('.ar-feedback-btn').forEach(b => b.disabled = true);
     document.getElementById('feedbackThanks').style.display = 'block';
     if (data.ok) {
-      document.querySelector('[data-value="yes"]').innerHTML = `<span class="material-symbols-outlined">thumb_up</span>Da (${data.util})`;
-      document.querySelector('[data-value="no"]').innerHTML = `<span class="material-symbols-outlined">thumb_down</span>Nu (${data.inutil})`;
+      const yesBtn = document.querySelector('[data-value="yes"]'); yesBtn.textContent=''; const yIcon=document.createElement('span'); yIcon.className='material-symbols-outlined'; yIcon.textContent='thumb_up'; yesBtn.append(yIcon, `Da (${data.util})`);
+      const noBtn = document.querySelector('[data-value="no"]'); noBtn.textContent=''; const nIcon=document.createElement('span'); nIcon.className='material-symbols-outlined'; nIcon.textContent='thumb_down'; noBtn.append(nIcon, `Nu (${data.inutil})`);
     }
   }
 }

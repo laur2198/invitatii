@@ -497,18 +497,24 @@ function appendTask(task) {
   const div = document.createElement('div');
   div.className  = 'ck-task';
   div.dataset.id = task.id;
-  div.innerHTML = `
-    <div class="ck-check" onclick="toggleTask(${task.id}, this)"></div>
-    <div class="ck-task-body">
-      <div class="ck-task-title">${escHtml(task.titlu)}</div>
-      <div class="ck-task-meta">
-        ${task.deadline ? `<span class="ck-task-deadline"><span class="material-symbols-outlined">calendar_today</span>${task.deadline}</span>` : ''}
-        ${task.assignee_name ? `<span class="ck-task-assignee"><span class="material-symbols-outlined">person</span>${escHtml(task.assignee_name)}</span>` : ''}
-      </div>
-    </div>
-    <button class="ck-task-del" onclick="deleteTask(${task.id}, this)" title="Șterge task">
-      <span class="material-symbols-outlined">close</span>
-    </button>`;
+  const ckCheck = document.createElement('div'); ckCheck.className='ck-check'; ckCheck.addEventListener('click', function(){ toggleTask(task.id, this); });
+  const ckBody = document.createElement('div'); ckBody.className='ck-task-body';
+  const ckTitle = document.createElement('div'); ckTitle.className='ck-task-title'; ckTitle.textContent=task.titlu;
+  const ckMeta = document.createElement('div'); ckMeta.className='ck-task-meta';
+  if(task.deadline){
+    const dl=document.createElement('span'); dl.className='ck-task-deadline';
+    const dlIcon=document.createElement('span'); dlIcon.className='material-symbols-outlined'; dlIcon.textContent='calendar_today';
+    dl.append(dlIcon, task.deadline); ckMeta.appendChild(dl);
+  }
+  if(task.assignee_name){
+    const as=document.createElement('span'); as.className='ck-task-assignee';
+    const asIcon=document.createElement('span'); asIcon.className='material-symbols-outlined'; asIcon.textContent='person';
+    as.append(asIcon, task.assignee_name); ckMeta.appendChild(as);
+  }
+  ckBody.append(ckTitle, ckMeta);
+  const ckDel = document.createElement('button'); ckDel.className='ck-task-del'; ckDel.title='Șterge task'; ckDel.addEventListener('click', function(){ deleteTask(task.id, this); });
+  const ckDelIcon = document.createElement('span'); ckDelIcon.className='material-symbols-outlined'; ckDelIcon.textContent='close'; ckDel.appendChild(ckDelIcon);
+  div.append(ckCheck, ckBody, ckDel);
   list.appendChild(div);
 }
 
