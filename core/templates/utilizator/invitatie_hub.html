@@ -467,7 +467,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
   document.getElementById('copyBtn')?.addEventListener('click', async function() {
     const url = document.getElementById('publicUrl')?.textContent || '';
     try {

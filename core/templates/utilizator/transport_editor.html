@@ -540,7 +540,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const CSRF             = "{{ csrf_token }}";
 const INV_ID           = "{{ invitation.id }}";
 const API_TRANSPORT    = "{% url 'transport_save' %}";
@@ -598,7 +598,7 @@ function copyPublicLink(btn) {
     const orig = btn.innerHTML;
     btn.innerHTML = '<span class="material-symbols-outlined">check</span>Copiat!';
     setTimeout(() => { btn.innerHTML = orig; }, 2000);
-  });
+  }).catch(() => { alert('Nu s-a putut copia linkul.'); });
 }
 
 /* ── Add hotel ── */
@@ -633,13 +633,18 @@ async function addHotel() {
   card.className = 'hotel-card';
   card.dataset.id = data.id;
   const meta = [data.adresa, data.distanta_km ? data.distanta_km + ' km' : '', data.pret_estimativ].filter(Boolean).join(' · ');
-  card.innerHTML = `
-    <div class="hotel-card-title">${escHtml(data.nume)}</div>
-    <div class="hotel-card-meta">${escHtml(meta)}</div>
-    ${data.link_rezervare ? `<div class="hotel-card-meta"><a href="${escHtml(data.link_rezervare)}" target="_blank" rel="noopener">Rezervă online</a></div>` : ''}
-    <button class="hotel-card-del" onclick="deleteHotel(${data.id}, this)" title="Șterge hotel">
-      <span class="material-symbols-outlined">close</span>
-    </button>`;
+  const hTitle = document.createElement('div'); hTitle.className='hotel-card-title'; hTitle.textContent=data.nume;
+  const hMeta = document.createElement('div'); hMeta.className='hotel-card-meta'; hMeta.textContent=meta;
+  card.append(hTitle, hMeta);
+  if(data.link_rezervare){
+    const hLink = document.createElement('div'); hLink.className='hotel-card-meta';
+    const a = document.createElement('a'); a.href=data.link_rezervare; a.target='_blank'; a.rel='noopener'; a.textContent='Rezervă online';
+    hLink.appendChild(a); card.appendChild(hLink);
+  }
+  const hDel = document.createElement('button'); hDel.className='hotel-card-del'; hDel.title='Șterge hotel';
+  hDel.addEventListener('click', function(){ deleteHotel(data.id, this); });
+  const hDelIcon = document.createElement('span'); hDelIcon.className='material-symbols-outlined'; hDelIcon.textContent='close';
+  hDel.appendChild(hDelIcon); card.appendChild(hDel);
   document.getElementById('hotelList').appendChild(card);
   document.getElementById('hotelForm').style.display = 'none';
   ['hNume','hAdresa','hDistanta','hPret','hLink'].forEach(id => { document.getElementById(id).value = ''; });

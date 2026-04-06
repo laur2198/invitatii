@@ -475,7 +475,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const overlay  = document.getElementById('grupModalOverlay');
 const titleEl  = document.getElementById('grupModalTitle');
 const submitEl = document.getElementById('grupModalSubmit');

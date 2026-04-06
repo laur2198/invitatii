@@ -4,37 +4,43 @@
 <link rel="stylesheet" href="{% static 'public/public_shell.css' %}">
 {% if obj.data_nunti %}
 <div class="pub-countdown" id="pubCountdown" aria-live="polite"></div>
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var eventDate = new Date("{{ obj.data_nunti|date:'Y-m-d' }}T00:00:00");
   var el = document.getElementById('pubCountdown');
   if (!el || isNaN(eventDate)) return;
   function pad(n){ return String(n).padStart(2,'0'); }
+  // Build countdown DOM once, update text on tick
+  var cdLabel = document.createElement('span'); cdLabel.className='cd-label';
+  var cdUnits = {}; var cdBuilt = false;
+  function buildCountdown(){
+    if(cdBuilt) return; cdBuilt = true; el.textContent = '';
+    var lbl = document.createElement('span'); lbl.className='cd-label'; lbl.textContent='Mai sunt'; el.appendChild(lbl);
+    ['days','hours','mins','secs'].forEach(function(k, i){
+      if(i>0){ var sep=document.createElement('span'); sep.className='cd-sep'; sep.textContent=':'; el.appendChild(sep); }
+      var unit=document.createElement('span'); unit.className='cd-unit';
+      var strong=document.createElement('strong'); var em=document.createElement('em');
+      em.textContent = k==='days'?'zile':k==='hours'?'ore':k==='mins'?'min':'sec';
+      unit.append(strong, em); el.appendChild(unit); cdUnits[k]=strong;
+    });
+  }
   function tick(){
     var now  = new Date();
     var diff = eventDate - now;
     if(diff <= 0 && diff > -86400000){
-      el.innerHTML = '<span class="cd-label">Evenimentul are loc <strong>ASTĂZI</strong> 🎉</span>';
-      return;
+      el.textContent = ''; var s=document.createElement('span'); s.className='cd-label'; s.textContent='Evenimentul are loc ASTĂZI 🎉'; el.appendChild(s);
+      cdBuilt = false; return;
     }
     if(diff < -86400000){
       var past = Math.floor((-diff)/(1000*60*60*24));
-      el.innerHTML = '<span class="cd-label">Au trecut <strong>'+past+'</strong> zile de la eveniment 🥂</span>';
-      return;
+      el.textContent = ''; var s2=document.createElement('span'); s2.className='cd-label'; s2.textContent='Au trecut '+past+' zile de la eveniment 🥂'; el.appendChild(s2);
+      cdBuilt = false; return;
     }
-    var days  = Math.floor(diff/(1000*60*60*24));
-    var hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
-    var mins  = Math.floor((diff%(1000*60*60))/(1000*60));
-    var secs  = Math.floor((diff%(1000*60))/1000);
-    el.innerHTML =
-      '<span class="cd-label">Mai sunt</span>'+
-      '<span class="cd-unit"><strong>'+days+'</strong><em>zile</em></span>'+
-      '<span class="cd-sep">:</span>'+
-      '<span class="cd-unit"><strong>'+pad(hours)+'</strong><em>ore</em></span>'+
-      '<span class="cd-sep">:</span>'+
-      '<span class="cd-unit"><strong>'+pad(mins)+'</strong><em>min</em></span>'+
-      '<span class="cd-sep">:</span>'+
-      '<span class="cd-unit"><strong>'+pad(secs)+'</strong><em>sec</em></span>';
+    buildCountdown();
+    cdUnits.days.textContent  = Math.floor(diff/(1000*60*60*24));
+    cdUnits.hours.textContent = pad(Math.floor((diff%(1000*60*60*24))/(1000*60*60)));
+    cdUnits.mins.textContent  = pad(Math.floor((diff%(1000*60*60))/(1000*60)));
+    cdUnits.secs.textContent  = pad(Math.floor((diff%(1000*60))/1000));
   }
   tick();
   setInterval(tick, 1000);
@@ -43,7 +49,7 @@
 
 {% endif %}
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var nav = document.getElementById('pubNav');
   if (!nav) return;
@@ -84,8 +90,11 @@
       if (!embedUrl) return;
       var wrap = document.createElement('div');
       wrap.className = 'pub-map-wrap';
-      wrap.innerHTML = '<iframe class="pub-map-frame" src="' + embedUrl +
-        '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Hartă locație"></iframe>';
+      var iframe = document.createElement('iframe');
+      iframe.className = 'pub-map-frame'; iframe.src = embedUrl;
+      iframe.loading = 'lazy'; iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.allowFullscreen = true; iframe.title = 'Hartă locație';
+      wrap.appendChild(iframe);
       var insertAfter = a.parentElement || a;
       insertAfter.after(wrap);
     });

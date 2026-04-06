@@ -66,7 +66,7 @@ class Command(BaseCommand):
                 skipped += 1
                 continue
 
-            self.stdout.write(f"  �� {inv.titlu_eveniment or str(inv.id)} → {owner.username}")
+            self.stdout.write(f"  [OK] {inv.titlu_eveniment or str(inv.id)} -> {owner.username}")
 
             if not dry_run:
                 try:

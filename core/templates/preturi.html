@@ -7,6 +7,7 @@
 <meta name="description" content="Prețuri simple și transparente pentru invitații digitale. Plătești o singură dată per eveniment. Planuri Gratuit, Premium și Business.">
 <meta property="og:title" content="Prețuri — Fiori Uniti Events Planner">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://fioriuniti.ro{% static 'og-image.png' %}">
 <link rel="canonical" href="https://fioriuniti.ro/preturi/">
 <script type="application/ld+json">
 {
@@ -472,7 +473,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 document.querySelectorAll('[data-prfaq]').forEach(h => {
   h.addEventListener('click', () => h.closest('.pr-faq-item').classList.toggle('open'));
 });

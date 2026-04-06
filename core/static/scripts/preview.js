@@ -63,9 +63,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  let _resizeTimer;
   window.addEventListener("resize", () => {
-    if (manualSelection) return;
-    applyDevice(pickDeviceForWidth(window.innerWidth));
+    clearTimeout(_resizeTimer);
+    _resizeTimer = setTimeout(() => {
+      if (manualSelection) return;
+      applyDevice(pickDeviceForWidth(window.innerWidth));
+    }, 150);
   });
 
   document.querySelectorAll("a[href^='#']").forEach((link) => {

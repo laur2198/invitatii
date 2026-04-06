@@ -6,7 +6,23 @@
 {% block extra_css %}
 <meta name="description" content="Contactează echipa Fiori Uniti Events Planner. Răspundem în 24h pe email sau WhatsApp. Asistență la setarea invitației tale digitale.">
 <meta property="og:title" content="Contact — Fiori Uniti Events Planner">
+<meta property="og:image" content="https://fioriuniti.ro{% static 'og-image.png' %}">
 <link rel="canonical" href="https://fioriuniti.ro/contact/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "name": "Contact — Fiori Uniti",
+  "url": "https://fioriuniti.ro/contact/",
+  "mainEntity": {
+    "@type": "Organization",
+    "name": "Fiori Uniti",
+    "url": "https://fioriuniti.ro",
+    "email": "hello@fioriuniti.ro",
+    "contactPoint": {"@type": "ContactPoint", "email": "hello@fioriuniti.ro", "contactType": "customer support"}
+  }
+}
+</script>
 <style>
 .ct-header {
   padding: 4rem 2rem 3rem;
@@ -283,6 +299,7 @@
   <div class="ct-form-card">
     <div class="ct-section-label">Trimite un mesaj</div>
     <form id="contactForm" novalidate>
+      {% csrf_token %}
       <div class="ct-form-grid">
         <div class="ct-field">
           <label class="ct-field-label" for="ct_name">Nume complet</label>
@@ -371,7 +388,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   const form = document.getElementById('contactForm');
   const note = document.getElementById('formNote');

@@ -745,7 +745,7 @@
 
 {% block extra_js %}
 {{ initial_state_data|json_script:"seating-state-data" }}
-<script>
+<script nonce="{{ request.csp_nonce }}">
   const ensureArray = (value) => Array.isArray(value) ? value : [];
   const state = JSON.parse(document.getElementById('seating-state-data').textContent);
   state.tables = ensureArray(state.tables);
@@ -907,14 +907,13 @@
       const card = document.createElement('div');
       card.className = 'seating-table-card' + (tableSelect?.value === table.id ? ' is-active' : '');
       card.dataset.id = table.id;
-      card.innerHTML = `
-        <div class="seating-table-card__num">${String(idx + 1).padStart(2,'0')}</div>
-        <div class="seating-table-card__name">${table.name}</div>
-        <div class="seating-table-card__bar-track">
-          <div class="seating-table-card__bar-fill${pct >= 100 ? ' seating-table-card__bar-fill--full' : ''}" style="width:${pct}%"></div>
-        </div>
-        <div class="seating-table-card__info">${total}/${cap} · ${remain} libere</div>
-      `;
+      const numEl = document.createElement('div'); numEl.className='seating-table-card__num'; numEl.textContent=String(idx+1).padStart(2,'0');
+      const nameEl = document.createElement('div'); nameEl.className='seating-table-card__name'; nameEl.textContent=table.name;
+      const track = document.createElement('div'); track.className='seating-table-card__bar-track';
+      const fill = document.createElement('div'); fill.className='seating-table-card__bar-fill'+(pct>=100?' seating-table-card__bar-fill--full':''); fill.style.width=pct+'%';
+      track.appendChild(fill);
+      const info = document.createElement('div'); info.className='seating-table-card__info'; info.textContent=`${total}/${cap} · ${remain} libere`;
+      card.append(numEl, nameEl, track, info);
       card.addEventListener('click', () => { tableSelect.value = table.id; renderTable(); renderCarousel(); });
       carousel.appendChild(card);
     });
@@ -937,13 +936,12 @@
       table.guests.forEach((guest, index) => {
         const row = document.createElement('div');
         row.className = 'seating-guest-row';
-        row.innerHTML = `
-          <div>
-            <div class="seating-guest-row__name">${guest.name}</div>
-            <div class="seating-guest-row__meta">${guest.group} · ${guest.count} locuri</div>
-          </div>
-          <button class="seating-guest-row__remove" data-action="remove" data-index="${index}" type="button">Scoate</button>
-        `;
+        const gDiv = document.createElement('div');
+        const gName = document.createElement('div'); gName.className='seating-guest-row__name'; gName.textContent=guest.name;
+        const gMeta = document.createElement('div'); gMeta.className='seating-guest-row__meta'; gMeta.textContent=`${guest.group} · ${guest.count} locuri`;
+        gDiv.append(gName, gMeta);
+        const gBtn = document.createElement('button'); gBtn.className='seating-guest-row__remove'; gBtn.dataset.action='remove'; gBtn.dataset.index=index; gBtn.type='button'; gBtn.textContent='Scoate';
+        row.append(gDiv, gBtn);
         guestList.appendChild(row);
       });
     }
@@ -961,13 +959,12 @@
         const row = document.createElement('div');
         row.className = 'seating-unassigned-row';
         row.dataset.assign = index;
-        row.innerHTML = `
-          <div>
-            <div class="seating-unassigned-row__name">${guest.name}</div>
-            <div class="seating-unassigned-row__group">${guest.group} · ${guest.count} locuri</div>
-          </div>
-          <span class="material-symbols-outlined">drag_indicator</span>
-        `;
+        const uDiv = document.createElement('div');
+        const uName = document.createElement('div'); uName.className='seating-unassigned-row__name'; uName.textContent=guest.name;
+        const uGroup = document.createElement('div'); uGroup.className='seating-unassigned-row__group'; uGroup.textContent=`${guest.group} · ${guest.count} locuri`;
+        uDiv.append(uName, uGroup);
+        const uIcon = document.createElement('span'); uIcon.className='material-symbols-outlined'; uIcon.textContent='drag_indicator';
+        row.append(uDiv, uIcon);
         row.addEventListener('click', () => {
           const g = state.unassigned.splice(index, 1)[0];
           const table = state.tables.find(t => t.id === tableSelect?.value);
@@ -985,7 +982,10 @@
       unassignedList.innerHTML = '';
       state.unassigned.forEach((guest, index) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${guest.name}</td><td>${guest.group}</td><td><button class="seating-btn seating-btn--ghost" data-assign="${index}" type="button" style="font-size:.5rem;padding:.25rem .5rem;">Alocă</button></td>`;
+        const td1=document.createElement('td'); td1.textContent=guest.name;
+        const td2=document.createElement('td'); td2.textContent=guest.group;
+        const td3=document.createElement('td'); const aBtn=document.createElement('button'); aBtn.className='seating-btn seating-btn--ghost'; aBtn.dataset.assign=index; aBtn.type='button'; aBtn.style.cssText='font-size:.5rem;padding:.25rem .5rem;'; aBtn.textContent='Alocă'; td3.appendChild(aBtn);
+        tr.append(td1, td2, td3);
         unassignedList.appendChild(tr);
       });
     }
@@ -1184,7 +1184,6 @@
       await response.json();
       markSaved(manual ? 'Planul a fost salvat' : 'Salvare automată reușită');
     } catch(error){
-      console.error(error);
       isDirty = true;
       if(manual) savePlanBtn?.removeAttribute('disabled');
       showStatus('Eroare la salvare. Încearcă din nou.', 'error');

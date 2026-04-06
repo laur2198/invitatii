@@ -844,7 +844,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 // ── Delete confirm ──
 document.querySelectorAll('.inline-form[data-confirm]').forEach(form => {
   form.addEventListener('submit', e => {
@@ -881,13 +881,13 @@ async function openEdit(btn) {
       const res = await fetch(btn.dataset.editUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
       const data = await res.json();
       if (data.grupuri_disponibile && data.grupuri_disponibile.length) {
-        grupuriList.innerHTML = data.grupuri_disponibile.map(g => `
-          <label class="edit-grup-check" style="border-color:${g.culoare}">
-            <input type="checkbox" name="grupuri[]" value="${g.id}"
-              ${data.grupuri_selectate.includes(g.id) ? 'checked' : ''}>
-            <span class="edit-grup-dot" style="background:${g.culoare}"></span>
-            ${g.nume}
-          </label>`).join('');
+        data.grupuri_disponibile.forEach(g => {
+          const lbl = document.createElement('label'); lbl.className='edit-grup-check'; lbl.style.borderColor=g.culoare;
+          const cb = document.createElement('input'); cb.type='checkbox'; cb.name='grupuri[]'; cb.value=g.id; if(data.grupuri_selectate.includes(g.id)) cb.checked=true;
+          const dot = document.createElement('span'); dot.className='edit-grup-dot'; dot.style.background=g.culoare;
+          lbl.append(cb, dot, document.createTextNode(g.nume));
+          grupuriList.appendChild(lbl);
+        });
         grupuriWrap.style.display = 'block';
       }
     } catch {}

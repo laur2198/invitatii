@@ -40,7 +40,7 @@
 
 <form id="{{ form_id|default:'rsvpForm' }}" class="rsvp-wizard {{ form_class|default:'' }}" method="post" novalidate>
   {% csrf_token %}
-  <input type="hidden" name="confirmare" id="rsvp-confirmare-val">
+  <input type="hidden" name="raspuns" id="rsvp-confirmare-val">
 
   <!-- PROGRESS -->
   <div class="rsvp-progress" role="progressbar" aria-label="Progres formular">
@@ -131,7 +131,7 @@
   </p>
 </form>
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var form = document.getElementById('{{ form_id|default:"rsvpForm" }}');
   if (!form) return;

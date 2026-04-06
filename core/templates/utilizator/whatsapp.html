@@ -397,7 +397,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const toast = document.getElementById('waToast');
 function showToast(msg) {
   toast.textContent = msg;

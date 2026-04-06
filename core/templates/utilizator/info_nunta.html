@@ -1033,7 +1033,7 @@
     <div class="editor-canvas__frame-wrap">
       {% if inv_public_url %}
         <div id="deviceFrame" data-device="desktop">
-          <iframe id="tplFrame" title="Previzualizare" sandbox="allow-same-origin allow-scripts" referrerpolicy="no-referrer"></iframe>
+          <iframe id="tplFrame" title="Previzualizare" sandbox="allow-same-origin allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
         </div>
       {% else %}
         <div class="canvas-empty">
@@ -1082,7 +1082,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 // editor.js
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1147,6 +1147,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#refreshPreviewBtn')?.addEventListener('click', updateFrame);
   $('#changeTplBtn')?.addEventListener('click', () => {
     if (INV_ID) window.location.href = '/catalog/?inv=' + INV_ID;
+  });
+  $('#previewBtn')?.addEventListener('click', () => {
+    if (INV_PUBLIC_URL) window.open(INV_PUBLIC_URL, '_blank');
   });
 
   // ── Autosave ──
@@ -1244,7 +1247,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if ((input.id === 'id_imagine_coperta' || input.name === 'imagine_coperta') && input.files?.[0]) {
         const url = URL.createObjectURL(input.files[0]);
         const th  = document.getElementById('coverPh');
-        if (th) th.innerHTML = '<img alt="coperta" src="' + url + '">';
+        if (th) { th.textContent = ''; const img = document.createElement('img'); img.alt = 'coperta'; img.src = url; th.appendChild(img); }
       }
     });
     ['dragenter', 'dragover'].forEach((ev) =>

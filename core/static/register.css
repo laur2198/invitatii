@@ -20,6 +20,7 @@
   .ltinvXreg_7f29-field label{ display:block; font-size:12px; color:var(--ltreg-muted); margin-bottom:6px }
   .ltinvXreg_7f29-input{ display:flex; align-items:center; gap:8px; width:100%; padding:14px 16px; border:1px solid var(--ltreg-line); border-radius:14px; background:#fff }
   .ltinvXreg_7f29-input input{ border:none; outline:0; width:100%; font:inherit; color:inherit; background:transparent }
+  .ltinvXreg_7f29-input:focus-within{ border-color:#172A1E; box-shadow:0 0 0 2px rgba(23,42,30,.18) }
 
   .ltinvXreg_7f29-checkbox{ display:flex; align-items:flex-start; gap:8px; font-size:14px; color:var(--ltreg-ink) }
   .ltinvXreg_7f29-checkbox input{ margin-top:3px; accent-color:#000 }

@@ -114,7 +114,7 @@
   grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
   align-items:end;
 }
-@media (max-width:860px){
+@media (max-width:768px){
   .budget-page .budget-chart-row{
     grid-template-columns:1fr;
   }

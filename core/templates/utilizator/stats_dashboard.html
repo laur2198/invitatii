@@ -171,7 +171,7 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const PRIMARY = '#172a1e';
 const SECONDARY = '#566342';
 const LIGHT = '#c3dab0';

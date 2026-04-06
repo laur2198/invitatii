@@ -448,7 +448,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const CSRF       = "{{ csrf_token }}";
 const API_CONFIG = "{% url 'dar_digital_config' %}?inv={{ invitation.id }}";
 

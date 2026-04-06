@@ -3,6 +3,13 @@
  * Core tokens, layout shell, sidebar, topbar, shared components.
  */
 
+/* ─── Breakpoints (referință — CSS @media nu suportă var()) ─────────────── */
+/* --bp-xs: 375px   — telefoane mici        */
+/* --bp-sm: 480px   — telefoane             */
+/* --bp-md: 768px   — tablete               */
+/* --bp-lg: 1024px  — tablete landscape     */
+/* --bp-xl: 1440px  — desktop larg          */
+
 /* ─── Design Tokens ──────────────────────────────────────────────────────── */
 :root {
   /* Surface hierarchy — depth through tonal layering, not shadows */
@@ -76,12 +83,6 @@
   /* Layout */
   --sidebar-width:        268px;
   --container:            1120px;
-
-  /* Spacing scale references */
-  --space-3:   1rem;
-  --space-3-5: 1.2rem;
-  --space-16:  5.5rem;
-  --space-20:  7rem;
 }
 
 /* ─── Reset ──────────────────────────────────────────────────────────────── */
@@ -637,7 +638,7 @@ label {
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
-  z-index: 9990;
+  z-index: 40;
   display: flex;
   flex-direction: column-reverse;
   gap: 0.5rem;
@@ -725,7 +726,7 @@ body.nav-open { overflow: hidden; }
   background: var(--on-surface);
   color: var(--surface-low);
   display: flex; align-items: center; justify-content: space-between;
-  gap: 1rem; padding: 1rem 1.5rem; z-index: 9999;
+  gap: 1rem; padding: 1rem 1.5rem; z-index: 50;
   flex-wrap: wrap; font-size: 0.875rem;
 }
 .cookie-banner__text a { color: var(--secondary-container); text-decoration: underline; }
@@ -911,7 +912,7 @@ body.nav-open { overflow: hidden; }
   border-radius: 50%; width: 52px; height: 52px;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 8px 24px rgba(37,211,102,0.35);
-  z-index: 9998;
+  z-index: 40;
   transition: transform 0.2s ease;
 }
 .whatsapp-btn:hover { transform: scale(1.08); }
@@ -1133,6 +1134,38 @@ body.nav-open { overflow: hidden; }
   .onboard-foot { padding: 0.875rem 1.25rem 1.25rem; }
 }
 
+/* ─── Tablet breakpoint (768px) ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .page { padding: 1.25rem 1rem 4rem; }
+  .kpi .value { font-size: 1.625rem; }
+  .form-row { grid-template-columns: 1fr; }
+  #toastContainer { right: 1rem; left: 1rem; max-width: none; }
+  .actions { flex-wrap: wrap; }
+}
+
+/* ─── Wide desktop (1440px) ─────────────────────────────────────────────── */
+@media (min-width: 1440px) {
+  .page { max-width: 1200px; margin-inline: auto; }
+  .sidebar { width: 280px; }
+  .app { grid-template-columns: 280px 1fr; }
+  .title { font-size: var(--headline-lg); }
+  .kpi .value { font-size: 2.25rem; }
+}
+
+/* ─── Grid editorial (layout asimetric) ─────────────────────────────────── */
+.grid-editorial { display: grid; gap: var(--space-6); }
+.grid-editorial--2 { grid-template-columns: 1.15fr 0.85fr; }
+.grid-editorial--3 { grid-template-columns: 1fr 1.2fr 0.8fr; }
+.grid-editorial--sidebar { grid-template-columns: 1fr 320px; }
+
+@media (max-width: 1024px) {
+  .grid-editorial--sidebar { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .grid-editorial--2,
+  .grid-editorial--3 { grid-template-columns: 1fr; }
+}
+
 /* ─── Reduced motion ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1140,4 +1173,16 @@ body.nav-open { overflow: hidden; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Print ───────────────────────────────────────────────────────────────── */
+@media print {
+  .sidebar, .topbar, .drawer-overlay, #toastContainer, .cookie-banner,
+  .whatsapp-btn, .skip-link, .modal { display: none !important; }
+  .main-area { margin-left: 0 !important; padding: 1rem !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; color: #555; }
 }

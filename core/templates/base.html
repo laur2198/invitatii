@@ -5,16 +5,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block page_title %}Fiori Uniti Events Planner — Invitații digitale elegante{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <meta name="theme-color" content="#172A1E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" />
   {% block extra_css %}{% endblock %}
 <style>
 /* ── Reset & base ──────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; z-index: 100; }
+.skip-link:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; padding: .75rem 1.25rem; background: #172A1E; color: #fff; border-radius: 8px; font-weight: 600; text-decoration: none; }
 body {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   background: #FBF9F4;
@@ -292,9 +298,24 @@ img { display: block; max-width: 100%; }
 .csel-option.is-disabled { opacity:.4; cursor:not-allowed; }
 .csel-option .csel-check { font-size:.75rem; color:#172A1E; flex-shrink:0; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; }
 .csel-option:not(.is-selected) .csel-check { opacity:0; }
+
+/* ── Print ── */
+@media print {
+  header.site, .nav-drawer, .fav-drawer, #scrollProgress, .skip-link,
+  .csel-dropdown, .hamb, .nav-cta, .foot-social, .newsletter,
+  .btn, .btn--ghost { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  a { color: #000; text-decoration: underline; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: #555; }
+  .container { width: 100%; max-width: none; padding: 0; }
+  .section, .hero { padding: 1rem 0; }
+  footer { border-top: 1px solid #ccc; padding: 1rem 0; margin-top: 1rem; }
+  img { max-width: 100%; page-break-inside: avoid; }
+}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Sari la conținut</a>
 <div id="scrollProgress" aria-hidden="true"></div>
 
 <header class="site-header" id="siteHeader">
@@ -340,7 +361,7 @@ img { display: block; max-width: 100%; }
   </nav>
 </header>
 
-<main>
+<main id="main">
   {% block content %}{% endblock %}
 </main>
 
@@ -393,147 +414,6 @@ img { display: block; max-width: 100%; }
 
 {% block extra_js %}{% endblock %}
 
-<script>
-/* ── Custom select auto-converter (.csel) ───────────────────────────────── */
-(function () {
-  function buildCsel(sel) {
-    if (sel.dataset.noCsel !== undefined) return;
-    if (sel.parentElement && sel.parentElement.classList.contains('csel')) return;
-    var wrap = document.createElement('div');
-    wrap.className = 'csel';
-
-    var trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'csel-trigger';
-    trigger.setAttribute('aria-haspopup', 'listbox');
-    trigger.setAttribute('aria-expanded', 'false');
-
-    var valSpan = document.createElement('span');
-    valSpan.className = 'csel-val';
-    var selectedOpt = sel.options[sel.selectedIndex];
-    valSpan.textContent = selectedOpt ? selectedOpt.text : '';
-
-    var arrow = document.createElement('span');
-    arrow.className = 'material-symbols-outlined csel-arrow';
-    arrow.textContent = 'expand_more';
-    arrow.setAttribute('aria-hidden', 'true');
-
-    trigger.appendChild(valSpan);
-    trigger.appendChild(arrow);
-
-    var list = document.createElement('ul');
-    list.className = 'csel-dropdown';
-    list.setAttribute('role', 'listbox');
-
-    Array.from(sel.options).forEach(function (opt) {
-      var li = document.createElement('li');
-      li.className = 'csel-option' + (opt.selected ? ' is-selected' : '') + (opt.disabled ? ' is-disabled' : '');
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
-      li.dataset.value = opt.value;
-
-      var check = document.createElement('span');
-      check.className = 'material-symbols-outlined csel-check';
-      check.textContent = 'check';
-      check.setAttribute('aria-hidden', 'true');
-
-      li.appendChild(check);
-      li.appendChild(document.createTextNode(opt.text));
-
-      if (!opt.disabled) {
-        li.addEventListener('click', function () {
-          sel.value = opt.value;
-          valSpan.textContent = opt.text;
-          list.querySelectorAll('.csel-option').forEach(function (o) {
-            o.classList.toggle('is-selected', o.dataset.value === opt.value);
-            o.setAttribute('aria-selected', o.dataset.value === opt.value ? 'true' : 'false');
-          });
-          wrap.classList.remove('is-open');
-          trigger.setAttribute('aria-expanded', 'false');
-          sel.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-      }
-      list.appendChild(li);
-    });
-
-    trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var isOpen = wrap.classList.contains('is-open');
-      document.querySelectorAll('.csel.is-open').forEach(function (w) {
-        w.classList.remove('is-open');
-        w.querySelector('.csel-trigger').setAttribute('aria-expanded', 'false');
-      });
-      if (!isOpen) {
-        wrap.classList.add('is-open');
-        trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-
-    sel.classList.add('csel-native');
-    sel.parentNode.insertBefore(wrap, sel);
-    wrap.appendChild(sel);
-    wrap.appendChild(list);
-  }
-
-  window.initCsels = function (root) {
-    (root || document).querySelectorAll('select:not(.csel-native):not([data-no-csel])').forEach(buildCsel);
-  };
-
-  document.addEventListener('DOMContentLoaded', function () { window.initCsels(); });
-
-  document.addEventListener('click', function () {
-    document.querySelectorAll('.csel.is-open').forEach(function (w) {
-      w.classList.remove('is-open');
-      var t = w.querySelector('.csel-trigger');
-      if (t) t.setAttribute('aria-expanded', 'false');
-    });
-  });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.csel.is-open').forEach(function (w) {
-        w.classList.remove('is-open');
-        var t = w.querySelector('.csel-trigger');
-        if (t) t.setAttribute('aria-expanded', 'false');
-      });
-    }
-  });
-})();
-</script>
-
-<script>
-  // Header scroll shadow
-  const hdr = document.getElementById('siteHeader');
-  const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 6);
-  document.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // Mobile nav
-  const hamb = document.getElementById('navHamb');
-  const drawer = document.getElementById('navDrawer');
-  hamb.addEventListener('click', () => {
-    const open = drawer.classList.toggle('open');
-    hamb.querySelector('.material-symbols-outlined').textContent = open ? 'close' : 'menu';
-  });
-  drawer.addEventListener('click', e => {
-    if (e.target.tagName === 'A') {
-      drawer.classList.remove('open');
-      hamb.querySelector('.material-symbols-outlined').textContent = 'menu';
-    }
-  });
-
-  // Year
-  const y = document.getElementById('year');
-  if (y) y.textContent = new Date().getFullYear();
-
-  // Scroll progress
-  const prog = document.getElementById('scrollProgress');
-  if (prog) {
-    document.addEventListener('scroll', () => {
-      const h = document.documentElement;
-      prog.style.width = Math.max(0, (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100) + '%';
-    }, { passive: true });
-  }
-</script>
+<script src="{% static 'scripts/site.js' %}" defer></script>
 </body>
 </html>

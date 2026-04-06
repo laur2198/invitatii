@@ -734,7 +734,7 @@
 
 {% block extra_js %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   {% if donut_json %}
   (function() {
     const d = {{ donut_json|safe }};
@@ -769,11 +769,10 @@
       const pct = total > 0 ? ((d.data[i] / total) * 100).toFixed(1) : '0.0';
       const item = document.createElement('div');
       item.className = 'budget-donut-legend__item';
-      item.innerHTML = `
-        <span class="budget-donut-legend__dot" style="background:${d.colors[i]}"></span>
-        <span class="budget-donut-legend__name">${lbl}</span>
-        <span class="budget-donut-legend__pct">${pct}%</span>
-      `;
+      const dot = document.createElement('span'); dot.className='budget-donut-legend__dot'; dot.style.background=d.colors[i];
+      const name = document.createElement('span'); name.className='budget-donut-legend__name'; name.textContent=lbl;
+      const pctEl = document.createElement('span'); pctEl.className='budget-donut-legend__pct'; pctEl.textContent=pct+'%';
+      item.append(dot, name, pctEl);
       legend.appendChild(item);
     });
   })();

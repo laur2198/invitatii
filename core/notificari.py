@@ -16,7 +16,17 @@ logger = logging.getLogger("core")
 def _creeaza(user, tip: str, titlu: str, mesaj: str = "", link: str = "", invitation=None):
     """Creează o notificare în DB. Dacă apare o eroare, logăm și continuăm."""
     try:
+        from datetime import timedelta
+        from django.utils import timezone
         from core.models import Notificare
+
+        # Deduplicare: skip dacă exact aceeași notificare există în ultimele 5 min
+        cutoff = timezone.now() - timedelta(minutes=5)
+        if Notificare.objects.filter(
+            user=user, tip=tip, invitation=invitation, created_at__gte=cutoff
+        ).exists():
+            return
+
         Notificare.objects.create(
             user=user,
             tip=tip,

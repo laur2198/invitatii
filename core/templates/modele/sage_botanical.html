@@ -215,7 +215,7 @@
   {% if data.data_nunti %}<p class="sb-footer-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
 </footer>
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   {% if data.data_nunti %}
   var target = new Date("{{ data.data_nunti|date:'Y-m-d' }}T{% firstof data.ora_locatie data.ora_biserica '18:00' %}:00");

@@ -2,13 +2,17 @@
    Nav transparentă → solidă la scroll + footer branding + scroll-reveal
    ──────────────────────────────────────────────────────────────────────── */
 
+:root {
+  --pub-ink: #172a1e;
+}
+
 /* ── Nav ── */
 .pub-nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 900;
+  z-index: 10;
   display: flex;
   align-items: center;
   padding: 0 1.5rem;
@@ -34,7 +38,7 @@
   font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #172a1e;
+  color: var(--pub-ink);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -62,7 +66,7 @@
   font-weight: 600;
 }
 .pub-footer__copy a:hover {
-  color: #172a1e;
+  color: var(--pub-ink);
 }
 
 /* ── RSVP Floating button ── */
@@ -70,9 +74,9 @@
   position: fixed;
   bottom: 52px; /* above countdown */
   right: 1.25rem;
-  z-index: 810;
+  z-index: 20;
   padding: .65rem 1.25rem;
-  background: #172a1e;
+  background: var(--pub-ink);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -87,13 +91,13 @@
 
 /* ── RSVP Overlay + Modal ── */
 .pub-rsvp-overlay {
-  position: fixed; inset: 0; z-index: 1000;
+  position: fixed; inset: 0; z-index: 30;
   background: rgba(0,0,0,.45);
   backdrop-filter: blur(4px);
   display: flex; align-items: flex-end; justify-content: center;
   padding: 0;
 }
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .pub-rsvp-overlay { align-items: center; padding: 1rem; }
 }
 .pub-rsvp-modal {
@@ -106,8 +110,14 @@
   padding: 1.75rem 1.5rem 2rem;
   position: relative;
 }
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .pub-rsvp-modal { border-radius: 20px; max-height: 85dvh; }
+}
+@media (min-width: 1024px) {
+  .pub-rsvp-modal { max-width: 560px; }
+}
+@media (min-width: 1440px) {
+  .pub-rsvp-modal { max-width: 600px; }
 }
 .pub-rsvp-close {
   position: absolute; top: 1rem; right: 1rem;
@@ -118,7 +128,7 @@
 .pub-rsvp-title {
   font-family: "Noto Serif", serif;
   font-size: 1.4rem; font-weight: 600;
-  color: #172a1e; margin: 0 0 4px;
+  color: var(--pub-ink); margin: 0 0 4px;
 }
 .pub-rsvp-sub { font-size: .8125rem; color: #6b7280; margin: 0 0 1.25rem; }
 
@@ -144,7 +154,7 @@
 .prsvp-field select:focus,
 .prsvp-field textarea:focus {
   outline: none;
-  border-color: #172a1e;
+  border-color: var(--pub-ink);
   box-shadow: 0 0 0 3px rgba(23,42,30,.12);
 }
 .prsvp-field--row { grid-template-columns: 1fr 1fr; gap: .75rem; }
@@ -162,7 +172,7 @@
   transition: border-color .15s, background .15s;
 }
 .prsvp-radio:has(input:checked) {
-  border-color: #172a1e;
+  border-color: var(--pub-ink);
   background: rgba(23,42,30,.07);
   font-weight: 600;
 }
@@ -172,7 +182,7 @@
 .pub-rsvp-submit {
   margin-top: .5rem;
   padding: .8rem;
-  background: #172a1e;
+  background: var(--pub-ink);
   color: #fff;
   border: none;
   border-radius: 12px;
@@ -206,7 +216,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: 800;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -256,7 +266,7 @@
 }
 .prsvp-progress-bar {
   height: 100%;
-  background: #172a1e;
+  background: var(--pub-ink);
   border-radius: 3px;
   transition: width 0.4s ease;
 }
@@ -299,7 +309,7 @@
   background: rgba(23,42,30,.04);
 }
 .prsvp-answer-card.is-selected {
-  border-color: #172a1e;
+  border-color: var(--pub-ink);
   background: rgba(23,42,30,.07);
 }
 .prsvp-answer-card:active { transform: scale(.96); }
@@ -310,7 +320,7 @@
 .prsvp-answer-card__label {
   font-size: .8125rem;
   font-weight: 700;
-  color: #172a1e;
+  color: var(--pub-ink);
   line-height: 1.2;
 }
 
@@ -338,7 +348,7 @@
 .prsvp-btn-next {
   margin-left: auto;
   padding: .7rem 1.6rem;
-  background: #172a1e;
+  background: var(--pub-ink);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -381,3 +391,12 @@
   40%,80% { transform: translateX(5px); }
 }
 .prsvp-shake { animation: prsvp-shake .4s ease; border-color: #ef4444 !important; }
+
+/* Reduced-motion: disable slide/shake animations */
+@media (prefers-reduced-motion: reduce) {
+  .prsvp-anim-in-right,
+  .prsvp-anim-in-left,
+  .prsvp-anim-out-left,
+  .prsvp-anim-out-right,
+  .prsvp-shake { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

@@ -5,6 +5,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block page_title %}Fiori Uniti Events Planner — Dashboard{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <meta name="theme-color" content="#172A1E">
   {% block extra_head %}{% endblock %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -167,7 +170,7 @@
   </nav>
   {% endif %}
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Help panel ──────────────────────────────────────────────────────── */
   function toggleHelpPanel() {
     const p = document.getElementById('helpPanel');
@@ -218,7 +221,7 @@
   });
   </script>
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Global toast system ─────────────────────────────────────────────── */
   (function () {
     const container = document.getElementById('toastContainer');
@@ -252,7 +255,7 @@
   </script>
   {% block extra_js %}{% endblock %}
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Custom select auto-converter (.csel) ───────────────────────────────── */
   (function () {
     function buildCsel(sel) {
@@ -362,7 +365,7 @@
   })();
   </script>
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   (function () {
     /* ── Sidebar toggle ─────────────────────────────────────────── */
     const sidebar = document.getElementById('sidebar');
@@ -399,7 +402,7 @@
   </script>
 
   {% if request.user.is_authenticated %}
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Bottom nav active state ─────────────────────────────────────── */
   (function () {
     const route = location.pathname.replace(/\/$/, '');
@@ -443,7 +446,7 @@
       </div>
     </div>
   </div>
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   (function () {
     const STEPS = [
       {
@@ -533,7 +536,7 @@
       <button id="cookieDecline" class="cookie-btn cookie-btn--decline">Doar esențiale</button>
     </div>
   </div>
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
     (function(){
       function setCookie(name, val, days) {
         const d = new Date(); d.setTime(d.getTime() + days*24*60*60*1000);

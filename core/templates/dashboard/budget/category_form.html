@@ -102,7 +102,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function () {
   const select = document.getElementById('budgetEventSelect');
   if (!select) return;

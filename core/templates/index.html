@@ -9,17 +9,45 @@
 <meta property="og:title" content="Fiori Uniti Events Planner — Invitații digitale elegante">
 <meta property="og:description" content="Trimite un link, colectează RSVP-uri, gestionează bugetul și galeria foto — totul dintr-un singur loc.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://fioriuniti.ro{% static 'og-image.png' %}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fioriuniti.ro{% static 'og-image.png' %}">
 <link rel="canonical" href="https://fioriuniti.ro/">
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Fiori Uniti Events Planner",
-  "description": "Platformă de invitații digitale pentru evenimente din România",
-  "applicationCategory": "EventManagementApplication",
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RON"}
-}
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Fiori Uniti Events Planner",
+    "description": "Platformă de invitații digitale pentru evenimente din România",
+    "applicationCategory": "EventManagementApplication",
+    "operatingSystem": "Web",
+    "url": "https://fioriuniti.ro",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RON"}
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Fiori Uniti",
+    "url": "https://fioriuniti.ro",
+    "logo": "https://fioriuniti.ro{% static 'favicon.svg' %}",
+    "contactPoint": {"@type": "ContactPoint", "email": "hello@fioriuniti.ro", "contactType": "customer support"}
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Pot modifica invitația după ce am trimis linkul?", "acceptedAnswer": {"@type": "Answer", "text": "Da, actualizările apar instant pentru toți invitații — pe același link."}},
+      {"@type": "Question", "name": "Au nevoie invitații de cont sau aplicație?", "acceptedAnswer": {"@type": "Answer", "text": "Nu. Deschid linkul în browser, pe orice telefon sau laptop — fără instalări, fără cont, fără fricțiune."}},
+      {"@type": "Question", "name": "Pot colecta preferințe (meniuri, alergii, copii)?", "acceptedAnswer": {"@type": "Answer", "text": "Da. Formularul de confirmare are câmpuri configurabile: meniu, alergii, număr copii, mesaj liber."}},
+      {"@type": "Question", "name": "Cum funcționează galeria foto?", "acceptedAnswer": {"@type": "Answer", "text": "Invitații accesează un link unic și uploadează direct din galeria telefonului. Tu moderezi și descarci totul ca ZIP."}},
+      {"@type": "Question", "name": "Pot adăuga mai mulți organizatori?", "acceptedAnswer": {"@type": "Answer", "text": "Da — sistemul de colaboratori permite nași, planificatori, fotografi, fiecare cu rolul și accesul potrivit."}},
+      {"@type": "Question", "name": "Se vede bine pe telefon?", "acceptedAnswer": {"@type": "Answer", "text": "Da, toate invitațiile și dashboard-ul sunt optimizate mobil-first și funcționează pe orice ecran."}},
+      {"@type": "Question", "name": "Pot descărca datele?", "acceptedAnswer": {"@type": "Answer", "text": "Da — export CSV invitați, ZIP galerie, PDF buget, PDF guestbook. Datele tale rămân ale tale."}},
+      {"@type": "Question", "name": "Ce se întâmplă după eveniment?", "acceptedAnswer": {"@type": "Answer", "text": "Galeria și raportul rămân accesibile. Poți trimite eCard-uri de mulțumire invitaților care au confirmat."}}
+    ]
+  }
+]
 </script>
 <style>
 /* ── Hero ──────────────────────────────────────────────────────── */
@@ -704,7 +732,7 @@
   cursor: pointer;
   user-select: none;
 }
-.faq-question h4 {
+.faq-question h3 {
   font-size: .875rem;
   font-weight: 700;
   color: #172A1E;
@@ -1447,56 +1475,56 @@
     <div class="faq-list">
       <div class="faq-item open">
         <div class="faq-question" data-faq>
-          <h4>Pot modifica invitația după ce am trimis linkul?</h4>
+          <h3>Pot modifica invitația după ce am trimis linkul?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Da, actualizările apar instant pentru toți invitații — pe același link.</div>
       </div>
       <div class="faq-item">
         <div class="faq-question" data-faq>
-          <h4>Au nevoie invitații de cont sau aplicație?</h4>
+          <h3>Au nevoie invitații de cont sau aplicație?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Nu. Deschid linkul în browser, pe orice telefon sau laptop — fără instalări, fără cont, fără fricțiune.</div>
       </div>
       <div class="faq-item">
         <div class="faq-question" data-faq>
-          <h4>Pot colecta preferințe (meniuri, alergii, copii)?</h4>
+          <h3>Pot colecta preferințe (meniuri, alergii, copii)?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Da. Formularul de confirmare are câmpuri configurabile: meniu, alergii, număr copii, mesaj liber.</div>
       </div>
       <div class="faq-item">
         <div class="faq-question" data-faq>
-          <h4>Cum funcționează galeria foto?</h4>
+          <h3>Cum funcționează galeria foto?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Invitații accesează un link unic și uploadează direct din galeria telefonului. Tu moderezi și descarci totul ca ZIP.</div>
       </div>
       <div class="faq-item">
         <div class="faq-question" data-faq>
-          <h4>Pot adăuga mai mulți organizatori?</h4>
+          <h3>Pot adăuga mai mulți organizatori?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Da — sistemul de colaboratori permite nași, planificatori, fotografi, fiecare cu rolul și accesul potrivit.</div>
       </div>
       <div class="faq-item">
         <div class="faq-question" data-faq>
-          <h4>Se vede bine pe telefon?</h4>
+          <h3>Se vede bine pe telefon?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Da, toate invitațiile și dashboard-ul sunt optimizate mobil-first și funcționează pe orice ecran.</div>
       </div>
       <div class="faq-item">
         <div class="faq-question" data-faq>
-          <h4>Pot descărca datele?</h4>
+          <h3>Pot descărca datele?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Da — export CSV invitați, ZIP galerie, PDF buget, PDF guestbook. Datele tale rămân ale tale.</div>
       </div>
       <div class="faq-item">
         <div class="faq-question" data-faq>
-          <h4>Ce se întâmplă după eveniment?</h4>
+          <h3>Ce se întâmplă după eveniment?</h3>
           <span class="faq-toggle"><span class="material-symbols-outlined">add</span></span>
         </div>
         <div class="faq-answer">Galeria și raportul rămân accesibile. Poți trimite eCard-uri de mulțumire invitaților care au confirmat.</div>
@@ -1690,7 +1718,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 // Process accordion
 document.querySelectorAll('[data-proc]').forEach(h => {
   h.addEventListener('click', () => h.closest('.proc-item').classList.toggle('open'));

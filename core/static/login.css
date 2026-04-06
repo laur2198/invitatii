@@ -21,6 +21,7 @@
     .ltinvXauth_b612-field label{ display:block; font-size:12px; color:var(--ltreg-muted); margin-bottom:6px }
     .ltinvXauth_b612-input{ display:flex; align-items:center; gap:8px; width:100%; padding:14px 16px; border:1px solid var(--ltreg-line); border-radius:14px; background:#fff }
     .ltinvXauth_b612-input input{ border:none; outline:0; width:100%; font:inherit; color:inherit; background:transparent }
+    .ltinvXauth_b612-input:focus-within{ border-color:#172A1E; box-shadow:0 0 0 2px rgba(23,42,30,.18) }
 
     .ltinvXauth_b612-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:var(--sp-2) 0 var(--sp-1) }
     .ltinvXauth_b612-remember{ display:flex; align-items:center; gap:8px; font-size:14px }

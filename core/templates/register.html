@@ -279,7 +279,7 @@
 
       <div class="auth-checkbox-field">
         <input type="checkbox" id="reg_terms" required>
-        <span>Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</span>
+        <label for="reg_terms">Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</label>
       </div>
 
       <button class="auth-submit" type="submit">
@@ -306,7 +306,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   function mkToggle(inputId, btnId) {
     const inp = document.getElementById(inputId);
