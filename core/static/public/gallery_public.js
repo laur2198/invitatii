@@ -16,8 +16,8 @@ const guestbookEndpoint      = document.body.dataset.guestbookEndpoint || '';
 const cerereStergereEndpoint = document.body.dataset.cerereStergereEndpoint || '';
 const initialPage    = parseInt(document.body.dataset.initialPage || '0', 10);
 const initialHasMore = document.body.dataset.initialHasMore === '1';
-const ALBUM  = albumDataEl ? JSON.parse(albumDataEl.textContent) : {};
-let   MEDIA  = mediaDataEl ? JSON.parse(mediaDataEl.textContent) : [];
+const ALBUM  = albumDataEl ? (function(){ try{ return JSON.parse(albumDataEl.textContent); }catch(_e){ return {}; } })() : {};
+let   MEDIA  = mediaDataEl ? (function(){ try{ return JSON.parse(mediaDataEl.textContent); }catch(_e){ return []; } })() : [];
 let   PREFETCHED_MEDIA = Array.isArray(MEDIA) ? MEDIA.slice() : [];
 
 const PUBLIC_ALBUM_LINK = location.href.replace(/[#?].*$/, '');
@@ -99,7 +99,8 @@ function initGuestMessage(){
   guestMsgText.textContent = message;
   guestNotice.hidden = false;
   if(ALBUM.guest_message_variant === 'important') guestNotice.classList.add('notice--important');
-  const hidden = localStorage.getItem(MSG_STORAGE_KEY) === '1';
+  let hidden = false;
+  try{ hidden = localStorage.getItem(MSG_STORAGE_KEY) === '1'; }catch(_e){}
   if(hidden){
     guestMsgText.style.display='none';
     guestMsgToggle.textContent='Arată mesajul';
@@ -110,7 +111,7 @@ function initGuestMessage(){
     guestMsgText.style.display = isHidden ? '' : 'none';
     guestMsgToggle.textContent = isHidden ? 'Ascunde mesajul' : 'Arată mesajul';
     guestMsgToggle.setAttribute('aria-expanded', String(isHidden));
-    localStorage.setItem(MSG_STORAGE_KEY, isHidden ? '0' : '1');
+    try{ localStorage.setItem(MSG_STORAGE_KEY, isHidden ? '0' : '1'); }catch(_e){}
   });
 }
 initGuestMessage();
@@ -199,12 +200,28 @@ function renderGuestbookMessages(messages){
     const initials = (m.autor_nume || '?').slice(0,2).toUpperCase();
     const avatarColor = gbAvatarColor(m.autor_nume || '');
     const date = new Date(m.created_at).toLocaleDateString('ro-RO',{day:'2-digit',month:'short',year:'numeric'});
-    card.innerHTML = `
-      <div class="gb-avatar" style="background:${avatarColor}">${initials}</div>
-      <div class="gb-body">
-        <div class="gb-meta"><strong>${escHtml(m.autor_nume)}</strong><span class="gb-date">${date}</span></div>
-        <p class="gb-text">${escHtml(m.mesaj)}</p>
-      </div>`;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'gb-avatar';
+    avatar.style.background = avatarColor;
+    avatar.textContent = initials;
+
+    const body = document.createElement('div');
+    body.className = 'gb-body';
+    const meta = document.createElement('div');
+    meta.className = 'gb-meta';
+    const strong = document.createElement('strong');
+    strong.textContent = m.autor_nume || '';
+    const dateSpan = document.createElement('span');
+    dateSpan.className = 'gb-date';
+    dateSpan.textContent = date;
+    meta.append(strong, dateSpan);
+    const text = document.createElement('p');
+    text.className = 'gb-text';
+    text.textContent = m.mesaj || '';
+    body.append(meta, text);
+
+    card.append(avatar, body);
     guestbookList.appendChild(card);
   });
 }
@@ -277,7 +294,7 @@ let currentItems = [];
 const USING_API = mediaEndpoint.length > 0;
 
 function getFavorites(){ try{ return JSON.parse(localStorage.getItem('fioriuniti_favs')||'[]'); }catch(_e){ return []; } }
-function setFavorites(ids){ localStorage.setItem('fioriuniti_favs', JSON.stringify(ids)); }
+function setFavorites(ids){ try{ localStorage.setItem('fioriuniti_favs', JSON.stringify(ids)); }catch(_e){} }
 function toggleFav(id){ const favs = new Set(getFavorites()); favs.has(id)?favs.delete(id):favs.add(id); setFavorites([...favs]); return favs.has(id); }
 function isFav(id){ return new Set(getFavorites()).has(id); }
 
@@ -564,8 +581,14 @@ function renderQueueInto(queueRef, listEl){
       thumb.appendChild(img);
     }
     const info = document.createElement('div');
-    info.style.flex='1;min-width:0';
-    info.innerHTML = `<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(item.file.name)}</div><div class="muted">${human(item.file.size)}</div>`;
+    info.style.cssText='flex:1;min-width:0';
+    const nameDiv = document.createElement('div');
+    nameDiv.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    nameDiv.textContent = item.file.name;
+    const sizeDiv = document.createElement('div');
+    sizeDiv.className = 'muted';
+    sizeDiv.textContent = human(item.file.size);
+    info.append(nameDiv, sizeDiv);
     const rm = document.createElement('button');
     rm.className='x'; rm.textContent='×';
     rm.onclick=()=>{ const idx=queueRef.findIndex(q=>q.id===item.id); if(idx!==-1) queueRef.splice(idx,1); renderQueueInto(queueRef,listEl); };
@@ -824,14 +847,14 @@ async function ensureAccess(force=false){
   if(IS_PREVIEW) return true;
   if(!gate) return true;
   const sessionKey = `fioriuniti_access_${ALBUM.slug_public}`;
-  if(!force && sessionStorage.getItem(sessionKey)==='ok') return true;
+  try{ if(!force && sessionStorage.getItem(sessionKey)==='ok') return true; }catch(_e){}
   GUEST_TOKEN = getToken();
   const res = await validateAccessOnServer(GUEST_TOKEN);
   ACCESS_STATE = res.status;
   if(res.status === ACCESS_STATES.ALLOWED){
     gate.classList.remove('open');
     gate.setAttribute('aria-hidden','true');
-    sessionStorage.setItem(sessionKey,'ok');
+    try{ sessionStorage.setItem(sessionKey,'ok'); }catch(_e){}
     CAN_UPLOAD = Boolean(res.can_upload);
     showUploadControls();
     return true;
