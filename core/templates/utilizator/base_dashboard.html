@@ -233,10 +233,10 @@
       t.setAttribute('role', 'status');
 
       const icons = { success: '✓', error: '✕', warning: '!', info: 'i' };
-      t.innerHTML =
-        '<span class="toast-icon">' + (icons[type] || icons.info) + '</span>' +
-        '<span class="toast-body">' + message + '</span>' +
-        '<button class="toast-close" aria-label="Închide" onclick="this.closest(\'.toast-item\').remove()">×</button>';
+      const tIcon = document.createElement('span'); tIcon.className='toast-icon'; tIcon.textContent = icons[type] || icons.info;
+      const tBody = document.createElement('span'); tBody.className='toast-body'; tBody.textContent = message;
+      const tClose = document.createElement('button'); tClose.className='toast-close'; tClose.setAttribute('aria-label','Închide'); tClose.textContent='×'; tClose.addEventListener('click', function(){ t.remove(); });
+      t.append(tIcon, tBody, tClose);
 
       container.appendChild(t);
       requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
@@ -487,11 +487,12 @@
 
     function render() {
       const s = STEPS[current];
-      body.innerHTML =
-        '<div class="onboard-icon">' + s.icon + '</div>' +
-        '<span class="onboard-step">Pasul ' + (current + 1) + ' din ' + total + '</span>' +
-        '<h2 class="onboard-title">' + s.title + '</h2>' +
-        '<p class="onboard-desc">' + s.desc + '</p>';
+      body.textContent = '';
+      var oIcon = document.createElement('div'); oIcon.className='onboard-icon'; oIcon.textContent = s.icon;
+      var oStep = document.createElement('span'); oStep.className='onboard-step'; oStep.textContent = 'Pasul ' + (current + 1) + ' din ' + total;
+      var oTitle = document.createElement('h2'); oTitle.className='onboard-title'; oTitle.textContent = s.title;
+      var oDesc = document.createElement('p'); oDesc.className='onboard-desc'; oDesc.textContent = s.desc;
+      body.append(oIcon, oStep, oTitle, oDesc);
       fill.style.width = ((current + 1) / total * 100) + '%';
       prev.hidden = current === 0;
       next.textContent = current === total - 1 ? 'Începe acum →' : 'Continuă →';
