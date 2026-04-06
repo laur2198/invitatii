@@ -458,7 +458,8 @@ const sentinelObserver = new IntersectionObserver((entries)=>{
 });
 if(sentinel) sentinelObserver.observe(sentinel);
 
-window.addEventListener('scroll', ()=>{ if(backTop) backTop.style.display = window.scrollY > 600 ? 'inline-flex':'none'; });
+let _scrollTick = false;
+window.addEventListener('scroll', ()=>{ if(_scrollTick) return; _scrollTick = true; requestAnimationFrame(()=>{ if(backTop) backTop.style.display = window.scrollY > 600 ? 'inline-flex':'none'; _scrollTick = false; }); }, {passive:true});
 backTop?.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
 
 grid?.addEventListener('contextmenu', (e)=>{
