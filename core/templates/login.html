@@ -301,7 +301,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   const pw = document.getElementById('ltinvXauth_b612_pass');
   const btn = document.getElementById('togglePw');

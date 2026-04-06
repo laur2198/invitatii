@@ -217,7 +217,7 @@
 
 </div>
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const SLUG = "{{ slug_public }}";
 const CSRFTOKEN = "{{ csrf_token }}";
 

@@ -373,7 +373,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 async function rateArticle(value, btn) {
   const resp = await fetch("{% url 'suport_articol_rating' article.slug %}", {
     method: 'POST',

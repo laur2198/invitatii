@@ -421,7 +421,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const API_BASE       = "{% url 'checklist_task_create' %}";
 const SUGGESTIONS_URL = "{% url 'checklist_suggestions' %}";
 const CSRF           = "{{ csrf_token }}";

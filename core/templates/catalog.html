@@ -556,7 +556,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function () {
   const CSEL_MAP = {
     'csel_event': 'f_event',

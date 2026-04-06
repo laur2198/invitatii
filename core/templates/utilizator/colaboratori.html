@@ -577,7 +577,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const CSRF = "{{ csrf_token }}";
 const PERM_NAMES = {
   perm_invitati: 'Invitați',

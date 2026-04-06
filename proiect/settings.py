@@ -236,16 +236,16 @@ LOGGING = {
 }
 
 # ── Content Security Policy (django-csp) ──────────────────────────────────────
+CSP_INCLUDE_NONCE_IN = ['script-src', 'style-src']
 CSP_DEFAULT_SRC = ("'self'",)
 CSP_SCRIPT_SRC = (
     "'self'",
-    "'unsafe-inline'",   # TODO: elimină după migrarea scripturilor inline din dashboard
     "https://js.stripe.com",
-    "https://fonts.googleapis.com",
+    "https://cdn.jsdelivr.net",
 )
 CSP_STYLE_SRC = (
     "'self'",
-    "'unsafe-inline'",
+    "'unsafe-inline'",   # inline styles în template-uri (style attr + <style> blocks)
     "https://fonts.googleapis.com",
 )
 CSP_FONT_SRC = (

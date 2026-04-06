@@ -136,7 +136,7 @@
   {% if data.data_nunti %}<p class="bn-footer-sub">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
 </footer>
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var el = document.querySelector('[data-countdown-date]');
   if (el) {

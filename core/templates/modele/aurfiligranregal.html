@@ -216,7 +216,7 @@
   </section>
 
   
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
     // Countdown legat de <time id="event-date">
     (function () {
       const t = document.getElementById('event-date');

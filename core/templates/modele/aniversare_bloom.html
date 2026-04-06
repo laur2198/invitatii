@@ -157,7 +157,7 @@
   <div class="ab-footer-divider"></div>
 </footer>
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var el = document.querySelector('[data-countdown-date]');
   if (el) {

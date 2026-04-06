@@ -369,7 +369,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const API  = "{% url 'ecard_save' %}";
 const CSRF = "{{ csrf_token }}";
 let selectedPhotoUrl = '';

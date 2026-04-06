@@ -170,7 +170,7 @@
   </nav>
   {% endif %}
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Help panel ──────────────────────────────────────────────────────── */
   function toggleHelpPanel() {
     const p = document.getElementById('helpPanel');
@@ -221,7 +221,7 @@
   });
   </script>
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Global toast system ─────────────────────────────────────────────── */
   (function () {
     const container = document.getElementById('toastContainer');
@@ -255,7 +255,7 @@
   </script>
   {% block extra_js %}{% endblock %}
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Custom select auto-converter (.csel) ───────────────────────────────── */
   (function () {
     function buildCsel(sel) {
@@ -365,7 +365,7 @@
   })();
   </script>
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   (function () {
     /* ── Sidebar toggle ─────────────────────────────────────────── */
     const sidebar = document.getElementById('sidebar');
@@ -402,7 +402,7 @@
   </script>
 
   {% if request.user.is_authenticated %}
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   /* ── Bottom nav active state ─────────────────────────────────────── */
   (function () {
     const route = location.pathname.replace(/\/$/, '');
@@ -446,7 +446,7 @@
       </div>
     </div>
   </div>
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   (function () {
     const STEPS = [
       {
@@ -536,7 +536,7 @@
       <button id="cookieDecline" class="cookie-btn cookie-btn--decline">Doar esențiale</button>
     </div>
   </div>
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
     (function(){
       function setCookie(name, val, days) {
         const d = new Date(); d.setTime(d.getTime() + days*24*60*60*1000);

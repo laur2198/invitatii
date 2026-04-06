@@ -487,7 +487,7 @@
 </style>
 
 <div class="drawer-overlay" id="drawerOverlay" hidden aria-hidden="true"></div>
-<script>
+<script nonce="{{ request.csp_nonce }}">
   (function () {
     const select = document.getElementById('sidebarInvSelect');
     if (!select) return;

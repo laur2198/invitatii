@@ -492,7 +492,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const API       = "{% url 'wishlist_produs_create' %}";
 const API_FETCH = "{% url 'wishlist_fetch_url' %}";
 const CSRF      = "{{ csrf_token }}";

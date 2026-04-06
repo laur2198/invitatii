@@ -131,7 +131,7 @@
   </p>
 </form>
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var form = document.getElementById('{{ form_id|default:"rsvpForm" }}');
   if (!form) return;

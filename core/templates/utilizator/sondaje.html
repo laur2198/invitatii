@@ -509,7 +509,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const API    = "{% url 'sondaj_create' %}";
 const CSRF   = "{{ csrf_token }}";
 const INV_ID = "{{ invitation.id }}";

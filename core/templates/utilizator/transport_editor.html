@@ -540,7 +540,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 const CSRF             = "{{ csrf_token }}";
 const INV_ID           = "{{ invitation.id }}";
 const API_TRANSPORT    = "{% url 'transport_save' %}";

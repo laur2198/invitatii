@@ -175,7 +175,7 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   const labels   = {{ chart_labels_json }};
   const data     = {{ chart_data_json }};

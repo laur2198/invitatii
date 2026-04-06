@@ -844,7 +844,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 // ── Delete confirm ──
 document.querySelectorAll('.inline-form[data-confirm]').forEach(form => {
   form.addEventListener('submit', e => {

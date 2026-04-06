@@ -1718,7 +1718,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 // Process accordion
 document.querySelectorAll('[data-proc]').forEach(h => {
   h.addEventListener('click', () => h.closest('.proc-item').classList.toggle('open'));

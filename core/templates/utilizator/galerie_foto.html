@@ -611,7 +611,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function () {
   const eventDropdown = document.getElementById('eventDropdown');
   const albumCards    = document.querySelectorAll('#albumsWrap .gallery-album-card');

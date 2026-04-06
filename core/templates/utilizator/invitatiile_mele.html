@@ -453,7 +453,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
   const toast = document.getElementById('toast');
   function showToast(msg) {
     if (!toast) return;

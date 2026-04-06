@@ -126,7 +126,7 @@
   <div class="me-footer-rule-bottom" style="width:60px;height:1px;background:rgba(240,221,184,.15);margin:1.5rem auto 0;"></div>
 </footer>
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var el = document.querySelector('[data-countdown-date]');
   if (el) {

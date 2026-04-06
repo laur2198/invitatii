@@ -473,7 +473,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 document.querySelectorAll('[data-prfaq]').forEach(h => {
   h.addEventListener('click', () => h.closest('.pr-faq-item').classList.toggle('open'));
 });

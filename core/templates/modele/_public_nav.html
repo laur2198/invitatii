@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{% static 'public/public_shell.css' %}">
 {% if obj.data_nunti %}
 <div class="pub-countdown" id="pubCountdown" aria-live="polite"></div>
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var eventDate = new Date("{{ obj.data_nunti|date:'Y-m-d' }}T00:00:00");
   var el = document.getElementById('pubCountdown');
@@ -49,7 +49,7 @@
 
 {% endif %}
 
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   var nav = document.getElementById('pubNav');
   if (!nav) return;

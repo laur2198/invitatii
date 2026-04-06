@@ -306,7 +306,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function(){
   function mkToggle(inputId, btnId) {
     const inp = document.getElementById(inputId);

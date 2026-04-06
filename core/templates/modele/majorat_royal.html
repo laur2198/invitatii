@@ -108,7 +108,7 @@
     </div>
   </footer>
 
-  <script>
+  <script nonce="{{ request.csp_nonce }}">
   (function() {
     document.querySelectorAll('[data-countdown-date]').forEach(function(el) {
       var dateStr = el.dataset.countdownDate;
