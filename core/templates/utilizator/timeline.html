@@ -398,7 +398,7 @@ document.getElementById('btnShare').onclick = () => {
     const orig = btn.innerHTML;
     btn.innerHTML = '<span class="material-symbols-outlined">check</span>Copiat!';
     setTimeout(() => btn.innerHTML = orig, 2000);
-  });
+  }).catch(() => { alert('Nu s-a putut copia linkul.'); });
 };
 
 async function addMoment() {

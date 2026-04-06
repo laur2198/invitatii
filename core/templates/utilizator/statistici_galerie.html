@@ -246,7 +246,8 @@ function moderateItem(mediaId, action) {
       const el = document.getElementById(`pending-${mediaId}`);
       if (el) el.remove();
     }
-  });
+  })
+  .catch(() => {});
 }
 </script>
 {% endblock %}

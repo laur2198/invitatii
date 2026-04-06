@@ -1247,7 +1247,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if ((input.id === 'id_imagine_coperta' || input.name === 'imagine_coperta') && input.files?.[0]) {
         const url = URL.createObjectURL(input.files[0]);
         const th  = document.getElementById('coverPh');
-        if (th) th.innerHTML = '<img alt="coperta" src="' + url + '">';
+        if (th) { th.textContent = ''; const img = document.createElement('img'); img.alt = 'coperta'; img.src = url; th.appendChild(img); }
       }
     });
     ['dragenter', 'dragover'].forEach((ev) =>
