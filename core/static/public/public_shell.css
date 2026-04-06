@@ -387,3 +387,12 @@
   40%,80% { transform: translateX(5px); }
 }
 .prsvp-shake { animation: prsvp-shake .4s ease; border-color: #ef4444 !important; }
+
+/* Reduced-motion: disable slide/shake animations */
+@media (prefers-reduced-motion: reduce) {
+  .prsvp-anim-in-right,
+  .prsvp-anim-in-left,
+  .prsvp-anim-out-left,
+  .prsvp-anim-out-right,
+  .prsvp-shake { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

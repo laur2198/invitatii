@@ -18,6 +18,7 @@
 
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
     body{margin:0;font-family:var(--ff-sans);color:var(--text);background:var(--background);line-height:1.5}
     img{max-width:100%;display:block}
     a{color:inherit}

@@ -15,6 +15,9 @@
 /* ── Reset & base ──────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; z-index: 100; }
+.skip-link:focus { position: fixed; top: 8px; left: 8px; width: auto; height: auto; padding: .75rem 1.25rem; background: #172A1E; color: #fff; border-radius: 8px; font-weight: 600; text-decoration: none; }
 body {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   background: #FBF9F4;
@@ -295,6 +298,7 @@ img { display: block; max-width: 100%; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Sari la conținut</a>
 <div id="scrollProgress" aria-hidden="true"></div>
 
 <header class="site-header" id="siteHeader">
@@ -340,7 +344,7 @@ img { display: block; max-width: 100%; }
   </nav>
 </header>
 
-<main>
+<main id="main">
   {% block content %}{% endblock %}
 </main>
 
