@@ -530,12 +530,12 @@ function addOpt() {
   const list = document.getElementById('snOptList');
   const row  = document.createElement('div');
   row.className = 'sn-opt-row';
-  row.innerHTML = `<input type="text" class="sn-opt-input" placeholder="Opțiune..." maxlength="300">
-    <button class="sn-opt-del" onclick="removeOpt(this)">
-      <span class="material-symbols-outlined">close</span>
-    </button>`;
+  const inp = document.createElement('input'); inp.type='text'; inp.className='sn-opt-input'; inp.placeholder='Opțiune...'; inp.maxLength=300;
+  const del = document.createElement('button'); del.className='sn-opt-del'; del.addEventListener('click', function(){ removeOpt(this); });
+  const delIcon = document.createElement('span'); delIcon.className='material-symbols-outlined'; delIcon.textContent='close'; del.appendChild(delIcon);
+  row.append(inp, del);
   list.appendChild(row);
-  row.querySelector('input').focus();
+  inp.focus();
 }
 
 function removeOpt(btn) {

@@ -437,7 +437,9 @@ async function deleteMoment(id, btn) {
     const empty = document.createElement('div');
     empty.className = 'tl-empty';
     empty.id = 'emptyState';
-    empty.innerHTML = '<span class="material-symbols-outlined">schedule</span><p>Niciun moment adăugat. Apasă „Moment nou" pentru a construi desfășurătorul.</p>';
+    const emIcon = document.createElement('span'); emIcon.className='material-symbols-outlined'; emIcon.textContent='schedule';
+    const emP = document.createElement('p'); emP.textContent='Niciun moment adăugat. Apasă „Moment nou" pentru a construi desfășurătorul.';
+    empty.append(emIcon, emP);
     list.appendChild(empty);
   }
 }
@@ -450,21 +452,18 @@ function appendMoment(m) {
   const div = document.createElement('div');
   div.className = 'tl-item';
   div.dataset.id = m.id;
-  div.innerHTML = `
-    <div class="tl-dot"></div>
-    <div class="tl-card">
-      <div class="tl-card-inner">
-        <div class="tl-ora">${escHtml(m.ora)}</div>
-        <div class="tl-card-body">
-          <div class="tl-titlu">${escHtml(m.titlu)}</div>
-          ${m.descriere ? `<div class="tl-descriere">${escHtml(m.descriere)}</div>` : ''}
-          ${m.responsabil ? `<div class="tl-responsabil"><span class="material-symbols-outlined">person</span>${escHtml(m.responsabil)}</div>` : ''}
-        </div>
-        <button class="tl-item-del" onclick="deleteMoment(${m.id}, this)" title="Șterge">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-    </div>`;
+  const tlDot = document.createElement('div'); tlDot.className='tl-dot';
+  const tlCard = document.createElement('div'); tlCard.className='tl-card';
+  const tlInner = document.createElement('div'); tlInner.className='tl-card-inner';
+  const tlOra = document.createElement('div'); tlOra.className='tl-ora'; tlOra.textContent=m.ora;
+  const tlBody = document.createElement('div'); tlBody.className='tl-card-body';
+  const tlTitlu = document.createElement('div'); tlTitlu.className='tl-titlu'; tlTitlu.textContent=m.titlu;
+  tlBody.appendChild(tlTitlu);
+  if(m.descriere){ const d=document.createElement('div'); d.className='tl-descriere'; d.textContent=m.descriere; tlBody.appendChild(d); }
+  if(m.responsabil){ const r=document.createElement('div'); r.className='tl-responsabil'; const ri=document.createElement('span'); ri.className='material-symbols-outlined'; ri.textContent='person'; r.append(ri, m.responsabil); tlBody.appendChild(r); }
+  const tlDel = document.createElement('button'); tlDel.className='tl-item-del'; tlDel.title='Șterge'; tlDel.addEventListener('click', function(){ deleteMoment(m.id, this); });
+  const tlDelIcon = document.createElement('span'); tlDelIcon.className='material-symbols-outlined'; tlDelIcon.textContent='close'; tlDel.appendChild(tlDelIcon);
+  tlInner.append(tlOra, tlBody, tlDel); tlCard.appendChild(tlInner); div.append(tlDot, tlCard);
 
   const items = list.querySelectorAll('.tl-item');
   let inserted = false;
