@@ -83,12 +83,6 @@
   /* Layout */
   --sidebar-width:        268px;
   --container:            1120px;
-
-  /* Spacing scale references */
-  --space-3:   1rem;
-  --space-3-5: 1.2rem;
-  --space-16:  5.5rem;
-  --space-20:  7rem;
 }
 
 /* ─── Reset ──────────────────────────────────────────────────────────────── */
