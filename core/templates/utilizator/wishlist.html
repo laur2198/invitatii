@@ -415,7 +415,7 @@
           <div class="wl-badge">✓ Rezervat</div>
         {% endif %}
         {% if p.imagine_url %}
-          <img class="wl-card-img" src="{{ p.imagine_url }}" alt="{{ p.titlu }}" onerror="this.closest('.wl-card-img-wrap').innerHTML='<div class=\'wl-card-img-placeholder\'><span class=\'material-symbols-outlined\'>card_giftcard</span></div>'">
+          <img class="wl-card-img" src="{{ p.imagine_url }}" alt="{{ p.titlu }}" onerror="var w=this.closest('.wl-card-img-wrap');w.textContent='';var d=document.createElement('div');d.className='wl-card-img-placeholder';var s=document.createElement('span');s.className='material-symbols-outlined';s.textContent='card_giftcard';d.appendChild(s);w.appendChild(d);">
         {% else %}
           <div class="wl-card-img-placeholder">
             <span class="material-symbols-outlined">card_giftcard</span>
@@ -437,7 +437,7 @@
         {% endif %}
       </div>
       <div class="wl-card-footer">
-        <button class="wl-del-btn" onclick="deleteProdus({{ p.id }}, this)" title="Șterge produs">
+        <button class="wl-del-btn" data-delete="{{ p.id }}" title="Șterge produs">
           <span class="material-symbols-outlined">delete</span>Șterge
         </button>
       </div>
@@ -457,7 +457,7 @@
       <label class="wl-field-label">Link produs (auto-completare titlu și imagine)</label>
       <div class="wl-url-row">
         <input type="url" id="wlLink" placeholder="https://emag.ro/...">
-        <button type="button" class="wl-fetch-btn" onclick="fetchUrl()" id="btnFetch">
+        <button type="button" class="wl-fetch-btn" id="btnFetch">
           <span class="material-symbols-outlined" id="fetchIcon">search</span>Auto-fill
         </button>
       </div>
@@ -481,8 +481,8 @@
     </div>
 
     <div class="wl-form-actions">
-      <button class="wl-btn-ghost" onclick="document.getElementById('wlForm').style.display='none'">Anulează</button>
-      <button class="wl-btn-primary" onclick="addProdus()">
+      <button class="wl-btn-ghost" id="cancelWl">Anulează</button>
+      <button class="wl-btn-primary" id="btnAddProdus">
         <span class="material-symbols-outlined">check</span>Adaugă produsul
       </button>
     </div>
@@ -563,5 +563,13 @@ async function deleteProdus(id, btn) {
   const resp = await fetch(url, { method: 'DELETE', headers: { 'X-CSRFToken': CSRF } });
   if (resp.ok) btn.closest('.wl-card').remove();
 }
+
+document.querySelector('.wl-grid')?.addEventListener('click', function(e) {
+  const del = e.target.closest('[data-delete]');
+  if (del) deleteProdus(parseInt(del.dataset.delete), del);
+});
+document.getElementById('btnFetch')?.addEventListener('click', fetchUrl);
+document.getElementById('cancelWl')?.addEventListener('click', function() { document.getElementById('wlForm').style.display = 'none'; });
+document.getElementById('btnAddProdus')?.addEventListener('click', addProdus);
 </script>
 {% endblock %}

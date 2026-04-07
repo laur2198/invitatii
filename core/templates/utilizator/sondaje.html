@@ -444,7 +444,7 @@
       </div>
 
       <div class="sn-card-footer">
-        <button class="sn-del-btn" onclick="deleteSondaj({{ s.id }}, this)">
+        <button class="sn-del-btn" data-delete="{{ s.id }}">
           <span class="material-symbols-outlined">delete</span>Șterge
         </button>
       </div>
@@ -498,8 +498,8 @@
     </div>
 
     <div class="sn-form-actions">
-      <button class="sn-btn-ghost" onclick="document.getElementById('snForm').style.display='none'">Anulează</button>
-      <button class="sn-btn-primary" onclick="createSondaj()">
+      <button class="sn-btn-ghost" id="cancelSondaj">Anulează</button>
+      <button class="sn-btn-primary" id="btnCreateSondaj">
         <span class="material-symbols-outlined">check</span>Creează sondajul
       </button>
     </div>
@@ -582,5 +582,12 @@ async function deleteSondaj(id, btn) {
   const resp = await fetch(url, { method: 'DELETE', headers: { 'X-CSRFToken': CSRF } });
   if (resp.ok) btn.closest('.sn-card').remove();
 }
+
+document.querySelector('.sn-grid')?.addEventListener('click', function(e) {
+  const del = e.target.closest('[data-delete]');
+  if (del) deleteSondaj(parseInt(del.dataset.delete), del);
+});
+document.getElementById('cancelSondaj')?.addEventListener('click', function() { document.getElementById('snForm').style.display = 'none'; });
+document.getElementById('btnCreateSondaj')?.addEventListener('click', createSondaj);
 </script>
 {% endblock %}
