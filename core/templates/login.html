@@ -239,7 +239,7 @@
     <p class="auth-sub">Intră în cont pentru a gestiona invitațiile și evenimentele tale.</p>
 
     {% if form.non_field_errors %}
-    <div class="auth-error">{{ form.non_field_errors }}</div>
+    <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
     {% endif %}
 
     <form method="post" action="{% url 'login' %}" novalidate>
