@@ -324,21 +324,21 @@
     <span class="ec-photos-label">Fotografie fundal (din galerie)</span>
     <div class="ec-photos">
       {% for p in photos %}
-      <img class="ec-photo" src="{{ p.file.url }}" data-url="{{ p.file.url }}" onclick="selectPhoto(this)" alt="">
+      <img class="ec-photo" src="{{ p.file.url }}" data-url="{{ p.file.url }}" alt="">
       {% endfor %}
     </div>
     {% endif %}
 
     <div class="ec-actions">
-      <button class="ec-btn-primary" onclick="saveCard()">
+      <button class="ec-btn-primary" id="btnSaveCard">
         <span class="material-symbols-outlined">save</span>
         Salvează & actualizează link
       </button>
-      <button class="ec-btn-ghost" onclick="window.open('{% url "ecard_public" slug_or_id=invitation.link_personalizat|default:invitation.id %}', '_blank')">
+      <button class="ec-btn-ghost" id="btnOpenCard" data-href="{% url 'ecard_public' slug_or_id=invitation.link_personalizat|default:invitation.id %}">
         <span class="material-symbols-outlined">open_in_new</span>
         Deschide card public
       </button>
-      <button class="ec-btn-ghost ec-btn-broadcast" id="btnBroadcast" onclick="broadcastEcard()">
+      <button class="ec-btn-ghost ec-btn-broadcast" id="btnBroadcast">
         <span class="material-symbols-outlined">send</span>
         Trimite email tuturor invitaților confirmați
       </button>
@@ -425,5 +425,13 @@ async function saveCard() {
   });
   if (resp.ok) alert('eCard salvat! Invitații pot accesa link-ul public.');
 }
+
+document.querySelector('.ec-photos')?.addEventListener('click', function(e) {
+  const img = e.target.closest('.ec-photo');
+  if (img) selectPhoto(img);
+});
+document.getElementById('btnSaveCard')?.addEventListener('click', saveCard);
+document.getElementById('btnOpenCard')?.addEventListener('click', function() { window.open(this.dataset.href, '_blank'); });
+document.getElementById('btnBroadcast')?.addEventListener('click', broadcastEcard);
 </script>
 {% endblock %}

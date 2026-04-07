@@ -158,8 +158,8 @@
             <span class="pi-uploader">de {{ item.uploader_name|default:"invitat" }}</span>
           </div>
           <div class="pi-actions">
-            <button class="btn-approve" onclick="moderateItem('{{ item.id }}', 'approve')">Aprobă</button>
-            <button class="btn-reject" onclick="moderateItem('{{ item.id }}', 'reject')">Respinge</button>
+            <button class="btn-approve" data-moderate="{{ item.id }}" data-action="approve">Aprobă</button>
+            <button class="btn-reject" data-moderate="{{ item.id }}" data-action="reject">Respinge</button>
           </div>
         </div>
         {% endfor %}
@@ -249,5 +249,10 @@ function moderateItem(mediaId, action) {
   })
   .catch(() => {});
 }
+
+document.querySelector('.pending-grid')?.addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-moderate]');
+  if (btn) moderateItem(btn.dataset.moderate, btn.dataset.action);
+});
 </script>
 {% endblock %}
