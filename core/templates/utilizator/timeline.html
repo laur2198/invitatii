@@ -328,7 +328,7 @@
             </div>
             {% endif %}
           </div>
-          <button class="tl-item-del" onclick="deleteMoment({{ m.id }}, this)" title="Șterge">
+          <button class="tl-item-del" data-delete="{{ m.id }}" title="Șterge">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
@@ -365,7 +365,7 @@
     </div>
     <div class="tl-form-footer">
       <button class="tl-btn-ghost" id="btnAnuleaza">Anulează</button>
-      <button class="tl-btn-primary" onclick="addMoment()">
+      <button class="tl-btn-primary" id="btnAddMoment">
         <span class="material-symbols-outlined">add</span>Adaugă
       </button>
     </div>
@@ -477,5 +477,11 @@ function appendMoment(m) {
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+
+document.getElementById('tlList').addEventListener('click', function(e) {
+  const del = e.target.closest('[data-delete]');
+  if (del) deleteMoment(parseInt(del.dataset.delete), del);
+});
+document.getElementById('btnAddMoment')?.addEventListener('click', addMoment);
 </script>
 {% endblock %}
