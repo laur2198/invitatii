@@ -70,7 +70,7 @@
   <!-- INTRO + COUNTDOWN -->
   <section class="intro">
     <div class="container">
-      <h2 class="section-title">We’re Getting Married</h2>
+      <h2 class="section-title">Ne căsătorim</h2>
       <p>{{ detalii.intro_miri }}</p>
 
       <!-- Sursa unică: data + ORA (folosesc ora_biserica ca start) -->
@@ -95,10 +95,10 @@
         <!-- Ceremonie -->
         <article class="event-card">
           {% if detalii.religioasa_poza_locatie %}
-            <img src="{{ detalii.religioasa_poza_locatie.url }}" alt="Wedding Ceremony" loading="lazy" decoding="async">
+            <img src="{{ detalii.religioasa_poza_locatie.url }}" alt="Ceremonia religioasă" loading="lazy" decoding="async">
           {% endif %}
           <div class="event-content">
-            <div class="event-title">Wedding Ceremony</div>
+            <div class="event-title">Ceremonia religioasă</div>
             <div class="event-meta">
               <span>🕒 {{ detalii.ora_biserica }}</span>
               <span>📍 {{ detalii.biserica_nume }}</span>
