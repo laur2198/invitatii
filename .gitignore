@@ -47,3 +47,6 @@ static_root/
 /bin/
 /include/
 /typing_extensions.py
+
+# Exporturi de design (mockup-uri) — păstrate în afara repo-ului
+/stitch/
