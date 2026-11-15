@@ -116,7 +116,7 @@ from .galerie import (
 )
 
 # Collaborators
-from .collaborators import (
+from .colaboratori import (
     colaboratori_viewer,
     colaborator_invita,
     colaborator_schimba_rol,

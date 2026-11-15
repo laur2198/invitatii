@@ -16,7 +16,7 @@ FUNCTIONALITATI = [
     ("buget", "Buget", ["core.views.buget"]),
     ("checklist", "Checklist", ["core.views.checklist"]),
     ("desfasurator", "Desfășurător", ["core.views.timeline"]),
-    ("colaboratori", "Colaboratori", ["core.views.collaborators"]),
+    ("colaboratori", "Colaboratori", ["core.views.colaboratori"]),
     ("statistici", "Statistici invitație", ["core.views.statistics"]),
     ("raport", "Raport post-eveniment", ["core.views.raport"]),
     ("plati", "Plăți", ["core.views.billing"]),
