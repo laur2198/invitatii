@@ -11,11 +11,12 @@ Utilizare:
     python manage.py creeaza_cont_test
     python manage.py creeaza_cont_test --reset
 """
-import urllib.request
 import ssl
+import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
+import certifi
 from decouple import config
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
@@ -67,10 +68,8 @@ PHOTOS = {
         "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1000&q=85&auto=format&fit=crop",
 }
 
-# SSL context fara verificare stricta (pentru Windows)
-_SSL_CTX = ssl.create_default_context()
-_SSL_CTX.check_hostname = False
-_SSL_CTX.verify_mode = ssl.CERT_NONE
+# Verificare SSL activă; certifi aduce CA-urile și pe Windows (unde lipseau).
+_SSL_CTX = ssl.create_default_context(cafile=certifi.where())
 
 
 def _download(url, dest_rel, stdout):
@@ -98,6 +97,11 @@ class Command(BaseCommand):
                             help="Sterge si recreeaza contul si invitatia")
 
     def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError(
+                "creeaza_cont_test rulează doar cu DEBUG=True (dezvoltare). "
+                "În producție ar putea suprascrie sau șterge (--reset) un cont real."
+            )
         USERNAME, PASSWORD = _credentiale()
         SLUG = slugify(f"{USERNAME}-ana-mihai")
 
