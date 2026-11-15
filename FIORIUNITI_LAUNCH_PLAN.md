@@ -38,6 +38,9 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Scoate provider-ul Apple din `INSTALLED_APPS`.
 - [ ] Fixture `plans.json` actualizat la prețurile noi (Esențial 179 / Complet 299 / Premium 449 / Galerie 199).
 
+**Harta proiectului:**
+- [x] Comanda `genereaza_mapa` + primul `MAPA.md` (construit în paralel cu reparațiile din S1). Regenerat la fiecare task de aici încolo.
+
 **Structură pe funcționalități (după bug-uri, cu smoke test identic înainte/după):**
 - [ ] `core/models.py` (1.216 linii) → `core/models/<functionalitate>.py`
 - [ ] `core/urls.py` (152 de rute) → `core/urls/<functionalitate>.py`

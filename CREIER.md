@@ -21,6 +21,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 6. B03 — înregistrare (`login()` cu `backend`) (eca310f)
   - [x] 7. B04 — `collectstatic` (`hero.jpg`) (0c39a00) → a scos la iveală B35
   - [x] 8. B23 — `STORAGES["default"]` (e4c6a56); smoke complet cu toate pozele: nicio eroare nouă → **raport trimis, aștept OK înainte de pasul 9**
+  - [x] 8a. `genereaza_mapa` (comandă + `core/services/mapa/` + `test_mapa.py`) + primul `MAPA.md`; secțiunea MAPA în `CLAUDE.md`
   - [ ] 9. B05–B08 — sintaxă în 4 șabloane
   - [ ] 10. B09 — `eden_modern.html` lipsă
   - [ ] 11. B10 — export GDPR (`description` → `detail`)
@@ -65,6 +66,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
 | B34 | 🟡 | `core/views/_base.py:638` (`_get_selected_event`) | `?inv=` cu valoare care nu e UUID → `ValidationError` → 500. Reprodus: `/buget/?inv=abc`, `/checklist/?inv=abc` | S1 (azi, după B10) |
 | B35 | 🔴 | `core/templates/{index,contact,catalog,preturi}.html` (`og-image.png`), `public/blog.html:98,123` (`img/placeholder-4x3.png`) | `{% static %}` spre fișiere care nu există în `core/static/` → cu manifest, `ValueError: Missing staticfiles manifest entry` → în producție **home, contact, catalog, prețuri și blog dau 500**. `og-image.png` există doar pe branch-ul nemerge-uit `claude/review-production-plan-oamuK` (commit `5ae564a`); `placeholder-4x3.png` n-a existat niciodată (folosit și în M06/M07) | S1 (găsit 2026-11-15, propunere la raport) |
+| B36 | 🟢 | `core/templates/modele/aurfiligranregal.html` | Eroare de sintaxă: ghilimele tipografice în tag (`”rsvp-form”`) → `TemplateSyntaxError`. Azi neatins de clienți pentru că șablonul nu e în DB (B21); trebuie reparat înainte de a-l înregistra. Găsit de `genereaza_mapa` | S1 (cu B21) |
+| B37 | 🔴 | `core/views/invitations.py:470`, `core/views/gallery.py:119` | `render(request, "404.html")`, dar `404.html` nu există → orice link greșit/expirat/șters de invitație sau galerie publică dă **500** în loc de 404 (reprodus: `/inv/link-gresit/`, `/galerie-publica/link-gresit/`). Nu există pagină 404 proprie | S1 (găsit 2026-11-15, propunere la raport) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -77,11 +80,11 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M01 | `setup_project.py` | Script de scaffolding inițial, nefolosit de aplicație | [ ] de șters |
 | M02 | `code.html`, `screen.png` (rădăcină) | Mockup-uri exportate, nereferite | [ ] de șters |
 | M03 | `typing_extensions.py`, `*.dist-info/`, `bin/`, `include/` | Pachete Python comise din greșeală | [ ] de șters |
-| M04 | `core/templates/vizionare_invitatie.html` | Niciun `render`/`include`/`extends` găsit — **de confirmat** (verifică și referințe dinamice) | [ ] de verificat |
-| M05 | `core/templates/editeaza_invitatie.html` | Idem | [ ] de verificat |
-| M06 | `core/templates/utilizator/catalog_dashboard.html` | Idem | [ ] de verificat |
-| M07 | `core/templates/utilizator/alege_sablon.html` | Idem | [ ] de verificat |
-| M08 | `core/templates/utilizator/setari.html` | Idem | [ ] de verificat |
+| M04 | `core/templates/vizionare_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
+| M05 | `core/templates/editeaza_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
+| M06 | `core/templates/utilizator/catalog_dashboard.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
+| M07 | `core/templates/utilizator/alege_sablon.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
+| M08 | `core/templates/utilizator/setari.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
 | M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [ ] de șters |
 | M10 | `core/views/_base.py:1-100` | Zeci de importuri (`login`, `logout`, `AuthenticationForm`, `LoginRequiredMixin`, `CreateView`…) aparent nefolosite în `_base.py` — de verificat cine le importă prin `_base` | [ ] de verificat la spargerea `_base.py` |
 
@@ -90,6 +93,8 @@ Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `T
 ---
 
 ## 📏 Fișiere de spart (peste limită)
+
+Lista completă și actualizată: `MAPA.md` → „⚠️ Avertismente” → „Fișiere peste limita de linii” (51 de fișiere la 2026-11-15).
 
 Python (S1): `core/models.py` 1216 · `core/views/gallery.py` 1123 · `core/views/budget.py` 674 · `core/views/_base.py` 667 · `core/views/invitations.py` 641 · `core/urls.py` (152 rute) · `proiect/settings.py` 295 (→ base/dev/prod)
 

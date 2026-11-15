@@ -51,6 +51,15 @@ La **fiecare** task de cod, nu doar la cele de debugging:
 5. **Când repari o problemă:** o muți din „Probleme deschise” în „Rezolvate”, cu data și hash-ul commit-ului.
 6. Bifezi și task-ul corespunzător în `FIORIUNITI_LAUNCH_PLAN.md`.
 
+## HARTA PROIECTULUI: `MAPA.md`
+
+`MAPA.md` e harta site-ului: pentru fiecare funcționalitate, ce rute are și, pentru fiecare rută, view-ul (fișier:linie), template-urile, modelele folosite, formularele, serviciile și fișierele CSS/JS. Plus harta template-urilor (extends/include/static) și a modelelor (relații FK/M2M, cu `on_delete`).
+
+- **Citește `MAPA.md` înainte să cauți prin cod.** Te duce direct la fișierele relevante pentru un task, fără să scanezi tot proiectul.
+- **Se generează automat**, nu se scrie de mână: `python manage.py genereaza_mapa` (comandă în `core/management/commands/genereaza_mapa.py`). Tabelele nu se editează manual; doar secțiunea „Note” de la final e scrisă de mână.
+- **Regenerează după fiecare task** care adaugă, mută, redenumește sau șterge rute, view-uri, template-uri, modele sau fișiere statice, și commit-uie `MAPA.md` în același commit cu schimbarea.
+- Comanda semnalează: template-uri referite care nu există, rute fără nume, view-uri fără rută (candidați de cod mort → `CREIER.md`), fișiere peste limita de linii.
+
 ## STRUCTURA CODULUI: fiecare funcționalitate în fișierele ei
 
 Nu vrem fișiere lungi. Fiecare funcționalitate (invitație, RSVP, invitați, buget, checklist, mese, desfășurător, galerie, colaboratori, plăți, cont, notificări, suport, blog etc.) are fișierele ei, separate pe fiecare strat:
