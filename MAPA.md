@@ -498,41 +498,41 @@
 
 | Model | Definit în | Relații (câmp → țintă, tip, on_delete, related_name) |
 |---|---|---|
-| `ActivityLog` | core/models.py:1022 | `invitation` → `Invitatie` (FK, CASCADE, `activity_logs`)<br>`user` → `User` (FK, SET_NULL, `activity_logs`) |
-| `ArticolBlog` | core/models.py:1139 | — |
-| `BudgetCategory` | core/models.py:491 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
-| `BudgetItem` | core/models.py:662 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
-| `CerereStergere` | core/models.py:351 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
-| `ChecklistTask` | core/models.py:856 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
-| `ContactRequest` | core/models.py:271 | — |
-| `DarDigital` | core/models.py:1076 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
-| `DaruriPrimite` | core/models.py:1100 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
-| `EventCollaborator` | core/models.py:537 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
-| `GalleryAccessToken` | core/models.py:297 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
-| `GalleryMedia` | core/models.py:240 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
-| `GrupInvitati` | core/models.py:410 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
-| `GuestbookMessage` | core/models.py:334 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
-| `HotelRecomandat` | core/models.py:1003 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
-| `Invitatie` | core/models.py:22 | `owner` → `User` (FK, CASCADE, `invitatii`) |
-| `InvitatieView` | core/models.py:833 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
-| `MelodieSugerate` | core/models.py:894 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
-| `MomentEveniment` | core/models.py:876 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
-| `Notificare` | core/models.py:1180 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
-| `OptiuneSondaj` | core/models.py:944 | `sondaj` → `Sondaj` (FK, CASCADE, `optiuni`) |
-| `Plan` | core/models.py:720 | — |
-| `ProdusWishlist` | core/models.py:964 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
-| `Profile` | core/models.py:390 | `user` → `User` (O2O, CASCADE) |
-| `Purchase` | core/models.py:747 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
-| `RaspunsSondaj` | core/models.py:953 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
-| `Raspunsuri` | core/models.py:424 | `gallery_access_token` → `GalleryAccessToken` (FK, SET_NULL, `responses`)<br>`grupuri` → `GrupInvitati` (M2M, —, `membri`)<br>`invitatie` → `Invitatie` (FK, CASCADE, `raspunsuri`) |
-| `SeatingPlan` | core/models.py:470 | `invitatie` → `Invitatie` (FK, CASCADE, `seating_plans`)<br>`owner` → `User` (FK, CASCADE, `seating_plans`) |
-| `Sondaj` | core/models.py:923 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
-| `SupportArticle` | core/models.py:812 | `category` → `SupportCategory` (FK, CASCADE, `articles`) |
-| `SupportCategory` | core/models.py:797 | — |
-| `Templates` | core/models.py:197 | — |
-| `TransportInfo` | core/models.py:984 | `invitation` → `Invitatie` (O2O, CASCADE, `transport_info`) |
-| `Vendor` | core/models.py:521 | `event` → `Invitatie` (FK, CASCADE, `vendors`) |
-| `VotMelodie` | core/models.py:911 | `melodie` → `MelodieSugerate` (FK, CASCADE, `voturi`) |
+| `ActivityLog` | core/models/colaboratori.py:135 | `invitation` → `Invitatie` (FK, CASCADE, `activity_logs`)<br>`user` → `User` (FK, SET_NULL, `activity_logs`) |
+| `ArticolBlog` | core/models/blog.py:5 | — |
+| `BudgetCategory` | core/models/buget.py:11 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
+| `BudgetItem` | core/models/buget.py:57 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
+| `CerereStergere` | core/models/galerie.py:97 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
+| `ChecklistTask` | core/models/checklist.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
+| `ContactRequest` | core/models/suport.py:5 | — |
+| `DarDigital` | core/models/dar_digital.py:10 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
+| `DaruriPrimite` | core/models/dar_digital.py:34 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
+| `EventCollaborator` | core/models/colaboratori.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
+| `GalleryAccessToken` | core/models/galerie.py:43 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
+| `GalleryMedia` | core/models/galerie.py:12 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
+| `GrupInvitati` | core/models/invitati.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
+| `GuestbookMessage` | core/models/galerie.py:80 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
+| `HotelRecomandat` | core/models/transport.py:28 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
+| `Invitatie` | core/models/invitatie.py:19 | `owner` → `User` (FK, CASCADE, `invitatii`) |
+| `InvitatieView` | core/models/invitatie.py:194 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
+| `MelodieSugerate` | core/models/playlist.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
+| `MomentEveniment` | core/models/desfasurator.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
+| `Notificare` | core/models/notificari.py:12 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
+| `OptiuneSondaj` | core/models/sondaje.py:30 | `sondaj` → `Sondaj` (FK, CASCADE, `optiuni`) |
+| `Plan` | core/models/plati.py:11 | — |
+| `ProdusWishlist` | core/models/wishlist.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
+| `Profile` | core/models/cont.py:6 | `user` → `User` (O2O, CASCADE) |
+| `Purchase` | core/models/plati.py:38 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
+| `RaspunsSondaj` | core/models/sondaje.py:39 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
+| `Raspunsuri` | core/models/invitati.py:22 | `gallery_access_token` → `GalleryAccessToken` (FK, SET_NULL, `responses`)<br>`grupuri` → `GrupInvitati` (M2M, —, `membri`)<br>`invitatie` → `Invitatie` (FK, CASCADE, `raspunsuri`) |
+| `SeatingPlan` | core/models/mese.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `seating_plans`)<br>`owner` → `User` (FK, CASCADE, `seating_plans`) |
+| `Sondaj` | core/models/sondaje.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
+| `SupportArticle` | core/models/suport.py:48 | `category` → `SupportCategory` (FK, CASCADE, `articles`) |
+| `SupportCategory` | core/models/suport.py:33 | — |
+| `Templates` | core/models/sabloane.py:6 | — |
+| `TransportInfo` | core/models/transport.py:9 | `invitation` → `Invitatie` (O2O, CASCADE, `transport_info`) |
+| `Vendor` | core/models/buget.py:41 | `event` → `Invitatie` (FK, CASCADE, `vendors`) |
+| `VotMelodie` | core/models/playlist.py:26 | `melodie` → `MelodieSugerate` (FK, CASCADE, `voturi`) |
 
 <a id="sectiune-avertismente"></a>
 ## ⚠️ Avertismente
@@ -562,11 +562,10 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (48)
+### Fișiere peste limita de linii (47)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
-- core/models.py — 1223 linii (limită 300)
 - core/templates/utilizator/organizare_mese.html — 1219 linii (limită 250)
 - core/views/gallery.py — 1123 linii (limită 300)
 - core/templates/raspunsurile_mele.html — 932 linii (limită 250)
