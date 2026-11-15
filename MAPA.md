@@ -378,6 +378,8 @@
 
 | Template | Linii | Extends | Include | CSS/JS | Note |
 |---|---|---|---|---|---|
+| `404.html` | 27 | `base.html` | — | — | — |
+| `500.html` | 27 | — | — | — | — |
 | `admin_saas/dashboard.html` | 113 | `base.html` | — | — | — |
 | `auth/password_reset.html` | 143 | `base.html` | — | — | — |
 | `auth/password_reset_complete.html` | 36 | `base.html` | — | — | — |
@@ -385,9 +387,9 @@
 | `auth/password_reset_done.html` | 40 | `base.html` | — | — | — |
 | `auth/password_reset_email.txt` | 13 | — | — | — | — |
 | `auth/password_reset_subject.txt` | 1 | — | — | — | — |
-| `base.html` | 419 | — | — | `scripts/site.js` | ⚠️ peste 250 linii |
+| `base.html` | 420 | — | — | `scripts/site.js` | ⚠️ peste 250 linii |
 | `catalog.html` | 611 | `base.html` | — | — | ⚠️ peste 250 linii |
-| `contact.html` | 447 | `base.html` | — | — | ⚠️ peste 250 linii |
+| `contact.html` | 450 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `creare_invitatie.html` | 10 | `utilizator/info_nunta.html` | — | — | — |
 | `dashboard/budget/category_confirm_delete.html` | 87 | `utilizator/base_dashboard.html` | — | — | — |
 | `dashboard/budget/category_detail.html` | 243 | `utilizator/base_dashboard.html` | — | — | — |
@@ -408,8 +410,8 @@
 | `emails/welcome.html` | 15 | `emails/base_email.html` | — | — | — |
 | `footermodele.html` | 50 | — | — | `preview_templates_css/footer_preview.css` | — |
 | `index.html` | 1745 | `base.html` | — | — | ⚠️ peste 250 linii |
-| `legal/privacy.html` | 283 | `base.html` | — | — | ⚠️ peste 250 linii |
-| `legal/terms.html` | 280 | `base.html` | — | — | ⚠️ peste 250 linii |
+| `legal/privacy.html` | 286 | `base.html` | — | — | ⚠️ peste 250 linii |
+| `legal/terms.html` | 283 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `login.html` | 315 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `modele/_public_head.html` | 14 | — | — | — | — |
 | `modele/_public_nav.html` | 127 | — | — | `public/public_shell.css` | — |
@@ -432,7 +434,7 @@
 | `plata/cancel.html` | 113 | `base.html` | — | — | — |
 | `plata/factura.html` | 85 | — | — | — | — |
 | `plata/success.html` | 132 | `base.html` | — | — | — |
-| `preturi.html` | 481 | `base.html` | — | — | ⚠️ peste 250 linii |
+| `preturi.html` | 482 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `public/blog.html` | 162 | `base.html` | — | — | — |
 | `public/blog_articol.html` | 128 | `base.html` | — | — | — |
 | `public/dar_digital_public.html` | 188 | — | — | — | — |
@@ -448,14 +450,14 @@
 | `suport/articol.html` | 397 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `suport/index.html` | 314 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/activitate.html` | 123 | `utilizator/base_dashboard.html` | — | — | — |
-| `utilizator/base_dashboard.html` | 560 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
-| `utilizator/checklist.html` | 558 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/colaboratori.html` | 634 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/base_dashboard.html` | 563 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
+| `utilizator/checklist.html` | 568 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/colaboratori.html` | 636 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/cont_setari.html` | 416 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/cont_sterge.html` | 186 | `utilizator/base_dashboard.html` | — | — | — |
-| `utilizator/dar_digital.html` | 490 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/dar_digital.html` | 494 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/dashboard.html` | 783 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/ecard_editor.html` | 429 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/ecard_editor.html` | 437 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/ecard_public.html` | 93 | — | — | — | — |
 | `utilizator/etichete.html` | 80 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/galerie_foto.html` | 717 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
@@ -471,17 +473,17 @@
 | `utilizator/notificari.html` | 81 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/organizare_mese.html` | 1219 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/plati.html` | 348 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/playlist.html` | 345 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/playlist.html` | 350 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/raport_eveniment.html` | 191 | `utilizator/base_dashboard.html` | — | — | — |
-| `utilizator/sondaje.html` | 584 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/statistici_galerie.html` | 253 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/sondaje.html` | 593 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/statistici_galerie.html` | 258 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/statistici_invitatie.html` | 255 | `utilizator/base_dashboard.html` | — | `styles_utilizator/statistici_invitatie.css` | ⚠️ peste 250 linii |
 | `utilizator/stats_dashboard.html` | 272 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/timeline.html` | 481 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/timeline.html` | 487 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/timeline_public.html` | 78 | — | — | — | — |
-| `utilizator/transport_editor.html` | 664 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/transport_editor.html` | 677 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/whatsapp.html` | 424 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/wishlist.html` | 567 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/wishlist.html` | 575 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 
 <a id="sectiune-modele"></a>
 ## Modele și relații
@@ -527,9 +529,9 @@
 <a id="sectiune-avertismente"></a>
 ## ⚠️ Avertismente
 
-### Template-uri referite care nu există (1)
+### Template-uri referite care nu există (0)
 
-- `404.html` — referit din core/views/gallery.py:119, core/views/invitations.py:472
+_nimic_
 
 ### Template-uri cu erori de sintaxă (0)
 
@@ -562,46 +564,46 @@ _nimic_
 - core/templates/dashboard/budget/summary.html — 818 linii (limită 250)
 - core/templates/utilizator/dashboard.html — 783 linii (limită 250)
 - core/templates/utilizator/galerie_foto.html — 717 linii (limită 250)
+- core/templates/utilizator/transport_editor.html — 677 linii (limită 250)
 - core/views/budget.py — 674 linii (limită 300)
 - core/views/_base.py — 670 linii (limită 300)
-- core/templates/utilizator/transport_editor.html — 664 linii (limită 250)
 - core/views/invitations.py — 643 linii (limită 300)
-- core/templates/utilizator/colaboratori.html — 634 linii (limită 250)
+- core/templates/utilizator/colaboratori.html — 636 linii (limită 250)
 - core/templates/catalog.html — 611 linii (limită 250)
-- core/templates/utilizator/sondaje.html — 584 linii (limită 250)
-- core/templates/utilizator/wishlist.html — 567 linii (limită 250)
+- core/templates/utilizator/sondaje.html — 593 linii (limită 250)
+- core/templates/utilizator/wishlist.html — 575 linii (limită 250)
+- core/templates/utilizator/checklist.html — 568 linii (limită 250)
 - core/templates/utilizator/includes/sidebar.html — 564 linii (limită 250)
-- core/templates/utilizator/base_dashboard.html — 560 linii (limită 250)
-- core/templates/utilizator/checklist.html — 558 linii (limită 250)
+- core/templates/utilizator/base_dashboard.html — 563 linii (limită 250)
 - core/templates/utilizator/grupuri.html — 519 linii (limită 250)
-- core/templates/utilizator/dar_digital.html — 490 linii (limită 250)
-- core/templates/preturi.html — 481 linii (limită 250)
-- core/templates/utilizator/timeline.html — 481 linii (limită 250)
+- core/templates/utilizator/dar_digital.html — 494 linii (limită 250)
+- core/templates/utilizator/timeline.html — 487 linii (limită 250)
+- core/templates/preturi.html — 482 linii (limită 250)
 - core/templates/utilizator/invitatie_hub.html — 480 linii (limită 250)
 - core/templates/utilizator/invitatiile_mele.html — 475 linii (limită 250)
-- core/templates/contact.html — 447 linii (limită 250)
-- core/templates/utilizator/ecard_editor.html — 429 linii (limită 250)
+- core/templates/contact.html — 450 linii (limită 250)
+- core/templates/utilizator/ecard_editor.html — 437 linii (limită 250)
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
-- core/templates/base.html — 419 linii (limită 250)
+- core/templates/base.html — 420 linii (limită 250)
 - core/templates/utilizator/cont_setari.html — 416 linii (limită 250)
 - core/forms.py — 401 linii (limită 300)
 - core/views/rsvp.py — 398 linii (limită 300)
 - core/templates/suport/articol.html — 397 linii (limită 250)
 - core/views/collaborators.py — 362 linii (limită 300)
+- core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
-- core/templates/utilizator/playlist.html — 345 linii (limită 250)
 - core/templates/register.html — 324 linii (limită 250)
 - core/views/seating.py — 319 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
 - proiect/settings.py — 304 linii (limită 300)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
-- core/templates/legal/privacy.html — 283 linii (limită 250)
-- core/templates/legal/terms.html — 280 linii (limită 250)
+- core/templates/legal/privacy.html — 286 linii (limită 250)
+- core/templates/legal/terms.html — 283 linii (limită 250)
 - core/templates/utilizator/stats_dashboard.html — 272 linii (limită 250)
 - core/templates/modele/velvet_ivory.html — 261 linii (limită 250)
+- core/templates/utilizator/statistici_galerie.html — 258 linii (limită 250)
 - core/templates/utilizator/statistici_invitatie.html — 255 linii (limită 250)
-- core/templates/utilizator/statistici_galerie.html — 253 linii (limită 250)
 
 <a id="sectiune-note"></a>
 ## 📝 Note
