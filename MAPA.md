@@ -562,7 +562,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (47)
+### Fișiere peste limita de linii (46)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -594,7 +594,6 @@ _nimic_
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
 - core/templates/base.html — 420 linii (limită 250)
 - core/templates/utilizator/cont_setari.html — 416 linii (limită 250)
-- core/forms.py — 401 linii (limită 300)
 - core/views/rsvp.py — 398 linii (limită 300)
 - core/templates/suport/articol.html — 397 linii (limită 250)
 - core/views/collaborators.py — 362 linii (limită 300)
