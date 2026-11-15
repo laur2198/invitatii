@@ -133,7 +133,7 @@
 |---|---|---|---|---|---|---|---|
 | `/grupuri/` | `grupuri_dashboard` | core/views/groups.py:16 | `utilizator/grupuri.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.acces.user_can_access_event` | — |
 | `/grupuri/<int:pk>/` | `grup_detail` | core/views/groups.py:77 | `utilizator/grup_detail.html` | `GrupInvitati` | — | `services.acces.user_can_access_event` | — |
-| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp/public.py:21 | `rsvp_confirmare.html` | `Raspunsuri` | — | `services.rsvp._process_rsvp_submission` | — |
+| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp/public.py:23 | `rsvp_confirmare.html` | `Raspunsuri` | — | `services.invitatie_publica.e_expirata`<br>`services.invitatie_publica.rsvp_inchis`<br>`services.invitatie_publica.verifica_parola`<br>`services.rsvp._process_rsvp_submission` | — |
 | `/raspunsuri/` | `raspunsurile_mele` | core/views/rsvp/raspunsuri.py:21 | `raspunsurile_mele.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_selected_event`<br>`services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
 | `/raspunsuri/<int:pk>/editeaza/` | `edit_raspuns` | core/views/rsvp/actiuni.py:32 | — | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
 | `/raspunsuri/<int:pk>/prezent/` | `toggle_present` | core/views/rsvp/actiuni.py:86 | — | `ActivityLog`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |

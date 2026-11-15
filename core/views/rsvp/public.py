@@ -1,9 +1,11 @@
 """Confirmarea RSVP a invitatului (pagina publică)."""
+from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
 from core.models import Invitatie, Raspunsuri
 from urllib.parse import urlencode
 from uuid import UUID as _UUID
+from core.services.invitatie_publica import e_expirata, rsvp_inchis, verifica_parola
 from core.services.rsvp import _process_rsvp_submission
 
 
@@ -28,6 +30,15 @@ def rsvp_confirmare(request, slug_or_id: str):
         raise Http404("Invitatia nu a fost gasita.")
 
     if request.method == "POST":
+        # B48: aceleași reguli ca pagina invitației — expirată, cu parolă nedeblocată
+        # sau RSVP închis → nu se salvează nimic.
+        deblocata, _ = verifica_parola(request, inv)
+        if e_expirata(inv) or not deblocata:
+            return redirect("inv_publica", slug_or_id=slug_or_id)
+        if rsvp_inchis(inv):
+            messages.error(request, "Ne pare rău, perioada de confirmare s-a încheiat.")
+            return redirect("inv_publica", slug_or_id=slug_or_id)
+
         # _process_rsvp_submission handles validation, saving, notifications.
         # On success it returns a redirect we ignore; on error it returns None.
         result = _process_rsvp_submission(
