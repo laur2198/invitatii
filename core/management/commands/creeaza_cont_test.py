@@ -122,7 +122,7 @@ class Command(BaseCommand):
             Templates.objects.filter(categorie="nunta", alias="belvedere_nocturn").first()
             or Templates.objects.filter(categorie="nunta").first()
         )
-        sablon = template.template_url if template else "adelina_alexandru.html"
+        sablon = template.template_url if template else "nunta_minimalist.html"
 
         # 3. Descarca poze
         self.stdout.write("\n  Descarc poze de pe Unsplash...")

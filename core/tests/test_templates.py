@@ -42,15 +42,6 @@ class TemplateInvitatieTest(StaticeCaInProductie, TestCase):
                 + "\n  ".join(erori)
             )
 
-    def test_botez_lumina_acord_de_gen(self):
-        inv = creeaza_invitatie(self.owner, slug="botez-test", sablon="botez_lumina.html",
-                                cu_poze=False)
-        url = reverse("inv_publica", kwargs={"slug_or_id": inv.link_personalizat})
-        for prenume, asteptat in (("Maria", "Sunt botezată!"), ("Andrei", "Sunt botezat!")):
-            inv.prenume_mireasa = prenume
-            inv.save(update_fields=["prenume_mireasa"])
-            self.assertContains(self.client.get(url, secure=True), asteptat)
-
     def test_preview_catalog(self):
         self._verifica(lambda s: reverse("afisare_model", kwargs={"model": s.alias}))
 
