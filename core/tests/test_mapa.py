@@ -24,7 +24,7 @@ class GenereazaMapaTest(SimpleTestCase):
                          "## Modele și relații", "## ⚠️ Avertismente", MARCAJ_NOTE):
             self.assertIn(sectiune, text)
         self.assertIn("`/buget/`", text)
-        self.assertIn("core/views/budget.py:", text)
+        self.assertIn("core/views/buget/sumar.py:", text)
         self.assertIn("`Purchase`", text)
 
     def test_cbv_cu_template_din_as_view_nu_e_fals_pozitiv(self):

@@ -113,18 +113,18 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/catalog/` | `catalog` | core/views/invitations.py:49 | `catalog.html` | — | — | — | — |
-| `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitations.py:232 | — | — | — | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitations.py:208 | `modele/{…}` | — | — | — | — |
-| `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitations.py:472 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `Invitatie`<br>`InvitatieView` | — | `notificari.notifica_prima_vizualizare`<br>`views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._process_rsvp_submission` | — |
+| `/catalog/` | `catalog` | core/views/invitatie/catalog.py:29 | `catalog.html` | — | — | — | — |
+| `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitatie/catalog.py:157 | — | — | — | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitatie/catalog.py:133 | `modele/{…}` | — | — | — | — |
+| `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitatie/publica.py:11 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `Invitatie`<br>`InvitatieView` | — | `notificari.notifica_prima_vizualizare`<br>`views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._process_rsvp_submission` | — |
 | `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:31 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:80 | — | — | — | — | — |
-| `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitations.py:437 | `utilizator/invitatie_hub.html` | — | — | `views._base._get_accessible_events` | — |
-| `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitations.py:614 | — | — | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/invitatie/creare/` | `creare_invitatie` | core/views/invitations.py:78 | `creare_invitatie.html` | `Invitatie` | `InvitatieForm` | `views._base._user_can_create_event` | — |
-| `/invitatie/editare/` | `edit` | core/views/invitations.py:293 | `utilizator/info_nunta.html` | `Invitatie`<br>`Templates` | `InvitatieForm` | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/invitatie/lista/` | `invitatiile_mele` | core/views/invitations.py:371 | `utilizator/invitatiile_mele.html` | — | — | `views._base._get_accessible_events` | — |
-| `/invitatie/sterge/<uuid:pk>/` | `sterge_invitatie` | core/views/invitations.py:110 | `sterge_invitatie.html` | `Invitatie` | `Form` | — | — |
+| `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitatie/lista.py:74 | `utilizator/invitatie_hub.html` | — | — | `views._base._get_accessible_events` | — |
+| `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitatie/editor.py:207 | — | — | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/invitatie/creare/` | `creare_invitatie` | core/views/invitatie/editor.py:18 | `creare_invitatie.html` | `Invitatie` | `InvitatieForm` | `views._base._user_can_create_event` | — |
+| `/invitatie/editare/` | `edit` | core/views/invitatie/editor.py:99 | `utilizator/info_nunta.html` | `Invitatie`<br>`Templates` | `InvitatieForm` | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/invitatie/lista/` | `invitatiile_mele` | core/views/invitatie/lista.py:8 | `utilizator/invitatiile_mele.html` | — | — | `views._base._get_accessible_events` | — |
+| `/invitatie/sterge/<uuid:pk>/` | `sterge_invitatie` | core/views/invitatie/editor.py:50 | `sterge_invitatie.html` | `Invitatie` | `Form` | — | — |
 
 <a id="f-rsvp"></a>
 ### RSVP, invitați și grupuri
@@ -181,19 +181,19 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/buget/` | `budget_summary` | core/views/budget.py:51 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`Raspunsuri` | `BudgetCurrencyForm` | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/budget.py:177 | `dashboard/budget/category_detail.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/budget.py:384 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `views._base._get_accessible_events`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/budget.py:513 | — | `BudgetCategory` | — | `views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/budget.py:460 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/budget.py:415 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/budget.py:444 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
-| `/buget/categorie/noua/` | `budget_category_create` | core/views/budget.py:339 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/export/` | `budget_export_summary` | core/views/budget.py:476 | — | `BudgetItem` | — | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/export/pdf/` | `budget_export_pdf` | core/views/budget.py:547 | — | `BudgetCategory`<br>`BudgetItem` | — | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/budget.py:273 | `dashboard/budget/item_form.html` | `BudgetItem` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/budget.py:309 | `dashboard/budget/confirm_delete.html` | `BudgetItem` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/item/nou/<int:category_id>/` | `budget_item_create` | core/views/budget.py:238 | `dashboard/budget/item_form.html` | `BudgetCategory` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/` | `budget_summary` | core/views/buget/sumar.py:40 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`Raspunsuri` | `BudgetCurrencyForm` | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/buget/categorii.py:24 | `dashboard/budget/category_detail.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/buget/categorii.py:130 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `views._base._get_accessible_events`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:51 | — | `BudgetCategory` | — | `views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/buget/categorii.py:206 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/buget/categorii.py:161 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/buget/categorii.py:190 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
+| `/buget/categorie/noua/` | `budget_category_create` | core/views/buget/categorii.py:85 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:14 | — | `BudgetItem` | — | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:85 | — | `BudgetCategory`<br>`BudgetItem` | — | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/buget/articole.py:52 | `dashboard/budget/item_form.html` | `BudgetItem` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/buget/articole.py:88 | `dashboard/budget/confirm_delete.html` | `BudgetItem` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/item/nou/<int:category_id>/` | `budget_item_create` | core/views/buget/articole.py:17 | `dashboard/budget/item_form.html` | `BudgetCategory` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
 
 <a id="f-checklist"></a>
 ### Checklist
@@ -562,7 +562,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (45)
+### Fișiere peste limita de linii (43)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -572,9 +572,7 @@ _nimic_
 - core/templates/utilizator/dashboard.html — 783 linii (limită 250)
 - core/templates/utilizator/galerie_foto.html — 717 linii (limită 250)
 - core/templates/utilizator/transport_editor.html — 677 linii (limită 250)
-- core/views/budget.py — 674 linii (limită 300)
 - core/views/_base.py — 670 linii (limită 300)
-- core/views/invitations.py — 658 linii (limită 300)
 - core/templates/utilizator/colaboratori.html — 636 linii (limită 250)
 - core/templates/catalog.html — 611 linii (limită 250)
 - core/templates/utilizator/sondaje.html — 593 linii (limită 250)
