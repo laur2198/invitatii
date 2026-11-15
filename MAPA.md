@@ -414,7 +414,7 @@
 | `login.html` | 315 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `modele/_public_head.html` | 14 | — | — | — | — |
 | `modele/_public_nav.html` | 127 | — | — | `public/public_shell.css` | — |
-| `modele/adelina_alexandru.html` | 265 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/adelina_alexandru.css`<br>`scripts/preview.js` | ales dinamic (DB)<br>⚠️ peste 250 linii<br>⚠️ eroare de sintaxă |
+| `modele/adelina_alexandru.html` | 265 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/adelina_alexandru.css`<br>`scripts/preview.js` | ales dinamic (DB)<br>⚠️ peste 250 linii |
 | `modele/aniversare_bloom.html` | 184 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_bloom.css` | ales dinamic (DB) |
 | `modele/aniversare_garden.html` | 197 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_garden.css` | ales dinamic (DB) |
 | `modele/aniversare_noir.html` | 169 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_noir.css` | ales dinamic (DB) |
@@ -541,9 +541,8 @@
 
 - `404.html` — referit din core/views/gallery.py:119, core/views/invitations.py:470
 
-### Template-uri cu erori de sintaxă (5)
+### Template-uri cu erori de sintaxă (4)
 
-- `modele/adelina_alexandru.html` — default requires 2 arguments, 1 provided
 - `modele/aurfiligranregal.html` — Could not parse the remainder: '”rsvp-form”' from '”rsvp-form”'
 - `modele/botez_lumina.html` — Could not parse the remainder: ' == "a" and "ă" or ""' from 'data.prenume_mireasa|slice:"-1"|lower == "a" and "ă" or ""'
 - `modele/majorat_royal.html` — Could not parse the remainder: '"' from 'data.gand_miri|default:"„Viața este o aventură care merită trăită din plin. La mulți ani!""'

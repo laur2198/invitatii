@@ -177,20 +177,20 @@
       </div>
     </section>
 
-    <section class=”section confirm-section” aria-labelledby=”rsvp-title”>
-      <h2 id=”rsvp-title”>{{ data.gand_miri|default:”„Cel mai important pas este cel făcut împreună.”” }}</h2>
+    <section class="section confirm-section" aria-labelledby="rsvp-title">
+      <h2 id="rsvp-title">{{ data.gand_miri|default:"„Cel mai important pas este cel făcut împreună.”" }}</h2>
       {% if data.rsvp_deadline %}
-        <h3>Vă rugăm să confirmați prezența până la <strong>{{ data.rsvp_deadline|date:”j F Y” }}</strong>.</h3>
+        <h3>Vă rugăm să confirmați prezența până la <strong>{{ data.rsvp_deadline|date:"j F Y" }}</strong>.</h3>
       {% endif %}
-      <div class=”quote-box”>
-        {{ data.gallery_guest_message|default:”Suntem recunoscători pentru fiecare zâmbet și îmbrățișare pe care le vom împărtăși în această zi specială.” }}
+      <div class="quote-box">
+        {{ data.gallery_guest_message|default:"Suntem recunoscători pentru fiecare zâmbet și îmbrățișare pe care le vom împărtăși în această zi specială." }}
       </div>
       {% if not rsvp_closed %}
         {% include 'modele/partials/rsvp_form.html' %}
       {% else %}
         <p>Perioada de confirmare s-a încheiat.</p>
       {% endif %}
-      <h3 class=”closing-names”>{{ data.prenume_mireasa|default:”Mireasa” }} &amp; {{ data.prenume_mire|default:”Mirele” }}</h3>
+      <h3 class="closing-names">{{ data.prenume_mireasa|default:"Mireasa" }} &amp; {{ data.prenume_mire|default:"Mirele" }}</h3>
     </section>
   </main>
 
