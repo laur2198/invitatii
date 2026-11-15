@@ -41,9 +41,9 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 20. Feature flags pentru funcțiile ascunse la lansare (64717bf)
   - [x] 21. Spargerea fișierelor Python mari: models (939296a), urls (32b12ae), forms (86379c3), gallery → views/galerie/ (6fe2c0a), budget → views/buget/ (4b57368), invitations → views/invitatie/ (1ee763f); tests (03cc972)
   - [x] 22. `_base.py` → `core/services/`: mese 6b283c5, buget d413dfa, pachete 91f9c76, acces 1a126f5, galerie d76c198 (+ galerie_acces 1f757cb), rsvp 6880085; `_base.py` șters (e8208cf, M10 + M15)
-  - [ ] 23a. Spargere `rsvp.py`, `collaborators.py`, `seating.py` (doar mutare)
-  - [ ] 23b. `budget_summary`, `budget_export_pdf`, `invitatie_publica_by_slug` → servicii (întâi teste de caracterizare)
-  - [ ] 23c. Test RSVP public cap-coadă (închis: termen / rsvp_activ=False; date invalide)
+  - [x] 23a. Spargere `rsvp.py` (4a0c7a4), `collaborators.py` (5163dcb), `seating.py` (794ad36)
+  - [x] 23b. Caracterizare (buget ac78556, pagina publică 58b53ab) → servicii: buget (93f8d1f; 123→37 și 128→14 linii), pagina publică (16a0ab5; 119→30); B45 reparat pe drum
+  - [x] 23c. Test RSVP public cap-coadă (8b631aa) → a găsit și reparat B48
   - [ ] 23d. MAPA faza 1 → „MAPA: GATA”
   - [ ] 23e. PR `s1-fundatie` → `main` (fără merge)
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
@@ -71,6 +71,10 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
 | B41 | 🟡 | `core/templates/modele/belvedere_nocturn.html:60-179` | Poze stock hardcodate (`/media/pexels-….jpg`, `Group 59.png`) în locul pozelor cuplului, cu alt-uri „Portret mireasă”, „Nașa” etc. → un cuplu care alege șablonul vede oameni străini. După B22 fișierele nu mai sunt în repo → pe un server nou imaginile lipsesc. Șablon temporar: se înlocuiește în S5 (decizie: nu investim în el) | S5 |
 | B42 | 🟡 | `core/templates/index.html:1380-1430` | Landing-ul are prețuri hardcodate, învechite: Gratuit / „Premium 99 lei” / „Business 199 lei”, cu promisiuni inexistente („API acces”, „Branding propriu”, „Galerie 20 GB”) → contrazic prețurile oficiale (risc protecția consumatorului). Se rezolvă la landing-ul nou | S3 (staging protejat + noindex în S2) |
+| B43 | 🟢 | `core/services/buget.py` `CATEGORII_IMPLICITE` | Categoriile implicite ale bugetului sunt în engleză („Reception”, „Apparel”…) — contrar regulii de limbă. Traducere = schimbare de comportament (testele de caracterizare se actualizează) | S8 (redesign buget) |
+| B44 | 🟢 | `core/services/buget_pdf.py` (și celelalte PDF-uri reportlab) | Helvetica nu are diacritice românești → „ș/ț/ă/î/â” din numele cuplului și categorii ies greșit în PDF. Necesită un font TTF înregistrat | S8 |
+| B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
+| B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -104,7 +108,7 @@ Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `T
 
 Lista completă și actualizată: `MAPA.md` → „⚠️ Avertismente” → „Fișiere peste limita de linii” (51 de fișiere la 2026-11-15).
 
-Python (S1): ~~`proiect/settings.py`, `core/models.py`, `core/urls.py`, `core/forms.py`, `core/views/gallery.py`, `budget.py`, `invitations.py`~~ (sparte, vezi „Rezolvate”/pașii S1) · rămase: `rsvp.py` 398 · `collaborators.py` 362 · `seating.py` 319 · funcții > 50 linii: `budget_summary` 123, `budget_export_pdf` 128, `invitatie_publica_by_slug` 119
+Python (S1): ~~`proiect/settings.py`, `core/models.py`, `core/urls.py`, `core/forms.py`, `core/views/gallery.py`, `budget.py`, `invitations.py`~~ (sparte, vezi „Rezolvate”/pașii S1) · niciun fișier Python peste limită · funcții > 50 linii rămase: `raspunsurile_mele` (198), `organizare_mese_viewer` (125), `mese_export_pdf` (126), `activitate_log` (117), `budget_category_detail` (57) și altele — la redesign-ul ecranelor (S8)
 
 Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator/info_nunta.html` 1325 · `utilizator/organizare_mese.html` 1219 · `styles_utilizator/base_dashboard.css` 1188 · `raspunsurile_mele.html` 932 · `public/gallery_public.js` 914 · `dashboard/budget/summary.html` 818 · `utilizator/dashboard.html` 783 · `utilizator/galerie_foto.html` 717 · `utilizator/colaboratori.html` 634 · `catalog.html` 611 · `utilizator/includes/sidebar.html` 564 · `utilizator/base_dashboard.html` 560 · `utilizator/checklist.html` 558 · `utilizator/grupuri.html` 519 · `styles_utilizator/raspunsurile_mele.css` 505
 (funcțiile ascunse cu flag — transport, sondaje, wishlist — se sparg doar când sunt reactivate)
@@ -136,6 +140,8 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B39 | 2026-11-15 | `d14f042` | Refuză cu DEBUG=False; verificare SSL activă (certifi) |
 | B13 | 2026-11-15 | `2e2f2a1` | Varianta B: `core/features.py` + flag `export_invitatie` OFF (butoane ascunse, rute 404). Export generat din șabloanele noi → „După lansare” |
 | B11 | 2026-11-15 | `529a8f6` | `core/services/cont.py::anonimizeaza_cont`: plăți păstrate (`SET_NULL` + `client_nume/email`, migrațiile 0050–0051), invitații + fișiere șterse, user anonim, sesiuni închise, allauth curățat, scos din colaborări, email de confirmare. 9 teste |
+| B45 | 2026-11-15 | `ae99b1c` | Schimbarea monedei bugetului dădea 500 (`ModelForm.save(update_fields=…)`); găsit de testele de caracterizare |
+| B48 | 2026-11-15 | `8b631aa` | `/inv/<slug>/confirmare/` salva RSVP după termen / dezactivat / pe invitație expirată / ocolind parola; acum aceleași reguli ca pagina invitației |
 | B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
 | B15 | 2026-11-15 | `f9a183a` | `plans.json`: Esențial 179 / Complet 299 / Premium 449 / Galerie 199 (add-on inactiv până în S7); limitele de invitați/MB de decis în S7 |
 | B17 | 2026-11-15 | `916101e` | Provider Apple scos din `INSTALLED_APPS` și `SOCIALACCOUNT_PROVIDERS` |

@@ -46,8 +46,8 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [x] `core/models.py` (1.216 linii) → `core/models/<functionalitate>.py`
 - [x] `core/urls.py` (152 de rute) → `core/urls/<functionalitate>.py`
 - [x] `core/views/gallery.py` (1.123 linii) → `core/views/galerie/` (public, upload, moderare, export)
-- [ ] `core/views/_base.py` (667 linii)
-- [ ] Peste limită, descoperite la spargere: `core/views/rsvp.py` (398), `collaborators.py` (362), `seating.py` (319); funcții > 50 de linii: `budget_summary`, `budget_export_pdf`, `invitatie_publica_by_slug` (→ services/) → helper-ele mutate în `services/` pe funcționalitate
+- [x] `core/views/_base.py` (667 linii)
+- [x] Peste limită, descoperite la spargere: `core/views/rsvp.py` (398), `collaborators.py` (362), `seating.py` (319); funcții > 50 de linii: `budget_summary`, `budget_export_pdf`, `invitatie_publica_by_slug` (→ services/) → helper-ele mutate în `services/` pe funcționalitate
 - [x] `core/views/budget.py` (674) și `core/views/invitations.py` (641) → pachete
 - [x] `core/forms.py` → `core/forms/<functionalitate>.py`
 - [x] `core/tests.py` → `core/tests/test_<functionalitate>.py`
@@ -55,7 +55,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 **Teste de bază:**
 - [x] Repară cele 2 teste care pică (manifest static în teste → `STORAGES` simplu în test settings).
 - [x] Smoke test automat: fiecare URL GET al aplicației (user logat + anonim) nu dă 500.
-- [~] Teste pentru: înregistrare, login, RSVP public, randare fiecare template activ.
+- [x] Teste pentru: înregistrare, login, RSVP public, randare fiecare template activ.
 
 **Design:**
 - [ ] 2–3 direcții vizuale (landing hero + dashboard + invitație/RSVP pe mobil). Decizie finală până duminică.
