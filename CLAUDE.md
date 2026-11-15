@@ -58,7 +58,7 @@ La **fiecare** task de cod, nu doar la cele de debugging:
 - **Citește `MAPA.md` înainte să cauți prin cod.** Te duce direct la fișierele relevante pentru un task, fără să scanezi tot proiectul.
 - **Se generează automat**, nu se scrie de mână: `python manage.py genereaza_mapa` (comandă în `core/management/commands/genereaza_mapa.py`). Tabelele nu se editează manual; doar secțiunea „Note” de la final e scrisă de mână.
 - **Regenerează după fiecare task** care adaugă, mută, redenumește sau șterge rute, view-uri, template-uri, modele sau fișiere statice, și commit-uie `MAPA.md` în același commit cu schimbarea.
-- Comanda semnalează: template-uri referite care nu există, rute fără nume, view-uri fără rută (candidați de cod mort → `CREIER.md`), fișiere peste limita de linii.
+- Comanda semnalează: template-uri referite care nu există, template-uri cu erori de sintaxă, rute fără nume, view-uri fără rută, template-uri și fișiere statice nereferite (candidați de cod mort → `CREIER.md`), fișiere peste limita de linii.
 
 ## STRUCTURA CODULUI: fiecare funcționalitate în fișierele ei
 

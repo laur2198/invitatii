@@ -4,7 +4,7 @@
 > Regulile de folosire sunt în `CLAUDE.md` → secțiunea „FIȘIERUL CREIER”.
 > Gravitate: 🔴 blochează clienții · 🟡 important · 🟢 minor
 
-Ultima actualizare: 2026-11-15 — S1 pornit: teste de bază scrise (smoke pe 178 de rute = 152 ale aplicației + allauth/sitemap/robots), B23–B34 adăugate
+Ultima actualizare: 2026-11-15 — S1: B01–B10, B16, B23, B32, B34 rezolvate; MAPA.md; cod mort M04–M11 șters. Anterior: S1 pornit: teste de bază scrise (smoke pe 178 de rute = 152 ale aplicației + allauth/sitemap/robots), B23–B34 adăugate
 
 ---
 
@@ -20,14 +20,15 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 5. B02 — login (`django_ratelimit`) — rezolvat de același commit (c3b2942), cod neschimbat; 6 teste de login trec
   - [x] 6. B03 — înregistrare (`login()` cu `backend`) (eca310f)
   - [x] 7. B04 — `collectstatic` (`hero.jpg`) (0c39a00) → a scos la iveală B35
-  - [x] 8. B23 — `STORAGES["default"]` (e4c6a56); smoke complet cu toate pozele: nicio eroare nouă → **raport trimis, aștept OK înainte de pasul 9**
+  - [x] 8. B23 — `STORAGES["default"]` (e4c6a56); smoke complet cu toate pozele: nicio eroare nouă → raport trimis; OK primit
   - [x] 8a. `genereaza_mapa` (comandă + `core/services/mapa/` + `test_mapa.py`) + primul `MAPA.md`; secțiunea MAPA în `CLAUDE.md`
-  - [ ] 9. B05–B08 — sintaxă în 4 șabloane
-  - [ ] 10. B09 — `eden_modern.html` lipsă
-  - [ ] 11. B10 — export GDPR (`description` → `detail`)
-  - [ ] 12. B34 — `?inv=` invalid → 500
-  - [ ] 13. B16 — setări de test (`SECURE_SSL_REDIRECT=False`, statice fără manifest)
-  - [ ] 14. B32 — credențiale din `creeaza_cont_test.py` în variabile de mediu (fără rescriere de istorie)
+  - [x] 9. B05–B08 — 02dfc51, f114f3c, 938857c, 27446a4 — sintaxă în 4 șabloane
+  - [x] 10. B09 — d2cbada (migrația 0048) — `eden_modern.html` lipsă
+  - [x] 11. B10 — 8d73ffe — export GDPR (`description` → `detail`)
+  - [x] 12. B34 — 1b35fd5 (30 de rute, nu 2) — `?inv=` invalid → 500
+  - [x] 13. B16 — e928289 — setări de test (`SECURE_SSL_REDIRECT=False`, statice fără manifest)
+  - [x] 14. B32 — fa51da2 — credențiale din `creeaza_cont_test.py` în variabile de mediu (fără rescriere de istorie)
+  - [x] 14a. Cod mort: M04–M09 (d8b80b4), M11 (f70dcda)
   - [ ] 15. B11 — propunere anonimizare cont → **așteaptă aprobare**
   - [ ] 16. B13 — propunere 2 variante export JPG/PDF → **așteaptă decizie**
 ---
@@ -36,18 +37,11 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 
 | ID | Grav. | Unde | Problema | Plan |
 |---|---|---|---|---|
-| B05 | 🔴 | `core/templates/modele/adelina_alexandru.html` | `TemplateSyntaxError: default requires 2 arguments` → invitația crapă la invitați | S1 |
-| B06 | 🔴 | `core/templates/modele/nunta_florala.html` | Ghilimele „” în argumentul `default:` → `TemplateSyntaxError` | S1 |
-| B07 | 🔴 | `core/templates/modele/majorat_royal.html` | Idem B06 | S1 |
-| B08 | 🔴 | `core/templates/modele/botez_lumina.html` | Expresie Python invalidă în template (`slice:"-1"|lower == "a" and "ă" or ""`) | S1 |
-| B09 | 🔴 | Tabela `Templates` (id 3, `eden_modern.html`) | Fișierul template nu există → 500 | S1 |
-| B10 | 🔴 | `core/views/account.py` `cont_export_date` | `FieldError: 'description'` pe ActivityLog → exportul GDPR crapă | S1 |
 | B11 | 🔴 | `core/views/account.py` `cont_sterge` + `Purchase.user` (CASCADE) | `user.delete()` șterge definitiv invitațiile (soft-delete inutil) și **istoricul plăților** (obligație fiscală) | S1 |
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
 | B13 | 🟡 | `core/views/exports.py` (nu `invitations.py`) export JPG/PDF | 500: `playwright` lipsă; și ar cere Chromium pe server. În plus: randează URL-ul public live → pică pe invitațiile cu parolă și înregistrează o „vizualizare” falsă (+ notificarea de primă vizualizare) | S1 (decizie) |
 | B14 | 🟡 | `proiect/settings.py` | SQLite în producție, media pe disc local, email doar în consolă → fără reset parolă, fără notificări | S1–S2 |
 | B15 | 🟡 | `core/fixtures/plans.json` | Prețuri 99/199/349 — diferite de prețurile oficiale (179/299/449 + 199) | S1 |
-| B16 | 🟡 | `core/tests/test_budget.py` (fost `core/tests.py`) | Toate 3 pică. Cauza reală întâi: 301 de la `SECURE_SSL_REDIRECT` (DEBUG=False implicit, clientul nu cere HTTPS) — vezi B24; abia apoi manifestul static | S1 |
 | B17 | 🟡 | `proiect/settings.py` | Provider Apple activ fără chei (warning la fiecare pornire) | S1 |
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
 | B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
@@ -62,12 +56,12 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B29 | 🟡 | `core/views/_base.py:561-566` | Limita de evenimente numără doar invitațiile ne-șterse → șterge + creează din nou ocolește limita (legat de B12) | S7 |
 | B30 | 🟢 | `core/views/invitations.py:438` | `confirmare__isnull=True` pe câmp non-null → „în așteptare” e mereu 0 în hub | S5 |
 | B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
-| B32 | 🟡 | `core/management/commands/creeaza_cont_test.py:24-25, 58-59` | Username + parolă scrise în cod (în git) și verificare SSL dezactivată. Dacă parola e folosită undeva real → de schimbat | S1 (azi) |
 | B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
-| B34 | 🟡 | `core/views/_base.py:638` (`_get_selected_event`) | `?inv=` cu valoare care nu e UUID → `ValidationError` → 500. Reprodus: `/buget/?inv=abc`, `/checklist/?inv=abc` | S1 (azi, după B10) |
 | B35 | 🔴 | `core/templates/{index,contact,catalog,preturi}.html` (`og-image.png`), `public/blog.html:98,123` (`img/placeholder-4x3.png`) | `{% static %}` spre fișiere care nu există în `core/static/` → cu manifest, `ValueError: Missing staticfiles manifest entry` → în producție **home, contact, catalog, prețuri și blog dau 500**. `og-image.png` există doar pe branch-ul nemerge-uit `claude/review-production-plan-oamuK` (commit `5ae564a`); `placeholder-4x3.png` n-a existat niciodată (folosit și în M06/M07) | S1 (găsit 2026-11-15, propunere la raport) |
 | B36 | 🟢 | `core/templates/modele/aurfiligranregal.html` | Eroare de sintaxă: ghilimele tipografice în tag (`”rsvp-form”`) → `TemplateSyntaxError`. Azi neatins de clienți pentru că șablonul nu e în DB (B21); trebuie reparat înainte de a-l înregistra. Găsit de `genereaza_mapa` | S1 (cu B21) |
 | B37 | 🔴 | `core/views/invitations.py:470`, `core/views/gallery.py:119` | `render(request, "404.html")`, dar `404.html` nu există → orice link greșit/expirat/șters de invitație sau galerie publică dă **500** în loc de 404 (reprodus: `/inv/link-gresit/`, `/galerie-publica/link-gresit/`). Nu există pagină 404 proprie | S1 (găsit 2026-11-15, propunere la raport) |
+| B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
+| B39 | 🟡 | `core/management/commands/creeaza_cont_test.py` | `--reset` face `User.objects.filter(username=...).delete()` fără nicio protecție: cu un username real în `.env`, rulat în producție, șterge contul cu plăți cu tot (cascadă, B11). Plus verificare SSL dezactivată la descărcarea pozelor. De refuzat rularea cu DEBUG=False | S1 |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -80,14 +74,15 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M01 | `setup_project.py` | Script de scaffolding inițial, nefolosit de aplicație | [ ] de șters |
 | M02 | `code.html`, `screen.png` (rădăcină) | Mockup-uri exportate, nereferite | [ ] de șters |
 | M03 | `typing_extensions.py`, `*.dist-info/`, `bin/`, `include/` | Pachete Python comise din greșeală | [ ] de șters |
-| M04 | `core/templates/vizionare_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
-| M05 | `core/templates/editeaza_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
-| M06 | `core/templates/utilizator/catalog_dashboard.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
-| M07 | `core/templates/utilizator/alege_sablon.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
-| M08 | `core/templates/utilizator/setari.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
-| M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [ ] de șters |
+| M04 | `core/templates/vizionare_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M05 | `core/templates/editeaza_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M06 | `core/templates/utilizator/catalog_dashboard.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M07 | `core/templates/utilizator/alege_sablon.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M08 | `core/templates/utilizator/setari.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [x] șters (d8b80b4) |
 | M10 | `core/views/_base.py:1-100` | Zeci de importuri (`login`, `logout`, `AuthenticationForm`, `LoginRequiredMixin`, `CreateView`…) aparent nefolosite în `_base.py` — de verificat cine le importă prin `_base` | [ ] de verificat la spargerea `_base.py` |
-| M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [ ] de șters |
+| M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
+| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, `send_account_deletion_confirmation` + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **de decis**: S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
@@ -113,6 +108,15 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B03 | 2026-11-15 | `eca310f` | `login(..., backend=ModelBackend)` la înregistrare |
 | B04 | 2026-11-15 | `0c39a00` | Scos `url("hero.jpg")` (fișierul n-a existat niciodată); collectstatic trece |
 | B23 | 2026-11-15 | `e4c6a56` | `STORAGES["default"] = FileSystemStorage`; smoke cu toate pozele trece pentru cele 11 rute afectate |
+| B05 | 2026-11-15 | `02dfc51` | Ghilimele tipografice (”) folosite ca delimitatori în secțiunea de confirmare → ASCII |
+| B06 | 2026-11-15 | `f114f3c` | Ghilimeaua de închidere a citatului restaurată (”) |
+| B07 | 2026-11-15 | `938857c` | Idem B06 |
+| B08 | 2026-11-15 | `27446a4` | Expresie Python → `{% with %}`/`{% if %}`; `slice:"-1"` → `slice:"-1:"`; test de acord de gen |
+| B09 | 2026-11-15 | `d2cbada` | Migrația 0048: șterge șablonul fără fișier; invitațiile care îl aveau trec pe `nunta_minimalist.html` |
+| B10 | 2026-11-15 | `8d73ffe` | `description` → `detail`; test pe conținutul exportului |
+| B16 | 2026-11-15 | `e928289` | `TEST_RUNNER` propriu: `SECURE_SSL_REDIRECT=False`, statice fără manifest; smoke/șabloane cer explicit manifestul de producție |
+| B32 | 2026-11-15 | `fa51da2` | Credențiale din `.env` (`CONT_TEST_USERNAME`/`CONT_TEST_PAROLA`), refuză fără ele, parola nu mai e afișată. **Istoria git nu e rescrisă: parola veche rămâne în commit-urile vechi → de considerat compromisă.** Rămâne: verificarea SSL dezactivată la descărcarea pozelor (vezi B39) |
+| B34 | 2026-11-15 | `1b35fd5` | `core/services/parametri.uuid_valid` aplicat la sursă; smoke extins cu `?inv=nu-e-uuid` (30 de rute afectate) |
 
 ---
 

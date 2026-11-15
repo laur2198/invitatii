@@ -26,8 +26,8 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [x] Login crapă: `django_ratelimit` lipsă (`core/views/auth.py`).
 - [x] Înregistrare dă 500 după crearea contului: `login()` fără `backend` cu 2 backend-uri de autentificare (`core/views/auth.py`).
 - [x] `collectstatic` eșuează: `preview_templates_css/aurfiligranregal.css` referă `hero.jpg` inexistent → în producție TOATE paginile dau 500.
-- [ ] 5 template-uri crapă la invitați: `adelina_alexandru.html` (filtru `default` fără argument), `nunta_florala.html` și `majorat_royal.html` (ghilimele în `default:`), `botez_lumina.html` (expresie invalidă în template), `eden_modern.html` (fișier lipsă — șterge înregistrarea sau creează template-ul). Template `aurfiligranregal.html` există dar nu e în DB.
-- [ ] Export date cont (GDPR) crapă: `FieldError 'description'` pe ActivityLog (`core/views/account.py`).
+- [x] 5 template-uri crapă la invitați: `adelina_alexandru.html` (filtru `default` fără argument), `nunta_florala.html` și `majorat_royal.html` (ghilimele în `default:`), `botez_lumina.html` (expresie invalidă în template), `eden_modern.html` (fișier lipsă — șterge înregistrarea sau creează template-ul). Template `aurfiligranregal.html` există dar nu e în DB.
+- [x] Export date cont (GDPR) crapă: `FieldError 'description'` pe ActivityLog (`core/views/account.py`).
 - [ ] Ștergere cont: `user.delete()` șterge în cascadă invitațiile și **plățile**. Înlocuiește cu anonimizare; `Purchase.user` → `on_delete=SET_NULL` (+ migrație).
 - [ ] Export invitație JPG/PDF dă 500 (playwright lipsă). Decizie: generare cu Pillow/reportlab sau dezactivare la lansare — **nu** instala Chromium pe server pentru asta.
 
@@ -51,7 +51,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] `core/tests.py` → `core/tests/test_<functionalitate>.py`
 
 **Teste de bază:**
-- [ ] Repară cele 2 teste care pică (manifest static în teste → `STORAGES` simplu în test settings).
+- [x] Repară cele 2 teste care pică (manifest static în teste → `STORAGES` simplu în test settings).
 - [~] Smoke test automat: fiecare URL GET al aplicației (user logat + anonim) nu dă 500.
 - [~] Teste pentru: înregistrare, login, RSVP public, randare fiecare template activ.
 
