@@ -172,9 +172,9 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/mese/` | `organizare_mese` | core/views/seating.py:23 | `utilizator/organizare_mese.html` | `Raspunsuri`<br>`SeatingPlan` | — | `views._base._compute_seating_summary`<br>`views._base._get_accessible_events` | — |
-| `/mese/api/` | `organizare_mese_api` | core/views/seating.py:152 | — | `Invitatie`<br>`SeatingPlan` | — | `services.parametri.uuid_valid`<br>`views._base._compute_seating_summary`<br>`views._base.user_can_access_event` | — |
-| `/mese/pdf/` | `mese_export_pdf` | core/views/seating.py:194 | — | `SeatingPlan` | — | `services.parametri.uuid_valid`<br>`views._base._compute_seating_summary`<br>`views._base._get_accessible_events` | — |
+| `/mese/` | `organizare_mese` | core/views/seating.py:20 | `utilizator/organizare_mese.html` | `Raspunsuri`<br>`SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`views._base._get_accessible_events` | — |
+| `/mese/api/` | `organizare_mese_api` | core/views/seating.py:149 | — | `Invitatie`<br>`SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid`<br>`views._base.user_can_access_event` | — |
+| `/mese/pdf/` | `mese_export_pdf` | core/views/seating.py:191 | — | `SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid`<br>`views._base._get_accessible_events` | — |
 
 <a id="f-buget"></a>
 ### Buget
@@ -572,7 +572,7 @@ _nimic_
 - core/templates/utilizator/dashboard.html — 783 linii (limită 250)
 - core/templates/utilizator/galerie_foto.html — 717 linii (limită 250)
 - core/templates/utilizator/transport_editor.html — 677 linii (limită 250)
-- core/views/_base.py — 670 linii (limită 300)
+- core/views/_base.py — 647 linii (limită 300)
 - core/templates/utilizator/colaboratori.html — 636 linii (limită 250)
 - core/templates/catalog.html — 611 linii (limită 250)
 - core/templates/utilizator/sondaje.html — 593 linii (limită 250)
@@ -597,7 +597,7 @@ _nimic_
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
 - core/templates/register.html — 324 linii (limită 250)
-- core/views/seating.py — 319 linii (limită 300)
+- core/views/seating.py — 316 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)

@@ -122,6 +122,9 @@ def _gather_invitation_media(invitation):
 # Gallery constants — valori preluate din settings (cu fallback pentru siguranta)
 # ---------------------------------------------------------------------------
 from django.conf import settings as _dj_settings
+from core.services.mese import (  # noqa: F401 — re-export temporar, de șters
+    _compute_seating_summary,
+)
 
 GALLERY_MEDIA_PAGE_SIZE = getattr(_dj_settings, "GALLERY_MEDIA_PAGE_SIZE", 16)
 GALLERY_MAX_FILE_SIZE = getattr(_dj_settings, "GALLERY_MAX_FILE_SIZE", 25 * 1024 * 1024)
@@ -382,32 +385,6 @@ def _get_gallery_media_page(
     ]
     has_next = end < total_fallback
     return items, has_next, total_fallback, False
-
-
-# ---------------------------------------------------------------------------
-# Seating helpers
-# ---------------------------------------------------------------------------
-
-def _compute_seating_summary(plan_data):
-    plan_data = plan_data or {}
-    tables = plan_data.get("tables") or []
-    unassigned = plan_data.get("unassigned") or []
-    total_capacity = sum(max(0, int(table.get("capacity") or 0)) for table in tables)
-    assigned = sum(
-        max(0, int(guest.get("count") or 0))
-        for table in tables
-        for guest in table.get("guests", [])
-    )
-    total_confirmed = assigned + sum(max(0, int(guest.get("count") or 0)) for guest in unassigned)
-    effective_capacity = max(total_capacity, total_confirmed)
-    free = max(effective_capacity - assigned, 0)
-    return {
-        "tables": len(tables),
-        "total_capacity": effective_capacity,
-        "occupied": assigned,
-        "free": free,
-        "confirmed": total_confirmed,
-    }
 
 
 # ---------------------------------------------------------------------------
