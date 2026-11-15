@@ -28,8 +28,9 @@ def view_uri_fara_ruta(rute, base_dir):
     tinte = {r.tinta for r in rute}
     pachet = importlib.import_module("core.views")
     rezultat = []
-    for info in pkgutil.iter_modules(pachet.__path__):
-        modul = importlib.import_module(f"core.views.{info.name}")
+    # walk_packages: include și sub-pachetele (ex. core/views/galerie/)
+    for info in pkgutil.walk_packages(pachet.__path__, prefix="core.views."):
+        modul = importlib.import_module(info.name)
         for nume, obj in vars(modul).items():
             if nume.startswith("_") or getattr(obj, "__module__", None) != modul.__name__:
                 continue
