@@ -12,7 +12,8 @@ img{max-width:100%;display:block}
 .hero{
     position:relative; min-height:75vh; display:grid; place-items:center;
     text-align:center; color:var(--white); isolation:isolate;
-    background: url("hero.jpg") center/cover no-repeat;
+    /* hero.jpg nu a existat niciodată în repo (404 în browser, collectstatic eșua) */
+    background: center/cover no-repeat;
 }
 .hero::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.35)); z-index:-1;}
 .hero-inner{padding:80px 20px}
