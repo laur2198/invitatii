@@ -39,7 +39,9 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 18. Settings pe medii `proiect/settings/{base,dev,prod}.py` (5e6d6c7)
   - [x] 19. B17 Apple (916101e), B15 prețuri (f9a183a)
   - [x] 20. Feature flags pentru funcțiile ascunse la lansare (64717bf)
-  - [ ] 21. Spargerea fișierelor Python mari (models, urls, gallery, _base, budget, invitations, forms)
+  - [x] 21. Spargerea fișierelor Python mari: models (939296a), urls (32b12ae), forms (86379c3), gallery → views/galerie/ (6fe2c0a), budget → views/buget/ (4b57368), invitations → views/invitatie/ (1ee763f); tests (03cc972)
+  - [ ] 22. `core/views/_base.py` (670) → helper-e în `core/services/<funcționalitate>.py` — **propunere în raport, nu e mutare mecanică**
+  - [ ] 23. `rsvp.py` (398), `collaborators.py` (362), `seating.py` (319) — peste limită, nelistate inițial
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
 
@@ -87,6 +89,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
 | M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **de decis** (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
 | M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
+| M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
@@ -96,7 +99,7 @@ Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `T
 
 Lista completă și actualizată: `MAPA.md` → „⚠️ Avertismente” → „Fișiere peste limita de linii” (51 de fișiere la 2026-11-15).
 
-Python (S1): ~~`proiect/settings.py`~~ (spart în base/dev/prod, 5e6d6c7) · `core/models.py` 1216 · `core/views/gallery.py` 1123 · `core/views/budget.py` 674 · `core/views/_base.py` 667 · `core/views/invitations.py` 641 · `core/urls.py` (152 rute)
+Python (S1): ~~`proiect/settings.py`, `core/models.py`, `core/urls.py`, `core/forms.py`, `core/views/gallery.py`, `budget.py`, `invitations.py`~~ (sparte, vezi „Rezolvate”/pașii S1) · rămase: `core/views/_base.py` 670 · `rsvp.py` 398 · `collaborators.py` 362 · `seating.py` 319 · funcții > 50 linii: `budget_summary` 123, `budget_export_pdf` 128, `invitatie_publica_by_slug` 119
 
 Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator/info_nunta.html` 1325 · `utilizator/organizare_mese.html` 1219 · `styles_utilizator/base_dashboard.css` 1188 · `raspunsurile_mele.html` 932 · `public/gallery_public.js` 914 · `dashboard/budget/summary.html` 818 · `utilizator/dashboard.html` 783 · `utilizator/galerie_foto.html` 717 · `utilizator/colaboratori.html` 634 · `catalog.html` 611 · `utilizator/includes/sidebar.html` 564 · `utilizator/base_dashboard.html` 560 · `utilizator/checklist.html` 558 · `utilizator/grupuri.html` 519 · `styles_utilizator/raspunsurile_mele.css` 505
 (funcțiile ascunse cu flag — transport, sondaje, wishlist — se sparg doar când sunt reactivate)

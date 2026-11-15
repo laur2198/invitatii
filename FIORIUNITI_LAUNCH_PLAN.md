@@ -43,13 +43,14 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [x] Comanda `genereaza_mapa` + primul `MAPA.md` (construit în paralel cu reparațiile din S1). Regenerat la fiecare task de aici încolo.
 
 **Structură pe funcționalități (după bug-uri, cu smoke test identic înainte/după):**
-- [ ] `core/models.py` (1.216 linii) → `core/models/<functionalitate>.py`
-- [ ] `core/urls.py` (152 de rute) → `core/urls/<functionalitate>.py`
-- [ ] `core/views/gallery.py` (1.123 linii) → `core/views/galerie/` (public, upload, moderare, export)
-- [ ] `core/views/_base.py` (667 linii) → helper-ele mutate în `services/` pe funcționalitate
-- [ ] `core/views/budget.py` (674) și `core/views/invitations.py` (641) → pachete
-- [ ] `core/forms.py` → `core/forms/<functionalitate>.py`
-- [ ] `core/tests.py` → `core/tests/test_<functionalitate>.py`
+- [x] `core/models.py` (1.216 linii) → `core/models/<functionalitate>.py`
+- [x] `core/urls.py` (152 de rute) → `core/urls/<functionalitate>.py`
+- [x] `core/views/gallery.py` (1.123 linii) → `core/views/galerie/` (public, upload, moderare, export)
+- [ ] `core/views/_base.py` (667 linii)
+- [ ] Peste limită, descoperite la spargere: `core/views/rsvp.py` (398), `collaborators.py` (362), `seating.py` (319); funcții > 50 de linii: `budget_summary`, `budget_export_pdf`, `invitatie_publica_by_slug` (→ services/) → helper-ele mutate în `services/` pe funcționalitate
+- [x] `core/views/budget.py` (674) și `core/views/invitations.py` (641) → pachete
+- [x] `core/forms.py` → `core/forms/<functionalitate>.py`
+- [x] `core/tests.py` → `core/tests/test_<functionalitate>.py`
 
 **Teste de bază:**
 - [x] Repară cele 2 teste care pică (manifest static în teste → `STORAGES` simplu în test settings).
