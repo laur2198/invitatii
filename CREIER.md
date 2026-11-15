@@ -44,7 +44,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 23a. Spargere `rsvp.py` (4a0c7a4), `collaborators.py` (5163dcb), `seating.py` (794ad36)
   - [x] 23b. Caracterizare (buget ac78556, pagina publică 58b53ab) → servicii: buget (93f8d1f; 123→37 și 128→14 linii), pagina publică (16a0ab5; 119→30); B45 reparat pe drum
   - [x] 23c. Test RSVP public cap-coadă (8b631aa) → a găsit și reparat B48
-  - [ ] 23d. MAPA faza 1 → „MAPA: GATA”
+  - [x] 23d. MAPA faza 1 → „MAPA: GATA” (7e153ae)
   - [ ] 23e. PR `s1-fundatie` → `main` (fără merge)
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
@@ -156,6 +156,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 - 2026-11-15 — Prețuri: 179 / 299 / 449 lei + galerie 199 lei. Organizare gratuită, plată la publicare.
 - 2026-11-15 — Aplicație nativă: după lansare. Înainte: PWA.
 - 2026-11-15 — Dar digital scos la lansare (risc fiscal/legal). Apple login scos.
+- 2026-11-16 — **MAPA: GATA** (faza 1 încheiată, 7e153ae): acoperă rutele (182, inclusiv allauth), view-urile, template-urile, modelele și fișierele statice; 0 fals-pozitive cunoscute; deterministă (2 rulări identice, identică și cu DEBUG=False); sondaj pe 5 rute confruntat cu codul. De acum: **faza 2 — întreținere** (CLAUDE.md).
 - 2026-11-15 — Pachete: Premium `max_events=1` (preț per nuntă); add-on-ul Galerie inactiv până în S7; limitele de invitați/MB se stabilesc în S7 (B12).
 - 2026-11-15 — M12 (funcțiile de email nefolosite) rămân până în S2; la configurarea emailurilor se decide pentru fiecare: folosită sau ștearsă.
 - 2026-11-15 — **Șabloanele de invitație actuale se înlocuiesc în S5** cu o arhitectură nouă (`templates/invitatii/_base/` + partials comune + contract de date fix; 3 șabloane noi la lansare, apoi +1 la 2 săptămâni). Cele 5 stricate au fost scoase acum (0049 + ștergere fișiere); cele 14 care merg rămân **temporar**, doar pentru testarea fluxurilor — fără reparații de design sau refactorizări.
