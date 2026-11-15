@@ -45,7 +45,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 23b. Caracterizare (buget ac78556, pagina publică 58b53ab) → servicii: buget (93f8d1f; 123→37 și 128→14 linii), pagina publică (16a0ab5; 119→30); B45 reparat pe drum
   - [x] 23c. Test RSVP public cap-coadă (8b631aa) → a găsit și reparat B48
   - [x] 23d. MAPA faza 1 → „MAPA: GATA” (7e153ae)
-  - [ ] 23e. PR `s1-fundatie` → `main` (fără merge)
+  - [x] 23e. PR `s1-fundatie` → `main`: https://github.com/laur2198/invitatii/pull/1 (fără merge, review la Laurențiu)
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
 
