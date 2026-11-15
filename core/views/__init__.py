@@ -16,7 +16,7 @@ from .public import (
 )
 
 # Authentication
-from .auth import (
+from .autentificare import (
     register_viewer,
     login_viewer,
 )
@@ -45,14 +45,14 @@ from .rsvp import (
 )
 
 # Grupuri
-from .groups import (
+from .invitati.grupuri import (
     grupuri_dashboard,
     grup_detail,
     raspuns_toggle_grup,
 )
 
 # WhatsApp generator
-from .whatsapp import whatsapp_generator
+from .invitati.whatsapp import whatsapp_generator
 
 # Dashboard
 from .dashboard import (
@@ -127,7 +127,7 @@ from .colaboratori import (
 )
 
 # Account
-from .account import (
+from .cont import (
     cont_setari,
     cont_sterge,
     cont_export_date,
@@ -135,7 +135,7 @@ from .account import (
 )
 
 # Billing / Stripe
-from .billing import (
+from .plati import (
     preturi_viewer,
     stripe_create_checkout,
     stripe_success,
@@ -147,25 +147,25 @@ from .billing import (
 )
 
 # Support
-from .support import (
+from .suport import (
     suport_viewer,
     suport_articol,
     suport_articol_rating,
 )
 
 # Statistics
-from .statistics import (
+from .statistici.invitatie import (
     invitatie_statistici,
 )
 
 # Exports
-from .exports import (
+from .invitatie.export import (
     export_jpg,
     export_pdf,
 )
 
 # SaaS Admin
-from .admin_saas import (
+from .admin_intern import (
     saas_admin,
 )
 
@@ -179,7 +179,7 @@ from .checklist import (
 )
 
 # Timeline (5.4)
-from .timeline import (
+from .desfasurator import (
     timeline_viewer,
     timeline_moment_create,
     timeline_moment_edit,
@@ -199,7 +199,7 @@ from .playlist import (
 )
 
 # Sondaje (7.2)
-from .surveys import (
+from .sondaje import (
     sondaje_dashboard,
     sondaj_create,
     sondaj_edit,
@@ -252,7 +252,7 @@ from .etichete import (
 )
 
 # Statistici complete (8.1)
-from .stats_full import stats_dashboard
+from .statistici.extinse import stats_dashboard
 
 # Raport post-eveniment (8.2)
 from .raport import raport_eveniment

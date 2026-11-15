@@ -16,7 +16,7 @@ from core.models import ActivityLog, EventCollaborator
 from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
 from core.services.parametri import uuid_valid
 
-from .._log import log_activity
+from core.services.activitate import log_activity
 
 
 @login_required

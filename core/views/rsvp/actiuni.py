@@ -15,7 +15,7 @@ def delete_raspuns(request, pk):
     r = get_object_or_404(Raspunsuri, pk=pk)
     if not user_can_access_event(request.user, r.invitatie):
         raise Http404
-    from core.views._log import log_activity
+    from core.services.activitate import log_activity
     name = " ".join(filter(None, [r.prenume, r.nume])) or r.email or "invitat"
     log_activity(r.invitatie, request.user, ActivityLog.ACTION_RSVP_DELETED, f"Șters: {name}")
     r.delete()
@@ -89,7 +89,7 @@ def toggle_present(request, pk):
     r.is_present = not r.is_present
     r.save(update_fields=["is_present"])
     if r.is_present:
-        from core.views._log import log_activity
+        from core.services.activitate import log_activity
         name = " ".join(filter(None, [r.prenume, r.nume])) or "invitat"
         log_activity(r.invitatie, request.user, ActivityLog.ACTION_RSVP_PRESENT, f"Prezent: {name}")
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":

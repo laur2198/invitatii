@@ -47,14 +47,14 @@ def galerie_moderare_api(request, slug_or_id: str):
         media.save(update_fields=["approved"])
         from core.models import ActivityLog
 
-        from core.views._log import log_activity
+        from core.services.activitate import log_activity
         log_activity(invitation, request.user, ActivityLog.ACTION_PHOTO_APPROVED,
                      f"Aprobat: {media.original_name or str(media.id)}")
         return JsonResponse({"ok": True, "status": "approved", "id": str(media.id)})
     else:
         from core.models import ActivityLog
 
-        from core.views._log import log_activity
+        from core.services.activitate import log_activity
         log_activity(invitation, request.user, ActivityLog.ACTION_PHOTO_REJECTED,
                      f"Respins: {media.original_name or str(media_id)}")
         media.delete()
