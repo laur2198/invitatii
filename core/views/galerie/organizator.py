@@ -1,5 +1,6 @@
 """Galeria în dashboard-ul organizatorului: listă, cod QR, statistici."""
 import io
+
 import qrcode
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum
@@ -7,9 +8,10 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
+
 from core.models import CerereStergere, GalleryMedia, GuestbookMessage, Invitatie
-from core.services.galerie import _gather_invitation_media
 from core.services.acces import _get_selected_event
+from core.services.galerie import _gather_invitation_media
 
 
 @login_required

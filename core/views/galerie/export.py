@@ -1,12 +1,13 @@
 """Descărcarea galeriei ca arhivă ZIP (organizator și invitați)."""
 import io
 import zipfile
+
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_GET
+
 from core.models import GalleryAccessToken, GalleryMedia, Invitatie
 from core.services.acces import _resolve_invitation
-
 
 # ---------------------------------------------------------------------------
 # 4.8 Download ZIP

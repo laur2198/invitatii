@@ -1,11 +1,13 @@
 """Exportul PDF al planului de mese."""
 import io
+
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from core.services.parametri import uuid_valid
+
 from core.models import SeatingPlan
 from core.services.acces import _get_accessible_events
 from core.services.mese import _compute_seating_summary
+from core.services.parametri import uuid_valid
 
 
 @login_required

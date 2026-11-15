@@ -1,7 +1,8 @@
 """Servicii: accesul la invitații — ce invitații vede un user, rolul și permisiunile lui, invitația selectată."""
 from uuid import UUID
+
 from django.db.models import Q
-from django.core.exceptions import ValidationError
+
 from core.models import EventCollaborator, Invitatie
 from core.services.parametri import uuid_valid
 

@@ -3,7 +3,6 @@ from django.db import models
 
 from .invitatie import Invitatie
 
-
 # ─── Faza 7.2 — Sondaje & Votare ─────────────────────────────────────────────
 
 class Sondaj(models.Model):

@@ -18,13 +18,12 @@ from pathlib import Path
 
 import certifi
 from decouple import config
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
-from django.conf import settings
 from django.utils.text import slugify
 
 from core.models import Invitatie, Templates
-
 
 MEDIA = Path(settings.MEDIA_ROOT)
 

@@ -1,13 +1,15 @@
 """Pagina de organizare a meselor și API-ul de salvare."""
 import json
+
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
-from core.services.parametri import uuid_valid
+
 from core.models import Invitatie, Raspunsuri, SeatingPlan
 from core.services.acces import _get_accessible_events, user_can_access_event
 from core.services.mese import _compute_seating_summary
+from core.services.parametri import uuid_valid
 
 
 @login_required

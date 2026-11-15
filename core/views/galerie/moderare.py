@@ -1,14 +1,15 @@
 """Moderarea galeriei: aprobare, auto-aprobare, cereri de ștergere."""
 import json
+
 from django.contrib.auth.decorators import login_required
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
-from core.models import CerereStergere, GalleryMedia
-from core.services.galerie import _serialize_gallery_media
-from core.services.acces import _resolve_invitation
 
+from core.models import CerereStergere, GalleryMedia
+from core.services.acces import _resolve_invitation
+from core.services.galerie import _serialize_gallery_media
 
 # ---------------------------------------------------------------------------
 # 4.4 Moderare — aprobare / respingere per item (owner only)
@@ -44,14 +45,16 @@ def galerie_moderare_api(request, slug_or_id: str):
     if action == "approve":
         media.approved = True
         media.save(update_fields=["approved"])
-        from ._log import log_activity
         from core.models import ActivityLog
+
+        from ._log import log_activity
         log_activity(invitation, request.user, ActivityLog.ACTION_PHOTO_APPROVED,
                      f"Aprobat: {media.original_name or str(media.id)}")
         return JsonResponse({"ok": True, "status": "approved", "id": str(media.id)})
     else:
-        from ._log import log_activity
         from core.models import ActivityLog
+
+        from ._log import log_activity
         log_activity(invitation, request.user, ActivityLog.ACTION_PHOTO_REJECTED,
                      f"Respins: {media.original_name or str(media_id)}")
         media.delete()

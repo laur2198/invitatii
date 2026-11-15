@@ -3,11 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
-from core.models import ActivityLog, GrupInvitati, Raspunsuri
-from core.services.rsvp import _parse_positive_int
-from core.services.acces import user_can_access_event
 
-from .raspunsuri import raspunsurile_mele
+from core.models import ActivityLog, GrupInvitati, Raspunsuri
+from core.services.acces import user_can_access_event
+from core.services.rsvp import _parse_positive_int
 
 
 @login_required

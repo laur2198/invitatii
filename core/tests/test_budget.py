@@ -7,7 +7,6 @@ from django.urls import reverse
 from core.models import BudgetCategory, BudgetItem, Invitatie
 
 
-
 class BudgetViewsTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="owner", password="pass12345")

@@ -7,11 +7,11 @@ import json
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
-from core.services.parametri import uuid_valid
 from core.models import Invitatie, MomentEveniment
-from core.services.acces import _get_selected_event, _get_accessible_events
+from core.services.acces import _get_accessible_events, _get_selected_event
+from core.services.parametri import uuid_valid
 
 
 @login_required
@@ -127,7 +127,6 @@ def timeline_export_pdf(request):
 
     try:
         from reportlab.lib.pagesizes import A4
-        from reportlab.lib import colors
         from reportlab.pdfgen import canvas as rl_canvas
     except ImportError:
         return HttpResponse("reportlab not installed", status=500)

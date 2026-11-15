@@ -3,6 +3,7 @@ Fiori Uniti — email helpers centralizate
 Toate email-urile trimise din aplicație trec prin funcțiile de aici.
 """
 import logging
+
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
@@ -112,11 +113,15 @@ def send_first_view_notification(invitation) -> bool:
 
 def send_raport_post_eveniment(invitation, user) -> bool:
     """Email cu raportul post-eveniment, trimis la 24h după data evenimentului."""
-    from core.models import (
-        Raspunsuri, GalleryMedia, BudgetCategory,
-        MelodieSugerate, ChecklistTask,
-    )
     from decimal import Decimal
+
+    from core.models import (
+        BudgetCategory,
+        ChecklistTask,
+        GalleryMedia,
+        MelodieSugerate,
+        Raspunsuri,
+    )
 
     rsvp_qs = Raspunsuri.objects.filter(invitatie=invitation)
     confirmed = rsvp_qs.filter(confirmare=True).count()

@@ -8,10 +8,9 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.urls import reverse
 
-from core.services.parametri import uuid_valid
-from core.models import GrupInvitati, Invitatie, Raspunsuri
-
+from core.models import GrupInvitati, Raspunsuri
 from core.services.acces import _get_accessible_events
+from core.services.parametri import uuid_valid
 
 TIPURI = {
     "invitatie": "Invitație",

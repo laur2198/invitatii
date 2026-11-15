@@ -1,10 +1,12 @@
 """Confirmarea RSVP a invitatului (pagina publică)."""
+from urllib.parse import urlencode
+from uuid import UUID as _UUID
+
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
+
 from core.models import Invitatie, Raspunsuri
-from urllib.parse import urlencode
-from uuid import UUID as _UUID
 from core.services.invitatie_publica import e_expirata, rsvp_inchis, verifica_parola
 from core.services.rsvp import _process_rsvp_submission
 

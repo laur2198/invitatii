@@ -1,15 +1,17 @@
 """Catalogul de șabloane: listă, preview, aplicarea unui șablon."""
 from datetime import date
 from types import SimpleNamespace
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from core.services.parametri import uuid_valid
+
 from core.features import CATEGORII_ALTE_EVENIMENTE, activ, categorie_sablon_vizibila
 from core.models import Templates
 from core.services.acces import _get_accessible_events, user_has_perm
+from core.services.parametri import uuid_valid
 
 
 def _sabloane_vizibile():

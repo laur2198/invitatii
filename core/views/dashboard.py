@@ -12,11 +12,10 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from core.services.parametri import uuid_valid
-from core.models import Invitatie, InvitatieView, Raspunsuri
-
+from core.models import InvitatieView, Raspunsuri
 from core.services.acces import ACTIVE_INV_SESSION_KEY, _get_accessible_events
 from core.services.pachete import _user_can_create_event
+from core.services.parametri import uuid_valid
 
 
 @login_required

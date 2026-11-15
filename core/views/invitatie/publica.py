@@ -4,7 +4,11 @@ from django.shortcuts import redirect, render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from core.services.invitatie_publica import (
-    e_expirata, gaseste_invitatia, inregistreaza_vizualizare, pagina_publica, rsvp_inchis,
+    e_expirata,
+    gaseste_invitatia,
+    inregistreaza_vizualizare,
+    pagina_publica,
+    rsvp_inchis,
     verifica_parola,
 )
 from core.services.rsvp import _process_rsvp_submission

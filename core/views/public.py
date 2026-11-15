@@ -3,9 +3,9 @@ Public-facing pages: home, terms, privacy, contact.
 """
 import json
 
+from django.core.exceptions import ValidationError
 from django.core.mail import mail_admins
 from django.core.validators import validate_email
-from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils.dateparse import parse_date

@@ -7,8 +7,8 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from core.notificari import notifica_bun_venit
 from core.forms import SignupForm
+from core.notificari import notifica_bun_venit
 
 
 def register_viewer(request):

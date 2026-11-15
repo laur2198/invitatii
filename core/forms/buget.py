@@ -1,6 +1,7 @@
 """Formulare: Bugetul."""
+
 from django import forms
-from datetime import date
+
 from core.models import BudgetCategory, BudgetItem, Invitatie, Vendor
 
 

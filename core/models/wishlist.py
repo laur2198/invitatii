@@ -3,7 +3,6 @@ from django.db import models
 
 from .invitatie import Invitatie
 
-
 # ─── Faza 7.5 — Wishlist / Listă cadouri ─────────────────────────────────────
 
 class ProdusWishlist(models.Model):

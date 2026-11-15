@@ -1,10 +1,8 @@
 """Modele: Pachete și plăți."""
 from django.contrib.auth.models import User
 from django.db import models
-from django.utils import timezone
 
 from .invitatie import Invitatie
-
 
 # ─── SaaS — Plans & Purchases ────────────────────────────────────────────────
 

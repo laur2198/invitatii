@@ -6,11 +6,11 @@ import json
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
-from core.services.parametri import uuid_valid
 from core.models import Invitatie, ProdusWishlist
-from core.services.acces import _get_selected_event, _get_accessible_events
+from core.services.acces import _get_accessible_events, _get_selected_event
+from core.services.parametri import uuid_valid
 
 
 def _get_invitation_public(slug_or_id):
@@ -148,8 +148,9 @@ def wishlist_fetch_url_api(request):
         return JsonResponse({"error": "URL invalid"}, status=400)
 
     try:
-        import requests as req
         from html.parser import HTMLParser
+
+        import requests as req
 
         class MetaParser(HTMLParser):
             def __init__(self):

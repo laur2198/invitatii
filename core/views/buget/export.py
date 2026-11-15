@@ -1,8 +1,10 @@
 """Exporturile bugetului (CSV și PDF)."""
 import csv
+
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
+
 from core.models import BudgetCategory, BudgetItem
 from core.services.acces import _get_selected_event, user_has_perm
 from core.services.buget import _resolve_currency_code

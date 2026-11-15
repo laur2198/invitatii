@@ -11,11 +11,16 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from core.forms import AccountPasswordChangeForm, ProfileInfoForm
-from core.services.cont import anonimizeaza_cont
 from core.models import (
-    ActivityLog, EventCollaborator, GalleryMedia,
-    Invitatie, Profile, Purchase, Raspunsuri,
+    ActivityLog,
+    EventCollaborator,
+    GalleryMedia,
+    Invitatie,
+    Profile,
+    Purchase,
+    Raspunsuri,
 )
+from core.services.cont import anonimizeaza_cont
 
 
 @login_required

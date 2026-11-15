@@ -1,9 +1,7 @@
 """Jurnalul de activitate al colaboratorilor (filtre, export)."""
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
-from django.shortcuts import redirect, render
-from django.utils import timezone
-from core.models import ActivityLog
+from django.shortcuts import render
+
 from core.services.acces import _get_selected_event
 
 
@@ -11,6 +9,7 @@ from core.services.acces import _get_selected_event
 def activitate_log(request):
     """Pagina log activitate colaboratori — filtrabil după tip acțiune, colaborator, dată."""
     import io
+
     from core.models import ActivityLog
     current_invitation, accessible_events, inv_ok = _get_selected_event(request)
     if not inv_ok:
@@ -33,8 +32,9 @@ def activitate_log(request):
         logs_qs = logs_qs.filter(user_name__icontains=filtru_user)
     if filtru_zile:
         try:
-            from django.utils import timezone as tz
             from datetime import timedelta
+
+            from django.utils import timezone as tz
             zile = int(filtru_zile)
             logs_qs = logs_qs.filter(created_at__gte=tz.now() - timedelta(days=zile))
         except (ValueError, TypeError):

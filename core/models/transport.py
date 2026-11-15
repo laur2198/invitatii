@@ -3,7 +3,6 @@ from django.db import models
 
 from .invitatie import Invitatie
 
-
 # ─── Faza 5.5 — Transport & Cazare ───────────────────────────────────────────
 
 class TransportInfo(models.Model):

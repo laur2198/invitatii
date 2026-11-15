@@ -18,7 +18,13 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from core.models import (
-    ActivityLog, EventCollaborator, GalleryMedia, Invitatie, Plan, Purchase, Raspunsuri,
+    ActivityLog,
+    EventCollaborator,
+    GalleryMedia,
+    Invitatie,
+    Plan,
+    Purchase,
+    Raspunsuri,
 )
 
 from .helpers import PAROLA_TEST, creeaza_invitatie, creeaza_user

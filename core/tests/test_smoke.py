@@ -13,11 +13,15 @@ from django.db import transaction
 from django.test import TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 
-from .runner import STORAGES_PRODUCTIE
 from .helpers import (
-    StaticeCaInProductie, argumente_ruta, construieste_eveniment_complet,
-    creeaza_user, fara_loguri, toate_rutele,
+    StaticeCaInProductie,
+    argumente_ruta,
+    construieste_eveniment_complet,
+    creeaza_user,
+    fara_loguri,
+    toate_rutele,
 )
+from .runner import STORAGES_PRODUCTIE
 
 
 def _cere(client, url):

@@ -1,10 +1,11 @@
 """Servicii: galeria foto/video — media invitației, limite și tipuri acceptate, compresie, serializare, paginare."""
 import io
+
+from django.conf import settings as _dj_settings
 from django.core.paginator import Paginator
 from django.utils import timezone
-from core.models import GalleryMedia, Invitatie
-from django.conf import settings as _dj_settings
 
+from core.models import GalleryMedia, Invitatie
 
 # ---------------------------------------------------------------------------
 # Invitation media fields
@@ -100,8 +101,8 @@ def _compress_gallery_image(media: "GalleryMedia") -> None:
     if media.media_type != "photo":
         return
     try:
-        from PIL import Image
         from django.core.files.base import ContentFile
+        from PIL import Image
 
         with media.file.open("rb") as f:
             img = Image.open(f)

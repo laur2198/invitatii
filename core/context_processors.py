@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.urls import reverse
 
-from .models import EventCollaborator, Invitatie
 from core.services.acces import ACTIVE_INV_SESSION_KEY
+
+from .models import EventCollaborator, Invitatie
 
 
 def sidebar_invitations(request):

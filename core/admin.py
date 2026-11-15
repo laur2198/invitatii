@@ -1,5 +1,7 @@
 from django.contrib import admin
+
 from core.models import ArticolBlog, BudgetCategory, BudgetItem, Invitatie, Templates, Vendor
+
 # Register your models here.
 
 admin.site.register(Invitatie)

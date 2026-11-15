@@ -3,7 +3,6 @@ from django.db import models
 
 from .invitatie import Invitatie
 
-
 # ─── Faza 7.1 — DJ Playlist colaborativ ──────────────────────────────────────
 
 class MelodieSugerate(models.Model):

@@ -4,15 +4,16 @@ Faza 7.2 — Sondaje & Votare.
 import csv
 import io
 import json
+
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
-from core.services.parametri import uuid_valid
 from core.models import Invitatie, OptiuneSondaj, RaspunsSondaj, Sondaj
-from core.services.acces import _get_selected_event, _get_accessible_events
+from core.services.acces import _get_accessible_events, _get_selected_event
+from core.services.parametri import uuid_valid
 
 
 def _get_invitation_public(slug_or_id):
@@ -200,9 +201,9 @@ def sondaje_export_csv(request):
 def sondaje_export_pdf(request):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
     inv, accessible, found = _get_selected_event(request)
     if not found or not inv:

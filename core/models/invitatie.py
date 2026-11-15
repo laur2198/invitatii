@@ -1,11 +1,11 @@
 """Modele: Invitația și vizualizările ei."""
+import uuid
+
 from django.contrib.auth.models import User
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
-import uuid
-
 
 HHMM_HELP = "Format 24h HH:MM"
 

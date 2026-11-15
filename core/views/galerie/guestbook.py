@@ -1,13 +1,14 @@
 """Guestbook-ul galeriei: mesaje, moderare, print."""
 import json
+
 from django.contrib.auth.decorators import login_required
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
+
 from core.models import GuestbookMessage, Invitatie
 from core.services.acces import _resolve_invitation
-
 
 # ---------------------------------------------------------------------------
 # 4.6 Guestbook

@@ -1,6 +1,7 @@
 """Galeria pentru invitați: pagina publică, accesul cu token, mesajul, lista de media."""
 import json
 from types import SimpleNamespace
+
 from django.contrib.auth.decorators import login_required
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import JsonResponse
@@ -8,8 +9,9 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
+
 from core.models import GalleryAccessToken
-from core.services.rsvp import _parse_positive_int
+from core.services.acces import _resolve_invitation
 from core.services.galerie import _get_gallery_media_page
 from core.services.galerie_acces import (
     ACCESS_STATE_ALLOWED,
@@ -20,9 +22,7 @@ from core.services.galerie_acces import (
     _build_gallery_access_url,
     _gallery_session_key,
 )
-from core.services.acces import _resolve_invitation
-
-from .upload import galerie_publica_upload_api
+from core.services.rsvp import _parse_positive_int
 
 
 def galerie_publica_viewer(request, slug_or_id: str):

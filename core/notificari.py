@@ -8,6 +8,7 @@ Email-urile care rămân (destinatar extern, fără cont):
 from __future__ import annotations
 
 import logging
+
 from django.urls import reverse
 
 logger = logging.getLogger("core")
@@ -17,7 +18,9 @@ def _creeaza(user, tip: str, titlu: str, mesaj: str = "", link: str = "", invita
     """Creează o notificare în DB. Dacă apare o eroare, logăm și continuăm."""
     try:
         from datetime import timedelta
+
         from django.utils import timezone
+
         from core.models import Notificare
 
         # Deduplicare: skip dacă exact aceeași notificare există în ultimele 5 min

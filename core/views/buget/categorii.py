@@ -1,5 +1,6 @@
 """Categoriile de buget: detaliu, creare, editare, ștergere, ordonare."""
 from decimal import Decimal
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import DecimalField, ExpressionWrapper, F, Max, Q, Sum
@@ -8,12 +9,11 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
+
 from core.forms import BudgetCategoryForm
 from core.models import BudgetCategory
 from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
 from core.services.buget import _resolve_currency_code
-
-from .sumar import budget_summary
 
 
 @login_required

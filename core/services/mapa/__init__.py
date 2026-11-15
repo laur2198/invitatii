@@ -2,8 +2,8 @@
 Generatorul pentru MAPA.md (harta proiectului). Punct de intrare: `genereaza()`.
 Folosit de `python manage.py genereaza_mapa`.
 """
-from .functionalitati import CHEI_REZUMATE
 from .avertismente import fisiere_peste_limita, statice_nereferite, view_uri_fara_ruta
+from .functionalitati import CHEI_REZUMATE
 from .modele import colecteaza_modele
 from .randare import MARCAJ_NOTE, NOTE_IMPLICITE, randeaza
 from .rute import colecteaza_rute

@@ -25,6 +25,7 @@ class CreeazaContTestTest(TestCase):
 
     def test_descarcarea_verifica_certificatele_ssl(self, _download):
         import ssl
+
         from core.management.commands.creeaza_cont_test import _SSL_CTX
         self.assertEqual(_SSL_CTX.verify_mode, ssl.CERT_REQUIRED)
         self.assertTrue(_SSL_CTX.check_hostname)

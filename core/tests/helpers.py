@@ -21,11 +21,30 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from core.models import (
-    ArticolBlog, BudgetCategory, BudgetItem, CerereStergere, ChecklistTask,
-    EventCollaborator, GalleryMedia, GrupInvitati, GuestbookMessage,
-    HotelRecomandat, Invitatie, MelodieSugerate, MomentEveniment, Notificare,
-    Plan, ProdusWishlist, Profile, Purchase, Raspunsuri, Sondaj,
-    SupportArticle, SupportCategory, Templates, TransportInfo,
+    ArticolBlog,
+    BudgetCategory,
+    BudgetItem,
+    CerereStergere,
+    ChecklistTask,
+    EventCollaborator,
+    GalleryMedia,
+    GrupInvitati,
+    GuestbookMessage,
+    HotelRecomandat,
+    Invitatie,
+    MelodieSugerate,
+    MomentEveniment,
+    Notificare,
+    Plan,
+    ProdusWishlist,
+    Profile,
+    Purchase,
+    Raspunsuri,
+    Sondaj,
+    SupportArticle,
+    SupportCategory,
+    Templates,
+    TransportInfo,
 )
 from core.services.galerie import INVITATION_MEDIA_FIELDS
 

@@ -1,8 +1,9 @@
 """Servicii: accesul invitaților la galerie — token-uri, starea accesului, sesiune, link de acces."""
 import secrets
-from django.urls import reverse
-from core.models import GalleryAccessToken, Invitatie, Raspunsuri
 
+from django.urls import reverse
+
+from core.models import GalleryAccessToken, Invitatie, Raspunsuri
 
 ACCESS_STATE_ALLOWED = "ALLOWED"
 

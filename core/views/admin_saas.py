@@ -1,8 +1,8 @@
 """
 SaaS Admin view — staff only.
 """
-from decimal import Decimal
 from datetime import timedelta
+from decimal import Decimal
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Q, Sum

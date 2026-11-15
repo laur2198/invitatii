@@ -1,12 +1,15 @@
 """Upload în galerie: organizator și invitați (cu sanitizarea numelui)."""
 import json
 import re
+
 from django.contrib.auth.decorators import login_required
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from core.notificari import notifica_foto_noua
+
 from core.models import GalleryAccessToken, GalleryMedia
+from core.notificari import notifica_foto_noua
+from core.services.acces import _resolve_invitation
 from core.services.galerie import (
     GALLERY_ALLOWED_TYPES,
     GALLERY_ALLOWED_VIDEO_TYPES,
@@ -17,8 +20,6 @@ from core.services.galerie import (
     _serialize_gallery_media,
 )
 from core.services.galerie_acces import _gallery_session_key
-from core.services.acces import _resolve_invitation
-
 
 # Permite doar caractere printabile Unicode; elimina null bytes si control chars
 _SAFE_TEXT_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")

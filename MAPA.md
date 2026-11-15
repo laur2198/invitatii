@@ -86,18 +86,18 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/export-date/` | `cont_export_date` | core/views/account.py:87 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
-| `/cont/onboarding/gata/` | `onboarding_done` | core/views/account.py:57 | — | `Profile` | — | — | — |
-| `/cont/setari/` | `cont_setari` | core/views/account.py:22 | `utilizator/cont_setari.html` | `Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | — | — |
-| `/cont/sterge/` | `cont_sterge` | core/views/account.py:65 | `emails/account_deleted.html`<br>`utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
+| `/cont/export-date/` | `cont_export_date` | core/views/account.py:92 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
+| `/cont/onboarding/gata/` | `onboarding_done` | core/views/account.py:62 | — | `Profile` | — | — | — |
+| `/cont/setari/` | `cont_setari` | core/views/account.py:27 | `utilizator/cont_setari.html` | `Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | — | — |
+| `/cont/sterge/` | `cont_sterge` | core/views/account.py:70 | `emails/account_deleted.html`<br>`utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
 
 <a id="f-dashboard"></a>
 ### Dashboard
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/dashboard/` | `dashboard` | core/views/dashboard.py:42 | `utilizator/dashboard.html` | `EventCollaborator`<br>`Invitatie`<br>`InvitatieView`<br>`Purchase`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.pachete._user_can_create_event` | — |
-| `/dashboard/set-inv/` | `set_active_invitation` | core/views/dashboard.py:24 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.parametri.uuid_valid` | — |
+| `/dashboard/` | `dashboard` | core/views/dashboard.py:41 | `utilizator/dashboard.html` | `EventCollaborator`<br>`Invitatie`<br>`InvitatieView`<br>`Purchase`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.pachete._user_can_create_event` | — |
+| `/dashboard/set-inv/` | `set_active_invitation` | core/views/dashboard.py:23 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-notificari"></a>
 ### Notificări
@@ -114,33 +114,33 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/catalog/` | `catalog` | core/views/invitatie/catalog.py:29 | `catalog.html` | — | — | — | — |
-| `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitatie/catalog.py:157 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
-| `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitatie/catalog.py:133 | `modele/{…}` | — | — | — | — |
-| `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitatie/publica.py:14 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `GalleryAccessToken`<br>`Invitatie`<br>`InvitatieView`<br>`Notificare`<br>`Raspunsuri` | — | `services.invitatie_publica.e_expirata`<br>`services.invitatie_publica.gaseste_invitatia`<br>`services.invitatie_publica.inregistreaza_vizualizare`<br>`services.invitatie_publica.pagina_publica`<br>`services.invitatie_publica.rsvp_inchis`<br>`services.invitatie_publica.verifica_parola`<br>`services.rsvp._process_rsvp_submission` | — |
+| `/catalog/` | `catalog` | core/views/invitatie/catalog.py:31 | `catalog.html` | — | — | — | — |
+| `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitatie/catalog.py:159 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
+| `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitatie/catalog.py:135 | `modele/{…}` | — | — | — | — |
+| `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitatie/publica.py:18 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `GalleryAccessToken`<br>`Invitatie`<br>`InvitatieView`<br>`Notificare`<br>`Raspunsuri` | — | `services.invitatie_publica.e_expirata`<br>`services.invitatie_publica.gaseste_invitatia`<br>`services.invitatie_publica.inregistreaza_vizualizare`<br>`services.invitatie_publica.pagina_publica`<br>`services.invitatie_publica.rsvp_inchis`<br>`services.invitatie_publica.verifica_parola`<br>`services.rsvp._process_rsvp_submission` | — |
 | `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:31 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:80 | — | — | — | — | — |
-| `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitatie/lista.py:74 | `utilizator/invitatie_hub.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events` | — |
-| `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitatie/editor.py:208 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
-| `/invitatie/creare/` | `creare_invitatie` | core/views/invitatie/editor.py:19 | `creare_invitatie.html` | `Invitatie`<br>`Purchase` | `InvitatieForm` | `services.pachete._user_can_create_event` | — |
-| `/invitatie/editare/` | `edit` | core/views/invitatie/editor.py:100 | `utilizator/info_nunta.html` | `EventCollaborator`<br>`Invitatie`<br>`Templates` | `InvitatieForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
-| `/invitatie/lista/` | `invitatiile_mele` | core/views/invitatie/lista.py:8 | `utilizator/invitatiile_mele.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events` | — |
-| `/invitatie/sterge/<uuid:pk>/` | `sterge_invitatie` | core/views/invitatie/editor.py:51 | `sterge_invitatie.html` | `Invitatie` | `Form` | — | — |
+| `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitatie/lista.py:75 | `utilizator/invitatie_hub.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events` | — |
+| `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitatie/editor.py:210 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
+| `/invitatie/creare/` | `creare_invitatie` | core/views/invitatie/editor.py:21 | `creare_invitatie.html` | `Invitatie`<br>`Purchase` | `InvitatieForm` | `services.pachete._user_can_create_event` | — |
+| `/invitatie/editare/` | `edit` | core/views/invitatie/editor.py:102 | `utilizator/info_nunta.html` | `EventCollaborator`<br>`Invitatie`<br>`Templates` | `InvitatieForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
+| `/invitatie/lista/` | `invitatiile_mele` | core/views/invitatie/lista.py:9 | `utilizator/invitatiile_mele.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events` | — |
+| `/invitatie/sterge/<uuid:pk>/` | `sterge_invitatie` | core/views/invitatie/editor.py:53 | `sterge_invitatie.html` | `Invitatie` | `Form` | — | — |
 
 <a id="f-rsvp"></a>
 ### RSVP, invitați și grupuri
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/grupuri/` | `grupuri_dashboard` | core/views/groups.py:16 | `utilizator/grupuri.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.acces.user_can_access_event` | — |
-| `/grupuri/<int:pk>/` | `grup_detail` | core/views/groups.py:77 | `utilizator/grup_detail.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie` | — | `services.acces.user_can_access_event` | — |
-| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp/public.py:23 | `rsvp_confirmare.html` | `GalleryAccessToken`<br>`Invitatie`<br>`Notificare`<br>`Raspunsuri` | — | `services.invitatie_publica.e_expirata`<br>`services.invitatie_publica.rsvp_inchis`<br>`services.invitatie_publica.verifica_parola`<br>`services.rsvp._process_rsvp_submission` | — |
-| `/raspunsuri/` | `raspunsurile_mele` | core/views/rsvp/raspunsuri.py:21 | `raspunsurile_mele.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_selected_event`<br>`services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
-| `/raspunsuri/<int:pk>/editeaza/` | `edit_raspuns` | core/views/rsvp/actiuni.py:32 | — | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
-| `/raspunsuri/<int:pk>/prezent/` | `toggle_present` | core/views/rsvp/actiuni.py:86 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
-| `/raspunsuri/<int:pk>/sterge/` | `delete_raspuns` | core/views/rsvp/actiuni.py:15 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
-| `/raspunsuri/<int:raspuns_pk>/grup/<int:grup_pk>/` | `raspuns_toggle_grup` | core/views/groups.py:95 | — | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
-| `/whatsapp/` | `whatsapp_generator` | core/views/whatsapp.py:58 | `utilizator/whatsapp.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.parametri.uuid_valid` | — |
+| `/grupuri/` | `grupuri_dashboard` | core/views/groups.py:15 | `utilizator/grupuri.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.acces.user_can_access_event` | — |
+| `/grupuri/<int:pk>/` | `grup_detail` | core/views/groups.py:76 | `utilizator/grup_detail.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie` | — | `services.acces.user_can_access_event` | — |
+| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp/public.py:25 | `rsvp_confirmare.html` | `GalleryAccessToken`<br>`Invitatie`<br>`Notificare`<br>`Raspunsuri` | — | `services.invitatie_publica.e_expirata`<br>`services.invitatie_publica.rsvp_inchis`<br>`services.invitatie_publica.verifica_parola`<br>`services.rsvp._process_rsvp_submission` | — |
+| `/raspunsuri/` | `raspunsurile_mele` | core/views/rsvp/raspunsuri.py:22 | `raspunsurile_mele.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_selected_event`<br>`services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
+| `/raspunsuri/<int:pk>/editeaza/` | `edit_raspuns` | core/views/rsvp/actiuni.py:31 | — | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
+| `/raspunsuri/<int:pk>/prezent/` | `toggle_present` | core/views/rsvp/actiuni.py:85 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/raspunsuri/<int:pk>/sterge/` | `delete_raspuns` | core/views/rsvp/actiuni.py:14 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/raspunsuri/<int:raspuns_pk>/grup/<int:grup_pk>/` | `raspuns_toggle_grup` | core/views/groups.py:94 | — | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/whatsapp/` | `whatsapp_generator` | core/views/whatsapp.py:57 | `utilizator/whatsapp.html` | `EventCollaborator`<br>`GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-galerie"></a>
 ### Galerie
@@ -149,33 +149,33 @@
 |---|---|---|---|---|---|---|---|
 | `/galerie-publica/<str:slug_or_id>/` | `galerie_publica` | core/views/galerie/public.py:28 | `404.html`<br>`public/gallery_public.html` | `GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie._get_gallery_media_page`<br>`services.galerie_acces._build_gallery_access_url`<br>`services.galerie_acces._gallery_session_key` | `public/gallery_public.css`<br>`public/gallery_public.js` |
 | `/galerie-publica/<str:slug_or_id>/acces/` | `galerie_publica_access_api` | core/views/galerie/public.py:170 | — | `GalleryAccessToken`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/auto-aprobare/` | `galerie_auto_aprobare` | core/views/galerie/moderare.py:63 | — | `Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/galerie/moderare.py:107 | — | `CerereStergere`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cerere-stergere/<int:cerere_pk>/` | `galerie_cerere_stergere_procesa` | core/views/galerie/moderare.py:144 | — | `CerereStergere`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cereri/` | `galerie_cereri_list` | core/views/galerie/moderare.py:186 | — | `CerereStergere`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/galerie/export.py:61 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/guestbook/` | `galerie_guestbook` | core/views/galerie/guestbook.py:17 | — | `GuestbookMessage`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/guestbook/<int:mesaj_pk>/` | `galerie_guestbook_modereaza` | core/views/galerie/guestbook.py:72 | — | `GuestbookMessage`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/auto-aprobare/` | `galerie_auto_aprobare` | core/views/galerie/moderare.py:66 | — | `Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/galerie/moderare.py:110 | — | `CerereStergere`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cerere-stergere/<int:cerere_pk>/` | `galerie_cerere_stergere_procesa` | core/views/galerie/moderare.py:147 | — | `CerereStergere`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cereri/` | `galerie_cereri_list` | core/views/galerie/moderare.py:189 | — | `CerereStergere`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/galerie/export.py:62 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/guestbook/` | `galerie_guestbook` | core/views/galerie/guestbook.py:18 | — | `GuestbookMessage`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/guestbook/<int:mesaj_pk>/` | `galerie_guestbook_modereaza` | core/views/galerie/guestbook.py:73 | — | `GuestbookMessage`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/media/` | `galerie_publica_media_api` | core/views/galerie/public.py:264 | — | `GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie._get_gallery_media_page`<br>`services.rsvp._parse_positive_int` | — |
 | `/galerie-publica/<str:slug_or_id>/mesaj/` | `galerie_publica_message_api` | core/views/galerie/public.py:144 | — | `Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/galerie/moderare.py:19 | — | `ActivityLog`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/galerie/moderare.py:85 | — | `GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie._serialize_gallery_media` | — |
-| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:114 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie._compress_gallery_image`<br>`services.galerie._serialize_gallery_media`<br>`services.galerie_acces._gallery_session_key` | — |
-| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:37 | — | `GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie._compress_gallery_image`<br>`services.galerie._serialize_gallery_media` | — |
-| `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:16 | `utilizator/galerie_foto.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.galerie._gather_invitation_media` | — |
-| `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/galerie/export.py:17 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/guestbook/print/` | `galerie_guestbook_print` | core/views/galerie/guestbook.py:108 | `utilizator/guestbook_print.html` | `GuestbookMessage`<br>`Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/qr/` | `galerie_qr` | core/views/galerie/organizator.py:73 | — | `Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/statistici/` | `galerie_statistici` | core/views/galerie/organizator.py:116 | `utilizator/statistici_galerie.html` | `CerereStergere`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie` | — | — | — |
+| `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/galerie/moderare.py:20 | — | `ActivityLog`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/galerie/moderare.py:88 | — | `GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie._serialize_gallery_media` | — |
+| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:115 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie._compress_gallery_image`<br>`services.galerie._serialize_gallery_media`<br>`services.galerie_acces._gallery_session_key` | — |
+| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:38 | — | `GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie._compress_gallery_image`<br>`services.galerie._serialize_gallery_media` | — |
+| `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:18 | `utilizator/galerie_foto.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.galerie._gather_invitation_media` | — |
+| `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/galerie/export.py:18 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/guestbook/print/` | `galerie_guestbook_print` | core/views/galerie/guestbook.py:109 | `utilizator/guestbook_print.html` | `GuestbookMessage`<br>`Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/qr/` | `galerie_qr` | core/views/galerie/organizator.py:75 | — | `Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/statistici/` | `galerie_statistici` | core/views/galerie/organizator.py:118 | `utilizator/statistici_galerie.html` | `CerereStergere`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie` | — | — | — |
 
 <a id="f-mese"></a>
 ### Plan de mese
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/mese/` | `organizare_mese` | core/views/mese/pagina.py:14 | `utilizator/organizare_mese.html` | `EventCollaborator`<br>`Invitatie`<br>`Raspunsuri`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary` | — |
-| `/mese/api/` | `organizare_mese_api` | core/views/mese/pagina.py:143 | — | `EventCollaborator`<br>`Invitatie`<br>`SeatingPlan` | — | `services.acces.user_can_access_event`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
-| `/mese/pdf/` | `mese_export_pdf` | core/views/mese/export.py:12 | — | `EventCollaborator`<br>`Invitatie`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
+| `/mese/` | `organizare_mese` | core/views/mese/pagina.py:16 | `utilizator/organizare_mese.html` | `EventCollaborator`<br>`Invitatie`<br>`Raspunsuri`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary` | — |
+| `/mese/api/` | `organizare_mese_api` | core/views/mese/pagina.py:145 | — | `EventCollaborator`<br>`Invitatie`<br>`SeatingPlan` | — | `services.acces.user_can_access_event`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
+| `/mese/pdf/` | `mese_export_pdf` | core/views/mese/export.py:14 | — | `EventCollaborator`<br>`Invitatie`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-buget"></a>
 ### Buget
@@ -185,16 +185,16 @@
 | `/buget/` | `budget_summary` | core/views/buget/sumar.py:16 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`EventCollaborator`<br>`Invitatie`<br>`Raspunsuri` | `BudgetCurrencyForm` | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code`<br>`services.buget.seed_categorii_implicite`<br>`services.buget.sumar_buget` | — |
 | `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/buget/categorii.py:20 | `dashboard/budget/category_detail.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
 | `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/buget/categorii.py:126 | `dashboard/budget/category_form.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | `BudgetCategoryForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
-| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:50 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:52 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
 | `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/buget/categorii.py:202 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
 | `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/buget/categorii.py:157 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
 | `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/buget/categorii.py:186 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
 | `/buget/categorie/noua/` | `budget_category_create` | core/views/buget/categorii.py:81 | `dashboard/budget/category_form.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | `BudgetCategoryForm` | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
-| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:13 | — | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
-| `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:84 | — | `BudgetCategory`<br>`BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code`<br>`services.buget_pdf.pdf_buget` | — |
-| `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/buget/articole.py:52 | `dashboard/budget/item_form.html` | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | `BudgetItemForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
-| `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/buget/articole.py:88 | `dashboard/budget/confirm_delete.html` | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
-| `/buget/item/nou/<int:category_id>/` | `budget_item_create` | core/views/buget/articole.py:17 | `dashboard/budget/item_form.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | `BudgetItemForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
+| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:15 | — | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:86 | — | `BudgetCategory`<br>`BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code`<br>`services.buget_pdf.pdf_buget` | — |
+| `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/buget/articole.py:51 | `dashboard/budget/item_form.html` | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | `BudgetItemForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
+| `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/buget/articole.py:87 | `dashboard/budget/confirm_delete.html` | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
+| `/buget/item/nou/<int:category_id>/` | `budget_item_create` | core/views/buget/articole.py:16 | `dashboard/budget/item_form.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | `BudgetItemForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
 
 <a id="f-checklist"></a>
 ### Checklist
@@ -204,15 +204,15 @@
 | `/checklist/` | `checklist` | core/views/checklist.py:40 | `utilizator/checklist.html` | `ChecklistTask`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
 | `/checklist/api/` | `checklist_task_create` | core/views/checklist.py:82 | — | `ChecklistTask` | — | — | — |
 | `/checklist/api/<int:task_id>/` | `checklist_task_edit` | core/views/checklist.py:114 | — | `ActivityLog`<br>`ChecklistTask`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events` | — |
-| `/checklist/reorder/` | `checklist_reorder` | core/views/checklist.py:194 | — | `ChecklistTask` | — | — | — |
-| `/checklist/suggestii/` | `checklist_suggestions` | core/views/checklist.py:157 | — | `ChecklistTask` | — | — | — |
+| `/checklist/reorder/` | `checklist_reorder` | core/views/checklist.py:195 | — | `ChecklistTask` | — | — | — |
+| `/checklist/suggestii/` | `checklist_suggestions` | core/views/checklist.py:158 | — | `ChecklistTask` | — | — | — |
 
 <a id="f-desfasurator"></a>
 ### Desfășurător
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/inv/<str:slug_or_id>/timeline/` | `timeline_public` | core/views/timeline.py:226 | `utilizator/timeline_public.html` | `Invitatie`<br>`MomentEveniment` | — | — | — |
+| `/inv/<str:slug_or_id>/timeline/` | `timeline_public` | core/views/timeline.py:225 | `utilizator/timeline_public.html` | `Invitatie`<br>`MomentEveniment` | — | — | — |
 | `/timeline/` | `timeline` | core/views/timeline.py:18 | `utilizator/timeline.html` | `EventCollaborator`<br>`Invitatie`<br>`MomentEveniment` | — | `services.acces._get_selected_event` | — |
 | `/timeline/api/` | `timeline_moment_create` | core/views/timeline.py:47 | — | `MomentEveniment` | — | — | — |
 | `/timeline/api/<int:moment_id>/` | `timeline_moment_edit` | core/views/timeline.py:77 | — | `EventCollaborator`<br>`Invitatie`<br>`MomentEveniment` | — | `services.acces._get_accessible_events` | — |
@@ -223,41 +223,41 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/colaboratori/` | `colaboratori` | core/views/colaboratori/gestionare.py:20 | `utilizator/colaboratori.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/colaboratori/gestionare.py:174 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/colaboratori/gestionare.py:128 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/colaboratori/gestionare.py:152 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/colaboratori/gestionare.py:201 | — | `EventCollaborator`<br>`Notificare` | — | `notificari.notifica_colaborator_acceptat` | — |
-| `/colaboratori/activitate/` | `activitate_log` | core/views/colaboratori/activitate.py:11 | `utilizator/activitate.html` | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
-| `/colaboratori/invita/` | `colaborator_invita` | core/views/colaboratori/gestionare.py:61 | `emails/collaborator_invite.html` | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `emails.send_collaborator_invite`<br>`services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
+| `/colaboratori/` | `colaboratori` | core/views/colaboratori/gestionare.py:23 | `utilizator/colaboratori.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/colaboratori/gestionare.py:177 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/colaboratori/gestionare.py:131 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/colaboratori/gestionare.py:155 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/colaboratori/gestionare.py:204 | — | `EventCollaborator`<br>`Notificare` | — | `notificari.notifica_colaborator_acceptat` | — |
+| `/colaboratori/activitate/` | `activitate_log` | core/views/colaboratori/activitate.py:9 | `utilizator/activitate.html` | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
+| `/colaboratori/invita/` | `colaborator_invita` | core/views/colaboratori/gestionare.py:64 | `emails/collaborator_invite.html` | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `emails.send_collaborator_invite`<br>`services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-statistici"></a>
 ### Statistici invitație
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/invitatie/<uuid:pk>/statistici/` | `invitatie_statistici` | core/views/statistics.py:20 | `utilizator/statistici_invitatie.html` | `EventCollaborator`<br>`Invitatie`<br>`InvitatieView` | — | `services.acces._get_accessible_events` | `styles_utilizator/statistici_invitatie.css` |
+| `/invitatie/<uuid:pk>/statistici/` | `invitatie_statistici` | core/views/statistics.py:19 | `utilizator/statistici_invitatie.html` | `EventCollaborator`<br>`Invitatie`<br>`InvitatieView` | — | `services.acces._get_accessible_events` | `styles_utilizator/statistici_invitatie.css` |
 
 <a id="f-raport"></a>
 ### Raport post-eveniment
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/raport/` | `raport_eveniment` | core/views/raport.py:28 | `utilizator/raport_eveniment.html` | `BudgetCategory`<br>`ChecklistTask`<br>`EventCollaborator`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie`<br>`InvitatieView`<br>`MelodieSugerate`<br>`MomentEveniment`<br>`ProdusWishlist`<br>`Raspunsuri` | — | `services.acces._get_selected_event` | — |
+| `/raport/` | `raport_eveniment` | core/views/raport.py:27 | `utilizator/raport_eveniment.html` | `BudgetCategory`<br>`ChecklistTask`<br>`EventCollaborator`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie`<br>`InvitatieView`<br>`MelodieSugerate`<br>`MomentEveniment`<br>`ProdusWishlist`<br>`Raspunsuri` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-plati"></a>
 ### Plăți
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/plati/` | `plati` | core/views/billing.py:184 | `utilizator/plati.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/billing.py:210 | `plata/factura.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/billing.py:194 | — | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/cont/plati/` | `plati` | core/views/billing.py:183 | `utilizator/plati.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/billing.py:209 | `plata/factura.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/billing.py:193 | — | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
 | `/preturi/` | `preturi` | core/views/billing.py:27 | `preturi.html` | `Plan` | — | — | — |
-| `/stripe/cancel/` | `stripe_cancel` | core/views/billing.py:139 | `plata/cancel.html` | — | — | — | — |
+| `/stripe/cancel/` | `stripe_cancel` | core/views/billing.py:138 | `plata/cancel.html` | — | — | — | — |
 | `/stripe/checkout/` | `stripe_create_checkout` | core/views/billing.py:37 | — | `Invitatie`<br>`Plan`<br>`Purchase` | — | — | — |
-| `/stripe/success/` | `stripe_success` | core/views/billing.py:108 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
-| `/stripe/webhook/` | `stripe_webhook` | core/views/billing.py:145 | — | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/stripe/success/` | `stripe_success` | core/views/billing.py:107 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/stripe/webhook/` | `stripe_webhook` | core/views/billing.py:144 | — | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
 
 <a id="f-suport"></a>
 ### Suport
@@ -293,13 +293,13 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/inv/<str:slug_or_id>/sondaje/` | `sondaj_public` | core/views/surveys.py:101 | — | `RaspunsSondaj`<br>`Sondaj` | — | — | — |
-| `/inv/<str:slug_or_id>/sondaje/<int:sondaj_id>/raspunde/` | `sondaj_raspunde` | core/views/surveys.py:125 | — | `OptiuneSondaj`<br>`RaspunsSondaj`<br>`Sondaj` | — | — | — |
-| `/sondaje/` | `sondaje_dashboard` | core/views/surveys.py:40 | `utilizator/sondaje.html` | `EventCollaborator`<br>`Invitatie`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
-| `/sondaje/api/` | `sondaj_create` | core/views/surveys.py:56 | — | `OptiuneSondaj`<br>`Sondaj` | — | — | — |
-| `/sondaje/api/<int:sondaj_id>/` | `sondaj_edit` | core/views/surveys.py:78 | — | `EventCollaborator`<br>`Invitatie`<br>`Sondaj` | — | `services.acces._get_accessible_events` | — |
-| `/sondaje/export/csv/` | `sondaje_export_csv` | core/views/surveys.py:168 | — | `EventCollaborator`<br>`Invitatie`<br>`RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
-| `/sondaje/export/pdf/` | `sondaje_export_pdf` | core/views/surveys.py:200 | — | `EventCollaborator`<br>`Invitatie`<br>`RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
+| `/inv/<str:slug_or_id>/sondaje/` | `sondaj_public` | core/views/surveys.py:102 | — | `RaspunsSondaj`<br>`Sondaj` | — | — | — |
+| `/inv/<str:slug_or_id>/sondaje/<int:sondaj_id>/raspunde/` | `sondaj_raspunde` | core/views/surveys.py:126 | — | `OptiuneSondaj`<br>`RaspunsSondaj`<br>`Sondaj` | — | — | — |
+| `/sondaje/` | `sondaje_dashboard` | core/views/surveys.py:41 | `utilizator/sondaje.html` | `EventCollaborator`<br>`Invitatie`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
+| `/sondaje/api/` | `sondaj_create` | core/views/surveys.py:57 | — | `OptiuneSondaj`<br>`Sondaj` | — | — | — |
+| `/sondaje/api/<int:sondaj_id>/` | `sondaj_edit` | core/views/surveys.py:79 | — | `EventCollaborator`<br>`Invitatie`<br>`Sondaj` | — | `services.acces._get_accessible_events` | — |
+| `/sondaje/export/csv/` | `sondaje_export_csv` | core/views/surveys.py:169 | — | `EventCollaborator`<br>`Invitatie`<br>`RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
+| `/sondaje/export/pdf/` | `sondaje_export_pdf` | core/views/surveys.py:201 | — | `EventCollaborator`<br>`Invitatie`<br>`RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-ecard"></a>
 ### eCard (ascuns la lansare)
@@ -339,19 +339,19 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/inv/<str:slug_or_id>/transport/` | `transport_public` | core/views/transport.py:101 | `public/transport_public.html` | `Invitatie` | — | — | — |
-| `/transport/` | `transport_editor` | core/views/transport.py:26 | `utilizator/transport_editor.html` | `EventCollaborator`<br>`Invitatie`<br>`TransportInfo` | — | `services.acces._get_selected_event` | — |
-| `/transport/api/` | `transport_save` | core/views/transport.py:43 | — | `TransportInfo` | — | — | — |
-| `/transport/hotel/` | `hotel_create` | core/views/transport.py:63 | — | `HotelRecomandat`<br>`TransportInfo` | — | — | — |
-| `/transport/hotel/<int:hotel_id>/` | `hotel_edit` | core/views/transport.py:90 | — | `EventCollaborator`<br>`HotelRecomandat`<br>`Invitatie` | — | `services.acces._get_accessible_events` | — |
+| `/inv/<str:slug_or_id>/transport/` | `transport_public` | core/views/transport.py:102 | `public/transport_public.html` | `Invitatie` | — | — | — |
+| `/transport/` | `transport_editor` | core/views/transport.py:27 | `utilizator/transport_editor.html` | `EventCollaborator`<br>`Invitatie`<br>`TransportInfo` | — | `services.acces._get_selected_event` | — |
+| `/transport/api/` | `transport_save` | core/views/transport.py:44 | — | `TransportInfo` | — | — | — |
+| `/transport/hotel/` | `hotel_create` | core/views/transport.py:64 | — | `HotelRecomandat`<br>`TransportInfo` | — | — | — |
+| `/transport/hotel/<int:hotel_id>/` | `hotel_edit` | core/views/transport.py:91 | — | `EventCollaborator`<br>`HotelRecomandat`<br>`Invitatie` | — | `services.acces._get_accessible_events` | — |
 
 <a id="f-etichete"></a>
 ### Etichete (ascuns la lansare)
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/etichete/` | `etichete_preview` | core/views/etichete.py:58 | `utilizator/etichete.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
-| `/etichete/pdf/` | `etichete_pdf` | core/views/etichete.py:73 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
+| `/etichete/` | `etichete_preview` | core/views/etichete.py:57 | `utilizator/etichete.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
+| `/etichete/pdf/` | `etichete_pdf` | core/views/etichete.py:72 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-statistici-extinse"></a>
 ### Statistici extinse (ascuns la lansare)
@@ -560,39 +560,39 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 |---|---|---|
 | `ActivityLog` | core/models/colaboratori.py:135 | `invitation` → `Invitatie` (FK, CASCADE, `activity_logs`)<br>`user` → `User` (FK, SET_NULL, `activity_logs`) |
 | `ArticolBlog` | core/models/blog.py:5 | — |
-| `BudgetCategory` | core/models/buget.py:11 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
-| `BudgetItem` | core/models/buget.py:57 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
+| `BudgetCategory` | core/models/buget.py:12 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
+| `BudgetItem` | core/models/buget.py:58 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
 | `CerereStergere` | core/models/galerie.py:97 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
-| `ChecklistTask` | core/models/checklist.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
+| `ChecklistTask` | core/models/checklist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
 | `ContactRequest` | core/models/suport.py:5 | — |
-| `DarDigital` | core/models/dar_digital.py:10 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
-| `DaruriPrimite` | core/models/dar_digital.py:34 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
+| `DarDigital` | core/models/dar_digital.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
+| `DaruriPrimite` | core/models/dar_digital.py:32 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
 | `EventCollaborator` | core/models/colaboratori.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
 | `GalleryAccessToken` | core/models/galerie.py:43 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
 | `GalleryMedia` | core/models/galerie.py:12 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
 | `GrupInvitati` | core/models/invitati.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
 | `GuestbookMessage` | core/models/galerie.py:80 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
-| `HotelRecomandat` | core/models/transport.py:28 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
+| `HotelRecomandat` | core/models/transport.py:27 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
 | `Invitatie` | core/models/invitatie.py:19 | `owner` → `User` (FK, CASCADE, `invitatii`) |
 | `InvitatieView` | core/models/invitatie.py:194 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
-| `MelodieSugerate` | core/models/playlist.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
-| `MomentEveniment` | core/models/desfasurator.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
-| `Notificare` | core/models/notificari.py:12 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
-| `OptiuneSondaj` | core/models/sondaje.py:30 | `sondaj` → `Sondaj` (FK, CASCADE, `optiuni`) |
-| `Plan` | core/models/plati.py:11 | — |
-| `ProdusWishlist` | core/models/wishlist.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
+| `MelodieSugerate` | core/models/playlist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
+| `MomentEveniment` | core/models/desfasurator.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
+| `Notificare` | core/models/notificari.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
+| `OptiuneSondaj` | core/models/sondaje.py:29 | `sondaj` → `Sondaj` (FK, CASCADE, `optiuni`) |
+| `Plan` | core/models/plati.py:9 | — |
+| `ProdusWishlist` | core/models/wishlist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
 | `Profile` | core/models/cont.py:6 | `user` → `User` (O2O, CASCADE) |
-| `Purchase` | core/models/plati.py:38 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
-| `RaspunsSondaj` | core/models/sondaje.py:39 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
+| `Purchase` | core/models/plati.py:36 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
+| `RaspunsSondaj` | core/models/sondaje.py:38 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
 | `Raspunsuri` | core/models/invitati.py:22 | `gallery_access_token` → `GalleryAccessToken` (FK, SET_NULL, `responses`)<br>`grupuri` → `GrupInvitati` (M2M, —, `membri`)<br>`invitatie` → `Invitatie` (FK, CASCADE, `raspunsuri`) |
 | `SeatingPlan` | core/models/mese.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `seating_plans`)<br>`owner` → `User` (FK, CASCADE, `seating_plans`) |
-| `Sondaj` | core/models/sondaje.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
+| `Sondaj` | core/models/sondaje.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
 | `SupportArticle` | core/models/suport.py:48 | `category` → `SupportCategory` (FK, CASCADE, `articles`) |
 | `SupportCategory` | core/models/suport.py:33 | — |
 | `Templates` | core/models/sabloane.py:6 | — |
-| `TransportInfo` | core/models/transport.py:9 | `invitation` → `Invitatie` (O2O, CASCADE, `transport_info`) |
-| `Vendor` | core/models/buget.py:41 | `event` → `Invitatie` (FK, CASCADE, `vendors`) |
-| `VotMelodie` | core/models/playlist.py:26 | `melodie` → `MelodieSugerate` (FK, CASCADE, `voturi`) |
+| `TransportInfo` | core/models/transport.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `transport_info`) |
+| `Vendor` | core/models/buget.py:42 | `event` → `Invitatie` (FK, CASCADE, `vendors`) |
+| `VotMelodie` | core/models/playlist.py:25 | `melodie` → `MelodieSugerate` (FK, CASCADE, `voturi`) |
 
 <a id="sectiune-avertismente"></a>
 ## ⚠️ Avertismente

@@ -23,8 +23,15 @@ from django.utils import timezone
 
 from core.emails import send_account_deletion_confirmation
 from core.models import (
-    ActivityLog, BudgetItem, EventCollaborator, GalleryMedia, Invitatie, Notificare,
-    Profile, Purchase, SeatingPlan,
+    ActivityLog,
+    BudgetItem,
+    EventCollaborator,
+    GalleryMedia,
+    Invitatie,
+    Notificare,
+    Profile,
+    Purchase,
+    SeatingPlan,
 )
 
 logger = logging.getLogger(__name__)

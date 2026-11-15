@@ -1,5 +1,6 @@
 """Colaboratorii unei invitații: listă, invitare, rol, ștergere, permisiuni, acceptare."""
 import json
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -9,11 +10,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from core.services.parametri import uuid_valid
+
 from core.emails import send_collaborator_invite
 from core.models import ActivityLog, EventCollaborator
-from .._log import log_activity
 from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
+from core.services.parametri import uuid_valid
+
+from .._log import log_activity
 
 
 @login_required

@@ -5,11 +5,10 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
+
 from core.forms import BudgetItemForm
 from core.models import BudgetCategory, BudgetItem
 from core.services.acces import _get_accessible_events, user_has_perm
-
-from .categorii import budget_category_detail
 
 
 @login_required

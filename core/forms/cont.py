@@ -1,8 +1,9 @@
 """Formulare: Înregistrare și setările contului."""
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
+from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+
 from core.models import Profile
 
 

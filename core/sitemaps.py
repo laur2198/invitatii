@@ -4,7 +4,7 @@ Sitemaps pentru fioriuniti.ro — SEO
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from core.models import ArticolBlog, Invitatie
+from core.models import ArticolBlog
 
 
 class StaticSitemap(Sitemap):

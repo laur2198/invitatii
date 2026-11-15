@@ -1,15 +1,16 @@
 """Lista invitațiilor organizatorului și hub-ul unei invitații."""
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
+
 from core.services.acces import _get_accessible_events
 
 
 @login_required
 def invitatiile_mele(request):
     """List logged-in user's invitations with filters and basic KPIs."""
+    from django.conf import settings as _settings
     from django.core.paginator import Paginator
     from django.db.models import Case, IntegerField, Q, Sum, When
-    from django.conf import settings as _settings
 
     PAGE_SIZE = getattr(_settings, "INVITATII_PAGE_SIZE", 12)
 

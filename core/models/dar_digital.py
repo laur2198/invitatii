@@ -1,9 +1,7 @@
 """Modele: Dar digital (ascuns la lansare)."""
 from django.db import models
-from django.utils import timezone
 
 from .invitatie import Invitatie
-
 
 # ─── Faza 7.4 — Dar digital ──────────────────────────────────────────────────
 

@@ -10,7 +10,6 @@ from django.shortcuts import render
 from core.models import Raspunsuri, SeatingPlan
 from core.services.acces import _get_selected_event
 
-
 MENIU_LABELS = {
     "standard": "Standard",
     "vegetarian": "Vegetarian",
@@ -78,11 +77,8 @@ def etichete_pdf(request):
     labels = _build_label_data(invitation)
 
     try:
-        from reportlab.lib import colors
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfgen import canvas as rl_canvas
-        from reportlab.pdfbase import pdfmetrics
-        from reportlab.pdfbase.ttfonts import TTFont
     except ImportError:
         return HttpResponse("reportlab not installed", status=500)
 

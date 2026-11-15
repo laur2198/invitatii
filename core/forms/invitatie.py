@@ -1,8 +1,10 @@
 """Formulare: Editorul invitației."""
-from django import forms
-from django.core.exceptions import ValidationError
 import re
 from datetime import date
+
+from django import forms
+from django.core.exceptions import ValidationError
+
 from core.models import Invitatie
 
 TIME_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")  # HH:MM 24h

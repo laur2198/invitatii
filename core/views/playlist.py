@@ -9,10 +9,10 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from core.models import Invitatie, MelodieSugerate, VotMelodie
-from core.services.acces import _get_selected_event, _get_accessible_events
+from core.services.acces import _get_accessible_events, _get_selected_event
 
 
 def _get_invitation_public(slug_or_id):
@@ -136,9 +136,9 @@ def playlist_export_csv(request):
 def playlist_export_pdf(request):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
     inv, accessible, found = _get_selected_event(request)
     if not found or not inv:

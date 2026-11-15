@@ -9,7 +9,11 @@ from django.test import TestCase
 from django.urls import NoReverseMatch, reverse
 
 from .helpers import (
-    argumente_ruta, construieste_eveniment_complet, creeaza_user, fara_loguri, toate_rutele,
+    argumente_ruta,
+    construieste_eveniment_complet,
+    creeaza_user,
+    fara_loguri,
+    toate_rutele,
 )
 
 # Rutele fiecărei funcții ascunse (prefixe de URL; {slug} = linkul public, {pk} = id-ul invitației).

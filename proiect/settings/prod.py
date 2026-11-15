@@ -5,7 +5,7 @@ Obligatorii în .env: SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL (PostgreSQL).
 import dj_database_url
 
 from .base import *  # noqa: F401,F403
-from .base import config, Csv
+from .base import Csv, config
 
 DEBUG = False
 

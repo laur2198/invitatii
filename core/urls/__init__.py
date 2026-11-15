@@ -2,7 +2,33 @@
 Rutele aplicației, pe funcționalități (core/urls/<funcționalitate>.py).
 Ordinea e cea din vechiul core/urls.py; niciun tipar nu se suprapune cu altul.
 """
-from . import public, autentificare, invitatie, dashboard, notificari, invitati, galerie, mese, buget, colaboratori, cont, plati, suport, admin_intern, checklist, desfasurator, playlist, sondaje, ecard, dar_digital, wishlist, transport, etichete, statistici_extinse, raport
+from . import (
+    admin_intern,
+    autentificare,
+    buget,
+    checklist,
+    colaboratori,
+    cont,
+    dar_digital,
+    dashboard,
+    desfasurator,
+    ecard,
+    etichete,
+    galerie,
+    invitati,
+    invitatie,
+    mese,
+    notificari,
+    plati,
+    playlist,
+    public,
+    raport,
+    sondaje,
+    statistici_extinse,
+    suport,
+    transport,
+    wishlist,
+)
 
 urlpatterns = [
     *public.urlpatterns,

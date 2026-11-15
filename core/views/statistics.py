@@ -12,7 +12,6 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
 from core.models import Invitatie, InvitatieView
-
 from core.services.acces import _get_accessible_events
 
 

@@ -9,11 +9,11 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
+from core.models import ChecklistTask
+from core.services.acces import _get_accessible_events, _get_selected_event
 from core.services.parametri import uuid_valid
-from core.models import ChecklistTask, Invitatie
-from core.services.acces import _get_selected_event, _get_accessible_events
 
 # Taskuri sugerate: (luni_inainte, titlu)
 SUGGESTED_TASKS = [
@@ -146,8 +146,9 @@ def checklist_task_edit(request, task_id):
         task.assignee_name = (data["assignee_name"] or "").strip()
     task.save()
     if not was_completed and task.completed:
-        from ._log import log_activity
         from core.models import ActivityLog
+
+        from ._log import log_activity
         log_activity(task.invitation, request.user, ActivityLog.ACTION_CHECKLIST_DONE, task.titlu)
     return JsonResponse(_serialize_task(task))
 

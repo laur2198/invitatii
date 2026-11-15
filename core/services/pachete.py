@@ -1,7 +1,7 @@
 """Servicii: pachete — câte evenimente poate crea un user (limitele planurilor se aplică aici, S7)."""
-from core.models import Invitatie, Purchase
 from django.conf import settings as _dj_settings
 
+from core.models import Invitatie, Purchase
 
 FREE_EVENTS_ALLOWED = getattr(_dj_settings, "FREE_EVENTS_ALLOWED", 1)  # câte evenimente gratuite are un user nou
 
