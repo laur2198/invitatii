@@ -6,9 +6,14 @@ proiect/settings/prod.py (implicit pentru wsgi/asgi). Valorile sensibile vin din
 
 import os
 from pathlib import Path
-from decouple import config, Csv
+
+from decouple import AutoConfig, Csv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent  # proiect/settings/base.py → rădăcina
+
+# .env din rădăcina proiectului; ENV_DIR (opțional) indică alt director — folosit de teste,
+# ca să nu depindă de .env-ul local al dezvoltatorului.
+config = AutoConfig(search_path=os.environ.get("ENV_DIR", str(BASE_DIR)))
 
 # ── Securitate ────────────────────────────────────────────────────────────────
 SECRET_KEY = config('SECRET_KEY')

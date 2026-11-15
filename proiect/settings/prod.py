@@ -20,7 +20,8 @@ DATABASES = {
     )
 }
 
-EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+# Forțat pe SMTP: un EMAIL_BACKEND=console rămas în .env nu trebuie să „înghită” emailurile în prod.
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # ── Securitate HTTPS ─────────────────────────────────────────────────────────
 # Atenție (B24, S2): în spatele nginx/Cloudflare trebuie și SECURE_PROXY_SSL_HEADER,
