@@ -9,6 +9,17 @@ from .galerie_acces import _build_gallery_access_url, _gallery_session_key
 VALORI_PREVIEW = {"1", "true", "da", "yes"}
 
 
+def e_organizator(request, invitatie) -> bool:
+    return request.user.is_authenticated and (invitatie.owner_id == request.user.id or request.user.is_staff)
+
+
+def galerie_deblocata(request, invitatie) -> bool:
+    """B58: galeria unei invitații cu parolă e vizibilă doar după deblocarea invitației (sau pentru organizator)."""
+    if not invitatie.access_password or e_organizator(request, invitatie):
+        return True
+    return bool(request.session.get(f"inv_access_{invitatie.id}", False))
+
+
 def e_preview(request, invitatie) -> bool:
     """?preview=… are efect doar pentru proprietar sau staff."""
     cerut = (request.GET.get("preview") or "").lower() in VALORI_PREVIEW

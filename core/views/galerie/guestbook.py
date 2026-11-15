@@ -9,6 +9,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from core.models import GuestbookMessage, Invitatie
 from core.services.acces import _resolve_invitation
+from core.services.galerie_publica import galerie_deblocata
 
 # ---------------------------------------------------------------------------
 # 4.6 Guestbook
@@ -19,6 +20,8 @@ def galerie_guestbook_api(request, slug_or_id: str):
     invitation = _resolve_invitation(slug_or_id)
     if not invitation:
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
+    if not galerie_deblocata(request, invitation):  # B58: invitație cu parolă, nedeblocată
+        return JsonResponse({"error": "Acces restrictionat"}, status=403)
 
     if request.method == "GET":
         is_owner = request.user.is_authenticated and (
