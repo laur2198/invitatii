@@ -22,10 +22,10 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 ## S1 · 16–22 nov · Fundație și bug-uri critice
 
 **Bug-uri care blochează clienții (prima zi):**
-- [ ] `requirements.txt`: adaugă `cryptography`, `reportlab`, `django-ratelimit`, `psycopg[binary]`, `django-storages`, `boto3`, `sentry-sdk`, `redis`, `celery`. Decide pentru `playwright` (vezi mai jos).
-- [ ] Login crapă: `django_ratelimit` lipsă (`core/views/auth.py`).
-- [ ] Înregistrare dă 500 după crearea contului: `login()` fără `backend` cu 2 backend-uri de autentificare (`core/views/auth.py`).
-- [ ] `collectstatic` eșuează: `preview_templates_css/aurfiligranregal.css` referă `hero.jpg` inexistent → în producție TOATE paginile dau 500.
+- [x] `requirements.txt`: adaugă `cryptography`, `reportlab`, `django-ratelimit`, `psycopg[binary]`, `django-storages`, `boto3`, `sentry-sdk`, `redis`, `celery`. Decide pentru `playwright` (vezi mai jos).
+- [x] Login crapă: `django_ratelimit` lipsă (`core/views/auth.py`).
+- [x] Înregistrare dă 500 după crearea contului: `login()` fără `backend` cu 2 backend-uri de autentificare (`core/views/auth.py`).
+- [x] `collectstatic` eșuează: `preview_templates_css/aurfiligranregal.css` referă `hero.jpg` inexistent → în producție TOATE paginile dau 500.
 - [ ] 5 template-uri crapă la invitați: `adelina_alexandru.html` (filtru `default` fără argument), `nunta_florala.html` și `majorat_royal.html` (ghilimele în `default:`), `botez_lumina.html` (expresie invalidă în template), `eden_modern.html` (fișier lipsă — șterge înregistrarea sau creează template-ul). Template `aurfiligranregal.html` există dar nu e în DB.
 - [ ] Export date cont (GDPR) crapă: `FieldError 'description'` pe ActivityLog (`core/views/account.py`).
 - [ ] Ștergere cont: `user.delete()` șterge în cascadă invitațiile și **plățile**. Înlocuiește cu anonimizare; `Purchase.user` → `on_delete=SET_NULL` (+ migrație).

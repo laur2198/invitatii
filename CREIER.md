@@ -16,11 +16,11 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 1. Branch `s1-fundatie` + commit `CLAUDE.md`, `CREIER.md`, plan (bb3a109)
   - [x] 2. Mediu curat (venv nou, doar `requirements.txt`) → B01 reprodus: aplicația nu pornește (`cryptography` lipsă)
   - [x] 3. Teste scrise și rulate (`core/tests/test_smoke.py`, `test_templates.py`, `test_auth.py`) → pică pe B01–B10 + B23 (nou)
-  - [ ] 4. B01 — `requirements.txt` complet
-  - [ ] 5. B02 — login (`django_ratelimit`)
-  - [ ] 6. B03 — înregistrare (`login()` cu `backend`)
-  - [ ] 7. B04 — `collectstatic` (`hero.jpg`)
-  - [ ] 8. B23 — `STORAGES["default"]` → apoi smoke complet și **raport către Laurențiu înainte de pasul 9**
+  - [x] 4. B01 — `requirements.txt` complet (c3b2942)
+  - [x] 5. B02 — login (`django_ratelimit`) — rezolvat de același commit (c3b2942), cod neschimbat; 6 teste de login trec
+  - [x] 6. B03 — înregistrare (`login()` cu `backend`) (eca310f)
+  - [x] 7. B04 — `collectstatic` (`hero.jpg`) (0c39a00) → a scos la iveală B35
+  - [x] 8. B23 — `STORAGES["default"]` (e4c6a56); smoke complet cu toate pozele: nicio eroare nouă → **raport trimis, aștept OK înainte de pasul 9**
   - [ ] 9. B05–B08 — sintaxă în 4 șabloane
   - [ ] 10. B09 — `eden_modern.html` lipsă
   - [ ] 11. B10 — export GDPR (`description` → `detail`)
@@ -35,10 +35,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 
 | ID | Grav. | Unde | Problema | Plan |
 |---|---|---|---|---|
-| B01 | 🔴 | `requirements.txt` | Lipsesc `cryptography`, `reportlab`, `django-ratelimit`, `playwright` → aplicația nu pornește / pagini crapă pe instalare curată | S1 |
-| B02 | 🔴 | `core/views/auth.py` (login) | `ModuleNotFoundError: django_ratelimit` la POST login → nimeni nu se poate loga | S1 |
-| B03 | 🔴 | `core/views/auth.py` (register) | `login(request, user)` fără `backend` cu 2 backend-uri → 500 după crearea contului | S1 |
-| B04 | 🔴 | `core/static/preview_templates_css/aurfiligranregal.css` | Referă `hero.jpg` inexistent → `collectstatic` eșuează → fără manifest, TOATE paginile dau 500 cu DEBUG=False | S1 |
 | B05 | 🔴 | `core/templates/modele/adelina_alexandru.html` | `TemplateSyntaxError: default requires 2 arguments` → invitația crapă la invitați | S1 |
 | B06 | 🔴 | `core/templates/modele/nunta_florala.html` | Ghilimele „” în argumentul `default:` → `TemplateSyntaxError` | S1 |
 | B07 | 🔴 | `core/templates/modele/majorat_royal.html` | Idem B06 | S1 |
@@ -57,7 +53,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
 | B21 | 🟢 | `Templates` | `aurfiligranregal.html` există ca fișier, dar nu e înregistrat în DB | S1 |
 | B22 | 🟢 | Repo | Fișiere care nu au ce căuta în git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `media/` (deși e în `.gitignore`), `stitch/` (38 MB). `typing_extensions.py` din rădăcină umbrește pachetul instalat când Django rulează din rădăcină | S1 |
-| B23 | 🔴 | `proiect/settings.py:99` | `STORAGES` definește doar `staticfiles`, lipsește `default` → `InvalidStorageError` la orice acces la un fișier încărcat (`.url`, upload). Reprodus în smoke: dashboard, editor, listă invitații, hub, galerie, eCard, **pagina publică a invitației** dau 500 de îndată ce invitația are o poză | S1 (azi, după B04) |
 | B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (task în plan) — azi doar setările de test, vezi B16 |
 | B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
 | B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
@@ -107,7 +102,11 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
-| — | — | — | — |
+| B01 | 2026-11-15 | `c3b2942` | `requirements.txt` complet (cryptography, reportlab, django-ratelimit + pachetele din plan); `playwright` neadăugat (depinde de B13). Verificat în venv nou |
+| B02 | 2026-11-15 | `c3b2942` | Rezolvat de B01 (pachetul lipsea); cod neschimbat. Testele de login, inclusiv rate limit, trec |
+| B03 | 2026-11-15 | `eca310f` | `login(..., backend=ModelBackend)` la înregistrare |
+| B04 | 2026-11-15 | `0c39a00` | Scos `url("hero.jpg")` (fișierul n-a existat niciodată); collectstatic trece |
+| B23 | 2026-11-15 | `e4c6a56` | `STORAGES["default"] = FileSystemStorage`; smoke cu toate pozele trece pentru cele 11 rute afectate |
 
 ---
 
