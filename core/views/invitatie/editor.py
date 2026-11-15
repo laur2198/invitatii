@@ -12,7 +12,8 @@ from django.views.generic import CreateView, DeleteView, UpdateView
 from core.services.parametri import uuid_valid
 from core.forms import InvitatieForm
 from core.models import Invitatie, Templates
-from .._base import _get_accessible_events, _user_can_create_event, user_has_perm
+from .._base import _get_accessible_events, user_has_perm
+from core.services.pachete import _user_can_create_event
 
 
 class InvitatieCreateView(LoginRequiredMixin, CreateView):
