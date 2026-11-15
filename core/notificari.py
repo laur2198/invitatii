@@ -55,7 +55,6 @@ def notifica_rsvp_nou(invitation, raspuns) -> None:
     raspuns_label = {"da": "confirmă prezența", "nu": "refuză", "poate": "poate veni"}.get(
         raspuns.raspuns, raspuns.raspuns
     )
-    slug = invitation.link_personalizat or str(invitation.id)
     link = f"{reverse('raspunsurile_mele')}?inv={invitation.id}"
     _creeaza(
         user=owner,
@@ -90,7 +89,6 @@ def notifica_prima_vizualizare(invitation) -> None:
     owner = invitation.owner
     if not owner:
         return
-    slug = invitation.link_personalizat or str(invitation.id)
     link = f"/invitatie/{invitation.id}/statistici/"
     _creeaza(
         user=owner,

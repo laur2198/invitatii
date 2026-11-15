@@ -95,8 +95,8 @@ class CollectstaticTest(TestCase):
     """Fără collectstatic reușit nu există manifest → în producție toate paginile dau 500."""
 
     def test_collectstatic_trece(self):
-        with tempfile.TemporaryDirectory() as static_root:
-            with override_settings(STATIC_ROOT=static_root, STORAGES=STORAGES_PRODUCTIE):
-                call_command("collectstatic", interactive=False, verbosity=0)
-                manifest = settings.STORAGES["staticfiles"]["BACKEND"]
+        with tempfile.TemporaryDirectory() as static_root, \
+                override_settings(STATIC_ROOT=static_root, STORAGES=STORAGES_PRODUCTIE):
+            call_command("collectstatic", interactive=False, verbosity=0)
+            manifest = settings.STORAGES["staticfiles"]["BACKEND"]
         self.assertIn("Manifest", manifest, "Producția trebuie să folosească manifestul.")

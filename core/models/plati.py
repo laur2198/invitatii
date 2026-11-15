@@ -21,7 +21,8 @@ class Plan(models.Model):
     max_events     = models.PositiveIntegerField(default=1, help_text="Număr maxim de evenimente permise")
     max_guests     = models.PositiveIntegerField(default=100, help_text="Număr maxim de invitați per eveniment")
     max_gallery_mb = models.PositiveIntegerField(default=500, help_text="Spațiu galerie în MB")
-    features_json  = models.JSONField(default=list, blank=True, help_text="Listă de features afișate pe pagina de prețuri")
+    features_json  = models.JSONField(default=list, blank=True,
+                                      help_text="Listă de features afișate pe pagina de prețuri")
     stripe_price_id = models.CharField(max_length=200, blank=True, help_text="Stripe Price ID (price_xxx)")
     is_active      = models.BooleanField(default=True)
     order          = models.PositiveIntegerField(default=0)

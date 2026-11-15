@@ -115,7 +115,6 @@ def dashboard_viewer(request):
 
     get_token(request)
 
-    profile = getattr(request.user, "profile", None)
     show_onboarding = (total_invites == 0)
     can_create, _ = _user_can_create_event(request.user)
 

@@ -40,7 +40,8 @@ class GaleriePublicaTest(TestCase):
         ctx = self.client.get(self.url + "?preview=da").context
         self.assertTrue(ctx["preview_mode"])
         self.assertTrue(ctx["album_json"]["allow_guest_upload"])
-        self.assertEqual(ctx["upload_endpoint"], reverse("galerie_publica_upload_api", kwargs={"slug_or_id": self.slug}))
+        self.assertEqual(ctx["upload_endpoint"],
+                         reverse("galerie_publica_upload_api", kwargs={"slug_or_id": self.slug}))
         self.assertNotEqual(ctx["message_endpoint"], "")
 
     def test_token_in_sesiune_si_mesaj_pentru_invitati(self):

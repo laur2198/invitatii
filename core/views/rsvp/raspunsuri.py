@@ -67,10 +67,7 @@ def raspunsurile_mele(request):
     accessible_inv_ids = invitatii.values_list("id", flat=True)
 
     # Filtram implicit dupa invitatia selectata; daca nu exista, aratam toate
-    if current_invitation:
-        base_filter = {"invitatie": current_invitation}
-    else:
-        base_filter = {"invitatie_id__in": accessible_inv_ids}
+    base_filter = {"invitatie": current_invitation} if current_invitation else {"invitatie_id__in": accessible_inv_ids}
 
     qs = (
         Raspunsuri.objects.filter(**base_filter)

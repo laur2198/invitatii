@@ -60,7 +60,8 @@ def timeline_moment_create(request):
     except ValueError:
         return JsonResponse({"error": "Format oră invalid (HH:MM)"}, status=400)
 
-    last_order = MomentEveniment.objects.filter(invitation=inv).order_by("-order").values_list("order", flat=True).first() or 0
+    last_order = (MomentEveniment.objects.filter(invitation=inv).order_by("-order")
+                  .values_list("order", flat=True).first() or 0)
     moment = MomentEveniment.objects.create(
         invitation=inv,
         titlu=titlu,

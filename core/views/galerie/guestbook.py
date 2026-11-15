@@ -41,7 +41,8 @@ def galerie_guestbook_api(request, slug_or_id: str):
             }
             for m in qs
         ]
-        pending_count = GuestbookMessage.objects.filter(invitation=invitation, approved=False).count() if is_owner else 0
+        pending_count = (GuestbookMessage.objects.filter(invitation=invitation, approved=False).count()
+                         if is_owner else 0)
         return JsonResponse(
             {"mesaje": data, "count": len(data), "pending_count": pending_count},
             encoder=DjangoJSONEncoder,
@@ -115,7 +116,7 @@ def galerie_guestbook_print(request, pk):
         invitation = Invitatie.objects.get(pk=pk)
     except Invitatie.DoesNotExist:
         from django.http import Http404
-        raise Http404
+        raise Http404 from None
 
     if not (request.user.is_staff or invitation.owner_id == request.user.id):
         from django.http import Http404

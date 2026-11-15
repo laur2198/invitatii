@@ -43,7 +43,8 @@ def sondaje_dashboard(request):
     if not found or not inv:
         raise Http404
 
-    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related("optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
+    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related(
+        "optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
     return render(request, "utilizator/sondaje.html", {
         "invitation": inv,
         "available_invitations": accessible,
@@ -171,7 +172,8 @@ def sondaje_export_csv(request):
     if not found or not inv:
         raise Http404
 
-    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related("optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
+    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related(
+        "optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     titlu_safe = (inv.titlu_eveniment or "sondaje").replace(" ", "_")
     response["Content-Disposition"] = f'attachment; filename="sondaje_{titlu_safe}.csv"'
@@ -179,7 +181,8 @@ def sondaje_export_csv(request):
     writer = csv.writer(response)
 
     for s in sondaje:
-        writer.writerow([f"Sondaj: {s.intrebare}", f"Tip: {s.get_tip_display()}", f"Status: {'Activ' if s.activ else 'Inactiv'}"])
+        writer.writerow([f"Sondaj: {s.intrebare}", f"Tip: {s.get_tip_display()}",
+                         f"Status: {'Activ' if s.activ else 'Inactiv'}"])
         if s.tip in ("simpla", "multipla"):
             writer.writerow(["Opțiune", "Voturi"])
             for o in s.optiuni.all():
@@ -209,7 +212,8 @@ def sondaje_export_pdf(request):
     if not found or not inv:
         raise Http404
 
-    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related("optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
+    sondaje = Sondaj.objects.filter(invitation=inv).prefetch_related(
+        "optiuni", "optiuni__raspunsuri", "raspunsuri_sondaj")
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4,
                             leftMargin=20*mm, rightMargin=20*mm,
@@ -228,7 +232,8 @@ def sondaje_export_pdf(request):
 
     for s in sondaje:
         story.append(Paragraph(s.intrebare, q_style))
-        story.append(Paragraph(f"Tip: {s.get_tip_display()} | Status: {'Activ' if s.activ else 'Inactiv'}", styles["Normal"]))
+        story.append(Paragraph(f"Tip: {s.get_tip_display()} | Status: {'Activ' if s.activ else 'Inactiv'}",
+                               styles["Normal"]))
         story.append(Spacer(1, 3*mm))
 
         if s.tip in ("simpla", "multipla"):
@@ -251,7 +256,8 @@ def sondaje_export_pdf(request):
             from django.db.models import Avg, Count
             stats = RaspunsSondaj.objects.filter(sondaj=s).aggregate(avg=Avg("rating"), cnt=Count("id"))
             story.append(Paragraph(
-                f"Rating mediu: <b>{stats['avg']:.1f}/5</b> ({stats['cnt']} voturi)" if stats["avg"] else "Niciun rating înregistrat.",
+                (f"Rating mediu: <b>{stats['avg']:.1f}/5</b> ({stats['cnt']} voturi)"
+                 if stats["avg"] else "Niciun rating înregistrat."),
                 styles["Normal"]
             ))
         elif s.tip == "text":

@@ -104,7 +104,8 @@ def mese_export_pdf(request):
                     if count > 1:
                         c.setFillColorRGB(*MUTED)
                         c.setFont("Helvetica", 9)
-                        c.drawString(margin + 12 + c.stringWidth(f"• {name}", "Helvetica", 10) + 6, y, f"(+{count - 1})")
+                        x = margin + 12 + c.stringWidth(f"• {name}", "Helvetica", 10) + 6
+                        c.drawString(x, y, f"(+{count - 1})")
                     y -= 14
             else:
                 c.setFillColorRGB(*MUTED)

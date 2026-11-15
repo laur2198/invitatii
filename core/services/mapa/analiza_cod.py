@@ -98,7 +98,7 @@ def _rezolva(nume, spatiu_global, importuri, pachet):
             mod = importlib.import_module("." * nivel + modul, pachet) if nivel else \
                 importlib.import_module(modul)
             return getattr(mod, atribut, None)
-        except Exception:
+        except Exception:  # noqa: BLE001 — importul unui modul arbitrar poate ridica orice; intrarea e sărită
             return None
     return spatiu_global.get(nume)
 

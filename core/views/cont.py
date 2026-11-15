@@ -147,5 +147,5 @@ def cont_export_date(request):
         json.dumps(data, indent=2, default=str, ensure_ascii=False),
         content_type="application/json; charset=utf-8",
     )
-    response["Content-Disposition"] = f'attachment; filename="fioriuniti-datele-mele.json"'
+    response["Content-Disposition"] = 'attachment; filename="fioriuniti-datele-mele.json"'
     return response

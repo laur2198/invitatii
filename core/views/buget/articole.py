@@ -27,7 +27,8 @@ def budget_item_create(request, category_id: int):
             item.save()
             messages.success(request, "Item adaugat in buget.")
             return redirect(
-                f"{reverse('budget_category_detail', kwargs={'category_id': category.id})}?{return_querystring.urlencode()}"
+                f"{reverse('budget_category_detail', kwargs={'category_id': category.id})}"
+                f"?{return_querystring.urlencode()}"
             )
     else:
         form = BudgetItemForm(event=category.event)
@@ -62,7 +63,8 @@ def budget_item_edit(request, item_id: int):
             form.save()
             messages.success(request, "Item actualizat.")
             return redirect(
-                f"{reverse('budget_category_detail', kwargs={'category_id': item.category_id})}?{return_querystring.urlencode()}"
+                f"{reverse('budget_category_detail', kwargs={'category_id': item.category_id})}"
+                f"?{return_querystring.urlencode()}"
             )
     else:
         form = BudgetItemForm(instance=item, event=item.category.event)
@@ -92,7 +94,6 @@ def budget_item_delete(request, item_id: int):
     return_querystring["inv"] = str(item.category.event_id)
     if request.method == "POST":
         category_id = item.category_id
-        event_id = item.category.event_id
         item.delete()
         messages.success(request, "Item sters din buget.")
         return redirect(

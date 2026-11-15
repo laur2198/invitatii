@@ -92,7 +92,8 @@ def _build_preview_invitation(template_obj):
         # nași
         nume_nasa="Ioana Pop",
         nume_nas="Andrei Pop",
-        gand_nasi="Suntem onorați să fim alături de voi în această zi specială și să pășim împreună în această aventură.",
+        gand_nasi=("Suntem onorați să fim alături de voi în această zi specială "
+                   "și să pășim împreună în această aventură."),
         nasa_poza=_FakeImg("https://picsum.photos/seed/nasa-preview/400/500"),
         nas_poza=_FakeImg("https://picsum.photos/seed/nas-preview/400/500"),
         # părinți mireasă

@@ -78,8 +78,9 @@ def _download(url, dest_rel, stdout):
         stdout.write("    cache  " + dest_rel)
         return dest_rel
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, context=_SSL_CTX, timeout=15) as r:
+        # URL-urile sunt constante din acest fișier (poze demo), nu vin de la utilizator.
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})  # noqa: S310
+        with urllib.request.urlopen(req, context=_SSL_CTX, timeout=15) as r:  # noqa: S310
             dest.write_bytes(r.read())
         stdout.write("    OK     " + dest_rel)
         return dest_rel

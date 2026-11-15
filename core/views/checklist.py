@@ -98,7 +98,8 @@ def checklist_task_create(request):
             pass
 
     assignee_name = (data.get("assignee_name") or "").strip()
-    last_order = ChecklistTask.objects.filter(invitation=inv).order_by("-order").values_list("order", flat=True).first() or 0
+    last_order = (ChecklistTask.objects.filter(invitation=inv).order_by("-order")
+                  .values_list("order", flat=True).first() or 0)
     task = ChecklistTask.objects.create(
         invitation=inv,
         titlu=titlu,
@@ -164,7 +165,8 @@ def checklist_generate_suggestions(request):
 
     created = []
     existing_titles = set(ChecklistTask.objects.filter(invitation=inv).values_list("titlu", flat=True))
-    last_order = ChecklistTask.objects.filter(invitation=inv).order_by("-order").values_list("order", flat=True).first() or 0
+    last_order = (ChecklistTask.objects.filter(invitation=inv).order_by("-order")
+                  .values_list("order", flat=True).first() or 0)
 
     try:
         from dateutil.relativedelta import relativedelta

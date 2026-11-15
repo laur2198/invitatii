@@ -18,9 +18,8 @@ class CreeazaContTestTest(TestCase):
     @override_settings(DEBUG=False)
     def test_refuza_in_productie(self, _download):
         env = {"CONT_TEST_USERNAME": "tester", "CONT_TEST_PAROLA": "Parola-Din-Env-1"}
-        with mock.patch.dict(os.environ, env):
-            with self.assertRaisesMessage(CommandError, "DEBUG=True"):
-                call_command("creeaza_cont_test", "--reset", stdout=StringIO())
+        with mock.patch.dict(os.environ, env), self.assertRaisesMessage(CommandError, "DEBUG=True"):
+            call_command("creeaza_cont_test", "--reset", stdout=StringIO())
         self.assertFalse(User.objects.exists())
 
     def test_descarcarea_verifica_certificatele_ssl(self, _download):
@@ -31,9 +30,9 @@ class CreeazaContTestTest(TestCase):
         self.assertTrue(_SSL_CTX.check_hostname)
 
     def test_refuza_fara_credentiale_in_env(self, _download):
-        with mock.patch.dict(os.environ, {"CONT_TEST_USERNAME": "", "CONT_TEST_PAROLA": ""}):
-            with self.assertRaisesMessage(CommandError, "CONT_TEST_USERNAME"):
-                call_command("creeaza_cont_test", stdout=StringIO())
+        with mock.patch.dict(os.environ, {"CONT_TEST_USERNAME": "", "CONT_TEST_PAROLA": ""}), \
+                self.assertRaisesMessage(CommandError, "CONT_TEST_USERNAME"):
+            call_command("creeaza_cont_test", stdout=StringIO())
         self.assertFalse(User.objects.exists())
 
     def test_creeaza_contul_din_env_fara_sa_afiseze_parola(self, _download):

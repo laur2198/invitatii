@@ -51,6 +51,6 @@ class ExportInvitatieTest(TestCase):
     @override_settings(FEATURE_FLAGS={"export_invitatie": True})
     def test_flag_pornit_ruta_ajunge_la_view(self):
         # Playwright nu e instalat (intenționat); dovedim doar că decoratorul lasă cererea să treacă.
-        with mock.patch.dict("sys.modules", {"playwright": None, "playwright.sync_api": None}):
-            with self.assertRaises(ImportError):
-                self.client.get(reverse("export_jpg", args=[self.inv.id]))
+        with mock.patch.dict("sys.modules", {"playwright": None, "playwright.sync_api": None}), \
+                self.assertRaises(ImportError):
+            self.client.get(reverse("export_jpg", args=[self.inv.id]))

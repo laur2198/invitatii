@@ -85,7 +85,7 @@ def stripe_create_checkout(request):
             line_items=line_items,
             mode="payment",
             success_url=request.build_absolute_uri(
-                reverse("stripe_success") + f"?session_id={{CHECKOUT_SESSION_ID}}"
+                reverse("stripe_success") + "?session_id={CHECKOUT_SESSION_ID}"
             ),
             cancel_url=request.build_absolute_uri(reverse("stripe_cancel")),
             metadata={

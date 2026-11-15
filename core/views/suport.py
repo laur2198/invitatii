@@ -1,6 +1,7 @@
 """
 Support / knowledge base views.
 """
+from django.conf import settings
 from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -26,7 +27,7 @@ def suport_viewer(request):
         "categories": categories,
         "query": query,
         "search_results": articles,
-        "SUPPORT_WHATSAPP_LINK": getattr(__import__("django.conf", fromlist=["settings"]).settings, "SUPPORT_WHATSAPP_NUMBER", ""),
+        "SUPPORT_WHATSAPP_LINK": getattr(settings, "SUPPORT_WHATSAPP_NUMBER", ""),
     })
 
 

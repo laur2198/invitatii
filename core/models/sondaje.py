@@ -37,7 +37,8 @@ class OptiuneSondaj(models.Model):
 
 class RaspunsSondaj(models.Model):
     sondaj       = models.ForeignKey(Sondaj, on_delete=models.CASCADE, related_name="raspunsuri_sondaj")
-    optiune      = models.ForeignKey(OptiuneSondaj, on_delete=models.CASCADE, null=True, blank=True, related_name="raspunsuri")
+    optiune      = models.ForeignKey(OptiuneSondaj, on_delete=models.CASCADE, null=True, blank=True,
+                                     related_name="raspunsuri")
     raspuns_text = models.TextField(blank=True)
     rating       = models.PositiveSmallIntegerField(null=True, blank=True)
     session_key  = models.CharField(max_length=100)

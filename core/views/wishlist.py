@@ -65,7 +65,8 @@ def wishlist_produs_create(request):
     if not titlu:
         return JsonResponse({"error": "Titlul este obligatoriu"}, status=400)
 
-    last_order = ProdusWishlist.objects.filter(invitation=inv).order_by("-order").values_list("order", flat=True).first() or 0
+    last_order = (ProdusWishlist.objects.filter(invitation=inv).order_by("-order")
+                  .values_list("order", flat=True).first() or 0)
     produs = ProdusWishlist.objects.create(
         invitation=inv,
         titlu=titlu,

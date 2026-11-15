@@ -8,7 +8,7 @@ from core.models import GalleryAccessToken, Invitatie, Raspunsuri
 ACCESS_STATE_ALLOWED = "ALLOWED"
 
 
-ACCESS_STATE_MISSING_TOKEN = "MISSING_TOKEN"
+ACCESS_STATE_MISSING_TOKEN = "MISSING_TOKEN"  # noqa: S105 — stare de acces, nu parolă
 
 
 ACCESS_STATE_INVALID = "INVALID"

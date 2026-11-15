@@ -33,4 +33,4 @@ class Pagina500Test(StaticeCaInProductie, TestCase):
             response = self.client.get("/crapa/", secure=True)
         self.assertEqual(response.status_code, 500)
         self.assertNotIn(b"<h1>Server Error (500)</h1>", response.content)
-        self.assertIn("500".encode(), response.content)
+        self.assertIn(b"500", response.content)

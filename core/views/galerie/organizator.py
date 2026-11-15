@@ -78,7 +78,7 @@ def galerie_qr_view(request, pk):
         invitation = Invitatie.objects.get(pk=pk)
     except Invitatie.DoesNotExist:
         from django.http import Http404
-        raise Http404
+        raise Http404 from None
 
     if not (request.user.is_staff or invitation.owner_id == request.user.id):
         from django.http import Http404
@@ -121,7 +121,7 @@ def galerie_statistici_view(request, pk):
         invitation = Invitatie.objects.get(pk=pk)
     except Invitatie.DoesNotExist:
         from django.http import Http404
-        raise Http404
+        raise Http404 from None
 
     if not (request.user.is_staff or invitation.owner_id == request.user.id):
         from django.http import Http404
