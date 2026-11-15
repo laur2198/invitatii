@@ -22,7 +22,7 @@ from .auth import (
 )
 
 # Invitations / catalog / templates
-from .invitations import (
+from .invitatie import (
     catalog_viewer,
     InvitatieCreateView,
     InvitatieDeleteView,
@@ -69,7 +69,7 @@ from .notificari import (
 )
 
 # Budget
-from .budget import (
+from .buget import (
     budget_summary,
     budget_export_summary,
     budget_category_create,
@@ -258,4 +258,4 @@ from .stats_full import stats_dashboard
 from .raport import raport_eveniment
 
 # Budget extras (5.2)
-from .budget import budget_export_pdf
+from .buget import budget_export_pdf
