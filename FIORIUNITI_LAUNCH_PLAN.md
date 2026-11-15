@@ -49,8 +49,8 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 **Teste de bază:**
 - [ ] Repară cele 2 teste care pică (manifest static în teste → `STORAGES` simplu în test settings).
-- [ ] Smoke test automat: fiecare URL GET al aplicației (user logat + anonim) nu dă 500.
-- [ ] Teste pentru: înregistrare, login, RSVP public, randare fiecare template activ.
+- [~] Smoke test automat: fiecare URL GET al aplicației (user logat + anonim) nu dă 500.
+- [~] Teste pentru: înregistrare, login, RSVP public, randare fiecare template activ.
 
 **Design:**
 - [ ] 2–3 direcții vizuale (landing hero + dashboard + invitație/RSVP pe mobil). Decizie finală până duminică.

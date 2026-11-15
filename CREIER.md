@@ -4,7 +4,7 @@
 > Regulile de folosire sunt în `CLAUDE.md` → secțiunea „FIȘIERUL CREIER”.
 > Gravitate: 🔴 blochează clienții · 🟡 important · 🟢 minor
 
-Ultima actualizare: 2026-11-15 — audit inițial (smoke test pe toate cele 152 de rute, mod producție)
+Ultima actualizare: 2026-11-15 — S1 pornit: teste de bază scrise (smoke pe 178 de rute = 152 ale aplicației + allauth/sitemap/robots), B23–B34 adăugate
 
 ---
 
@@ -12,8 +12,19 @@ Ultima actualizare: 2026-11-15 — audit inițial (smoke test pe toate cele 152 
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
 
-- Task: —
-  - [ ] …
+- Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13)** · branch `s1-fundatie`
+  - [x] 1. Branch `s1-fundatie` + commit `CLAUDE.md`, `CREIER.md`, plan (bb3a109)
+  - [x] 2. Mediu curat (venv nou, doar `requirements.txt`) → B01 reprodus: aplicația nu pornește (`cryptography` lipsă)
+  - [x] 3. Teste scrise și rulate (`core/tests/test_smoke.py`, `test_templates.py`, `test_auth.py`) → pică pe B01–B10 + B23 (nou)
+  - [ ] 4. B01 — `requirements.txt` complet
+  - [ ] 5. B02 — login (`django_ratelimit`)
+  - [ ] 6. B03 — înregistrare (`login()` cu `backend`)
+  - [ ] 7. B04 — `collectstatic` (`hero.jpg`)
+  - [ ] 8. B05–B08 — sintaxă în 4 șabloane
+  - [ ] 9. B09 — `eden_modern.html` lipsă
+  - [ ] 10. B10 — export GDPR (`description` → `detail`)
+  - [ ] 11. B11 — propunere anonimizare cont → **așteaptă aprobare**
+  - [ ] 12. B13 — propunere 2 variante export JPG/PDF → **așteaptă decizie**
 
 ---
 
@@ -33,16 +44,28 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B10 | 🔴 | `core/views/account.py` `cont_export_date` | `FieldError: 'description'` pe ActivityLog → exportul GDPR crapă | S1 |
 | B11 | 🔴 | `core/views/account.py` `cont_sterge` + `Purchase.user` (CASCADE) | `user.delete()` șterge definitiv invitațiile (soft-delete inutil) și **istoricul plăților** (obligație fiscală) | S1 |
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
-| B13 | 🟡 | `core/views/invitations.py` export JPG/PDF | 500: `playwright` lipsă; și ar cere Chromium pe server | S1 (decizie) |
+| B13 | 🟡 | `core/views/exports.py` (nu `invitations.py`) export JPG/PDF | 500: `playwright` lipsă; și ar cere Chromium pe server. În plus: randează URL-ul public live → pică pe invitațiile cu parolă și înregistrează o „vizualizare” falsă (+ notificarea de primă vizualizare) | S1 (decizie) |
 | B14 | 🟡 | `proiect/settings.py` | SQLite în producție, media pe disc local, email doar în consolă → fără reset parolă, fără notificări | S1–S2 |
 | B15 | 🟡 | `core/fixtures/plans.json` | Prețuri 99/199/349 — diferite de prețurile oficiale (179/299/449 + 199) | S1 |
-| B16 | 🟡 | `core/tests.py` | Doar 3 teste, 2 pică (manifest static în teste) | S1 |
+| B16 | 🟡 | `core/tests/test_budget.py` (fost `core/tests.py`) | Toate 3 pică. Cauza reală întâi: 301 de la `SECURE_SSL_REDIRECT` (DEBUG=False implicit, clientul nu cere HTTPS) — vezi B24; abia apoi manifestul static | S1 |
 | B17 | 🟡 | `proiect/settings.py` | Provider Apple activ fără chei (warning la fiecare pornire) | S1 |
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
 | B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
 | B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
 | B21 | 🟢 | `Templates` | `aurfiligranregal.html` există ca fișier, dar nu e înregistrat în DB | S1 |
-| B22 | 🟢 | Repo | Fișiere care nu au ce căuta în git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `media/` (deși e în `.gitignore`), `stitch/` (38 MB) | S1 |
+| B22 | 🟢 | Repo | Fișiere care nu au ce căuta în git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `media/` (deși e în `.gitignore`), `stitch/` (38 MB). `typing_extensions.py` din rădăcină umbrește pachetul instalat când Django rulează din rădăcină | S1 |
+| B23 | 🔴 | `proiect/settings.py:99` | `STORAGES` definește doar `staticfiles`, lipsește `default` → `InvalidStorageError` la orice acces la un fișier încărcat (`.url`, upload). Reprodus în smoke: dashboard, editor, listă invitații, hub, galerie, eCard, **pagina publică a invitației** dau 500 de îndată ce invitația are o poză | S1 (găsit 2026-11-15) |
+| B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (deploy) |
+| B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 |
+| B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (facturare) |
+| B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
+| B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → 500 cu textul excepției trimis în JSON (`str(exc)`) | S5 |
+| B29 | 🟡 | `core/views/_base.py:561-566` | Limita de evenimente numără doar invitațiile ne-șterse → șterge + creează din nou ocolește limita (legat de B12) | S7 |
+| B30 | 🟢 | `core/views/invitations.py:438` | `confirmare__isnull=True` pe câmp non-null → „în așteptare” e mereu 0 în hub | S5 |
+| B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
+| B32 | 🟡 | `core/management/commands/creeaza_cont_test.py:24-25, 58-59` | Username + parolă scrise în cod (în git) și verificare SSL dezactivată. Dacă parola e folosită undeva real → de schimbat | S1 |
+| B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
+| B34 | 🟡 | `core/views/_base.py:638` (`_get_selected_event`) | `?inv=` cu valoare care nu e UUID → `ValidationError` → 500. Reprodus: `/buget/?inv=abc`, `/checklist/?inv=abc` | S1 |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -60,6 +83,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M06 | `core/templates/utilizator/catalog_dashboard.html` | Idem | [ ] de verificat |
 | M07 | `core/templates/utilizator/alege_sablon.html` | Idem | [ ] de verificat |
 | M08 | `core/templates/utilizator/setari.html` | Idem | [ ] de verificat |
+| M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [ ] de șters |
+| M10 | `core/views/_base.py:1-100` | Zeci de importuri (`login`, `logout`, `AuthenticationForm`, `LoginRequiredMixin`, `CreateView`…) aparent nefolosite în `_base.py` — de verificat cine le importă prin `_base` | [ ] de verificat la spargerea `_base.py` |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
