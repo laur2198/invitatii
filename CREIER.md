@@ -109,7 +109,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
 | M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
 | M15 | `_model_has_field` din `core/views/_base.py` | Dublură; `core/utils.py` are propria definiție, folosită acolo | [x] șters (e8208cf) |
-| M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (acest commit) |
+| M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (623880c) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
