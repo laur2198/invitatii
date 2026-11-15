@@ -85,7 +85,7 @@ from .buget import (
 )
 
 # Seating
-from .seating import (
+from .mese import (
     organizare_mese_viewer,
     organizare_mese_api,
     mese_export_pdf,

@@ -133,11 +133,11 @@
 |---|---|---|---|---|---|---|---|
 | `/grupuri/` | `grupuri_dashboard` | core/views/groups.py:16 | `utilizator/grupuri.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.acces.user_can_access_event` | — |
 | `/grupuri/<int:pk>/` | `grup_detail` | core/views/groups.py:77 | `utilizator/grup_detail.html` | `GrupInvitati` | — | `services.acces.user_can_access_event` | — |
-| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp.py:42 | `rsvp_confirmare.html` | `Raspunsuri` | — | `services.rsvp._process_rsvp_submission` | — |
-| `/raspunsuri/` | `raspunsurile_mele` | core/views/rsvp.py:104 | `raspunsurile_mele.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_selected_event`<br>`services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
-| `/raspunsuri/<int:pk>/editeaza/` | `edit_raspuns` | core/views/rsvp.py:323 | — | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
-| `/raspunsuri/<int:pk>/prezent/` | `toggle_present` | core/views/rsvp.py:377 | — | `ActivityLog`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
-| `/raspunsuri/<int:pk>/sterge/` | `delete_raspuns` | core/views/rsvp.py:306 | — | `ActivityLog`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp/public.py:21 | `rsvp_confirmare.html` | `Raspunsuri` | — | `services.rsvp._process_rsvp_submission` | — |
+| `/raspunsuri/` | `raspunsurile_mele` | core/views/rsvp/raspunsuri.py:21 | `raspunsurile_mele.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_selected_event`<br>`services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
+| `/raspunsuri/<int:pk>/editeaza/` | `edit_raspuns` | core/views/rsvp/actiuni.py:32 | — | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces.user_can_access_event`<br>`services.rsvp._parse_positive_int` | — |
+| `/raspunsuri/<int:pk>/prezent/` | `toggle_present` | core/views/rsvp/actiuni.py:86 | — | `ActivityLog`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/raspunsuri/<int:pk>/sterge/` | `delete_raspuns` | core/views/rsvp/actiuni.py:15 | — | `ActivityLog`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
 | `/raspunsuri/<int:raspuns_pk>/grup/<int:grup_pk>/` | `raspuns_toggle_grup` | core/views/groups.py:95 | — | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
 | `/whatsapp/` | `whatsapp_generator` | core/views/whatsapp.py:58 | `utilizator/whatsapp.html` | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.parametri.uuid_valid` | — |
 
@@ -172,9 +172,9 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/mese/` | `organizare_mese` | core/views/seating.py:20 | `utilizator/organizare_mese.html` | `Raspunsuri`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary` | — |
-| `/mese/api/` | `organizare_mese_api` | core/views/seating.py:149 | — | `Invitatie`<br>`SeatingPlan` | — | `services.acces.user_can_access_event`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
-| `/mese/pdf/` | `mese_export_pdf` | core/views/seating.py:191 | — | `SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
+| `/mese/` | `organizare_mese` | core/views/mese/pagina.py:14 | `utilizator/organizare_mese.html` | `Raspunsuri`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary` | — |
+| `/mese/api/` | `organizare_mese_api` | core/views/mese/pagina.py:143 | — | `Invitatie`<br>`SeatingPlan` | — | `services.acces.user_can_access_event`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
+| `/mese/pdf/` | `mese_export_pdf` | core/views/mese/export.py:12 | — | `SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-buget"></a>
 ### Buget
@@ -222,13 +222,13 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/colaboratori/` | `colaboratori` | core/views/collaborators.py:25 | `utilizator/colaboratori.html` | `EventCollaborator` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/collaborators.py:179 | — | `EventCollaborator` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/collaborators.py:133 | — | `EventCollaborator` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/collaborators.py:157 | — | `ActivityLog`<br>`EventCollaborator` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/collaborators.py:326 | — | `EventCollaborator` | — | `notificari.notifica_colaborator_acceptat` | — |
-| `/colaboratori/activitate/` | `activitate_log` | core/views/collaborators.py:207 | `utilizator/activitate.html` | `ActivityLog` | — | `services.acces._get_selected_event` | — |
-| `/colaboratori/invita/` | `colaborator_invita` | core/views/collaborators.py:66 | — | `ActivityLog`<br>`EventCollaborator` | — | `emails.send_collaborator_invite`<br>`services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
+| `/colaboratori/` | `colaboratori` | core/views/colaboratori/gestionare.py:20 | `utilizator/colaboratori.html` | `EventCollaborator` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/colaboratori/gestionare.py:174 | — | `EventCollaborator` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/colaboratori/gestionare.py:128 | — | `EventCollaborator` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/colaboratori/gestionare.py:152 | — | `ActivityLog`<br>`EventCollaborator` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/colaboratori/gestionare.py:201 | — | `EventCollaborator` | — | `notificari.notifica_colaborator_acceptat` | — |
+| `/colaboratori/activitate/` | `activitate_log` | core/views/colaboratori/activitate.py:11 | `utilizator/activitate.html` | `ActivityLog` | — | `services.acces._get_selected_event` | — |
+| `/colaboratori/invita/` | `colaborator_invita` | core/views/colaboratori/gestionare.py:61 | — | `ActivityLog`<br>`EventCollaborator` | — | `emails.send_collaborator_invite`<br>`services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-statistici"></a>
 ### Statistici invitație
@@ -562,7 +562,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (42)
+### Fișiere peste limita de linii (39)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -591,12 +591,9 @@ _nimic_
 - core/templates/base.html — 420 linii (limită 250)
 - core/templates/utilizator/cont_setari.html — 416 linii (limită 250)
 - core/templates/suport/articol.html — 397 linii (limită 250)
-- core/views/rsvp.py — 393 linii (limită 300)
-- core/views/collaborators.py — 358 linii (limită 300)
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
 - core/templates/register.html — 324 linii (limită 250)
-- core/views/seating.py — 316 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)

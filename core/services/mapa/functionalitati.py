@@ -12,7 +12,7 @@ FUNCTIONALITATI = [
     ("invitatie", "Invitație, catalog și export", ["core.views.invitatie", "core.views.exports"]),
     ("rsvp", "RSVP, invitați și grupuri", ["core.views.rsvp", "core.views.groups", "core.views.whatsapp"]),
     ("galerie", "Galerie", ["core.views.galerie"]),
-    ("mese", "Plan de mese", ["core.views.seating"]),
+    ("mese", "Plan de mese", ["core.views.mese"]),
     ("buget", "Buget", ["core.views.buget"]),
     ("checklist", "Checklist", ["core.views.checklist"]),
     ("desfasurator", "Desfășurător", ["core.views.timeline"]),
