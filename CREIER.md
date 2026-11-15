@@ -161,6 +161,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B57 | 2026-11-16 | (acest commit) | 🟢 Formularul de contact trimis ca JSON cu un câmp numeric (ex. `"guests": 50`) dădea 500 (`AttributeError` pe `.strip()`); formularul real trimite text, deci clienții nu erau afectați |
 | B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
 | B15 | 2026-11-15 | `f9a183a` | `plans.json`: Esențial 179 / Complet 299 / Premium 449 / Galerie 199 (add-on inactiv până în S7); limitele de invitați/MB de decis în S7 |
 | B17 | 2026-11-15 | `916101e` | Provider Apple scos din `INSTALLED_APPS` și `SOCIALACCOUNT_PROVIDERS` |

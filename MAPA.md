@@ -58,15 +58,15 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/` | `home` | core/views/public.py:53 | `index.html` | `GalleryMedia`<br>`Invitatie` | — | — | — |
-| `/blog/` | `blog` | core/views/public.py:29 | `public/blog.html` | `ArticolBlog` | — | — | — |
-| `/blog/<slug:slug>/` | `blog_articol` | core/views/public.py:43 | `public/blog_articol.html` | `ArticolBlog` | — | — | — |
-| `/confidentialitate/` | `privacy` | core/views/public.py:66 | `legal/privacy.html` | — | — | — | — |
-| `/contact/` | `contact` | core/views/public.py:70 | `contact.html` | — | — | — | — |
-| `/contact/submit/` | `contact_submit` | core/views/public.py:75 | — | `ContactRequest` | — | — | — |
-| `/despre/` | `despre` | core/views/public.py:25 | `public/despre.html` | — | — | — | — |
-| `/galerie-foto/` | `galerie_landing` | core/views/public.py:20 | `public/galerie_landing.html` | `GalleryMedia` | — | — | — |
-| `/termeni/` | `terms` | core/views/public.py:62 | `legal/terms.html` | — | — | — | — |
+| `/` | `home` | core/views/public.py:46 | `index.html` | `GalleryMedia`<br>`Invitatie` | — | — | — |
+| `/blog/` | `blog` | core/views/public.py:22 | `public/blog.html` | `ArticolBlog` | — | — | — |
+| `/blog/<slug:slug>/` | `blog_articol` | core/views/public.py:36 | `public/blog_articol.html` | `ArticolBlog` | — | — | — |
+| `/confidentialitate/` | `privacy` | core/views/public.py:59 | `legal/privacy.html` | — | — | — | — |
+| `/contact/` | `contact` | core/views/public.py:63 | `contact.html` | — | — | — | — |
+| `/contact/submit/` | `contact_submit` | core/views/public.py:68 | — | `ContactRequest` | — | `services.contact.date_din_cerere`<br>`services.contact.salveaza_si_anunta`<br>`services.contact.valideaza` | — |
+| `/despre/` | `despre` | core/views/public.py:18 | `public/despre.html` | — | — | — | — |
+| `/galerie-foto/` | `galerie_landing` | core/views/public.py:13 | `public/galerie_landing.html` | `GalleryMedia` | — | — | — |
+| `/termeni/` | `terms` | core/views/public.py:55 | `legal/terms.html` | — | — | — | — |
 
 <a id="f-autentificare"></a>
 ### Autentificare

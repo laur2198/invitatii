@@ -50,3 +50,7 @@ static_root/
 
 # Exporturi de design (mockup-uri) — păstrate în afara repo-ului
 /stitch/
+
+# Coverage
+.coverage
+htmlcov/
