@@ -7,7 +7,8 @@ from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from core.models import BudgetCategory, BudgetItem
-from .._base import _get_selected_event, _resolve_currency_code, user_has_perm
+from .._base import _get_selected_event, user_has_perm
+from core.services.buget import _resolve_currency_code
 
 
 @login_required

@@ -181,16 +181,16 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/buget/` | `budget_summary` | core/views/buget/sumar.py:40 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`Raspunsuri` | `BudgetCurrencyForm` | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/buget/categorii.py:24 | `dashboard/budget/category_detail.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/buget/categorii.py:130 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `views._base._get_accessible_events`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:51 | — | `BudgetCategory` | — | `views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/buget/categorii.py:206 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/buget/categorii.py:161 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/buget/categorii.py:190 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
-| `/buget/categorie/noua/` | `budget_category_create` | core/views/buget/categorii.py:85 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:14 | — | `BudgetItem` | — | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:85 | — | `BudgetCategory`<br>`BudgetItem` | — | `views._base._get_selected_event`<br>`views._base._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/` | `budget_summary` | core/views/buget/sumar.py:41 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`Raspunsuri` | `BudgetCurrencyForm` | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/buget/categorii.py:20 | `dashboard/budget/category_detail.html` | `BudgetCategory` | — | `services.buget._resolve_currency_code`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/buget/categorii.py:126 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `services.buget._resolve_currency_code`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:52 | — | `BudgetCategory` | — | `services.buget._resolve_currency_code`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/buget/categorii.py:202 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/buget/categorii.py:157 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/buget/categorii.py:186 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
+| `/buget/categorie/noua/` | `budget_category_create` | core/views/buget/categorii.py:81 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
+| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:15 | — | `BudgetItem` | — | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
+| `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:86 | — | `BudgetCategory`<br>`BudgetItem` | — | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
 | `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/buget/articole.py:52 | `dashboard/budget/item_form.html` | `BudgetItem` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
 | `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/buget/articole.py:88 | `dashboard/budget/confirm_delete.html` | `BudgetItem` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
 | `/buget/item/nou/<int:category_id>/` | `budget_item_create` | core/views/buget/articole.py:17 | `dashboard/budget/item_form.html` | `BudgetCategory` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
@@ -572,7 +572,7 @@ _nimic_
 - core/templates/utilizator/dashboard.html — 783 linii (limită 250)
 - core/templates/utilizator/galerie_foto.html — 717 linii (limită 250)
 - core/templates/utilizator/transport_editor.html — 677 linii (limită 250)
-- core/views/_base.py — 647 linii (limită 300)
+- core/views/_base.py — 641 linii (limită 300)
 - core/templates/utilizator/colaboratori.html — 636 linii (limită 250)
 - core/templates/catalog.html — 611 linii (limită 250)
 - core/templates/utilizator/sondaje.html — 593 linii (limită 250)

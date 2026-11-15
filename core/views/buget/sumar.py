@@ -10,7 +10,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from core.forms import BudgetCurrencyForm
 from core.models import BudgetCategory, BudgetItem, Invitatie, Raspunsuri
-from .._base import _get_selected_event, _resolve_currency_code, user_has_perm
+from .._base import _get_selected_event, user_has_perm
+from core.services.buget import _resolve_currency_code
 
 
 def _seed_budget_categories(event: Invitatie):

@@ -125,6 +125,9 @@ from django.conf import settings as _dj_settings
 from core.services.mese import (  # noqa: F401 — re-export temporar, de șters
     _compute_seating_summary,
 )
+from core.services.buget import (  # noqa: F401 — re-export temporar, de șters
+    _resolve_currency_code,
+)
 
 GALLERY_MEDIA_PAGE_SIZE = getattr(_dj_settings, "GALLERY_MEDIA_PAGE_SIZE", 16)
 GALLERY_MAX_FILE_SIZE = getattr(_dj_settings, "GALLERY_MAX_FILE_SIZE", 25 * 1024 * 1024)
@@ -636,12 +639,3 @@ def _get_selected_event(request):
     if first:
         request.session[ACTIVE_INV_SESSION_KEY] = str(first.id)
     return first, accessible_events, bool(first)
-
-
-def _resolve_currency_code(event: Invitatie, user) -> str:
-    if event and getattr(event, "currency", None):
-        return event.currency
-    profile = getattr(user, "profile", None)
-    if profile and getattr(profile, "currency", None):
-        return profile.currency
-    return Invitatie.CURRENCY_RON
