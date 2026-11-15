@@ -310,10 +310,12 @@
         <span class="material-symbols-outlined">bar_chart</span>
         <span class="hub-tool-link__label">Statistici</span>
       </a>
+      {% if features.transport %}
       <a class="hub-tool-link" href="{% url 'transport_editor' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">directions_bus</span>
         <span class="hub-tool-link__label">Transport & Cazare</span>
       </a>
+      {% endif %}
     </div>
   </div>
 
@@ -354,18 +356,24 @@
         <span class="material-symbols-outlined">photo_library</span>
         <span class="hub-tool-link__label">Galerie Foto</span>
       </a>
+      {% if features.playlist %}
       <a class="hub-tool-link" href="{% url 'playlist_dashboard' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">music_note</span>
         <span class="hub-tool-link__label">Playlist DJ</span>
       </a>
+      {% endif %}
+      {% if features.sondaje %}
       <a class="hub-tool-link" href="{% url 'sondaje_dashboard' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">poll</span>
         <span class="hub-tool-link__label">Sondaje</span>
       </a>
+      {% endif %}
+      {% if features.wishlist %}
       <a class="hub-tool-link" href="{% url 'wishlist_dashboard' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">card_giftcard</span>
         <span class="hub-tool-link__label">Wishlist</span>
       </a>
+      {% endif %}
     </div>
   </div>
 
@@ -376,22 +384,28 @@
       Post-eveniment & Mulțumiri
     </h2>
     <div class="hub-tools">
+      {% if features.ecard %}
       <a class="hub-tool-link" href="{% url 'ecard_editor' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">mail</span>
         <span class="hub-tool-link__label">eCard Mulțumire</span>
       </a>
+      {% endif %}
+      {% if features.dar_digital %}
       <a class="hub-tool-link" href="{% url 'dar_digital_dashboard' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">volunteer_activism</span>
         <span class="hub-tool-link__label">Dar Digital</span>
       </a>
+      {% endif %}
       <a class="hub-tool-link" href="{% url 'raport_eveniment' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">summarize</span>
         <span class="hub-tool-link__label">Raport Eveniment</span>
       </a>
+      {% if features.statistici_extinse %}
       <a class="hub-tool-link" href="{% url 'stats_dashboard' %}?inv={{ inv_id }}">
         <span class="material-symbols-outlined">insights</span>
         <span class="hub-tool-link__label">Statistici Complete</span>
       </a>
+      {% endif %}
     </div>
   </div>
 
@@ -439,10 +453,12 @@
             <span class="hub-tool-link__label">Export PDF</span>
           </a>
           {% endif %}
+          {% if features.etichete %}
           <a class="hub-tool-link" href="{% url 'etichete_preview' %}?inv={{ inv_id }}">
             <span class="material-symbols-outlined">label</span>
             <span class="hub-tool-link__label">Etichete</span>
           </a>
+          {% endif %}
         </div>
 
         <!-- Public link -->

@@ -16,7 +16,22 @@ FLAGS_IMPLICITE = {
     # B13: exportul JPG/PDF cerea Playwright + Chromium pe server. După lansare:
     # export generat din șabloanele noi (vezi planul).
     "export_invitatie": False,
+    # Funcții ascunse la lansare (CLAUDE.md) — reactivate după cerere reală.
+    "playlist": False,
+    "sondaje": False,
+    "wishlist": False,
+    "ecard": False,
+    "etichete": False,
+    "transport": False,
+    "statistici_extinse": False,
+    "dar_digital": False,
+    # Șabloanele de botez / majorat / aniversare: ascunse din catalog (invitațiile
+    # existente care le folosesc se afișează în continuare).
+    "sabloane_alte_evenimente": False,
 }
+
+# Categoriile de șabloane controlate de flag-ul „sabloane_alte_evenimente”.
+CATEGORII_ALTE_EVENIMENTE = ("botez", "majorat", "aniversare")
 
 
 def activ(nume: str) -> bool:
@@ -43,3 +58,15 @@ def necesita_flag(nume: str):
             return view(request, *args, **kwargs)
         return wrapper
     return decorator
+
+
+def rute_cu_flag(nume: str, rute: list) -> list:
+    """Aplică @necesita_flag pe toate rutele unui grup din urls.py (404 când e oprit)."""
+    decorator = necesita_flag(nume)
+    for ruta in rute:
+        ruta.callback = decorator(ruta.callback)
+    return rute
+
+
+def categorie_sablon_vizibila(categorie: str) -> bool:
+    return categorie not in CATEGORII_ALTE_EVENIMENTE or activ("sabloane_alte_evenimente")

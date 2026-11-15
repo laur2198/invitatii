@@ -3,7 +3,7 @@ Fiecare template de invitație din tabela `Templates` se randează:
 - în preview-ul din catalog (`/catalog/model/<alias>/`);
 - pe pagina publică văzută de invitați (`/inv/<slug>/`), ca vizitator anonim.
 """
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from core.models import Templates
@@ -42,8 +42,19 @@ class TemplateInvitatieTest(StaticeCaInProductie, TestCase):
                 + "\n  ".join(erori)
             )
 
+    @override_settings(FEATURE_FLAGS={"sabloane_alte_evenimente": True})
     def test_preview_catalog(self):
+        # Flag pornit: verificăm că și șabloanele ascunse la lansare se randează.
         self._verifica(lambda s: reverse("afisare_model", kwargs={"model": s.alias}))
+
+    def test_sabloanele_alte_evenimente_sunt_ascunse_la_lansare(self):
+        ascuns = next(s for s in self.sabloane if s.categorie == "botez")
+        nunta = next(s for s in self.sabloane if s.categorie == "nunta")
+        catalog = self.client.get(reverse("catalog"), secure=True)
+        self.assertNotContains(catalog, ascuns.alias)
+        self.assertContains(catalog, nunta.alias)
+        preview = self.client.get(reverse("afisare_model", kwargs={"model": ascuns.alias}), secure=True)
+        self.assertEqual(preview.status_code, 404)
 
     def test_pagina_publica_pentru_invitati(self):
         def url_public(sablon):

@@ -7,6 +7,7 @@ from django.contrib.auth.views import (
     PasswordResetCompleteView,
 )
 from . import views
+from .features import rute_cu_flag
 
 urlpatterns = [
     # ── Pagini publice ──────────────────────────────────────────────────────
@@ -192,57 +193,73 @@ urlpatterns = [
     path('inv/<str:slug_or_id>/timeline/', views.timeline_public, name='timeline_public'),
 
     # ── DJ Playlist (7.1) — dashboard + public ────────────────────────────────
-    path('playlist/', views.playlist_dashboard, name='playlist_dashboard'),
-    path('playlist/<int:melodie_id>/sterge/', views.playlist_sterge_api, name='playlist_sterge'),
-    path('playlist/export/csv/', views.playlist_export_csv, name='playlist_export_csv'),
-    path('playlist/export/pdf/', views.playlist_export_pdf, name='playlist_export_pdf'),
-    path('inv/<str:slug_or_id>/playlist/', views.playlist_public_api, name='playlist_public'),
-    path('inv/<str:slug_or_id>/playlist/sugestie/', views.playlist_sugestie_api, name='playlist_sugestie'),
-    path('inv/<str:slug_or_id>/playlist/<int:melodie_id>/vot/', views.playlist_vot_api, name='playlist_vot'),
+    *rute_cu_flag("playlist", [
+        path('playlist/', views.playlist_dashboard, name='playlist_dashboard'),
+        path('playlist/<int:melodie_id>/sterge/', views.playlist_sterge_api, name='playlist_sterge'),
+        path('playlist/export/csv/', views.playlist_export_csv, name='playlist_export_csv'),
+        path('playlist/export/pdf/', views.playlist_export_pdf, name='playlist_export_pdf'),
+        path('inv/<str:slug_or_id>/playlist/', views.playlist_public_api, name='playlist_public'),
+        path('inv/<str:slug_or_id>/playlist/sugestie/', views.playlist_sugestie_api, name='playlist_sugestie'),
+        path('inv/<str:slug_or_id>/playlist/<int:melodie_id>/vot/', views.playlist_vot_api, name='playlist_vot'),
+    ]),
 
     # ── Sondaje (7.2) ─────────────────────────────────────────────────────────
-    path('sondaje/', views.sondaje_dashboard, name='sondaje_dashboard'),
-    path('sondaje/api/', views.sondaj_create, name='sondaj_create'),
-    path('sondaje/api/<int:sondaj_id>/', views.sondaj_edit, name='sondaj_edit'),
-    path('sondaje/export/csv/', views.sondaje_export_csv, name='sondaje_export_csv'),
-    path('sondaje/export/pdf/', views.sondaje_export_pdf, name='sondaje_export_pdf'),
-    path('inv/<str:slug_or_id>/sondaje/', views.sondaj_public_api, name='sondaj_public'),
-    path('inv/<str:slug_or_id>/sondaje/<int:sondaj_id>/raspunde/', views.sondaj_raspunde_api, name='sondaj_raspunde'),
+    *rute_cu_flag("sondaje", [
+        path('sondaje/', views.sondaje_dashboard, name='sondaje_dashboard'),
+        path('sondaje/api/', views.sondaj_create, name='sondaj_create'),
+        path('sondaje/api/<int:sondaj_id>/', views.sondaj_edit, name='sondaj_edit'),
+        path('sondaje/export/csv/', views.sondaje_export_csv, name='sondaje_export_csv'),
+        path('sondaje/export/pdf/', views.sondaje_export_pdf, name='sondaje_export_pdf'),
+        path('inv/<str:slug_or_id>/sondaje/', views.sondaj_public_api, name='sondaj_public'),
+        path('inv/<str:slug_or_id>/sondaje/<int:sondaj_id>/raspunde/', views.sondaj_raspunde_api, name='sondaj_raspunde'),
+    ]),
 
     # ── eCard mulțumire (7.3) ─────────────────────────────────────────────────
-    path('ecard/', views.ecard_editor, name='ecard_editor'),
-    path('ecard/api/', views.ecard_save_api, name='ecard_save'),
-    path('ecard/broadcast/', views.ecard_broadcast_api, name='ecard_broadcast'),
-    path('inv/<str:slug_or_id>/ecard/', views.ecard_public, name='ecard_public'),
+    *rute_cu_flag("ecard", [
+        path('ecard/', views.ecard_editor, name='ecard_editor'),
+        path('ecard/api/', views.ecard_save_api, name='ecard_save'),
+        path('ecard/broadcast/', views.ecard_broadcast_api, name='ecard_broadcast'),
+        path('inv/<str:slug_or_id>/ecard/', views.ecard_public, name='ecard_public'),
+    ]),
 
     # ── Dar digital (7.4) ────────────────────────────────────────────────────
-    path('dar-digital/', views.dar_digital_dashboard, name='dar_digital_dashboard'),
-    path('dar-digital/config/', views.dar_digital_config_api, name='dar_digital_config'),
-    path('dar-digital/webhook/', views.dar_digital_webhook, name='dar_digital_webhook'),
-    path('inv/<str:slug_or_id>/dar/', views.dar_digital_public, name='dar_digital_public'),
-    path('inv/<str:slug_or_id>/dar/intent/', views.dar_digital_create_intent, name='dar_digital_intent'),
+    *rute_cu_flag("dar_digital", [
+        path('dar-digital/', views.dar_digital_dashboard, name='dar_digital_dashboard'),
+        path('dar-digital/config/', views.dar_digital_config_api, name='dar_digital_config'),
+        path('dar-digital/webhook/', views.dar_digital_webhook, name='dar_digital_webhook'),
+        path('inv/<str:slug_or_id>/dar/', views.dar_digital_public, name='dar_digital_public'),
+        path('inv/<str:slug_or_id>/dar/intent/', views.dar_digital_create_intent, name='dar_digital_intent'),
+    ]),
 
     # ── Wishlist (7.5) ────────────────────────────────────────────────────────
-    path('wishlist/', views.wishlist_dashboard, name='wishlist_dashboard'),
-    path('wishlist/api/', views.wishlist_produs_create, name='wishlist_produs_create'),
-    path('wishlist/api/<int:produs_id>/', views.wishlist_produs_edit, name='wishlist_produs_edit'),
-    path('wishlist/fetch-url/', views.wishlist_fetch_url_api, name='wishlist_fetch_url'),
-    path('inv/<str:slug_or_id>/wishlist/', views.wishlist_public_api, name='wishlist_public'),
-    path('inv/<str:slug_or_id>/wishlist/<int:produs_id>/rezerva/', views.wishlist_rezerva_api, name='wishlist_rezerva'),
+    *rute_cu_flag("wishlist", [
+        path('wishlist/', views.wishlist_dashboard, name='wishlist_dashboard'),
+        path('wishlist/api/', views.wishlist_produs_create, name='wishlist_produs_create'),
+        path('wishlist/api/<int:produs_id>/', views.wishlist_produs_edit, name='wishlist_produs_edit'),
+        path('wishlist/fetch-url/', views.wishlist_fetch_url_api, name='wishlist_fetch_url'),
+        path('inv/<str:slug_or_id>/wishlist/', views.wishlist_public_api, name='wishlist_public'),
+        path('inv/<str:slug_or_id>/wishlist/<int:produs_id>/rezerva/', views.wishlist_rezerva_api, name='wishlist_rezerva'),
+    ]),
 
     # Transport & Cazare (5.5)
-    path('transport/', views.transport_viewer, name='transport_editor'),
-    path('transport/api/', views.transport_save_api, name='transport_save'),
-    path('transport/hotel/', views.hotel_create_api, name='hotel_create'),
-    path('transport/hotel/<int:hotel_id>/', views.hotel_edit_api, name='hotel_edit'),
-    path('inv/<str:slug_or_id>/transport/', views.transport_public, name='transport_public'),
+    *rute_cu_flag("transport", [
+        path('transport/', views.transport_viewer, name='transport_editor'),
+        path('transport/api/', views.transport_save_api, name='transport_save'),
+        path('transport/hotel/', views.hotel_create_api, name='hotel_create'),
+        path('transport/hotel/<int:hotel_id>/', views.hotel_edit_api, name='hotel_edit'),
+        path('inv/<str:slug_or_id>/transport/', views.transport_public, name='transport_public'),
+    ]),
 
     # Generator etichete (5.6)
-    path('etichete/', views.etichete_preview, name='etichete_preview'),
-    path('etichete/pdf/', views.etichete_pdf, name='etichete_pdf'),
+    *rute_cu_flag("etichete", [
+        path('etichete/', views.etichete_preview, name='etichete_preview'),
+        path('etichete/pdf/', views.etichete_pdf, name='etichete_pdf'),
+    ]),
 
     # Statistici complete (8.1)
-    path('stats/', views.stats_dashboard, name='stats_dashboard'),
+    *rute_cu_flag("statistici_extinse", [
+        path('stats/', views.stats_dashboard, name='stats_dashboard'),
+    ]),
 
     # Raport post-eveniment (8.2)
     path('raport/', views.raport_eveniment, name='raport_eveniment'),

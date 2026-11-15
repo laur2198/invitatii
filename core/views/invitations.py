@@ -18,6 +18,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, UpdateView
 
 from core.services.parametri import uuid_valid
+from core.features import CATEGORII_ALTE_EVENIMENTE, activ, categorie_sablon_vizibila
 from core.forms import InvitatieForm
 from core.models import Invitatie, Templates
 
@@ -31,8 +32,22 @@ from ._base import (
 )
 
 
-def catalog_viewer(request):
+def _sabloane_vizibile():
     qs = Templates.objects.all()
+    if not activ("sabloane_alte_evenimente"):
+        qs = qs.exclude(categorie__in=CATEGORII_ALTE_EVENIMENTE)
+    return qs
+
+
+def _sablon_vizibil_sau_404(alias):
+    sablon = get_object_or_404(Templates, alias=alias)
+    if not categorie_sablon_vizibila(sablon.categorie):
+        raise Http404("Șablon indisponibil.")
+    return sablon
+
+
+def catalog_viewer(request):
+    qs = _sabloane_vizibile()
 
     event_selectat = request.GET.get("event", "all")
     stil_selectat = request.GET.get("stil", "all")
@@ -191,7 +206,7 @@ def _build_preview_invitation(template_obj):
 
 
 def afisare_model(request, model):
-    preview = get_object_or_404(Templates, alias=model)
+    preview = _sablon_vizibil_sau_404(model)
 
     preview_obj = _build_preview_invitation(preview)
 
@@ -215,7 +230,7 @@ def afisare_model(request, model):
 
 @login_required
 def sablon_viewer(request, sablon):
-    template_info = get_object_or_404(Templates, alias=sablon)
+    template_info = _sablon_vizibil_sau_404(sablon)
     invitation_id = request.GET.get("inv", "")
 
     accessible = _get_accessible_events(request.user)
