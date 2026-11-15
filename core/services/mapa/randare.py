@@ -9,10 +9,11 @@ ANTET = """# MAPA.md — harta proiectului fioriuniti
 > regenerează după orice schimbare de rute, view-uri, template-uri, modele sau statice.
 > Doar secțiunea „📝 Note” de la final se scrie de mână și e păstrată la regenerare.
 >
-> Legendă rute: **View** = fișier:linia `def`/`class` (prin decoratori) · **Template-uri** =
-> șiruri `.html`/`.txt` din codul view-ului (`{…}` = parte dinamică) · **Servicii** = funcții din
+> Legendă rute: **View** = fișier:linia `def`/`class` (prin decoratori) · **Template-uri** și
+> **Modele** = din codul view-ului și al serviciilor apelate (urmărite recursiv; `{…}` = parte dinamică) · **Servicii** = apelurile directe ale view-ului către funcții din
 > `services/`, `notificari`, `emails`, `utils` · **CSS/JS** = din template-ul
 > paginii și ce include (fără layout-ul părinte, vezi secțiunea Template-uri).
+> Nu apar: admin-ul Django și rutele doar de dezvoltare (`/media/`, servit de Django cu DEBUG).
 """
 
 MARCAJ_NOTE = "## 📝 Note"
@@ -45,6 +46,7 @@ def _cuprins(grupuri):
     linii += [
         "", "**Restul hărții**", "",
         "- [Template-uri](#sectiune-sabloane)",
+        "- [Fișiere statice](#sectiune-statice)",
         "- [Modele și relații](#sectiune-modele)",
         "- [⚠️ Avertismente](#sectiune-avertismente)",
         "- [📝 Note](#sectiune-note)", "",
@@ -74,7 +76,11 @@ def _sectiune_rute(grupuri, harta):
         if cheie in CHEI_REZUMATE:
             prefixe = sorted({"/".join(r.url.split("/")[:2]) + "/" for r in rute})
             linii += [f"{len(rute)} rute din pachet extern, sub {', '.join(f'`{p}`' for p in prefixe)}. "
-                      "Nu sunt detaliate (nu e codul nostru).", ""]
+                      "Doar URL și nume (view-urile nu sunt codul nostru).", "",
+                      "| URL | Nume |", "|---|---|"]
+            linii += [f"| `{_celula(r.url)}` | `{r.nume}` |" if r.nume else f"| `{_celula(r.url)}` | — |"
+                      for r in rute]
+            linii.append("")
             continue
         linii += _tabel_rute(rute, harta) + [""]
     return linii
@@ -104,6 +110,18 @@ def _sectiune_sabloane(harta):
             f"`{nume}`", s.linii, _cod(s.extends), _cod(s.include), _cod(statice),
             "<br>".join(note) or "—",
         )) + " |")
+    return linii + [""]
+
+
+def _sectiune_statice(statice):
+    linii = [
+        '<a id="sectiune-statice"></a>', "## Fișiere statice", "",
+        "Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin calea sau numele.", "",
+        "| Fișier | KB | Referit din |", "|---|---|---|",
+    ]
+    for f in statice:
+        referinte = "<br>".join(f"`{r}`" for r in f.referit_din) or "⚠️ nereferit"
+        linii.append(f"| `{f.cale}` | {f.marime_kb} | {referinte} |")
     return linii + [""]
 
 
@@ -146,12 +164,13 @@ def _sectiune_avertismente(av, harta):
     ]
 
 
-def randeaza(rute, harta, modele, avertismente, note):
+def randeaza(rute, harta, modele, avertismente, note, statice):
     grupuri = _grupeaza(rute)
     linii = [ANTET]
     linii += _cuprins(grupuri)
     linii += _sectiune_rute(grupuri, harta)
     linii += _sectiune_sabloane(harta)
+    linii += _sectiune_statice(statice)
     linii += _sectiune_modele(modele)
     linii += _sectiune_avertismente(avertismente, harta)
     linii += ['<a id="sectiune-note"></a>', MARCAJ_NOTE, "", note.strip("\n") + "\n"]

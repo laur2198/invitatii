@@ -103,15 +103,28 @@ def _rezolva(nume, spatiu_global, importuri, pachet):
     return spatiu_global.get(nume)
 
 
-def _clasifica(info, colector, spatiu_global, pachet):
+ADANCIME_SERVICII = 4  # cât de adânc urmărim apelurile între servicii
+
+
+def _clasifica(info, colector, spatiu_global, pachet, *, directe=True, vizitate=None, adancime=0):
+    """Modele, formulare și servicii folosite. Serviciile apelate sunt urmărite recursiv:
+    template-urile și modelele lor se adaugă la view; coloana „Servicii” = doar apelurile directe."""
+    vizitate = vizitate if vizitate is not None else set()
     for nume in colector.nume | set(colector.importuri):
         obj = _rezolva(nume, spatiu_global, colector.importuri, pachet)
         if inspect.isclass(obj) and issubclass(obj, models.Model) and not obj._meta.abstract:
             info.modele.add(obj.__name__)
-        elif inspect.isclass(obj) and issubclass(obj, BaseForm):
+        elif inspect.isclass(obj) and issubclass(obj, BaseForm) and directe:
             info.formulare.add(obj.__name__)
         elif inspect.isfunction(obj) and obj.__module__.startswith(MODULE_SERVICII):
-            info.servicii.add(f"{obj.__module__.removeprefix('core.')}.{obj.__name__}")
+            if directe:
+                info.servicii.add(f"{obj.__module__.removeprefix('core.')}.{obj.__name__}")
+            if obj not in vizitate and adancime < ADANCIME_SERVICII:
+                vizitate.add(obj)
+                sub, _ = colecteaza(obj)
+                info.sabloane.update(sub.sabloane)
+                _clasifica(info, sub, obj.__globals__, obj.__module__.rpartition(".")[0],
+                           directe=False, vizitate=vizitate, adancime=adancime + 1)
 
 
 def _analizeaza_functie(func, base_dir):

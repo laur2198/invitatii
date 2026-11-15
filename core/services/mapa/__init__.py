@@ -8,6 +8,7 @@ from .modele import colecteaza_modele
 from .randare import MARCAJ_NOTE, NOTE_IMPLICITE, randeaza
 from .rute import colecteaza_rute
 from .sabloane import construieste_harta
+from .statice import colecteaza_statice
 
 
 def extrage_note(text_existent: str) -> str:
@@ -31,7 +32,7 @@ def genereaza(base_dir, text_existent=""):
         "statice_nereferite": statice_nereferite(base_dir),
     }
     continut = randeaza(rute, harta, colecteaza_modele(base_dir), avertismente,
-                        extrage_note(text_existent))
+                        extrage_note(text_existent), colecteaza_statice(base_dir))
     sumar = {
         "rute": len(rute),
         "template-uri lipsă": len(harta.lipsa),

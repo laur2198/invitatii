@@ -7,6 +7,8 @@ from .analiza_cod import InfoCod, analizeaza_view, tinta_view
 from .functionalitati import functionalitate_pentru
 
 NAMESPACE_EXCLUSE = {"admin"}
+# Rute care există doar în dezvoltare (DEBUG): ar face harta dependentă de .env.
+VIEW_URI_DEZVOLTARE = {"django.views.static.serve"}
 
 
 @dataclass
@@ -44,6 +46,8 @@ def colecteaza_rute(base_dir):
     rute = []
     for url, nume, callback in _parcurge(get_resolver().url_patterns, "", ""):
         tinta = tinta_view(callback)
+        if f"{tinta.__module__}.{tinta.__name__}" in VIEW_URI_DEZVOLTARE:
+            continue
         rute.append(Ruta(
             url=url,
             nume=nume,
