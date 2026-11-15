@@ -3,7 +3,6 @@ Invitation CRUD views: catalog, create, delete, edit, list, public access.
 """
 from datetime import date
 from types import SimpleNamespace
-from uuid import UUID
 
 from datetime import datetime as _dt
 
@@ -27,7 +26,6 @@ from ._base import (
     _gallery_session_key,
     _get_accessible_events,
     _process_rsvp_submission,
-    _resolve_invitation,
     _user_can_create_event,
     user_has_perm,
 )
