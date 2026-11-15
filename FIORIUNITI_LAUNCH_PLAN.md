@@ -70,6 +70,8 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Sentry (backend).
 - [ ] Turnstile pe înregistrare, resetare parolă, contact, RSVP, upload galerie invitat.
 - [ ] Rate limit și pe înregistrare și resetare parolă.
+- [ ] Proxy HTTPS (B24): `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')` + nginx trimite `X-Forwarded-Proto`; verificat că nu apare buclă de redirect pe staging.
+- [ ] Rate limit pe IP-ul real (B25): `RATELIMIT_IP_META_KEY` pe `CF-Connecting-IP` (doar de la IP-urile Cloudflare) + cache Redis comun pentru toți workerii gunicorn.
 - [ ] Google OAuth + Facebook Login (aplicații create, chei în `.env`, testate pe domeniu). Unire automată de cont la același email. Utilizatorii sociali primesc `Profile` și intră în onboarding.
 - [ ] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată.
 - [ ] Mutat cron-urile (`send_raport_emails`, remindere) pe Celery beat.
@@ -148,6 +150,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Pagini legale actualizate: termeni, confidențialitate (GDPR), cookie-uri, link ANPC + SOL în footer.
 - [ ] Banner cookie-uri cu **Consent Mode v2** (necesar pentru Google Ads și Meta Pixel în UE).
 - [ ] Facturare: factură pentru fiecare plată (serviciu de facturare sau manual la început). Green Pheonix e neplătitoare de TVA.
+- [ ] Descărcarea facturii (B26): azi `factura_download` cade în tăcere pe HTML (`xhtml2pdf` lipsă) — înlocuit cu factura reală din serviciul de facturare.
 
 ---
 

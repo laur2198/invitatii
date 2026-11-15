@@ -12,7 +12,7 @@ Ultima actualizare: 2026-11-15 — S1 pornit: teste de bază scrise (smoke pe 17
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
 
-- Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13)** · branch `s1-fundatie`
+- Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13 + B23, B34, B32, B16)** · branch `s1-fundatie`
   - [x] 1. Branch `s1-fundatie` + commit `CLAUDE.md`, `CREIER.md`, plan (bb3a109)
   - [x] 2. Mediu curat (venv nou, doar `requirements.txt`) → B01 reprodus: aplicația nu pornește (`cryptography` lipsă)
   - [x] 3. Teste scrise și rulate (`core/tests/test_smoke.py`, `test_templates.py`, `test_auth.py`) → pică pe B01–B10 + B23 (nou)
@@ -20,12 +20,15 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [ ] 5. B02 — login (`django_ratelimit`)
   - [ ] 6. B03 — înregistrare (`login()` cu `backend`)
   - [ ] 7. B04 — `collectstatic` (`hero.jpg`)
-  - [ ] 8. B05–B08 — sintaxă în 4 șabloane
-  - [ ] 9. B09 — `eden_modern.html` lipsă
-  - [ ] 10. B10 — export GDPR (`description` → `detail`)
-  - [ ] 11. B11 — propunere anonimizare cont → **așteaptă aprobare**
-  - [ ] 12. B13 — propunere 2 variante export JPG/PDF → **așteaptă decizie**
-
+  - [ ] 8. B23 — `STORAGES["default"]` → apoi smoke complet și **raport către Laurențiu înainte de pasul 9**
+  - [ ] 9. B05–B08 — sintaxă în 4 șabloane
+  - [ ] 10. B09 — `eden_modern.html` lipsă
+  - [ ] 11. B10 — export GDPR (`description` → `detail`)
+  - [ ] 12. B34 — `?inv=` invalid → 500
+  - [ ] 13. B16 — setări de test (`SECURE_SSL_REDIRECT=False`, statice fără manifest)
+  - [ ] 14. B32 — credențiale din `creeaza_cont_test.py` în variabile de mediu (fără rescriere de istorie)
+  - [ ] 15. B11 — propunere anonimizare cont → **așteaptă aprobare**
+  - [ ] 16. B13 — propunere 2 variante export JPG/PDF → **așteaptă decizie**
 ---
 
 ## 🐞 Probleme deschise
@@ -54,18 +57,18 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
 | B21 | 🟢 | `Templates` | `aurfiligranregal.html` există ca fișier, dar nu e înregistrat în DB | S1 |
 | B22 | 🟢 | Repo | Fișiere care nu au ce căuta în git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `media/` (deși e în `.gitignore`), `stitch/` (38 MB). `typing_extensions.py` din rădăcină umbrește pachetul instalat când Django rulează din rădăcină | S1 |
-| B23 | 🔴 | `proiect/settings.py:99` | `STORAGES` definește doar `staticfiles`, lipsește `default` → `InvalidStorageError` la orice acces la un fișier încărcat (`.url`, upload). Reprodus în smoke: dashboard, editor, listă invitații, hub, galerie, eCard, **pagina publică a invitației** dau 500 de îndată ce invitația are o poză | S1 (găsit 2026-11-15) |
-| B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (deploy) |
-| B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 |
-| B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (facturare) |
+| B23 | 🔴 | `proiect/settings.py:99` | `STORAGES` definește doar `staticfiles`, lipsește `default` → `InvalidStorageError` la orice acces la un fișier încărcat (`.url`, upload). Reprodus în smoke: dashboard, editor, listă invitații, hub, galerie, eCard, **pagina publică a invitației** dau 500 de îndată ce invitația are o poză | S1 (azi, după B04) |
+| B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (task în plan) — azi doar setările de test, vezi B16 |
+| B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
+| B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
 | B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
 | B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → 500 cu textul excepției trimis în JSON (`str(exc)`) | S5 |
 | B29 | 🟡 | `core/views/_base.py:561-566` | Limita de evenimente numără doar invitațiile ne-șterse → șterge + creează din nou ocolește limita (legat de B12) | S7 |
 | B30 | 🟢 | `core/views/invitations.py:438` | `confirmare__isnull=True` pe câmp non-null → „în așteptare” e mereu 0 în hub | S5 |
 | B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
-| B32 | 🟡 | `core/management/commands/creeaza_cont_test.py:24-25, 58-59` | Username + parolă scrise în cod (în git) și verificare SSL dezactivată. Dacă parola e folosită undeva real → de schimbat | S1 |
+| B32 | 🟡 | `core/management/commands/creeaza_cont_test.py:24-25, 58-59` | Username + parolă scrise în cod (în git) și verificare SSL dezactivată. Dacă parola e folosită undeva real → de schimbat | S1 (azi) |
 | B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
-| B34 | 🟡 | `core/views/_base.py:638` (`_get_selected_event`) | `?inv=` cu valoare care nu e UUID → `ValidationError` → 500. Reprodus: `/buget/?inv=abc`, `/checklist/?inv=abc` | S1 |
+| B34 | 🟡 | `core/views/_base.py:638` (`_get_selected_event`) | `?inv=` cu valoare care nu e UUID → `ValidationError` → 500. Reprodus: `/buget/?inv=abc`, `/checklist/?inv=abc` | S1 (azi, după B10) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
