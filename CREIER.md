@@ -12,6 +12,16 @@ Ultima actualizare: 2026-11-15 — S1: toate bug-urile blocante închise (B01–
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
 
+- Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
+  - [x] Q1. Șterge `core/utils.py` (logică de acces veche) — cod mort
+  - [ ] Q8/Q9. `.env.example` compatibil decouple; prod forțează SMTP; `test_setari` independent de `.env`
+  - [ ] Q11. CI GitHub Actions (ruff, check, makemigrations, teste pe Postgres, collectstatic)
+  - [ ] Q10. ruff în `pyproject.toml`; `--fix` doar importuri (commit separat)
+  - [ ] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
+  - [ ] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
+  - [ ] Q2. `except Exception`/`pass` restrânse sau logate
+  - [ ] Q3/Q4. Teste de comportament + complexitate < C (upload invitat, contact, galerie publică, RSVP); acoperire services ≥80%, views galerie/rsvp/plăți ≥70%
+
 - Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13 + B23, B34, B32, B16)** · branch `s1-fundatie`
   - [x] 1. Branch `s1-fundatie` + commit `CLAUDE.md`, `CREIER.md`, plan (bb3a109)
   - [x] 2. Mediu curat (venv nou, doar `requirements.txt`) → B01 reprodus: aplicația nu pornește (`cryptography` lipsă)
@@ -99,6 +109,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
 | M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
 | M15 | `_model_has_field` din `core/views/_base.py` | Dublură; `core/utils.py` are propria definiție, folosită acolo | [x] șters (e8208cf) |
+| M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (acest commit) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
