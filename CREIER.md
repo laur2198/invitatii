@@ -15,7 +15,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 - Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
   - [x] Q1. Șterge `core/utils.py` (logică de acces veche) — cod mort
   - [x] Q8/Q9. `.env.example` compatibil decouple; prod forțează SMTP; `test_setari` independent de `.env`
-  - [ ] Q11. CI GitHub Actions (ruff, check, makemigrations, teste pe Postgres, collectstatic)
+  - [x] Q11. CI GitHub Actions (ruff, check, makemigrations, teste pe Postgres, collectstatic)
   - [ ] Q10. ruff în `pyproject.toml`; `--fix` doar importuri (commit separat)
   - [ ] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
   - [ ] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
@@ -85,6 +85,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B44 | 🟢 | `core/services/buget_pdf.py` (și celelalte PDF-uri reportlab) | Helvetica nu are diacritice românești → „ș/ț/ă/î/â” din numele cuplului și categorii ies greșit în PDF. Necesită un font TTF înregistrat | S8 |
 | B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
+| B50 | 🔴 | `core/migrations/0002_alter_invitatie_options_invitatie_biserica_nume_and_more.py:238` | Migrațiile **nu rulează pe PostgreSQL**: 0002 schimbă `Invitatie.id` din `bigint` în `uuid` (`AlterField`) → Postgres: `cannot cast type bigint to uuid`. Pe SQLite merge (reconstruiește tabela). Producția (S2) e pe Postgres → nu se poate crea baza. Găsit rulând testele pe Postgres 16 local. **Propunere (necesită aprobare, încalcă „nu edita migrații aplicate”):** în 0002, pe PostgreSQL doar, `DROP IDENTITY` + `ALTER COLUMN id TYPE uuid USING gen_random_uuid()`; pe SQLite neschimbat (bazele existente nu sunt afectate). Alternativă: migrații refăcute de la zero + `migrate --fake` pe bazele existente | S1 (decizie) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
