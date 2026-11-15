@@ -51,6 +51,8 @@ def stripe_create_checkout(request):
     # Crează Purchase pending
     purchase = Purchase.objects.create(
         user=request.user,
+        client_nume=request.user.get_full_name() or request.user.username,
+        client_email=request.user.email,
         plan=plan,
         invitation=invitation,
         status=Purchase.STATUS_PENDING,

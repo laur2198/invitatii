@@ -756,7 +756,13 @@ class Purchase(models.Model):
         (STATUS_REFUNDED, 'Rambursat'),
     ]
 
-    user                      = models.ForeignKey(User, on_delete=models.CASCADE, related_name='purchases')
+    # SET_NULL: plata rămâne și după ștergerea contului (obligație fiscală, B11).
+    user                      = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name='purchases'
+    )
+    # Cine a plătit, păstrat pe plată (completat la creare și la ștergerea contului).
+    client_nume               = models.CharField(max_length=255, blank=True, default='')
+    client_email              = models.EmailField(blank=True, default='')
     plan                      = models.ForeignKey(Plan, on_delete=models.PROTECT, related_name='purchases')
     invitation                = models.ForeignKey(
         Invitatie, on_delete=models.SET_NULL, null=True, blank=True, related_name='purchases'

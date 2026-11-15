@@ -84,10 +84,10 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/export-date/` | `cont_export_date` | core/views/account.py:90 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
-| `/cont/onboarding/gata/` | `onboarding_done` | core/views/account.py:56 | — | `Profile` | — | — | — |
-| `/cont/setari/` | `cont_setari` | core/views/account.py:21 | `utilizator/cont_setari.html` | `Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | — | — |
-| `/cont/sterge/` | `cont_sterge` | core/views/account.py:64 | `utilizator/cont_sterge.html` | `Invitatie` | — | — | — |
+| `/cont/export-date/` | `cont_export_date` | core/views/account.py:87 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
+| `/cont/onboarding/gata/` | `onboarding_done` | core/views/account.py:57 | — | `Profile` | — | — | — |
+| `/cont/setari/` | `cont_setari` | core/views/account.py:22 | `utilizator/cont_setari.html` | `Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | — | — |
+| `/cont/sterge/` | `cont_sterge` | core/views/account.py:65 | `utilizator/cont_sterge.html` | — | — | `services.cont.anonimizeaza_cont` | — |
 
 <a id="f-dashboard"></a>
 ### Dashboard
@@ -248,14 +248,14 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/plati/` | `plati` | core/views/billing.py:182 | `utilizator/plati.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/billing.py:208 | `plata/factura.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/billing.py:192 | — | `Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/cont/plati/` | `plati` | core/views/billing.py:184 | `utilizator/plati.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/billing.py:210 | `plata/factura.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/billing.py:194 | — | `Purchase` | — | `notificari.notifica_plata_confirmata` | — |
 | `/preturi/` | `preturi` | core/views/billing.py:27 | `preturi.html` | `Plan` | — | — | — |
-| `/stripe/cancel/` | `stripe_cancel` | core/views/billing.py:137 | `plata/cancel.html` | — | — | — | — |
+| `/stripe/cancel/` | `stripe_cancel` | core/views/billing.py:139 | `plata/cancel.html` | — | — | — | — |
 | `/stripe/checkout/` | `stripe_create_checkout` | core/views/billing.py:37 | — | `Invitatie`<br>`Plan`<br>`Purchase` | — | — | — |
-| `/stripe/success/` | `stripe_success` | core/views/billing.py:106 | `plata/success.html` | `Purchase` | — | `notificari.notifica_plata_confirmata` | — |
-| `/stripe/webhook/` | `stripe_webhook` | core/views/billing.py:143 | — | `Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/stripe/success/` | `stripe_success` | core/views/billing.py:108 | `plata/success.html` | `Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/stripe/webhook/` | `stripe_webhook` | core/views/billing.py:145 | — | `Purchase` | — | `notificari.notifica_plata_confirmata` | — |
 
 <a id="f-suport"></a>
 ### Suport
@@ -397,7 +397,7 @@
 | `dashboard/budget/confirm_delete.html` | 85 | `utilizator/base_dashboard.html` | — | — | — |
 | `dashboard/budget/item_form.html` | 178 | `utilizator/base_dashboard.html` | — | — | — |
 | `dashboard/budget/summary.html` | 818 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `emails/account_deleted.html` | 10 | `emails/base_email.html` | — | — | — |
+| `emails/account_deleted.html` | 11 | `emails/base_email.html` | — | — | — |
 | `emails/base_email.html` | 36 | — | — | — | — |
 | `emails/collaborator_invite.html` | 10 | `emails/base_email.html` | — | — | — |
 | `emails/dar_receipt.html` | 29 | `emails/base_email.html` | — | — | — |
@@ -454,7 +454,7 @@
 | `utilizator/checklist.html` | 568 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/colaboratori.html` | 636 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/cont_setari.html` | 416 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/cont_sterge.html` | 186 | `utilizator/base_dashboard.html` | — | — | — |
+| `utilizator/cont_sterge.html` | 187 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/dar_digital.html` | 494 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/dashboard.html` | 783 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/ecard_editor.html` | 437 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
@@ -490,41 +490,41 @@
 
 | Model | Definit în | Relații (câmp → țintă, tip, on_delete, related_name) |
 |---|---|---|
-| `ActivityLog` | core/models.py:1015 | `invitation` → `Invitatie` (FK, CASCADE, `activity_logs`)<br>`user` → `User` (FK, SET_NULL, `activity_logs`) |
-| `ArticolBlog` | core/models.py:1132 | — |
+| `ActivityLog` | core/models.py:1021 | `invitation` → `Invitatie` (FK, CASCADE, `activity_logs`)<br>`user` → `User` (FK, SET_NULL, `activity_logs`) |
+| `ArticolBlog` | core/models.py:1138 | — |
 | `BudgetCategory` | core/models.py:491 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
 | `BudgetItem` | core/models.py:662 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
 | `CerereStergere` | core/models.py:351 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
-| `ChecklistTask` | core/models.py:849 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
+| `ChecklistTask` | core/models.py:855 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
 | `ContactRequest` | core/models.py:271 | — |
-| `DarDigital` | core/models.py:1069 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
-| `DaruriPrimite` | core/models.py:1093 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
+| `DarDigital` | core/models.py:1075 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
+| `DaruriPrimite` | core/models.py:1099 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
 | `EventCollaborator` | core/models.py:537 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
 | `GalleryAccessToken` | core/models.py:297 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
 | `GalleryMedia` | core/models.py:240 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
 | `GrupInvitati` | core/models.py:410 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
 | `GuestbookMessage` | core/models.py:334 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
-| `HotelRecomandat` | core/models.py:996 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
+| `HotelRecomandat` | core/models.py:1002 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
 | `Invitatie` | core/models.py:22 | `owner` → `User` (FK, CASCADE, `invitatii`) |
-| `InvitatieView` | core/models.py:826 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
-| `MelodieSugerate` | core/models.py:887 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
-| `MomentEveniment` | core/models.py:869 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
-| `Notificare` | core/models.py:1173 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
-| `OptiuneSondaj` | core/models.py:937 | `sondaj` → `Sondaj` (FK, CASCADE, `optiuni`) |
+| `InvitatieView` | core/models.py:832 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
+| `MelodieSugerate` | core/models.py:893 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
+| `MomentEveniment` | core/models.py:875 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
+| `Notificare` | core/models.py:1179 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
+| `OptiuneSondaj` | core/models.py:943 | `sondaj` → `Sondaj` (FK, CASCADE, `optiuni`) |
 | `Plan` | core/models.py:720 | — |
-| `ProdusWishlist` | core/models.py:957 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
+| `ProdusWishlist` | core/models.py:963 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
 | `Profile` | core/models.py:390 | `user` → `User` (O2O, CASCADE) |
-| `Purchase` | core/models.py:746 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, CASCADE, `purchases`) |
-| `RaspunsSondaj` | core/models.py:946 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
+| `Purchase` | core/models.py:746 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
+| `RaspunsSondaj` | core/models.py:952 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
 | `Raspunsuri` | core/models.py:424 | `gallery_access_token` → `GalleryAccessToken` (FK, SET_NULL, `responses`)<br>`grupuri` → `GrupInvitati` (M2M, —, `membri`)<br>`invitatie` → `Invitatie` (FK, CASCADE, `raspunsuri`) |
 | `SeatingPlan` | core/models.py:470 | `invitatie` → `Invitatie` (FK, CASCADE, `seating_plans`)<br>`owner` → `User` (FK, CASCADE, `seating_plans`) |
-| `Sondaj` | core/models.py:916 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
-| `SupportArticle` | core/models.py:805 | `category` → `SupportCategory` (FK, CASCADE, `articles`) |
-| `SupportCategory` | core/models.py:790 | — |
+| `Sondaj` | core/models.py:922 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
+| `SupportArticle` | core/models.py:811 | `category` → `SupportCategory` (FK, CASCADE, `articles`) |
+| `SupportCategory` | core/models.py:796 | — |
 | `Templates` | core/models.py:197 | — |
-| `TransportInfo` | core/models.py:977 | `invitation` → `Invitatie` (O2O, CASCADE, `transport_info`) |
+| `TransportInfo` | core/models.py:983 | `invitation` → `Invitatie` (O2O, CASCADE, `transport_info`) |
 | `Vendor` | core/models.py:521 | `event` → `Invitatie` (FK, CASCADE, `vendors`) |
-| `VotMelodie` | core/models.py:904 | `melodie` → `MelodieSugerate` (FK, CASCADE, `voturi`) |
+| `VotMelodie` | core/models.py:910 | `melodie` → `MelodieSugerate` (FK, CASCADE, `voturi`) |
 
 <a id="sectiune-avertismente"></a>
 ## ⚠️ Avertismente
@@ -557,8 +557,8 @@ _nimic_
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
+- core/models.py — 1222 linii (limită 300)
 - core/templates/utilizator/organizare_mese.html — 1219 linii (limită 250)
-- core/models.py — 1216 linii (limită 300)
 - core/views/gallery.py — 1123 linii (limită 300)
 - core/templates/raspunsurile_mele.html — 932 linii (limită 250)
 - core/templates/dashboard/budget/summary.html — 818 linii (limită 250)

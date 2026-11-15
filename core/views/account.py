@@ -11,6 +11,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from core.forms import AccountPasswordChangeForm, ProfileInfoForm
+from core.services.cont import anonimizeaza_cont
 from core.models import (
     ActivityLog, EventCollaborator, GalleryMedia,
     Invitatie, Profile, Purchase, Raspunsuri,
@@ -68,17 +69,13 @@ def cont_sterge(request):
             messages.error(request, "Numele de utilizator introdus nu corespunde. Contul nu a fost șters.")
             return redirect("cont_setari")
 
-        user = request.user
-        # Soft-delete toate invitatiile detinute — pastreaza datele 30 zile
-        # inainte ca CASCADE-ul Django sa le stearga fizic odata cu userul.
-        for inv in Invitatie.objects.filter(owner=user):
-            try:
-                inv.soft_delete()
-            except Exception:
-                pass
+        anonimizeaza_cont(request.user)
         logout(request)
-        user.delete()
-        messages.success(request, "Contul și toate datele tale au fost șterse definitiv.")
+        messages.success(
+            request,
+            "Contul și datele tale au fost șterse. Păstrăm doar evidența plăților, "
+            "cât timp ne obligă legislația fiscală.",
+        )
         return redirect("home")
 
     return render(request, "utilizator/cont_sterge.html", {
