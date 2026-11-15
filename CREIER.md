@@ -69,6 +69,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B32 | 🟡 | `core/management/commands/creeaza_cont_test.py:24-25, 58-59` | Username + parolă scrise în cod (în git) și verificare SSL dezactivată. Dacă parola e folosită undeva real → de schimbat | S1 (azi) |
 | B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
 | B34 | 🟡 | `core/views/_base.py:638` (`_get_selected_event`) | `?inv=` cu valoare care nu e UUID → `ValidationError` → 500. Reprodus: `/buget/?inv=abc`, `/checklist/?inv=abc` | S1 (azi, după B10) |
+| B35 | 🔴 | `core/templates/{index,contact,catalog,preturi}.html` (`og-image.png`), `public/blog.html:98,123` (`img/placeholder-4x3.png`) | `{% static %}` spre fișiere care nu există în `core/static/` → cu manifest, `ValueError: Missing staticfiles manifest entry` → în producție **home, contact, catalog, prețuri și blog dau 500**. `og-image.png` există doar pe branch-ul nemerge-uit `claude/review-production-plan-oamuK` (commit `5ae564a`); `placeholder-4x3.png` n-a existat niciodată (folosit și în M06/M07) | S1 (găsit 2026-11-15, propunere la raport) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 

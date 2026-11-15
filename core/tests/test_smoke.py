@@ -1,6 +1,7 @@
 """
-Smoke test: fiecare rută GET a aplicației nu dă 500, cu DEBUG=False,
-atât pentru vizitator anonim, cât și pentru un user logat cu o invitație.
+Smoke test: fiecare rută GET a aplicației nu dă 500, cu DEBUG=False și cu
+manifestul static real (ca în producție), atât pentru vizitator anonim, cât și
+pentru un user logat cu o invitație.
 
 + `collectstatic` trebuie să treacă (fără manifest, în producție toate paginile dau 500).
 """
@@ -13,7 +14,7 @@ from django.test import TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 
 from .helpers import (
-    STATIC_SIMPLU, argumente_ruta, construieste_eveniment_complet,
+    StaticeCaInProductie, argumente_ruta, construieste_eveniment_complet,
     creeaza_user, fara_loguri, toate_rutele,
 )
 
@@ -32,8 +33,7 @@ def _cere(client, url):
     return None
 
 
-@override_settings(STORAGES=STATIC_SIMPLU)
-class SmokeTest(TestCase):
+class SmokeTest(StaticeCaInProductie, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.owner = creeaza_user("mireasa")
@@ -81,9 +81,9 @@ class SmokeTest(TestCase):
 class CollectstaticTest(TestCase):
     """Fără collectstatic reușit nu există manifest → în producție toate paginile dau 500."""
 
-    def test_collectstatic_trece_si_home_se_randeaza(self):
+    def test_collectstatic_trece(self):
         with tempfile.TemporaryDirectory() as static_root:
             with override_settings(STATIC_ROOT=static_root):
                 call_command("collectstatic", interactive=False, verbosity=0)
-                response = self.client.get(reverse("home"), secure=True)
-        self.assertEqual(response.status_code, 200)
+                manifest = settings.STORAGES["staticfiles"]["BACKEND"]
+        self.assertIn("Manifest", manifest, "Producția trebuie să folosească manifestul.")

@@ -3,12 +3,12 @@ Fiecare template de invitație din tabela `Templates` se randează:
 - în preview-ul din catalog (`/catalog/model/<alias>/`);
 - pe pagina publică văzută de invitați (`/inv/<slug>/`), ca vizitator anonim.
 """
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from core.models import Templates
 
-from .helpers import STATIC_SIMPLU, creeaza_invitatie, creeaza_user, fara_loguri
+from .helpers import StaticeCaInProductie, creeaza_invitatie, creeaza_user, fara_loguri
 
 
 def _status_sau_eroare(client, url):
@@ -19,8 +19,7 @@ def _status_sau_eroare(client, url):
         return f"{type(exc).__name__}: {mesaj}"
 
 
-@override_settings(STORAGES=STATIC_SIMPLU)
-class TemplateInvitatieTest(TestCase):
+class TemplateInvitatieTest(StaticeCaInProductie, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.owner = creeaza_user("mireasa")

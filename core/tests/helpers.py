@@ -1,11 +1,15 @@
 """
 Utilitare comune pentru teste: date de test realiste și enumerarea rutelor GET.
 
-Notă: `STATIC_SIMPLU` înlocuiește doar storage-ul de statice (manifestul e
-verificat separat în `test_smoke.CollectstaticTest`). Storage-ul `default`
-rămâne cel din settings, ca testele să vadă exact ce vede producția.
+Două moduri pentru fișierele statice:
+- `StaticeCaInProductie` (smoke, șabloane): rulează `collectstatic` într-un director
+  temporar și folosește manifestul real → orice `{% static %}` spre un fișier
+  inexistent dă 500, exact ca în producție;
+- `STATIC_SIMPLU` (restul testelor): fără manifest, testează doar logica.
+Storage-ul `default` rămâne mereu cel din settings.
 """
 import logging
+import tempfile
 from contextlib import contextmanager
 from datetime import date, time, timedelta
 from decimal import Decimal
@@ -13,6 +17,8 @@ from decimal import Decimal
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
+from django.core.management import call_command
+from django.test import override_settings
 from django.urls import URLPattern, URLResolver, get_resolver
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -31,6 +37,24 @@ STATIC_SIMPLU = {
     **settings.STORAGES,
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+class StaticeCaInProductie:
+    """Mixin pentru TestCase: statice servite din manifestul generat de collectstatic."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._static_root = tempfile.TemporaryDirectory()
+        cls._static_override = override_settings(STATIC_ROOT=cls._static_root.name)
+        cls._static_override.enable()
+        call_command("collectstatic", interactive=False, verbosity=0)
+        super().setUpClass()
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        cls._static_override.disable()
+        cls._static_root.cleanup()
+
 
 # Namespace-uri care nu sunt ale aplicației (admin-ul Django are suita lui).
 NAMESPACE_EXCLUSE = {"admin"}
