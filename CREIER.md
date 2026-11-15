@@ -35,6 +35,11 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 15b. B39 — `creeaza_cont_test` refuză cu DEBUG=False (d14f042)
   - [x] 15c. B13 — varianta B: feature flag `export_invitatie` OFF (butoane ascunse, rute 404) (2e2f2a1); M13 șters (d3d23e0)
   - [x] 15. B11 — anonimizare cont (aprobat) (529a8f6): + sesiuni închise, SocialAccount/EmailAddress șterse, scos din colaborări, email de confirmare
+  - [x] 17. Curățenie repo: M03 (f775d34), M01–M02 (9af1e46), media/stitch/.vscode scoase din git (5972779)
+  - [x] 18. Settings pe medii `proiect/settings/{base,dev,prod}.py` (5e6d6c7)
+  - [x] 19. B17 Apple (916101e), B15 prețuri (f9a183a)
+  - [x] 20. Feature flags pentru funcțiile ascunse la lansare (64717bf)
+  - [ ] 21. Spargerea fișierelor Python mari (models, urls, gallery, _base, budget, invitations, forms)
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
 
