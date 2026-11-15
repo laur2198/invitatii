@@ -118,7 +118,7 @@ def cont_export_date(request):
 
     activitate = ActivityLog.objects.filter(
         user=user
-    ).values("id", "action", "description", "created_at")
+    ).values("id", "action", "detail", "created_at")
 
     data = {
         "utilizator": {
