@@ -26,7 +26,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [x] Login crapă: `django_ratelimit` lipsă (`core/views/auth.py`).
 - [x] Înregistrare dă 500 după crearea contului: `login()` fără `backend` cu 2 backend-uri de autentificare (`core/views/auth.py`).
 - [x] `collectstatic` eșuează: `preview_templates_css/aurfiligranregal.css` referă `hero.jpg` inexistent → în producție TOATE paginile dau 500.
-- [x] 5 template-uri crapă la invitați: `adelina_alexandru.html` (filtru `default` fără argument), `nunta_florala.html` și `majorat_royal.html` (ghilimele în `default:`), `botez_lumina.html` (expresie invalidă în template), `eden_modern.html` (fișier lipsă — șterge înregistrarea sau creează template-ul). Template `aurfiligranregal.html` există dar nu e în DB.
+- [x] ~~5 template-uri crapă la invitați~~ → reparate, apoi scoase din DB și șterse (decizie 2026-11-15, șabloanele noi în S5): `adelina_alexandru.html` (filtru `default` fără argument), `nunta_florala.html` și `majorat_royal.html` (ghilimele în `default:`), `botez_lumina.html` (expresie invalidă în template), `eden_modern.html` (fișier lipsă — șterge înregistrarea sau creează template-ul). Template `aurfiligranregal.html` există dar nu e în DB.
 - [x] Export date cont (GDPR) crapă: `FieldError 'description'` pe ActivityLog (`core/views/account.py`).
 - [ ] Ștergere cont: `user.delete()` șterge în cascadă invitațiile și **plățile**. Înlocuiește cu anonimizare; `Purchase.user` → `on_delete=SET_NULL` (+ migrație).
 - [ ] Export invitație JPG/PDF dă 500 (playwright lipsă). Decizie: generare cu Pillow/reportlab sau dezactivare la lansare — **nu** instala Chromium pe server pentru asta.
@@ -93,6 +93,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Landing nou: poziționare „organizator de nuntă”, diferențiatorii, prețuri, FAQ, CTA „Începe gratuit”.
 - [ ] Pagina `/preturi/` cu cele 3 pachete + add-on galerie.
 - [ ] Responsive 375 / 768 / 1024 / 1440. Lighthouse mobil ≥ 90 pe landing.
+- [ ] Design pentru cele 3 șabloane noi de invitație, odată cu direcția vizuală.
 
 ---
 
@@ -109,7 +110,10 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 ## S5 · 14–20 dec · Invitație, mini-site, RSVP
 
 - [ ] Editorul de invitație refăcut (preview live mobil/desktop, salvare automată).
-- [ ] 5 template-uri de nuntă finale, testate pe mobil (alegerea lor: cele mai bune din cele 14 funcționale + reparate).
+- [ ] Arhitectură de șabloane: `templates/invitatii/_base/invitatie_base.html` + partials comune (RSVP, program, locații, countdown, galerie, nași/părinți) + un **contract de date fix** pentru toate șabloanele.
+- [ ] Fiecare șablon nou în `templates/invitatii/<nume>/`, cu CSS propriu în `static/invitatii/<nume>/`. Șablonul definește doar aspectul, nu logica.
+- [ ] 3 șabloane noi la lansare, testate pe mobil.
+- [ ] Ștergerea celor 14 șabloane vechi (`modele/`) + CSS-ul și imaginile lor de preview + actualizarea fallback-ului `nunta_minimalist.html` din `invitations.py` (și migrație de date pentru invitațiile existente).
 - [ ] RSVP refăcut: accesibil (text mare, butoane mari), funcționează fără JavaScript.
 - [ ] `noindex` pe toate paginile `/inv/`, `/galerie-publica/`, mini-site.
 - [ ] Footer viral pe invitații și mini-site: „Creat cu Fiori Uniti — organizează-ți și tu nunta gratuit” (eliminabil doar pe Premium), cu UTM.
@@ -190,3 +194,4 @@ Metrici urmărite săptămânal: înscrieri, % onboarding complet, % publicare (
 - Login prin link magic pentru nași/colaboratori.
 - Subdomenii per eveniment (`ana-ion.fioriuniti.ro`).
 - Template-uri botez/majorat/aniversare în marketing.
+- +1 șablon nou de invitație la fiecare 2 săptămâni.

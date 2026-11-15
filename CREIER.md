@@ -28,6 +28,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 12. B34 — 1b35fd5 (30 de rute, nu 2) — `?inv=` invalid → 500
   - [x] 13. B16 — e928289 — setări de test (`SECURE_SSL_REDIRECT=False`, statice fără manifest)
   - [x] 14. B32 — fa51da2 — credențiale din `creeaza_cont_test.py` în variabile de mediu (fără rescriere de istorie)
+  - [x] 8b. B35 — `og-image.png` nou + placeholder (3c69504); test `test_static_refs.py` (5060777)
+  - [x] 8c. Decizie S5: 5 șabloane stricate scoase din DB (0049, fefd17d) + fișierele lor și `aurfiligranregal` șterse (d7b1c76); plan + decizie actualizate
   - [x] 14a. Cod mort: M04–M09 (d8b80b4), M11 (f70dcda)
   - [ ] 15. B11 — propunere anonimizare cont → **așteaptă aprobare**
   - [ ] 16. B13 — propunere 2 variante export JPG/PDF → **așteaptă decizie**
@@ -46,7 +48,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
 | B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
 | B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
-| B21 | 🟢 | `Templates` | `aurfiligranregal.html` există ca fișier, dar nu e înregistrat în DB | S1 |
 | B22 | 🟢 | Repo | Fișiere care nu au ce căuta în git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `media/` (deși e în `.gitignore`), `stitch/` (38 MB). `typing_extensions.py` din rădăcină umbrește pachetul instalat când Django rulează din rădăcină | S1 |
 | B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (task în plan) — azi doar setările de test, vezi B16 |
 | B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
@@ -57,8 +58,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B30 | 🟢 | `core/views/invitations.py:438` | `confirmare__isnull=True` pe câmp non-null → „în așteptare” e mereu 0 în hub | S5 |
 | B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
 | B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
-| B35 | 🔴 | `core/templates/{index,contact,catalog,preturi}.html` (`og-image.png`), `public/blog.html:98,123` (`img/placeholder-4x3.png`) | `{% static %}` spre fișiere care nu există în `core/static/` → cu manifest, `ValueError: Missing staticfiles manifest entry` → în producție **home, contact, catalog, prețuri și blog dau 500**. `og-image.png` există doar pe branch-ul nemerge-uit `claude/review-production-plan-oamuK` (commit `5ae564a`); `placeholder-4x3.png` n-a existat niciodată (folosit și în M06/M07) | S1 (găsit 2026-11-15, propunere la raport) |
-| B36 | 🟢 | `core/templates/modele/aurfiligranregal.html` | Eroare de sintaxă: ghilimele tipografice în tag (`”rsvp-form”`) → `TemplateSyntaxError`. Azi neatins de clienți pentru că șablonul nu e în DB (B21); trebuie reparat înainte de a-l înregistra. Găsit de `genereaza_mapa` | S1 (cu B21) |
 | B37 | 🔴 | `core/views/invitations.py:470`, `core/views/gallery.py:119` | `render(request, "404.html")`, dar `404.html` nu există → orice link greșit/expirat/șters de invitație sau galerie publică dă **500** în loc de 404 (reprodus: `/inv/link-gresit/`, `/galerie-publica/link-gresit/`). Nu există pagină 404 proprie | S1 (găsit 2026-11-15, propunere la raport) |
 | B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
 | B39 | 🟡 | `core/management/commands/creeaza_cont_test.py` | `--reset` face `User.objects.filter(username=...).delete()` fără nicio protecție: cu un username real în `.env`, rulat în producție, șterge contul cu plăți cu tot (cascadă, B11). Plus verificare SSL dezactivată la descărcarea pozelor. De refuzat rularea cu DEBUG=False | S1 |
@@ -108,15 +107,18 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B03 | 2026-11-15 | `eca310f` | `login(..., backend=ModelBackend)` la înregistrare |
 | B04 | 2026-11-15 | `0c39a00` | Scos `url("hero.jpg")` (fișierul n-a existat niciodată); collectstatic trece |
 | B23 | 2026-11-15 | `e4c6a56` | `STORAGES["default"] = FileSystemStorage`; smoke cu toate pozele trece pentru cele 11 rute afectate |
-| B05 | 2026-11-15 | `02dfc51` | Ghilimele tipografice (”) folosite ca delimitatori în secțiunea de confirmare → ASCII |
-| B06 | 2026-11-15 | `f114f3c` | Ghilimeaua de închidere a citatului restaurată (”) |
-| B07 | 2026-11-15 | `938857c` | Idem B06 |
-| B08 | 2026-11-15 | `27446a4` | Expresie Python → `{% with %}`/`{% if %}`; `slice:"-1"` → `slice:"-1:"`; test de acord de gen |
-| B09 | 2026-11-15 | `d2cbada` | Migrația 0048: șterge șablonul fără fișier; invitațiile care îl aveau trec pe `nunta_minimalist.html` |
+| B05 | 2026-11-15 | `02dfc51` | Ghilimele tipografice (”) folosite ca delimitatori în secțiunea de confirmare → ASCII — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B06 | 2026-11-15 | `f114f3c` | Ghilimeaua de închidere a citatului restaurată (”) — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B07 | 2026-11-15 | `938857c` | Idem B06 — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B08 | 2026-11-15 | `27446a4` | Expresie Python → `{% with %}`/`{% if %}`; `slice:"-1"` → `slice:"-1:"`; test de acord de gen — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B09 | 2026-11-15 | `d2cbada` | Migrația 0048: șterge șablonul fără fișier; invitațiile care îl aveau trec pe `nunta_minimalist.html` — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
 | B10 | 2026-11-15 | `8d73ffe` | `description` → `detail`; test pe conținutul exportului |
 | B16 | 2026-11-15 | `e928289` | `TEST_RUNNER` propriu: `SECURE_SSL_REDIRECT=False`, statice fără manifest; smoke/șabloane cer explicit manifestul de producție |
 | B32 | 2026-11-15 | `fa51da2` | Credențiale din `.env` (`CONT_TEST_USERNAME`/`CONT_TEST_PAROLA`), refuză fără ele, parola nu mai e afișată. **Istoria git nu e rescrisă: parola veche rămâne în commit-urile vechi → de considerat compromisă.** Rămâne: verificarea SSL dezactivată la descărcarea pozelor (vezi B39) |
 | B34 | 2026-11-15 | `1b35fd5` | `core/services/parametri.uuid_valid` aplicat la sursă; smoke extins cu `?inv=nu-e-uuid` (30 de rute afectate) |
+| B35 | 2026-11-15 | `3c69504` | `og-image.png` nou (Pillow, temporar până în S5) + `img/placeholder-4x3.png` neutru; test nou `test_static_refs.py` (`5060777`) pentru toată categoria |
+| B21 | 2026-11-15 | `d7b1c76` | Devenit irelevant: `aurfiligranregal.html` șters ca cod mort (decizia S5) |
+| B36 | 2026-11-15 | `d7b1c76` | Idem B21 |
 
 ---
 
@@ -128,3 +130,4 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 - 2026-11-15 — Prețuri: 179 / 299 / 449 lei + galerie 199 lei. Organizare gratuită, plată la publicare.
 - 2026-11-15 — Aplicație nativă: după lansare. Înainte: PWA.
 - 2026-11-15 — Dar digital scos la lansare (risc fiscal/legal). Apple login scos.
+- 2026-11-15 — **Șabloanele de invitație actuale se înlocuiesc în S5** cu o arhitectură nouă (`templates/invitatii/_base/` + partials comune + contract de date fix; 3 șabloane noi la lansare, apoi +1 la 2 săptămâni). Cele 5 stricate au fost scoase acum (0049 + ștergere fișiere); cele 14 care merg rămân **temporar**, doar pentru testarea fluxurilor — fără reparații de design sau refactorizări.
