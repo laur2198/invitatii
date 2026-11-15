@@ -20,7 +20,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
   - [x] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
   - [x] Q2. `except Exception`/`pass` restrânse sau logate
-  - [ ] Q3/Q4. Teste de comportament + complexitate < C (upload invitat, contact, galerie publică, RSVP); acoperire services ≥80%, views galerie/rsvp/plăți ≥70%
+  - [x] Q3/Q4a. Teste + complexitate < C: upload invitat B(8) (aa47b77), contact A(4) (1eaa083), galerie publică D(27)→A(2) (1a5802e), RSVP D(27)→B(6) (77bf6b3); pe drum B58 + B59 (dcb6196)
+  - [ ] Q3b. Acoperire services ≥80%, views galerie/rsvp/plăți ≥70%
 
 - Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13 + B23, B34, B32, B16)** · branch `s1-fundatie`
   - [x] 1. Branch `s1-fundatie` + commit `CLAUDE.md`, `CREIER.md`, plan (bb3a109)
@@ -87,6 +88,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B50 | 🔴 | `core/migrations/0002_alter_invitatie_options_invitatie_biserica_nume_and_more.py:238` | Migrațiile **nu rulează pe PostgreSQL**: 0002 schimbă `Invitatie.id` din `bigint` în `uuid` (`AlterField`) → Postgres: `cannot cast type bigint to uuid`. Pe SQLite merge (reconstruiește tabela). Producția (S2) e pe Postgres → nu se poate crea baza. Găsit rulând testele pe Postgres 16 local. **Propunere (necesită aprobare, încalcă „nu edita migrații aplicate”):** în 0002, pe PostgreSQL doar, `DROP IDENTITY` + `ALTER COLUMN id TYPE uuid USING gen_random_uuid()`; pe SQLite neschimbat (bazele existente nu sunt afectate). Alternativă: migrații refăcute de la zero + `migrate --fake` pe bazele existente | S1 (decizie) |
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
+| B60 | 🟡 | `core/services/galerie_acces.py` `_find_token_by_guest` | Tokenul de galerie e legat de răspuns și după **nume** (`guest_name__iexact`). Oricine trimite un RSVP „nu” cu numele altui invitat îi retrage accesul la galerie (`_mark_token_status`), iar un RSVP „da” cu același nume primește tokenul celuilalt. Două persoane cu același nume împart tokenul | S5 (RSVP refăcut) |
+| B61 | 🟡 | `core/views/galerie/export.py` `galerie_download_zip_guest` | ZIP-ul „pozele mele” selectează după `uploader_name` (text liber la upload), nu după token → un invitat poate încărca sub numele altuia, iar pozele lui apar în ZIP-ul celuilalt (și invers) | S6 (galerie) |
 | B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S2 (cu R2) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
@@ -161,6 +164,8 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B58 | 2026-11-15 | `dcb6196` | 🔴 Galeria unei invitații **cu parolă** era vizibilă fără parolă: pagina `/galerie-publica/<slug>/` punea prima pagină de poze direct în HTML (doar API-ul de media verifica parola), iar guestbook-ul nu verifica deloc. Acum pagina redirecționează spre invitație (formularul de parolă), media și guestbook-ul dau 403 până la deblocare (`services/galerie_publica.galerie_deblocata`) |
+| B59 | 2026-11-15 | `dcb6196` | 🟢 `galerie_publica_access_api` dădea 500 la un corp JSON care nu e obiect (ex. `[1]`) |
 | B57 | 2026-11-16 | `1eaa083` | 🟢 Formularul de contact trimis ca JSON cu un câmp numeric (ex. `"guests": 50`) dădea 500 (`AttributeError` pe `.strip()`); formularul real trimite text, deci clienții nu erau afectați |
 | B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
 | B15 | 2026-11-15 | `f9a183a` | `plans.json`: Esențial 179 / Complet 299 / Premium 449 / Galerie 199 (add-on inactiv până în S7); limitele de invitați/MB de decis în S7 |
