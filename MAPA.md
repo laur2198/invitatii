@@ -561,6 +561,22 @@ _nimic_
 - `utilizator/setari.html`
 - `vizionare_invitatie.html`
 
+### Fișiere statice nereferite (candidați de cod mort → CREIER.md) (13)
+
+- `core/static/login.css`
+- `core/static/register.css`
+- `core/static/scripts/app.js`
+- `core/static/styles_utilizator/alege_sablon.css`
+- `core/static/styles_utilizator/budget.css`
+- `core/static/styles_utilizator/dashboard.css`
+- `core/static/styles_utilizator/galerie_foto.css`
+- `core/static/styles_utilizator/grupuri.css`
+- `core/static/styles_utilizator/info_nunta.css`
+- `core/static/styles_utilizator/invitatiile_mele.css`
+- `core/static/styles_utilizator/organizare_mese.css`
+- `core/static/styles_utilizator/raspunsurile_mele.css`
+- `core/static/styles_utilizator/whatsapp.css`
+
 ### Fișiere peste limita de linii (52)
 
 - core/templates/index.html — 1745 linii (limită 250)

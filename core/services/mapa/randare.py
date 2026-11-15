@@ -140,6 +140,8 @@ def _sectiune_avertismente(av, harta):
         *_lista("View-uri fără rută (candidați de cod mort → CREIER.md)", av["view_fara_ruta"]),
         *_lista("Template-uri nereferite (candidați de cod mort → CREIER.md)",
                 [f"`{n}`" for n in harta.nereferite]),
+        *_lista("Fișiere statice nereferite (candidați de cod mort → CREIER.md)",
+                [f"`{c}`" for c in av["statice_nereferite"]]),
         *_lista("Fișiere peste limita de linii", peste),
     ]
 

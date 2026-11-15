@@ -87,6 +87,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M08 | `core/templates/utilizator/setari.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [ ] de șters |
 | M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [ ] de șters |
 | M10 | `core/views/_base.py:1-100` | Zeci de importuri (`login`, `logout`, `AuthenticationForm`, `LoginRequiredMixin`, `CreateView`…) aparent nefolosite în `_base.py` — de verificat cine le importă prin `_base` | [ ] de verificat la spargerea `_base.py` |
+| M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [ ] de șters |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 

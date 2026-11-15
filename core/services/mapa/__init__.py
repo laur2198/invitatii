@@ -3,7 +3,7 @@ Generatorul pentru MAPA.md (harta proiectului). Punct de intrare: `genereaza()`.
 Folosit de `python manage.py genereaza_mapa`.
 """
 from .functionalitati import CHEI_REZUMATE
-from .avertismente import fisiere_peste_limita, view_uri_fara_ruta
+from .avertismente import fisiere_peste_limita, statice_nereferite, view_uri_fara_ruta
 from .modele import colecteaza_modele
 from .randare import MARCAJ_NOTE, NOTE_IMPLICITE, randeaza
 from .rute import colecteaza_rute
@@ -28,6 +28,7 @@ def genereaza(base_dir, text_existent=""):
         ),
         "view_fara_ruta": view_uri_fara_ruta(rute, base_dir),
         "peste_limita": fisiere_peste_limita(base_dir),
+        "statice_nereferite": statice_nereferite(base_dir),
     }
     continut = randeaza(rute, harta, colecteaza_modele(base_dir), avertismente,
                         extrage_note(text_existent))
@@ -38,6 +39,7 @@ def genereaza(base_dir, text_existent=""):
         "rute fără nume": len(avertismente["rute_fara_nume"]),
         "view-uri fără rută": len(avertismente["view_fara_ruta"]),
         "template-uri nereferite": len(harta.nereferite),
+        "fișiere statice nereferite": len(avertismente["statice_nereferite"]),
         "fișiere peste limită": len(avertismente["peste_limita"]),
     }
     return continut, sumar
