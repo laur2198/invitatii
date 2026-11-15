@@ -1,6 +1,7 @@
 """
 Billing views: pricing page, Stripe checkout/webhook/success/cancel, payment history, invoice.
 """
+import json
 import logging as _logging
 
 from django.contrib import messages
@@ -13,6 +14,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from core.models import Invitatie, Plan, Purchase
+from core.services.parametri import uuid_valid
 
 _stripe_logger = _logging.getLogger("stripe")
 
@@ -37,7 +39,7 @@ def preturi_viewer(request):
 def stripe_create_checkout(request):
     """Crează o sesiune Stripe Checkout pentru un plan."""
     plan_slug = request.POST.get("plan_slug", "").strip()
-    inv_id = request.POST.get("inv_id", "").strip()
+    inv_id = uuid_valid(request.POST.get("inv_id"))  # B67: id invalid → ignorat, nu 500
 
     plan = Plan.objects.filter(slug=plan_slug, is_active=True).first()
     if not plan:
@@ -139,42 +141,48 @@ def stripe_cancel(request):
     return render(request, "plata/cancel.html")
 
 
+def _confirma_plata(purchase_id, payment_intent: str) -> None:
+    """Marchează plata ca achitată și trimite bonul o singură dată (Stripe poate retrimite evenimentul)."""
+    try:
+        with transaction.atomic():
+            purchase = Purchase.objects.select_for_update().get(id=purchase_id)
+            if purchase.status != Purchase.STATUS_PAID:
+                purchase.mark_paid(payment_intent)
+            if not purchase.receipt_sent and purchase.user_id:
+                from core.notificari import notifica_plata_confirmata
+                notifica_plata_confirmata(purchase, purchase.user)
+                purchase.receipt_sent = True
+                purchase.save(update_fields=["receipt_sent"])
+    except (Purchase.DoesNotExist, ValueError):
+        _stripe_logger.error("Webhook: Purchase %s not found", purchase_id)
+
+
 @csrf_exempt
 @require_POST
 def stripe_webhook(request):
     """Webhook Stripe — procesare evenimente de plată."""
     from django.conf import settings
-    stripe = _get_stripe()
-    payload = request.body
-    sig_header = request.META.get("HTTP_STRIPE_SIGNATURE", "")
     webhook_secret = settings.STRIPE_WEBHOOK_SECRET
+    if not webhook_secret:
+        # B65: cu secretul gol, semnătura HMAC poate fi calculată de oricine.
+        _stripe_logger.error("Stripe webhook refuzat: STRIPE_WEBHOOK_SECRET nu e configurat")
+        return HttpResponse(status=400)
 
+    stripe = _get_stripe()
+    sig_header = request.META.get("HTTP_STRIPE_SIGNATURE", "")
     try:
-        event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
+        stripe.Webhook.construct_event(request.body, sig_header, webhook_secret)
     except (ValueError, stripe.error.SignatureVerificationError) as exc:
         _stripe_logger.warning("Stripe webhook invalid: %s", exc)
         return HttpResponse(status=400)
 
-    if event["type"] == "checkout.session.completed":
-        session = event["data"]["object"]
-        purchase_id = session.get("metadata", {}).get("purchase_id")
-        if purchase_id:
-            try:
-                with transaction.atomic():
-                    purchase = Purchase.objects.select_for_update().get(id=purchase_id)
-                    if purchase.status != Purchase.STATUS_PAID:
-                        purchase.mark_paid(session.get("payment_intent", ""))
-                    if not purchase.receipt_sent:
-                        from django.contrib.auth import get_user_model
-                        User = get_user_model()
-                        user = User.objects.filter(id=purchase.user_id).first()
-                        if user:
-                            from core.notificari import notifica_plata_confirmata
-                            notifica_plata_confirmata(purchase, user)
-                            purchase.receipt_sent = True
-                            purchase.save(update_fields=["receipt_sent"])
-            except Purchase.DoesNotExist:
-                _stripe_logger.error("Webhook: Purchase %s not found", purchase_id)
+    # B66: obiectele stripe>=14 nu mai au .get(); după verificarea semnăturii citim JSON-ul simplu.
+    event = json.loads(request.body)
+    if event.get("type") == "checkout.session.completed":
+        session = event.get("data", {}).get("object", {})
+        purchase_id = (session.get("metadata") or {}).get("purchase_id")
+        if purchase_id and session.get("payment_status") == "paid":
+            _confirma_plata(purchase_id, session.get("payment_intent") or "")
 
     return HttpResponse(status=200)
 

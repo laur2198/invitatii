@@ -250,14 +250,14 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/plati/` | `plati` | core/views/plati.py:183 | `utilizator/plati.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:209 | `plata/factura.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:193 | — | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
-| `/preturi/` | `preturi` | core/views/plati.py:27 | `preturi.html` | `Plan` | — | — | — |
-| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:138 | `plata/cancel.html` | — | — | — | — |
-| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:37 | — | `Invitatie`<br>`Plan`<br>`Purchase` | — | — | — |
-| `/stripe/success/` | `stripe_success` | core/views/plati.py:107 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
-| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:144 | — | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/cont/plati/` | `plati` | core/views/plati.py:191 | `utilizator/plati.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:217 | `plata/factura.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:201 | — | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/preturi/` | `preturi` | core/views/plati.py:29 | `preturi.html` | `Plan` | — | — | — |
+| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:140 | `plata/cancel.html` | — | — | — | — |
+| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:39 | — | `Invitatie`<br>`Plan`<br>`Purchase` | — | `services.parametri.uuid_valid` | — |
+| `/stripe/success/` | `stripe_success` | core/views/plati.py:109 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `notificari.notifica_plata_confirmata` | — |
+| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:162 | — | — | — | — | — |
 
 <a id="f-suport"></a>
 ### Suport
