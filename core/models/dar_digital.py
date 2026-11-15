@@ -25,7 +25,7 @@ class DarDigital(models.Model):
     def sume_list(self):
         try:
             return [int(s.strip()) for s in self.sume_sugerate.split(",") if s.strip().isdigit()]
-        except Exception:
+        except (AttributeError, ValueError):  # sume_sugerate gol / None
             return [100, 200, 500]
 
 

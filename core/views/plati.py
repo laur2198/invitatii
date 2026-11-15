@@ -96,7 +96,7 @@ def stripe_create_checkout(request):
         purchase.save(update_fields=["stripe_session_id"])
         return redirect(session.url, permanent=False)
     except Exception as exc:
-        _stripe_logger.error("Stripe checkout error: %s", exc)
+        _stripe_logger.exception("Stripe checkout error: %s", exc)
         purchase.status = Purchase.STATUS_FAILED
         purchase.save(update_fields=["status"])
         messages.error(request, "Eroare la inițierea plății. Încearcă din nou.")
@@ -127,7 +127,7 @@ def stripe_success(request):
                             purchase.receipt_sent = True
                             purchase.save(update_fields=["receipt_sent"])
             except Exception as exc:
-                _stripe_logger.error("Stripe success verify error: %s", exc)
+                _stripe_logger.exception("Stripe success verify error: %s", exc)
 
     return render(request, "plata/success.html", {
         "purchase": purchase,
@@ -200,7 +200,7 @@ def plati_retrimite_bon(request, purchase_id: int):
             purchase.save(update_fields=["receipt_sent"])
             messages.success(request, "Bonul a fost retrimis.")
         except Exception as exc:
-            _stripe_logger.error("Retrimite bon error: %s", exc)
+            _stripe_logger.exception("Retrimite bon error: %s", exc)
             messages.error(request, "Eroare la trimiterea bonului. Încearcă din nou.")
     return redirect("plati")
 
@@ -228,7 +228,7 @@ def factura_download(request, purchase_id: int):
         response["Content-Disposition"] = f'attachment; filename="factura-fioriuniti-{purchase.id}.pdf"'
         return response
     except Exception as exc:
-        _stripe_logger.error("PDF generation error: %s", exc)
+        _stripe_logger.exception("PDF generation error: %s", exc)
         # Fallback: descarcă ca HTML
         response = HttpResponse(html, content_type="text/html")
         response["Content-Disposition"] = f'attachment; filename="factura-fioriuniti-{purchase.id}.html"'

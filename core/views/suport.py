@@ -44,7 +44,7 @@ def suport_articol_rating(request, slug: str):
     import json
     try:
         data = json.loads(request.body)
-    except Exception:
+    except ValueError:  # JSON invalid
         return JsonResponse({"error": "Date invalide"}, status=400)
 
     value = data.get("value")

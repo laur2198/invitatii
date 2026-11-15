@@ -147,7 +147,6 @@ def checklist_task_edit(request, task_id):
     task.save()
     if not was_completed and task.completed:
         from core.models import ActivityLog
-
         from core.services.activitate import log_activity
         log_activity(task.invitation, request.user, ActivityLog.ACTION_CHECKLIST_DONE, task.titlu)
     return JsonResponse(_serialize_task(task))

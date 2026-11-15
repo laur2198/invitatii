@@ -1,11 +1,14 @@
 """Servicii: galeria foto/video — media invitației, limite și tipuri acceptate, compresie, serializare, paginare."""
 import io
+import logging
 
 from django.conf import settings as _dj_settings
 from django.core.paginator import Paginator
 from django.utils import timezone
 
 from core.models import GalleryMedia, Invitatie
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Invitation media fields
@@ -137,8 +140,8 @@ def _compress_gallery_image(media: "GalleryMedia") -> None:
         media.width = new_w
         media.height = new_h
         media.save(update_fields=["file", "size", "width", "height"])
-    except Exception:
-        pass  # Nu blocăm upload-ul dacă compresia eșuează
+    except Exception:  # PIL poate ridica multe tipuri; upload-ul merge și fără compresie
+        logger.exception("Compresia imaginii a eșuat (media %s)", media.pk)
 
 
 def _serialize_gallery_media(media: GalleryMedia, invitation: Invitatie):

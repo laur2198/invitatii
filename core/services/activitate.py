@@ -2,7 +2,11 @@
 Helper pentru logarea activității colaboratorilor (Faza 6.4).
 Apeluri: log_activity(invitation, user, action, detail="")
 """
+import logging
+
 from core.models import ActivityLog
+
+logger = logging.getLogger(__name__)
 
 
 def log_activity(invitation, user, action, detail=""):
@@ -25,5 +29,5 @@ def log_activity(invitation, user, action, detail=""):
             action=action,
             detail=detail or "",
         )
-    except Exception:
-        pass  # Log never breaks the main flow
+    except Exception:  # jurnalul nu trebuie să blocheze acțiunea principală
+        logger.exception("Jurnal de activitate: înregistrarea %s a eșuat", action)

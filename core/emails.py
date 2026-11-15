@@ -27,10 +27,10 @@ def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
             html_message=html_body,
             fail_silently=False,
         )
-        logger.info("Email trimis: %s → %s", subject, recipient)
+        logger.info("Email trimis: %s", subject)  # fără destinatar în log (GDPR)
         return True
-    except Exception as exc:
-        logger.error("Eroare trimitere email '%s' → %s: %s", subject, recipient, exc)
+    except Exception:  # SMTP / template — emailul nu trebuie să blocheze fluxul care l-a declanșat
+        logger.exception("Eroare trimitere email '%s'", subject)
         return False
 
 

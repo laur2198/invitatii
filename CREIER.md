@@ -19,7 +19,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] Q10. ruff în `pyproject.toml`; `--fix` doar importuri (commit separat)
   - [x] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
   - [x] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
-  - [ ] Q2. `except Exception`/`pass` restrânse sau logate
+  - [x] Q2. `except Exception`/`pass` restrânse sau logate
   - [ ] Q3/Q4. Teste de comportament + complexitate < C (upload invitat, contact, galerie publică, RSVP); acoperire services ≥80%, views galerie/rsvp/plăți ≥70%
 
 - Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13 + B23, B34, B32, B16)** · branch `s1-fundatie`
@@ -72,7 +72,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
 | B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
 | B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
-| B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → 500 cu textul excepției trimis în JSON (`str(exc)`) | S5 |
+| B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → ~~500 cu textul excepției în JSON~~ (din 2026-11-16: 400 cu mesaj generic + log; rămâne validarea de format/unicitate a slug-ului) | S5 |
 | B29 | 🟡 | `core/views/_base.py:561-566` | Limita de evenimente numără doar invitațiile ne-șterse → șterge + creează din nou ocolește limita (legat de B12) | S7 |
 | B30 | 🟢 | `core/views/invitations.py:438` | `confirmare__isnull=True` pe câmp non-null → „în așteptare” e mereu 0 în hub | S5 |
 | B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
@@ -86,6 +86,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B50 | 🔴 | `core/migrations/0002_alter_invitatie_options_invitatie_biserica_nume_and_more.py:238` | Migrațiile **nu rulează pe PostgreSQL**: 0002 schimbă `Invitatie.id` din `bigint` în `uuid` (`AlterField`) → Postgres: `cannot cast type bigint to uuid`. Pe SQLite merge (reconstruiește tabela). Producția (S2) e pe Postgres → nu se poate crea baza. Găsit rulând testele pe Postgres 16 local. **Propunere (necesită aprobare, încalcă „nu edita migrații aplicate”):** în 0002, pe PostgreSQL doar, `DROP IDENTITY` + `ALTER COLUMN id TYPE uuid USING gen_random_uuid()`; pe SQLite neschimbat (bazele existente nu sunt afectate). Alternativă: migrații refăcute de la zero + `migrate --fake` pe bazele existente | S1 (decizie) |
+| B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -157,6 +158,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B49 | 2026-11-16 | `3ee435b` | Regresie introdusă de mine la settings: `.env.example` avea comentarii pe aceeași linie cu valoarea → `ValueError` la pornire cu `.env` copiat. Comentarii mutate deasupra; test care copiază `.env.example` ca `.env` și rulează `check`; prod forțează SMTP; `test_setari` nu mai citește `.env`-ul local (`ENV_DIR`) |
 | B51 | 2026-11-16 | `6c0dbf6` | 🔴 Regresie introdusă de mine la spargerea `gallery.py` / `rsvp.py` în pachete: `from ._log import log_activity` din interiorul funcțiilor rămăsese neajustat → `ImportError` (500) la aprobarea/respingerea pozelor (respingerea nici nu mai ștergea poza), la ștergerea unui răspuns RSVP și la marcarea prezenței. Reparat + `test_importuri.py` (rezolvă toate importurile relative, inclusiv cele locale) + `test_jurnal_activitate.py` |
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
+| B54 | 2026-11-16 | (acest commit) | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
 | B15 | 2026-11-15 | `f9a183a` | `plans.json`: Esențial 179 / Complet 299 / Premium 449 / Galerie 199 (add-on inactiv până în S7); limitele de invitați/MB de decis în S7 |
 | B17 | 2026-11-15 | `916101e` | Provider Apple scos din `INSTALLED_APPS` și `SOCIALACCOUNT_PROVIDERS` |

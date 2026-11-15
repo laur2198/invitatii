@@ -2,6 +2,7 @@
 Public-facing pages: home, terms, privacy, contact.
 """
 import json
+import logging
 
 from django.core.exceptions import ValidationError
 from django.core.mail import mail_admins
@@ -12,6 +13,8 @@ from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
 from core.models import ArticolBlog, ContactRequest, GalleryMedia, Invitatie
+
+logger = logging.getLogger(__name__)
 
 
 def galerie_landing(request):
@@ -164,8 +167,7 @@ def contact_submit_api(request):
             message="\n".join(mail_body),
             fail_silently=True,
         )
-    except Exception:
-        # În modul de dezvoltare trimiterea poate eșua dacă nu există email backend configurat.
-        pass
+    except Exception:  # cererea e deja salvată; emailul către admini e secundar
+        logger.exception("Emailul către admini pentru cererea de contact %s a eșuat", contact_request.id)
 
     return JsonResponse({"ok": True, "id": str(contact_request.id)})

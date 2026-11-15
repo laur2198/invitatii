@@ -3,7 +3,7 @@ import csv
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
+from django.core.paginator import InvalidPage, Paginator
 from django.db.models import Case, Count, IntegerField, Q, Sum, When
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse
@@ -191,7 +191,7 @@ def raspunsurile_mele(request):
     page_number = request.GET.get("page") or 1
     try:
         page_obj = paginator.page(page_number)
-    except Exception:
+    except InvalidPage:  # pagină inexistentă sau care nu e număr
         page_obj = paginator.page(1)
 
     context = {

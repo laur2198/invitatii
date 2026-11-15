@@ -152,7 +152,7 @@ def dar_digital_create_intent(request, slug_or_id):
 
         intent = stripe.PaymentIntent.create(**intent_kwargs)
     except Exception as exc:
-        logger.error("DarDigital PaymentIntent error: %s", exc)
+        logger.exception("DarDigital PaymentIntent error: %s", exc)
         return JsonResponse({"error": "Eroare la inițierea plății."}, status=500)
 
     dar = DaruriPrimite.objects.create(
@@ -238,7 +238,7 @@ def _sync_budget(dar: DaruriPrimite):
         dar.budget_item_created = True
         dar.save(update_fields=["budget_item_created"])
     except Exception as exc:
-        logger.error("DarDigital budget sync error: %s", exc)
+        logger.exception("DarDigital budget sync error: %s", exc)
 
 
 def _send_dar_receipt(dar: DaruriPrimite):
@@ -256,4 +256,4 @@ def _send_dar_receipt(dar: DaruriPrimite):
             recipient=dar.email_donator,
         )
     except Exception as exc:
-        logger.error("DarDigital receipt email error: %s", exc)
+        logger.exception("DarDigital receipt email error: %s", exc)

@@ -14,7 +14,7 @@ from .helpers import StaticeCaInProductie, creeaza_invitatie, creeaza_user, fara
 def _status_sau_eroare(client, url):
     try:
         return client.get(url, secure=True).status_code
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — orice eroare e raportată de test
         mesaj = str(exc).splitlines()[0][:160] if str(exc) else ""
         return f"{type(exc).__name__}: {mesaj}"
 

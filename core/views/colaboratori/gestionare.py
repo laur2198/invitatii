@@ -1,5 +1,6 @@
 """Colaboratorii unei invitații: listă, invitare, rol, ștergere, permisiuni, acceptare."""
 import json
+import logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -14,9 +15,10 @@ from django.views.decorators.http import require_POST
 from core.emails import send_collaborator_invite
 from core.models import ActivityLog, EventCollaborator
 from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
+from core.services.activitate import log_activity
 from core.services.parametri import uuid_valid
 
-from core.services.activitate import log_activity
+logger = logging.getLogger(__name__)
 
 
 @login_required
@@ -183,7 +185,7 @@ def colaborator_perms_api(request, collab_id: int):
         return JsonResponse({"error": "Cannot edit owner permissions"}, status=400)
     try:
         data = json.loads(request.body)
-    except Exception:
+    except ValueError:  # JSON invalid
         return JsonResponse({"error": "bad request"}, status=400)
 
     PERM_FIELDS = [
@@ -220,8 +222,8 @@ def colaborator_accepta(request, token: str):
         try:
             from core.notificari import notifica_colaborator_acceptat
             notifica_colaborator_acceptat(collab)
-        except Exception:
-            pass
+        except Exception:  # notificarea nu trebuie să blocheze acceptarea
+            logger.exception("Notificarea de colaborator acceptat a eșuat (colaborare %s)", collab.pk)
         messages.success(
             request,
             f"Ai acceptat invitația la evenimentul \"{collab.invitation.titlu_eveniment or 'eveniment'}\" "

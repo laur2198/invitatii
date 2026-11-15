@@ -30,7 +30,7 @@ def _cere(client, url):
         with transaction.atomic():
             response = client.get(url, secure=True)
             transaction.set_rollback(True)
-    except Exception as exc:  # clientul de test re-ridică excepția din view
+    except Exception as exc:  # noqa: BLE001 — orice eroare e raportată de test
         mesaj = str(exc).splitlines()[0][:160] if str(exc) else ""
         return f"{type(exc).__name__}: {mesaj}"
     if response.status_code >= 500:

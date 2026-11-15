@@ -1,5 +1,6 @@
 """Descărcarea galeriei ca arhivă ZIP (organizator și invitați)."""
 import io
+import logging
 import zipfile
 
 from django.contrib.auth.decorators import login_required
@@ -8,6 +9,8 @@ from django.views.decorators.http import require_GET
 
 from core.models import GalleryAccessToken, GalleryMedia, Invitatie
 from core.services.acces import _resolve_invitation
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # 4.8 Download ZIP
@@ -49,7 +52,8 @@ def galerie_download_zip_owner(request, pk):
                 arc_name = f"{ts}_{uploader}_{media.pk}.{ext}"
                 with media.file.open("rb") as f:
                     zf.writestr(arc_name, f.read())
-            except Exception:
+            except (OSError, ValueError):  # fișier lipsă / ilizibil — arhiva continuă fără el
+                logger.warning("ZIP galerie: fișier sărit (media %s)", media.pk)
                 continue
     buf.seek(0)
 
@@ -106,7 +110,8 @@ def galerie_download_zip_guest(request, slug_or_id: str):
                 arc_name = f"{ts}_{media.pk}.{ext}"
                 with media.file.open("rb") as f:
                     zf.writestr(arc_name, f.read())
-            except Exception:
+            except (OSError, ValueError):  # fișier lipsă / ilizibil — arhiva continuă fără el
+                logger.warning("ZIP galerie: fișier sărit (media %s)", media.pk)
                 continue
     buf.seek(0)
 

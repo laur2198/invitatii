@@ -39,7 +39,7 @@ def _creeaza(user, tip: str, titlu: str, mesaj: str = "", link: str = "", invita
             invitation=invitation,
         )
     except Exception as exc:
-        logger.error("Eroare creare notificare tip=%s user=%s: %s", tip, getattr(user, "id", "?"), exc)
+        logger.exception("Eroare creare notificare tip=%s user=%s: %s", tip, getattr(user, "id", "?"), exc)
 
 
 # ---------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 
 from core.services.acces import ACTIVE_INV_SESSION_KEY
@@ -68,7 +69,7 @@ def sidebar_invitations(request):
                         current_role_perms = EventCollaborator.ROLE_PERMISSIONS.get(
                             current_user_role, set()
                         )
-            except Exception:
+            except (ValidationError, ValueError):  # ?inv= care nu e UUID
                 pass
 
     return {

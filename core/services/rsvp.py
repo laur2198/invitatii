@@ -1,4 +1,6 @@
 """Servicii: RSVP — interpretarea răspunsului și înregistrarea lui (cu accesul la galerie)."""
+import logging
+
 from django.contrib import messages
 from django.shortcuts import redirect
 
@@ -9,6 +11,8 @@ from core.services.galerie_acces import (
     _gallery_session_key,
     _mark_token_status,
 )
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Parse helpers
@@ -118,7 +122,7 @@ def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=
     # Notificare in-app catre organizator
     try:
         notifica_rsvp_nou(invitatie, response)
-    except Exception:
-        pass
+    except Exception:  # notificarea nu trebuie să blocheze RSVP-ul
+        logger.exception("Notificarea de RSVP nou a eșuat (invitație %s)", invitatie.pk)
     redirect_kwargs = redirect_kwargs or {}
     return redirect(redirect_name, **redirect_kwargs)

@@ -1,6 +1,8 @@
 """
 Authentication views: register and login.
 """
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
@@ -9,6 +11,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from core.forms import SignupForm
 from core.notificari import notifica_bun_venit
+
+logger = logging.getLogger(__name__)
 
 
 def register_viewer(request):
@@ -25,8 +29,8 @@ def register_viewer(request):
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             try:
                 notifica_bun_venit(user)
-            except Exception:
-                pass
+            except Exception:  # notificarea nu trebuie să blocheze înregistrarea
+                logger.exception("Notificarea de bun venit a eșuat (user %s)", user.pk)
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect("dashboard")

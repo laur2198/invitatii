@@ -12,11 +12,14 @@ Rulare cu opțiuni:
     python manage.py send_raport_emails --dry-run
     python manage.py send_raport_emails --days-ago 1
 """
+import logging
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -72,7 +75,8 @@ class Command(BaseCommand):
                 try:
                     notifica_raport_eveniment(inv, owner)
                     sent += 1
-                except Exception as exc:
+                except Exception as exc:  # o invitație cu probleme nu oprește restul trimiterilor
+                    logger.exception("Raport post-eveniment eșuat (invitație %s)", inv.pk)
                     self.stdout.write(self.style.WARNING(f"    EROARE notificare pentru {inv}: {exc}"))
                     skipped += 1
             else:

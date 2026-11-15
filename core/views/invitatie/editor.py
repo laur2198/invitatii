@@ -1,9 +1,12 @@
 """Editorul invitației: creare, ștergere, editare, salvare automată."""
+import logging
 from datetime import datetime as _dt
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
@@ -16,6 +19,8 @@ from core.models import Invitatie, Templates
 from core.services.acces import _get_accessible_events, user_has_perm
 from core.services.pachete import _user_can_create_event
 from core.services.parametri import uuid_valid
+
+logger = logging.getLogger(__name__)
 
 
 class InvitatieCreateView(LoginRequiredMixin, CreateView):
@@ -215,7 +220,7 @@ def invitatie_autosave(request):
     accessible = _get_accessible_events(request.user)
     try:
         obj = accessible.get(pk=invitation_id)
-    except Exception:
+    except (Invitatie.DoesNotExist, ValidationError, ValueError):
         return JsonResponse({"ok": False, "error": "Not found"}, status=404)
 
     if not user_has_perm(request.user, obj, "edit_event"):
@@ -248,7 +253,8 @@ def invitatie_autosave(request):
 
     try:
         obj.save(update_fields=updated)
-    except Exception as exc:
-        return JsonResponse({"ok": False, "error": str(exc)}, status=500)
+    except (IntegrityError, ValidationError, ValueError):  # ex. link personalizat deja folosit (B28)
+        logger.exception("Autosave invitație %s eșuat", obj.pk)
+        return JsonResponse({"ok": False, "error": "Valorile nu au putut fi salvate."}, status=400)
 
     return JsonResponse({"ok": True, "saved_at": timezone.now().isoformat(), "fields": updated})

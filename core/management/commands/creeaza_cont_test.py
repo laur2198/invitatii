@@ -83,7 +83,7 @@ def _download(url, dest_rel, stdout):
             dest.write_bytes(r.read())
         stdout.write("    OK     " + dest_rel)
         return dest_rel
-    except Exception as e:
+    except (OSError, ValueError) as e:  # rețea / SSL / URL invalid — poza e sărită
         stdout.write("    EROARE " + dest_rel + " : " + str(e))
         return ""
 

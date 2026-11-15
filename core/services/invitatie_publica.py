@@ -1,5 +1,6 @@
 """Servicii: pagina publică a invitației — găsire, expirare, parolă, vizualizări, starea RSVP."""
 import hashlib
+import logging
 from datetime import date
 from uuid import UUID
 
@@ -10,6 +11,8 @@ from django.http import Http404
 from core.models import Invitatie, InvitatieView
 
 from .galerie_acces import _build_gallery_access_url, _gallery_session_key
+
+logger = logging.getLogger(__name__)
 
 SABLON_IMPLICIT = "nunta_minimalist.html"
 SEMNE_BOT = ("bot", "crawl", "spider", "python", "curl")
@@ -78,8 +81,8 @@ def inregistreaza_vizualizare(request, inv) -> None:
         from core.notificari import notifica_prima_vizualizare
         try:
             notifica_prima_vizualizare(inv)
-        except Exception:
-            pass
+        except Exception:  # notificarea nu trebuie să blocheze afișarea invitației
+            logger.exception("Notificarea de primă vizualizare a eșuat (invitație %s)", inv.pk)
 
 
 def rsvp_inchis(inv) -> bool:

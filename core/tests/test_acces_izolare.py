@@ -101,7 +101,7 @@ class IzolareAccesTest(TestCase):
                 for metoda in ("GET", "POST"):
                     try:
                         status, modificat = self._cere(metoda, url)
-                    except Exception as exc:  # 500 = tot eșec, dar raportat ca atare
+                    except Exception as exc:  # noqa: BLE001 — orice eroare e raportată de test
                         picate.append(f"{metoda} {url} ({nume}) → excepție {type(exc).__name__}")
                         continue
                     verificate += 1

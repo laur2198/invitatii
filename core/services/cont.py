@@ -57,7 +57,7 @@ def _sterge_fisierele_dupa_commit(fisiere):
             try:
                 storage.delete(nume)
             except Exception:  # un fișier lipsă nu trebuie să oprească restul
-                logger.warning("Ștergere cont: fișier neșters (%s)", type(storage).__name__)
+                logger.exception("Ștergere cont: fișier neșters (%s)", type(storage).__name__)
     transaction.on_commit(sterge)
 
 

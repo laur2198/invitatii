@@ -2,6 +2,7 @@
 Faza 7.5 — Wishlist / Listă cadouri.
 """
 import json
+import logging
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
@@ -11,6 +12,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 from core.models import Invitatie, ProdusWishlist
 from core.services.acces import _get_accessible_events, _get_selected_event
 from core.services.parametri import uuid_valid
+
+logger = logging.getLogger(__name__)
 
 
 def _get_invitation_public(slug_or_id):
@@ -147,10 +150,11 @@ def wishlist_fetch_url_api(request):
     if not url or not url.startswith(("http://", "https://")):
         return JsonResponse({"error": "URL invalid"}, status=400)
 
-    try:
-        from html.parser import HTMLParser
+    from html.parser import HTMLParser
 
-        import requests as req
+    import requests as req
+
+    try:
 
         class MetaParser(HTMLParser):
             def __init__(self):
@@ -183,7 +187,8 @@ def wishlist_fetch_url_api(request):
         parser = MetaParser()
         parser.feed(r.text[:50000])
         return JsonResponse({"titlu": parser.title, "imagine_url": parser.image})
-    except Exception as exc:
+    except (req.RequestException, ValueError) as exc:
+        logger.warning("Wishlist: preluarea URL-ului a eșuat: %s", type(exc).__name__)
         return JsonResponse({"error": f"Nu s-a putut accesa URL-ul: {exc}"}, status=400)
 
 
