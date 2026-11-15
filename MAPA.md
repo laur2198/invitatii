@@ -413,21 +413,16 @@
 | `login.html` | 315 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `modele/_public_head.html` | 14 | — | — | — | — |
 | `modele/_public_nav.html` | 127 | — | — | `public/public_shell.css` | — |
-| `modele/adelina_alexandru.html` | 265 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/adelina_alexandru.css`<br>`scripts/preview.js` | ales dinamic (DB)<br>⚠️ peste 250 linii |
 | `modele/aniversare_bloom.html` | 184 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_bloom.css` | ales dinamic (DB) |
 | `modele/aniversare_garden.html` | 197 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_garden.css` | ales dinamic (DB) |
 | `modele/aniversare_noir.html` | 169 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_noir.css` | ales dinamic (DB) |
-| `modele/aurfiligranregal.html` | 258 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aurfiligranregal.css` | ales dinamic (DB)<br>⚠️ peste 250 linii<br>⚠️ eroare de sintaxă |
 | `modele/belvedere_nocturn.html` | 293 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/belvedere_nocturn.css`<br>`scripts/preview.js` | ales dinamic (DB)<br>⚠️ peste 250 linii |
-| `modele/botez_lumina.html` | 165 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_lumina.css` | ales dinamic (DB) |
 | `modele/botez_nour.html` | 163 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_nour.css` | ales dinamic (DB) |
 | `modele/botez_pearl.html` | 164 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_pearl.css` | ales dinamic (DB) |
 | `modele/celestial_midnight.html` | 215 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/celestial_midnight.css` | ales dinamic (DB) |
 | `modele/editorial_noir.html` | 204 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/editorial_noir.css` | ales dinamic (DB) |
 | `modele/majorat_elegance.html` | 153 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/majorat_elegance.css` | ales dinamic (DB) |
 | `modele/majorat_neon.html` | 146 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/majorat_neon.css` | ales dinamic (DB) |
-| `modele/majorat_royal.html` | 147 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/majorat_royal.css` | ales dinamic (DB) |
-| `modele/nunta_florala.html` | 223 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/nunta_florala.css` | ales dinamic (DB) |
 | `modele/nunta_minimalist.html` | 200 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/nunta_minimalist.css` | ales dinamic (DB) |
 | `modele/partials/gallery_strip.html` | 32 | — | — | — | — |
 | `modele/partials/rsvp_form.html` | 231 | — | — | — | — |
@@ -536,9 +531,9 @@
 
 - `404.html` — referit din core/views/gallery.py:119, core/views/invitations.py:472
 
-### Template-uri cu erori de sintaxă (1)
+### Template-uri cu erori de sintaxă (0)
 
-- `modele/aurfiligranregal.html` — Could not parse the remainder: '”rsvp-form”' from '”rsvp-form”'
+_nimic_
 
 ### Rute fără nume (1)
 
@@ -556,7 +551,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (51)
+### Fișiere peste limita de linii (49)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -604,9 +599,7 @@ _nimic_
 - core/templates/legal/privacy.html — 283 linii (limită 250)
 - core/templates/legal/terms.html — 280 linii (limită 250)
 - core/templates/utilizator/stats_dashboard.html — 272 linii (limită 250)
-- core/templates/modele/adelina_alexandru.html — 265 linii (limită 250)
 - core/templates/modele/velvet_ivory.html — 261 linii (limită 250)
-- core/templates/modele/aurfiligranregal.html — 258 linii (limită 250)
 - core/templates/utilizator/statistici_invitatie.html — 255 linii (limită 250)
 - core/templates/utilizator/statistici_galerie.html — 253 linii (limită 250)
 
