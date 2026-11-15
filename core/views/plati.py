@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 
 from core.models import Invitatie, Plan, Purchase
 from core.services.parametri import uuid_valid
+from core.services.plati import confirma_plata
 
 _stripe_logger = _logging.getLogger("stripe")
 
@@ -141,22 +142,6 @@ def stripe_cancel(request):
     return render(request, "plata/cancel.html")
 
 
-def _confirma_plata(purchase_id, payment_intent: str) -> None:
-    """Marchează plata ca achitată și trimite bonul o singură dată (Stripe poate retrimite evenimentul)."""
-    try:
-        with transaction.atomic():
-            purchase = Purchase.objects.select_for_update().get(id=purchase_id)
-            if purchase.status != Purchase.STATUS_PAID:
-                purchase.mark_paid(payment_intent)
-            if not purchase.receipt_sent and purchase.user_id:
-                from core.notificari import notifica_plata_confirmata
-                notifica_plata_confirmata(purchase, purchase.user)
-                purchase.receipt_sent = True
-                purchase.save(update_fields=["receipt_sent"])
-    except (Purchase.DoesNotExist, ValueError):
-        _stripe_logger.error("Webhook: Purchase %s not found", purchase_id)
-
-
 @csrf_exempt
 @require_POST
 def stripe_webhook(request):
@@ -182,7 +167,7 @@ def stripe_webhook(request):
         session = event.get("data", {}).get("object", {})
         purchase_id = (session.get("metadata") or {}).get("purchase_id")
         if purchase_id and session.get("payment_status") == "paid":
-            _confirma_plata(purchase_id, session.get("payment_intent") or "")
+            confirma_plata(purchase_id, session.get("payment_intent") or "")
 
     return HttpResponse(status=200)
 
