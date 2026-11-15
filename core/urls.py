@@ -43,7 +43,7 @@ urlpatterns = [
         template_name='auth/password_reset_complete.html',
     ), name='password_reset_complete'),
 
-    # ── Autentificare socială (Google, Facebook, Apple) ──────────────────────
+    # ── Autentificare socială (Google, Facebook) ─────────────────────────────
     path('social/', include('allauth.urls')),
 
     # ── Catalog / Șabloane ──────────────────────────────────────────────────

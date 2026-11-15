@@ -33,7 +33,6 @@ INSTALLED_APPS = [
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
     'allauth.socialaccount.providers.facebook',
-    'allauth.socialaccount.providers.apple',
 ]
 
 MIDDLEWARE = [
@@ -151,14 +150,6 @@ SOCIALACCOUNT_PROVIDERS = {
             'client_id': config('FACEBOOK_APP_ID', default=''),
             'secret': config('FACEBOOK_APP_SECRET', default=''),
         },
-    },
-    'apple': {
-        'APP': {
-            'client_id': '',
-            'secret': '',
-            'key': '',
-            'certificate_key': '',
-        }
     },
 }
 

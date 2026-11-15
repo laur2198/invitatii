@@ -40,7 +40,7 @@
 - [Etichete (ascuns la lansare)](#f-etichete) — 2 rute
 - [Statistici extinse (ascuns la lansare)](#f-statistici-extinse) — 1 rute
 - [SEO (sitemap, robots)](#f-seo) — 2 rute
-- [Login social (django-allauth)](#f-social) — 32 rute
+- [Login social (django-allauth)](#f-social) — 29 rute
 - [Altele (negrupate — de adăugat în functionalitati.py)](#f-altele) — 1 rute
 
 **Restul hărții**
@@ -370,7 +370,7 @@
 <a id="f-social"></a>
 ### Login social (django-allauth)
 
-32 rute din pachet extern, sub `/social/`. Nu sunt detaliate (nu e codul nostru).
+29 rute din pachet extern, sub `/social/`. Nu sunt detaliate (nu e codul nostru).
 
 <a id="f-altele"></a>
 ### Altele (negrupate — de adăugat în functionalitati.py)
