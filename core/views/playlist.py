@@ -12,7 +12,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST, require_http_methods
 
 from core.models import Invitatie, MelodieSugerate, VotMelodie
-from ._base import _get_selected_event, _get_accessible_events
+from core.services.acces import _get_selected_event, _get_accessible_events
 
 
 def _get_invitation_public(slug_or_id):

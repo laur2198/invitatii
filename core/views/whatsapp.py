@@ -11,7 +11,7 @@ from django.urls import reverse
 from core.services.parametri import uuid_valid
 from core.models import GrupInvitati, Invitatie, Raspunsuri
 
-from ._base import _get_accessible_events
+from core.services.acces import _get_accessible_events
 
 TIPURI = {
     "invitatie": "Invitație",

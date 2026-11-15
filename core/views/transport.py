@@ -5,7 +5,7 @@ from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
 from core.models import HotelRecomandat, Invitatie, TransportInfo
-from core.views._base import _get_accessible_events, _get_selected_event
+from core.services.acces import _get_accessible_events, _get_selected_event
 
 
 def _get_inv_from_body(request):

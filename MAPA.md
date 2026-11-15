@@ -95,8 +95,8 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/dashboard/` | `dashboard` | core/views/dashboard.py:42 | `utilizator/dashboard.html` | `InvitatieView`<br>`Raspunsuri` | — | `services.pachete._user_can_create_event`<br>`views._base._get_accessible_events` | — |
-| `/dashboard/set-inv/` | `set_active_invitation` | core/views/dashboard.py:24 | — | — | — | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events` | — |
+| `/dashboard/` | `dashboard` | core/views/dashboard.py:42 | `utilizator/dashboard.html` | `InvitatieView`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.pachete._user_can_create_event` | — |
+| `/dashboard/set-inv/` | `set_active_invitation` | core/views/dashboard.py:24 | — | — | — | `services.acces._get_accessible_events`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-notificari"></a>
 ### Notificări
@@ -114,16 +114,16 @@
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
 | `/catalog/` | `catalog` | core/views/invitatie/catalog.py:29 | `catalog.html` | — | — | — | — |
-| `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitatie/catalog.py:157 | — | — | — | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitatie/catalog.py:157 | — | — | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
 | `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitatie/catalog.py:133 | `modele/{…}` | — | — | — | — |
 | `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitatie/publica.py:11 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `Invitatie`<br>`InvitatieView` | — | `notificari.notifica_prima_vizualizare`<br>`views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._process_rsvp_submission` | — |
 | `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:31 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:80 | — | — | — | — | — |
-| `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitatie/lista.py:74 | `utilizator/invitatie_hub.html` | — | — | `views._base._get_accessible_events` | — |
-| `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitatie/editor.py:208 | — | — | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitatie/lista.py:74 | `utilizator/invitatie_hub.html` | — | — | `services.acces._get_accessible_events` | — |
+| `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitatie/editor.py:208 | — | — | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
 | `/invitatie/creare/` | `creare_invitatie` | core/views/invitatie/editor.py:19 | `creare_invitatie.html` | `Invitatie` | `InvitatieForm` | `services.pachete._user_can_create_event` | — |
-| `/invitatie/editare/` | `edit` | core/views/invitatie/editor.py:100 | `utilizator/info_nunta.html` | `Invitatie`<br>`Templates` | `InvitatieForm` | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/invitatie/lista/` | `invitatiile_mele` | core/views/invitatie/lista.py:8 | `utilizator/invitatiile_mele.html` | — | — | `views._base._get_accessible_events` | — |
+| `/invitatie/editare/` | `edit` | core/views/invitatie/editor.py:100 | `utilizator/info_nunta.html` | `Invitatie`<br>`Templates` | `InvitatieForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
+| `/invitatie/lista/` | `invitatiile_mele` | core/views/invitatie/lista.py:8 | `utilizator/invitatiile_mele.html` | — | — | `services.acces._get_accessible_events` | — |
 | `/invitatie/sterge/<uuid:pk>/` | `sterge_invitatie` | core/views/invitatie/editor.py:51 | `sterge_invitatie.html` | `Invitatie` | `Form` | — | — |
 
 <a id="f-rsvp"></a>
@@ -131,78 +131,78 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/grupuri/` | `grupuri_dashboard` | core/views/groups.py:16 | `utilizator/grupuri.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `views._base._get_accessible_events`<br>`views._base.user_can_access_event` | — |
-| `/grupuri/<int:pk>/` | `grup_detail` | core/views/groups.py:77 | `utilizator/grup_detail.html` | `GrupInvitati` | — | `views._base.user_can_access_event` | — |
-| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp.py:47 | `rsvp_confirmare.html` | `Raspunsuri` | — | `views._base._process_rsvp_submission` | — |
-| `/raspunsuri/` | `raspunsurile_mele` | core/views/rsvp.py:109 | `raspunsurile_mele.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `views._base._get_selected_event`<br>`views._base._parse_positive_int`<br>`views._base.user_can_access_event` | — |
-| `/raspunsuri/<int:pk>/editeaza/` | `edit_raspuns` | core/views/rsvp.py:328 | — | `GrupInvitati`<br>`Raspunsuri` | — | `views._base._parse_positive_int`<br>`views._base.user_can_access_event` | — |
-| `/raspunsuri/<int:pk>/prezent/` | `toggle_present` | core/views/rsvp.py:382 | — | `ActivityLog`<br>`Raspunsuri` | — | `views._base.user_can_access_event` | — |
-| `/raspunsuri/<int:pk>/sterge/` | `delete_raspuns` | core/views/rsvp.py:311 | — | `ActivityLog`<br>`Raspunsuri` | — | `views._base.user_can_access_event` | — |
-| `/raspunsuri/<int:raspuns_pk>/grup/<int:grup_pk>/` | `raspuns_toggle_grup` | core/views/groups.py:95 | — | `GrupInvitati`<br>`Raspunsuri` | — | `views._base.user_can_access_event` | — |
-| `/whatsapp/` | `whatsapp_generator` | core/views/whatsapp.py:58 | `utilizator/whatsapp.html` | `GrupInvitati`<br>`Raspunsuri` | — | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events` | — |
+| `/grupuri/` | `grupuri_dashboard` | core/views/groups.py:16 | `utilizator/grupuri.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.acces.user_can_access_event` | — |
+| `/grupuri/<int:pk>/` | `grup_detail` | core/views/groups.py:77 | `utilizator/grup_detail.html` | `GrupInvitati` | — | `services.acces.user_can_access_event` | — |
+| `/inv/<str:slug_or_id>/confirmare/` | `rsvp_confirmare` | core/views/rsvp.py:42 | `rsvp_confirmare.html` | `Raspunsuri` | — | `views._base._process_rsvp_submission` | — |
+| `/raspunsuri/` | `raspunsurile_mele` | core/views/rsvp.py:104 | `raspunsurile_mele.html` | `GrupInvitati`<br>`Invitatie`<br>`Raspunsuri` | — | `services.acces._get_selected_event`<br>`services.acces.user_can_access_event`<br>`views._base._parse_positive_int` | — |
+| `/raspunsuri/<int:pk>/editeaza/` | `edit_raspuns` | core/views/rsvp.py:323 | — | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces.user_can_access_event`<br>`views._base._parse_positive_int` | — |
+| `/raspunsuri/<int:pk>/prezent/` | `toggle_present` | core/views/rsvp.py:377 | — | `ActivityLog`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/raspunsuri/<int:pk>/sterge/` | `delete_raspuns` | core/views/rsvp.py:306 | — | `ActivityLog`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/raspunsuri/<int:raspuns_pk>/grup/<int:grup_pk>/` | `raspuns_toggle_grup` | core/views/groups.py:95 | — | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces.user_can_access_event` | — |
+| `/whatsapp/` | `whatsapp_generator` | core/views/whatsapp.py:58 | `utilizator/whatsapp.html` | `GrupInvitati`<br>`Raspunsuri` | — | `services.acces._get_accessible_events`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-galerie"></a>
 ### Galerie
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/galerie-publica/<str:slug_or_id>/` | `galerie_publica` | core/views/galerie/public.py:28 | `404.html`<br>`public/gallery_public.html` | — | — | `views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._get_gallery_media_page`<br>`views._base._resolve_invitation` | `public/gallery_public.css`<br>`public/gallery_public.js` |
-| `/galerie-publica/<str:slug_or_id>/acces/` | `galerie_publica_access_api` | core/views/galerie/public.py:170 | — | `GalleryAccessToken` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/auto-aprobare/` | `galerie_auto_aprobare` | core/views/galerie/moderare.py:62 | — | — | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/galerie/moderare.py:106 | — | `CerereStergere`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cerere-stergere/<int:cerere_pk>/` | `galerie_cerere_stergere_procesa` | core/views/galerie/moderare.py:143 | — | `CerereStergere` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cereri/` | `galerie_cereri_list` | core/views/galerie/moderare.py:185 | — | `CerereStergere` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/galerie/export.py:61 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/guestbook/` | `galerie_guestbook` | core/views/galerie/guestbook.py:17 | — | `GuestbookMessage` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/guestbook/<int:mesaj_pk>/` | `galerie_guestbook_modereaza` | core/views/galerie/guestbook.py:72 | — | `GuestbookMessage` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/media/` | `galerie_publica_media_api` | core/views/galerie/public.py:264 | — | — | — | `views._base._get_gallery_media_page`<br>`views._base._parse_positive_int`<br>`views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/mesaj/` | `galerie_publica_message_api` | core/views/galerie/public.py:144 | — | — | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/galerie/moderare.py:18 | — | `ActivityLog`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/galerie/moderare.py:84 | — | `GalleryMedia` | — | `views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
-| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:114 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`views._base._compress_gallery_image`<br>`views._base._gallery_session_key`<br>`views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
-| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:37 | — | `GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`views._base._compress_gallery_image`<br>`views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
-| `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:15 | `utilizator/galerie_foto.html` | — | — | `views._base._gather_invitation_media`<br>`views._base._get_selected_event` | — |
+| `/galerie-publica/<str:slug_or_id>/` | `galerie_publica` | core/views/galerie/public.py:28 | `404.html`<br>`public/gallery_public.html` | — | — | `services.acces._resolve_invitation`<br>`views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._get_gallery_media_page` | `public/gallery_public.css`<br>`public/gallery_public.js` |
+| `/galerie-publica/<str:slug_or_id>/acces/` | `galerie_publica_access_api` | core/views/galerie/public.py:170 | — | `GalleryAccessToken` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/auto-aprobare/` | `galerie_auto_aprobare` | core/views/galerie/moderare.py:63 | — | — | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/galerie/moderare.py:107 | — | `CerereStergere`<br>`GalleryMedia` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cerere-stergere/<int:cerere_pk>/` | `galerie_cerere_stergere_procesa` | core/views/galerie/moderare.py:144 | — | `CerereStergere` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cereri/` | `galerie_cereri_list` | core/views/galerie/moderare.py:186 | — | `CerereStergere` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/galerie/export.py:61 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/guestbook/` | `galerie_guestbook` | core/views/galerie/guestbook.py:17 | — | `GuestbookMessage` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/guestbook/<int:mesaj_pk>/` | `galerie_guestbook_modereaza` | core/views/galerie/guestbook.py:72 | — | `GuestbookMessage` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/media/` | `galerie_publica_media_api` | core/views/galerie/public.py:264 | — | — | — | `services.acces._resolve_invitation`<br>`views._base._get_gallery_media_page`<br>`views._base._parse_positive_int` | — |
+| `/galerie-publica/<str:slug_or_id>/mesaj/` | `galerie_publica_message_api` | core/views/galerie/public.py:144 | — | — | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/galerie/moderare.py:19 | — | `ActivityLog`<br>`GalleryMedia` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/galerie/moderare.py:85 | — | `GalleryMedia` | — | `services.acces._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
+| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:114 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`views._base._compress_gallery_image`<br>`views._base._gallery_session_key`<br>`views._base._serialize_gallery_media` | — |
+| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:37 | — | `GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`views._base._compress_gallery_image`<br>`views._base._serialize_gallery_media` | — |
+| `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:16 | `utilizator/galerie_foto.html` | — | — | `services.acces._get_selected_event`<br>`views._base._gather_invitation_media` | — |
 | `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/galerie/export.py:17 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
 | `/galerie/<uuid:pk>/guestbook/print/` | `galerie_guestbook_print` | core/views/galerie/guestbook.py:108 | `utilizator/guestbook_print.html` | `GuestbookMessage`<br>`Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/qr/` | `galerie_qr` | core/views/galerie/organizator.py:72 | — | `Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/statistici/` | `galerie_statistici` | core/views/galerie/organizator.py:115 | `utilizator/statistici_galerie.html` | `CerereStergere`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/qr/` | `galerie_qr` | core/views/galerie/organizator.py:73 | — | `Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/statistici/` | `galerie_statistici` | core/views/galerie/organizator.py:116 | `utilizator/statistici_galerie.html` | `CerereStergere`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie` | — | — | — |
 
 <a id="f-mese"></a>
 ### Plan de mese
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/mese/` | `organizare_mese` | core/views/seating.py:20 | `utilizator/organizare_mese.html` | `Raspunsuri`<br>`SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`views._base._get_accessible_events` | — |
-| `/mese/api/` | `organizare_mese_api` | core/views/seating.py:149 | — | `Invitatie`<br>`SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid`<br>`views._base.user_can_access_event` | — |
-| `/mese/pdf/` | `mese_export_pdf` | core/views/seating.py:191 | — | `SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid`<br>`views._base._get_accessible_events` | — |
+| `/mese/` | `organizare_mese` | core/views/seating.py:20 | `utilizator/organizare_mese.html` | `Raspunsuri`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary` | — |
+| `/mese/api/` | `organizare_mese_api` | core/views/seating.py:149 | — | `Invitatie`<br>`SeatingPlan` | — | `services.acces.user_can_access_event`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
+| `/mese/pdf/` | `mese_export_pdf` | core/views/seating.py:191 | — | `SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-buget"></a>
 ### Buget
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/buget/` | `budget_summary` | core/views/buget/sumar.py:41 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`Raspunsuri` | `BudgetCurrencyForm` | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/buget/categorii.py:20 | `dashboard/budget/category_detail.html` | `BudgetCategory` | — | `services.buget._resolve_currency_code`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/buget/categorii.py:126 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `services.buget._resolve_currency_code`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:52 | — | `BudgetCategory` | — | `services.buget._resolve_currency_code`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/buget/categorii.py:202 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/buget/categorii.py:157 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/buget/categorii.py:186 | — | `BudgetCategory` | — | `views._base.user_has_perm` | — |
-| `/buget/categorie/noua/` | `budget_category_create` | core/views/buget/categorii.py:81 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
-| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:15 | — | `BudgetItem` | — | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
-| `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:86 | — | `BudgetCategory`<br>`BudgetItem` | — | `services.buget._resolve_currency_code`<br>`views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
-| `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/buget/articole.py:52 | `dashboard/budget/item_form.html` | `BudgetItem` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/buget/articole.py:88 | `dashboard/budget/confirm_delete.html` | `BudgetItem` | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
-| `/buget/item/nou/<int:category_id>/` | `budget_item_create` | core/views/buget/articole.py:17 | `dashboard/budget/item_form.html` | `BudgetCategory` | `BudgetItemForm` | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/buget/` | `budget_summary` | core/views/buget/sumar.py:41 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`Raspunsuri` | `BudgetCurrencyForm` | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/buget/categorii.py:20 | `dashboard/budget/category_detail.html` | `BudgetCategory` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/buget/categorii.py:126 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:52 | — | `BudgetCategory` | — | `services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/buget/categorii.py:202 | — | `BudgetCategory` | — | `services.acces.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/buget/categorii.py:157 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
+| `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/buget/categorii.py:186 | — | `BudgetCategory` | — | `services.acces.user_has_perm` | — |
+| `/buget/categorie/noua/` | `budget_category_create` | core/views/buget/categorii.py:81 | `dashboard/budget/category_form.html` | `BudgetCategory` | `BudgetCategoryForm` | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:15 | — | `BudgetItem` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:86 | — | `BudgetCategory`<br>`BudgetItem` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/buget/articole.py:52 | `dashboard/budget/item_form.html` | `BudgetItem` | `BudgetItemForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
+| `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/buget/articole.py:88 | `dashboard/budget/confirm_delete.html` | `BudgetItem` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
+| `/buget/item/nou/<int:category_id>/` | `budget_item_create` | core/views/buget/articole.py:17 | `dashboard/budget/item_form.html` | `BudgetCategory` | `BudgetItemForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
 
 <a id="f-checklist"></a>
 ### Checklist
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/checklist/` | `checklist` | core/views/checklist.py:40 | `utilizator/checklist.html` | `ChecklistTask` | — | `views._base._get_selected_event` | — |
+| `/checklist/` | `checklist` | core/views/checklist.py:40 | `utilizator/checklist.html` | `ChecklistTask` | — | `services.acces._get_selected_event` | — |
 | `/checklist/api/` | `checklist_task_create` | core/views/checklist.py:82 | — | `ChecklistTask` | — | — | — |
-| `/checklist/api/<int:task_id>/` | `checklist_task_edit` | core/views/checklist.py:114 | — | `ActivityLog`<br>`ChecklistTask` | — | `views._base._get_accessible_events` | — |
+| `/checklist/api/<int:task_id>/` | `checklist_task_edit` | core/views/checklist.py:114 | — | `ActivityLog`<br>`ChecklistTask` | — | `services.acces._get_accessible_events` | — |
 | `/checklist/reorder/` | `checklist_reorder` | core/views/checklist.py:194 | — | `ChecklistTask` | — | — | — |
 | `/checklist/suggestii/` | `checklist_suggestions` | core/views/checklist.py:157 | — | `ChecklistTask` | — | — | — |
 
@@ -212,37 +212,37 @@
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
 | `/inv/<str:slug_or_id>/timeline/` | `timeline_public` | core/views/timeline.py:226 | `utilizator/timeline_public.html` | `Invitatie`<br>`MomentEveniment` | — | — | — |
-| `/timeline/` | `timeline` | core/views/timeline.py:18 | `utilizator/timeline.html` | `MomentEveniment` | — | `views._base._get_selected_event` | — |
+| `/timeline/` | `timeline` | core/views/timeline.py:18 | `utilizator/timeline.html` | `MomentEveniment` | — | `services.acces._get_selected_event` | — |
 | `/timeline/api/` | `timeline_moment_create` | core/views/timeline.py:47 | — | `MomentEveniment` | — | — | — |
-| `/timeline/api/<int:moment_id>/` | `timeline_moment_edit` | core/views/timeline.py:77 | — | `MomentEveniment` | — | `views._base._get_accessible_events` | — |
-| `/timeline/pdf/` | `timeline_export_pdf` | core/views/timeline.py:120 | — | `MomentEveniment` | — | `views._base._get_selected_event` | — |
+| `/timeline/api/<int:moment_id>/` | `timeline_moment_edit` | core/views/timeline.py:77 | — | `MomentEveniment` | — | `services.acces._get_accessible_events` | — |
+| `/timeline/pdf/` | `timeline_export_pdf` | core/views/timeline.py:120 | — | `MomentEveniment` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-colaboratori"></a>
 ### Colaboratori
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/colaboratori/` | `colaboratori` | core/views/collaborators.py:29 | `utilizator/colaboratori.html` | `EventCollaborator` | — | `views._base._get_selected_event`<br>`views._base.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/collaborators.py:183 | — | `EventCollaborator` | — | `views._base.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/collaborators.py:137 | — | `EventCollaborator` | — | `views._base.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/collaborators.py:161 | — | `ActivityLog`<br>`EventCollaborator` | — | `views._base.user_has_perm` | — |
-| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/collaborators.py:330 | — | `EventCollaborator` | — | `notificari.notifica_colaborator_acceptat` | — |
-| `/colaboratori/activitate/` | `activitate_log` | core/views/collaborators.py:211 | `utilizator/activitate.html` | `ActivityLog` | — | `views._base._get_selected_event` | — |
-| `/colaboratori/invita/` | `colaborator_invita` | core/views/collaborators.py:70 | — | `ActivityLog`<br>`EventCollaborator` | — | `emails.send_collaborator_invite`<br>`services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
+| `/colaboratori/` | `colaboratori` | core/views/collaborators.py:25 | `utilizator/colaboratori.html` | `EventCollaborator` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/collaborators.py:179 | — | `EventCollaborator` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/collaborators.py:133 | — | `EventCollaborator` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/collaborators.py:157 | — | `ActivityLog`<br>`EventCollaborator` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/collaborators.py:326 | — | `EventCollaborator` | — | `notificari.notifica_colaborator_acceptat` | — |
+| `/colaboratori/activitate/` | `activitate_log` | core/views/collaborators.py:207 | `utilizator/activitate.html` | `ActivityLog` | — | `services.acces._get_selected_event` | — |
+| `/colaboratori/invita/` | `colaborator_invita` | core/views/collaborators.py:66 | — | `ActivityLog`<br>`EventCollaborator` | — | `emails.send_collaborator_invite`<br>`services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-statistici"></a>
 ### Statistici invitație
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/invitatie/<uuid:pk>/statistici/` | `invitatie_statistici` | core/views/statistics.py:20 | `utilizator/statistici_invitatie.html` | `Invitatie`<br>`InvitatieView` | — | `views._base._get_accessible_events` | `styles_utilizator/statistici_invitatie.css` |
+| `/invitatie/<uuid:pk>/statistici/` | `invitatie_statistici` | core/views/statistics.py:20 | `utilizator/statistici_invitatie.html` | `Invitatie`<br>`InvitatieView` | — | `services.acces._get_accessible_events` | `styles_utilizator/statistici_invitatie.css` |
 
 <a id="f-raport"></a>
 ### Raport post-eveniment
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/raport/` | `raport_eveniment` | core/views/raport.py:28 | `utilizator/raport_eveniment.html` | `BudgetCategory`<br>`ChecklistTask`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`InvitatieView`<br>`MelodieSugerate`<br>`MomentEveniment`<br>`ProdusWishlist`<br>`Raspunsuri` | — | `views._base._get_selected_event` | — |
+| `/raport/` | `raport_eveniment` | core/views/raport.py:28 | `utilizator/raport_eveniment.html` | `BudgetCategory`<br>`ChecklistTask`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`InvitatieView`<br>`MelodieSugerate`<br>`MomentEveniment`<br>`ProdusWishlist`<br>`Raspunsuri` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-plati"></a>
 ### Plăți
@@ -282,10 +282,10 @@
 | `/inv/<str:slug_or_id>/playlist/` | `playlist_public` | core/views/playlist.py:27 | — | `MelodieSugerate`<br>`VotMelodie` | — | — | — |
 | `/inv/<str:slug_or_id>/playlist/<int:melodie_id>/vot/` | `playlist_vot` | core/views/playlist.py:66 | — | `MelodieSugerate`<br>`VotMelodie` | — | — | — |
 | `/inv/<str:slug_or_id>/playlist/sugestie/` | `playlist_sugestie` | core/views/playlist.py:42 | — | `MelodieSugerate` | — | — | — |
-| `/playlist/` | `playlist_dashboard` | core/views/playlist.py:91 | `utilizator/playlist.html` | `MelodieSugerate` | — | `views._base._get_selected_event` | — |
-| `/playlist/<int:melodie_id>/sterge/` | `playlist_sterge` | core/views/playlist.py:108 | — | `MelodieSugerate` | — | `views._base._get_accessible_events` | — |
-| `/playlist/export/csv/` | `playlist_export_csv` | core/views/playlist.py:118 | — | `MelodieSugerate` | — | `views._base._get_selected_event` | — |
-| `/playlist/export/pdf/` | `playlist_export_pdf` | core/views/playlist.py:136 | — | `MelodieSugerate` | — | `views._base._get_selected_event` | — |
+| `/playlist/` | `playlist_dashboard` | core/views/playlist.py:91 | `utilizator/playlist.html` | `MelodieSugerate` | — | `services.acces._get_selected_event` | — |
+| `/playlist/<int:melodie_id>/sterge/` | `playlist_sterge` | core/views/playlist.py:108 | — | `MelodieSugerate` | — | `services.acces._get_accessible_events` | — |
+| `/playlist/export/csv/` | `playlist_export_csv` | core/views/playlist.py:118 | — | `MelodieSugerate` | — | `services.acces._get_selected_event` | — |
+| `/playlist/export/pdf/` | `playlist_export_pdf` | core/views/playlist.py:136 | — | `MelodieSugerate` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-sondaje"></a>
 ### Sondaje (ascuns la lansare)
@@ -294,20 +294,20 @@
 |---|---|---|---|---|---|---|---|
 | `/inv/<str:slug_or_id>/sondaje/` | `sondaj_public` | core/views/surveys.py:101 | — | `RaspunsSondaj`<br>`Sondaj` | — | — | — |
 | `/inv/<str:slug_or_id>/sondaje/<int:sondaj_id>/raspunde/` | `sondaj_raspunde` | core/views/surveys.py:125 | — | `OptiuneSondaj`<br>`RaspunsSondaj`<br>`Sondaj` | — | — | — |
-| `/sondaje/` | `sondaje_dashboard` | core/views/surveys.py:40 | `utilizator/sondaje.html` | `Sondaj` | — | `views._base._get_selected_event` | — |
+| `/sondaje/` | `sondaje_dashboard` | core/views/surveys.py:40 | `utilizator/sondaje.html` | `Sondaj` | — | `services.acces._get_selected_event` | — |
 | `/sondaje/api/` | `sondaj_create` | core/views/surveys.py:56 | — | `OptiuneSondaj`<br>`Sondaj` | — | — | — |
-| `/sondaje/api/<int:sondaj_id>/` | `sondaj_edit` | core/views/surveys.py:78 | — | `Sondaj` | — | `views._base._get_accessible_events` | — |
-| `/sondaje/export/csv/` | `sondaje_export_csv` | core/views/surveys.py:168 | — | `RaspunsSondaj`<br>`Sondaj` | — | `views._base._get_selected_event` | — |
-| `/sondaje/export/pdf/` | `sondaje_export_pdf` | core/views/surveys.py:200 | — | `RaspunsSondaj`<br>`Sondaj` | — | `views._base._get_selected_event` | — |
+| `/sondaje/api/<int:sondaj_id>/` | `sondaj_edit` | core/views/surveys.py:78 | — | `Sondaj` | — | `services.acces._get_accessible_events` | — |
+| `/sondaje/export/csv/` | `sondaje_export_csv` | core/views/surveys.py:168 | — | `RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
+| `/sondaje/export/pdf/` | `sondaje_export_pdf` | core/views/surveys.py:200 | — | `RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-ecard"></a>
 ### eCard (ascuns la lansare)
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/ecard/` | `ecard_editor` | core/views/ecard.py:16 | `utilizator/ecard_editor.html` | `GalleryMedia` | — | `views._base._get_selected_event` | — |
-| `/ecard/api/` | `ecard_save` | core/views/ecard.py:35 | — | — | — | `views._base._get_selected_event` | — |
-| `/ecard/broadcast/` | `ecard_broadcast` | core/views/ecard.py:56 | — | — | — | `emails.send_ecard_broadcast`<br>`views._base._get_selected_event` | — |
+| `/ecard/` | `ecard_editor` | core/views/ecard.py:16 | `utilizator/ecard_editor.html` | `GalleryMedia` | — | `services.acces._get_selected_event` | — |
+| `/ecard/api/` | `ecard_save` | core/views/ecard.py:35 | — | — | — | `services.acces._get_selected_event` | — |
+| `/ecard/broadcast/` | `ecard_broadcast` | core/views/ecard.py:56 | — | — | — | `emails.send_ecard_broadcast`<br>`services.acces._get_selected_event` | — |
 | `/inv/<str:slug_or_id>/ecard/` | `ecard_public` | core/views/ecard.py:70 | `utilizator/ecard_public.html` | `Invitatie` | — | — | — |
 
 <a id="f-dar-digital"></a>
@@ -315,8 +315,8 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/dar-digital/` | `dar_digital_dashboard` | core/views/dar_digital.py:36 | `utilizator/dar_digital.html` | `DarDigital`<br>`DaruriPrimite` | — | `views._base._get_selected_event` | — |
-| `/dar-digital/config/` | `dar_digital_config` | core/views/dar_digital.py:57 | — | `DarDigital` | — | `views._base._get_selected_event` | — |
+| `/dar-digital/` | `dar_digital_dashboard` | core/views/dar_digital.py:36 | `utilizator/dar_digital.html` | `DarDigital`<br>`DaruriPrimite` | — | `services.acces._get_selected_event` | — |
+| `/dar-digital/config/` | `dar_digital_config` | core/views/dar_digital.py:57 | — | `DarDigital` | — | `services.acces._get_selected_event` | — |
 | `/dar-digital/webhook/` | `dar_digital_webhook` | core/views/dar_digital.py:184 | — | `DaruriPrimite` | — | — | — |
 | `/inv/<str:slug_or_id>/dar/` | `dar_digital_public` | core/views/dar_digital.py:82 | `public/dar_digital_public.html` | `DarDigital` | — | — | — |
 | `/inv/<str:slug_or_id>/dar/intent/` | `dar_digital_intent` | core/views/dar_digital.py:100 | — | `DarDigital`<br>`DaruriPrimite` | — | — | — |
@@ -328,9 +328,9 @@
 |---|---|---|---|---|---|---|---|
 | `/inv/<str:slug_or_id>/wishlist/` | `wishlist_public` | core/views/wishlist.py:108 | — | `ProdusWishlist` | — | — | — |
 | `/inv/<str:slug_or_id>/wishlist/<int:produs_id>/rezerva/` | `wishlist_rezerva` | core/views/wishlist.py:115 | — | `ProdusWishlist` | — | — | — |
-| `/wishlist/` | `wishlist_dashboard` | core/views/wishlist.py:38 | `utilizator/wishlist.html` | `ProdusWishlist` | — | `views._base._get_selected_event` | — |
+| `/wishlist/` | `wishlist_dashboard` | core/views/wishlist.py:38 | `utilizator/wishlist.html` | `ProdusWishlist` | — | `services.acces._get_selected_event` | — |
 | `/wishlist/api/` | `wishlist_produs_create` | core/views/wishlist.py:56 | — | `ProdusWishlist` | — | — | — |
-| `/wishlist/api/<int:produs_id>/` | `wishlist_produs_edit` | core/views/wishlist.py:79 | — | `ProdusWishlist` | — | `views._base._get_accessible_events` | — |
+| `/wishlist/api/<int:produs_id>/` | `wishlist_produs_edit` | core/views/wishlist.py:79 | — | `ProdusWishlist` | — | `services.acces._get_accessible_events` | — |
 | `/wishlist/fetch-url/` | `wishlist_fetch_url` | core/views/wishlist.py:139 | — | — | — | — | — |
 
 <a id="f-transport"></a>
@@ -339,25 +339,25 @@
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
 | `/inv/<str:slug_or_id>/transport/` | `transport_public` | core/views/transport.py:101 | `public/transport_public.html` | `Invitatie` | — | — | — |
-| `/transport/` | `transport_editor` | core/views/transport.py:26 | `utilizator/transport_editor.html` | `TransportInfo` | — | `views._base._get_selected_event` | — |
+| `/transport/` | `transport_editor` | core/views/transport.py:26 | `utilizator/transport_editor.html` | `TransportInfo` | — | `services.acces._get_selected_event` | — |
 | `/transport/api/` | `transport_save` | core/views/transport.py:43 | — | `TransportInfo` | — | — | — |
 | `/transport/hotel/` | `hotel_create` | core/views/transport.py:63 | — | `HotelRecomandat`<br>`TransportInfo` | — | — | — |
-| `/transport/hotel/<int:hotel_id>/` | `hotel_edit` | core/views/transport.py:90 | — | `HotelRecomandat` | — | `views._base._get_accessible_events` | — |
+| `/transport/hotel/<int:hotel_id>/` | `hotel_edit` | core/views/transport.py:90 | — | `HotelRecomandat` | — | `services.acces._get_accessible_events` | — |
 
 <a id="f-etichete"></a>
 ### Etichete (ascuns la lansare)
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/etichete/` | `etichete_preview` | core/views/etichete.py:58 | `utilizator/etichete.html` | — | — | `views._base._get_selected_event` | — |
-| `/etichete/pdf/` | `etichete_pdf` | core/views/etichete.py:73 | — | — | — | `views._base._get_selected_event` | — |
+| `/etichete/` | `etichete_preview` | core/views/etichete.py:58 | `utilizator/etichete.html` | — | — | `services.acces._get_selected_event` | — |
+| `/etichete/pdf/` | `etichete_pdf` | core/views/etichete.py:73 | — | — | — | `services.acces._get_selected_event` | — |
 
 <a id="f-statistici-extinse"></a>
 ### Statistici extinse (ascuns la lansare)
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/stats/` | `stats_dashboard` | core/views/stats_full.py:25 | `utilizator/stats_dashboard.html` | `BudgetCategory`<br>`ChecklistTask`<br>`GalleryMedia`<br>`GrupInvitati`<br>`InvitatieView`<br>`Raspunsuri` | — | `views._base._get_selected_event` | — |
+| `/stats/` | `stats_dashboard` | core/views/stats_full.py:25 | `utilizator/stats_dashboard.html` | `BudgetCategory`<br>`ChecklistTask`<br>`GalleryMedia`<br>`GrupInvitati`<br>`InvitatieView`<br>`Raspunsuri` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-seo"></a>
 ### SEO (sitemap, robots)
@@ -574,12 +574,12 @@ _nimic_
 - core/templates/utilizator/transport_editor.html — 677 linii (limită 250)
 - core/templates/utilizator/colaboratori.html — 636 linii (limită 250)
 - core/templates/catalog.html — 611 linii (limită 250)
-- core/views/_base.py — 607 linii (limită 300)
 - core/templates/utilizator/sondaje.html — 593 linii (limită 250)
 - core/templates/utilizator/includes/sidebar.html — 580 linii (limită 250)
 - core/templates/utilizator/wishlist.html — 575 linii (limită 250)
 - core/templates/utilizator/checklist.html — 568 linii (limită 250)
 - core/templates/utilizator/base_dashboard.html — 563 linii (limită 250)
+- core/views/_base.py — 523 linii (limită 300)
 - core/templates/utilizator/grupuri.html — 519 linii (limită 250)
 - core/templates/utilizator/invitatie_hub.html — 498 linii (limită 250)
 - core/templates/utilizator/dar_digital.html — 494 linii (limită 250)
@@ -591,9 +591,9 @@ _nimic_
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
 - core/templates/base.html — 420 linii (limită 250)
 - core/templates/utilizator/cont_setari.html — 416 linii (limită 250)
-- core/views/rsvp.py — 398 linii (limită 300)
 - core/templates/suport/articol.html — 397 linii (limită 250)
-- core/views/collaborators.py — 362 linii (limită 300)
+- core/views/rsvp.py — 393 linii (limită 300)
+- core/views/collaborators.py — 358 linii (limită 300)
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
 - core/templates/register.html — 324 linii (limită 250)

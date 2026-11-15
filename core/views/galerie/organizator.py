@@ -8,7 +8,8 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 from core.models import CerereStergere, GalleryMedia, GuestbookMessage, Invitatie
-from .._base import _gather_invitation_media, _get_selected_event
+from .._base import _gather_invitation_media
+from core.services.acces import _get_selected_event
 
 
 @login_required

@@ -12,7 +12,7 @@ from django.views.decorators.http import require_http_methods
 from core.services.parametri import uuid_valid
 from core.models import Invitatie, Raspunsuri, SeatingPlan
 
-from ._base import _get_accessible_events, user_can_access_event
+from core.services.acces import _get_accessible_events, user_can_access_event
 from core.services.mese import _compute_seating_summary
 
 

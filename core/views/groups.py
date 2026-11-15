@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 from core.models import GrupInvitati, Invitatie, Raspunsuri
 
-from ._base import _get_accessible_events, user_can_access_event
+from core.services.acces import _get_accessible_events, user_can_access_event
 
 
 @login_required

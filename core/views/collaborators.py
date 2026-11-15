@@ -18,11 +18,7 @@ from core.emails import send_collaborator_invite
 from core.models import ActivityLog, EventCollaborator, Invitatie
 from ._log import log_activity
 
-from ._base import (
-    _get_accessible_events,
-    _get_selected_event,
-    user_has_perm,
-)
+from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
 
 
 @login_required

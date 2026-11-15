@@ -6,7 +6,8 @@ from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from core.models import CerereStergere, GalleryMedia
-from .._base import _resolve_invitation, _serialize_gallery_media
+from .._base import _serialize_gallery_media
+from core.services.acces import _resolve_invitation
 
 
 # ---------------------------------------------------------------------------

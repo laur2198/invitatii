@@ -18,7 +18,7 @@ from core.models import (
     InvitatieView,
     Raspunsuri,
 )
-from core.views._base import _get_selected_event
+from core.services.acces import _get_selected_event
 
 
 @login_required

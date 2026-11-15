@@ -11,7 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from core.models import DarDigital, DaruriPrimite, Invitatie
-from ._base import _get_selected_event
+from core.services.acces import _get_selected_event
 
 logger = logging.getLogger("core")
 

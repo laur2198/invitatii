@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404
 
 from core.features import necesita_flag
 from core.models import Invitatie
-from ._base import _get_accessible_events
+from core.services.acces import _get_accessible_events
 
 
 def _get_inv(request, pk):

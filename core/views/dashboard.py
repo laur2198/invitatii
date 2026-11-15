@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 from core.services.parametri import uuid_valid
 from core.models import Invitatie, InvitatieView, Raspunsuri
 
-from ._base import ACTIVE_INV_SESSION_KEY, _get_accessible_events
+from core.services.acces import ACTIVE_INV_SESSION_KEY, _get_accessible_events
 from core.services.pachete import _user_can_create_event
 
 

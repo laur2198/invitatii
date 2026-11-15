@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_GET
 from core.models import GalleryAccessToken, GalleryMedia, Invitatie
-from .._base import _resolve_invitation
+from core.services.acces import _resolve_invitation
 
 
 # ---------------------------------------------------------------------------

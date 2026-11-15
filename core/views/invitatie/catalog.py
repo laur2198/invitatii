@@ -9,7 +9,7 @@ from django.urls import reverse
 from core.services.parametri import uuid_valid
 from core.features import CATEGORII_ALTE_EVENIMENTE, activ, categorie_sablon_vizibila
 from core.models import Templates
-from .._base import _get_accessible_events, user_has_perm
+from core.services.acces import _get_accessible_events, user_has_perm
 
 
 def _sabloane_vizibile():

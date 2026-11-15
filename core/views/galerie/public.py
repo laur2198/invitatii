@@ -19,8 +19,8 @@ from .._base import (
     _gallery_session_key,
     _get_gallery_media_page,
     _parse_positive_int,
-    _resolve_invitation,
 )
+from core.services.acces import _resolve_invitation
 
 from .upload import galerie_publica_upload_api
 

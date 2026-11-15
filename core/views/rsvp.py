@@ -18,13 +18,8 @@ RSVP_PAGE_SIZE = 50
 
 from core.models import ActivityLog, GrupInvitati, Invitatie, Raspunsuri
 
-from ._base import (
-    _get_accessible_events,
-    _get_selected_event,
-    _parse_confirmare,
-    _parse_positive_int,
-    user_can_access_event,
-)
+from ._base import _parse_confirmare, _parse_positive_int
+from core.services.acces import _get_accessible_events, _get_selected_event, user_can_access_event
 
 
 from urllib.parse import urlencode

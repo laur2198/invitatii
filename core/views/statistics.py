@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from core.models import Invitatie, InvitatieView
 
-from ._base import _get_accessible_events
+from core.services.acces import _get_accessible_events
 
 
 @login_required

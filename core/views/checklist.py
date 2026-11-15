@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST, require_http_methods
 
 from core.services.parametri import uuid_valid
 from core.models import ChecklistTask, Invitatie
-from ._base import _get_selected_event, _get_accessible_events
+from core.services.acces import _get_selected_event, _get_accessible_events
 
 # Taskuri sugerate: (luni_inainte, titlu)
 SUGGESTED_TASKS = [

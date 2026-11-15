@@ -15,9 +15,9 @@ from .._base import (
     GALLERY_MAX_MEDIA_PER_INVITATION,
     _compress_gallery_image,
     _gallery_session_key,
-    _resolve_invitation,
     _serialize_gallery_media,
 )
+from core.services.acces import _resolve_invitation
 
 
 # Permite doar caractere printabile Unicode; elimina null bytes si control chars

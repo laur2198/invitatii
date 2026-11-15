@@ -8,7 +8,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 
 from core.models import Raspunsuri, SeatingPlan
-from core.views._base import _get_selected_event
+from core.services.acces import _get_selected_event
 
 
 MENIU_LABELS = {

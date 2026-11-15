@@ -6,7 +6,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from core.models import GuestbookMessage, Invitatie
-from .._base import _resolve_invitation
+from core.services.acces import _resolve_invitation
 
 
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 """Lista invitațiilor organizatorului și hub-ul unei invitații."""
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
-from .._base import _get_accessible_events
+from core.services.acces import _get_accessible_events
 
 
 @login_required
