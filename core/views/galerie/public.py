@@ -10,7 +10,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from core.models import GalleryAccessToken
 from core.services.rsvp import _parse_positive_int
-from core.services.galerie import (
+from core.services.galerie import _get_gallery_media_page
+from core.services.galerie_acces import (
     ACCESS_STATE_ALLOWED,
     ACCESS_STATE_INVALID,
     ACCESS_STATE_MISSING_TOKEN,
@@ -18,7 +19,6 @@ from core.services.galerie import (
     ACCESS_STATE_RSVP_NO,
     _build_gallery_access_url,
     _gallery_session_key,
-    _get_gallery_media_page,
 )
 from core.services.acces import _resolve_invitation
 

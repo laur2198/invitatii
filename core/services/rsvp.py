@@ -3,7 +3,11 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from core.notificari import notifica_rsvp_nou
 from core.models import GalleryAccessToken, Raspunsuri
-from core.services.galerie import _ensure_gallery_token, _gallery_session_key, _mark_token_status
+from core.services.galerie_acces import (
+    _ensure_gallery_token,
+    _gallery_session_key,
+    _mark_token_status,
+)
 
 
 # ---------------------------------------------------------------------------

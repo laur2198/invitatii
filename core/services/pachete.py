@@ -3,10 +3,6 @@ from core.models import Invitatie, Purchase
 from django.conf import settings as _dj_settings
 
 
-# ---------------------------------------------------------------------------
-# Event access / permission helpers
-# ---------------------------------------------------------------------------
-
 FREE_EVENTS_ALLOWED = getattr(_dj_settings, "FREE_EVENTS_ALLOWED", 1)  # câte evenimente gratuite are un user nou
 
 

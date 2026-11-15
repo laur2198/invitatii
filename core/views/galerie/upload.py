@@ -14,9 +14,9 @@ from core.services.galerie import (
     GALLERY_MAX_FILES_PER_REQUEST,
     GALLERY_MAX_MEDIA_PER_INVITATION,
     _compress_gallery_image,
-    _gallery_session_key,
     _serialize_gallery_media,
 )
+from core.services.galerie_acces import _gallery_session_key
 from core.services.acces import _resolve_invitation
 
 
