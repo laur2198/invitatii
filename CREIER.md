@@ -40,8 +40,12 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 19. B17 Apple (916101e), B15 prețuri (f9a183a)
   - [x] 20. Feature flags pentru funcțiile ascunse la lansare (64717bf)
   - [x] 21. Spargerea fișierelor Python mari: models (939296a), urls (32b12ae), forms (86379c3), gallery → views/galerie/ (6fe2c0a), budget → views/buget/ (4b57368), invitations → views/invitatie/ (1ee763f); tests (03cc972)
-  - [ ] 22. `core/views/_base.py` (670) → helper-e în `core/services/<funcționalitate>.py` — **propunere în raport, nu e mutare mecanică**
-  - [ ] 23. `rsvp.py` (398), `collaborators.py` (362), `seating.py` (319) — peste limită, nelistate inițial
+  - [ ] 22. `_base.py` → `core/services/` (aprobat): acces, pachete, rsvp, galerie, mese — un commit pe modul; M10; `_base` dispare/re-export subțire
+  - [ ] 23a. Spargere `rsvp.py`, `collaborators.py`, `seating.py` (doar mutare)
+  - [ ] 23b. `budget_summary`, `budget_export_pdf`, `invitatie_publica_by_slug` → servicii (întâi teste de caracterizare)
+  - [ ] 23c. Test RSVP public cap-coadă (închis: termen / rsvp_activ=False; date invalide)
+  - [ ] 23d. MAPA faza 1 → „MAPA: GATA”
+  - [ ] 23e. PR `s1-fundatie` → `main` (fără merge)
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
 
@@ -66,7 +70,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
 | B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
 | B41 | 🟡 | `core/templates/modele/belvedere_nocturn.html:60-179` | Poze stock hardcodate (`/media/pexels-….jpg`, `Group 59.png`) în locul pozelor cuplului, cu alt-uri „Portret mireasă”, „Nașa” etc. → un cuplu care alege șablonul vede oameni străini. După B22 fișierele nu mai sunt în repo → pe un server nou imaginile lipsesc. Șablon temporar: se înlocuiește în S5 (decizie: nu investim în el) | S5 |
-| B42 | 🟡 | `core/templates/index.html:1380-1430` | Landing-ul are prețuri hardcodate, învechite: Gratuit / „Premium 99 lei” / „Business 199 lei”, cu promisiuni inexistente („API acces”, „Branding propriu”, „Galerie 20 GB”) → contrazic prețurile oficiale (risc protecția consumatorului). Se rezolvă la landing-ul nou | S3 |
+| B42 | 🟡 | `core/templates/index.html:1380-1430` | Landing-ul are prețuri hardcodate, învechite: Gratuit / „Premium 99 lei” / „Business 199 lei”, cu promisiuni inexistente („API acces”, „Branding propriu”, „Galerie 20 GB”) → contrazic prețurile oficiale (risc protecția consumatorului). Se rezolvă la landing-ul nou | | S3 (staging protejat + noindex în S2) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -87,7 +91,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [x] șters (d8b80b4) |
 | M10 | `core/views/_base.py:1-100` | Zeci de importuri (`login`, `logout`, `AuthenticationForm`, `LoginRequiredMixin`, `CreateView`…) aparent nefolosite în `_base.py` — de verificat cine le importă prin `_base` | [ ] de verificat la spargerea `_base.py` |
 | M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
-| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **de decis** (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
+| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **S2** — decizie per funcție la configurarea emailurilor; (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
 | M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
 | M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
 
@@ -145,4 +149,6 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 - 2026-11-15 — Prețuri: 179 / 299 / 449 lei + galerie 199 lei. Organizare gratuită, plată la publicare.
 - 2026-11-15 — Aplicație nativă: după lansare. Înainte: PWA.
 - 2026-11-15 — Dar digital scos la lansare (risc fiscal/legal). Apple login scos.
+- 2026-11-15 — Pachete: Premium `max_events=1` (preț per nuntă); add-on-ul Galerie inactiv până în S7; limitele de invitați/MB se stabilesc în S7 (B12).
+- 2026-11-15 — M12 (funcțiile de email nefolosite) rămân până în S2; la configurarea emailurilor se decide pentru fiecare: folosită sau ștearsă.
 - 2026-11-15 — **Șabloanele de invitație actuale se înlocuiesc în S5** cu o arhitectură nouă (`templates/invitatii/_base/` + partials comune + contract de date fix; 3 șabloane noi la lansare, apoi +1 la 2 săptămâni). Cele 5 stricate au fost scoase acum (0049 + ștergere fișiere); cele 14 care merg rămân **temporar**, doar pentru testarea fluxurilor — fără reparații de design sau refactorizări.

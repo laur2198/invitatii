@@ -81,7 +81,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Google OAuth + Facebook Login (aplicații create, chei în `.env`, testate pe domeniu). Unire automată de cont la același email. Utilizatorii sociali primesc `Profile` și intră în onboarding.
 - [ ] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată.
 - [ ] Mutat cron-urile (`send_raport_emails`, remindere) pe Celery beat.
-- [ ] Staging live pe `staging.fioriuniti.ro` (protejat cu parolă sau Cloudflare Access).
+- [ ] Staging live pe `staging.fioriuniti.ro`, **protejat cu parolă (sau Cloudflare Access) și `noindex` (header `X-Robots-Tag` + robots.txt) până la lansare** — landing-ul are încă prețuri vechi (B42, se reface în S3) și nu trebuie să apară public sau în Google.
 - [ ] Test manual pe staging: upload galerie de la invitat cap-coadă, emailuri (bun venit, reset, RSVP, colaborator), login Google/Facebook.
 
 **Gata când:** staging rulează cu Postgres + R2 + email real; un deploy nou se face cu o singură comandă; backup verificat (restaurare de probă).

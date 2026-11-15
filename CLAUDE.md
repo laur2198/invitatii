@@ -60,6 +60,15 @@ La **fiecare** task de cod, nu doar la cele de debugging:
 - **Regenerează după fiecare task** care adaugă, mută, redenumește sau șterge rute, view-uri, template-uri, modele sau fișiere statice, și commit-uie `MAPA.md` în același commit cu schimbarea.
 - Comanda semnalează: template-uri referite care nu există, template-uri cu erori de sintaxă, rute fără nume, view-uri fără rută, template-uri și fișiere statice nereferite (candidați de cod mort → `CREIER.md`), fișiere peste limita de linii.
 
+**Faza 1 — construire** (până la „MAPA: GATA”, notat cu data în `CREIER.md` → „Decizii luate”): generatorul se lucrează cât e nevoie, până când mapa acoperă toate rutele, view-urile, template-urile, modelele și fișierele statice, nu are fals-pozitive cunoscute, două rulări la rând dau exact același rezultat și 5 rute din zone diferite au fost verificate cap-coadă cu codul real.
+
+**Faza 2 — întreținere** (după „MAPA: GATA”): harta nu se mai reconstruiește de la zero. După fiecare task care atinge rute, view-uri, template-uri, modele sau fișiere statice:
+1. rulezi `python manage.py genereaza_mapa`;
+2. verifici în `git diff MAPA.md` că s-au schimbat doar intrările legate de ce ai modificat — dacă se schimbă și altceva, te oprești și raportezi;
+3. pui `MAPA.md` în același commit cu schimbarea;
+4. în raport scrii o singură linie: „MAPA: +X / −Y intrări (ce anume)”.
+Generatorul se modifică în faza 2 doar dacă e stricat, și se raportează.
+
 ## STRUCTURA CODULUI: fiecare funcționalitate în fișierele ei
 
 Nu vrem fișiere lungi. Fiecare funcționalitate (invitație, RSVP, invitați, buget, checklist, mese, desfășurător, galerie, colaboratori, plăți, cont, notificări, suport, blog etc.) are fișierele ei, separate pe fiecare strat:
