@@ -45,84 +45,86 @@ def _parse_positive_int(value, default=1, minimum=1, *, strict=False):
     return parsed
 
 
-def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
-    if request.method != "POST":
+RASPUNSURI_VALIDE = {Raspunsuri.RASPUNS_DA, Raspunsuri.RASPUNS_NU, Raspunsuri.RASPUNS_POATE}
+CAMPURI_TEXT = ("nume", "prenume", "email", "mesaj", "meniu", "alergii")
+
+
+def _raspuns_din_cerere(post):
+    """da / nu / poate; acceptă și vechiul câmp boolean „confirmare”. None dacă lipsește."""
+    raspuns = (post.get("raspuns") or "").strip().lower()
+    if raspuns in RASPUNSURI_VALIDE:
+        return raspuns
+    legacy = _parse_confirmare(post.get("confirmare"))
+    if legacy is None:
         return None
-    raspuns_raw = (request.POST.get("raspuns") or "").strip().lower()
-    valid_raspunsuri = {Raspunsuri.RASPUNS_DA, Raspunsuri.RASPUNS_NU, Raspunsuri.RASPUNS_POATE}
-    # Backward-compat: accept old "confirmare" bool field too
-    if raspuns_raw not in valid_raspunsuri:
-        legacy = _parse_confirmare(request.POST.get("confirmare"))
-        if legacy is True:
-            raspuns_raw = Raspunsuri.RASPUNS_DA
-        elif legacy is False:
-            raspuns_raw = Raspunsuri.RASPUNS_NU
-        else:
-            raspuns_raw = None
+    return Raspunsuri.RASPUNS_DA if legacy else Raspunsuri.RASPUNS_NU
 
-    confirmare = raspuns_raw == Raspunsuri.RASPUNS_DA
 
-    nume    = (request.POST.get("nume")    or "").strip()
-    prenume = (request.POST.get("prenume") or "").strip()
-    email   = (request.POST.get("email")   or "").strip()
-    nr_raw  = (request.POST.get("numar_persoane") or "1").strip()
-    mesaj   = (request.POST.get("mesaj")   or "").strip()
-    meniu   = (request.POST.get("meniu")   or "").strip()
-    alergii = (request.POST.get("alergii") or "").strip()
+def _date_din_cerere(post) -> dict:
+    date = {camp: (post.get(camp) or "").strip() for camp in CAMPURI_TEXT}
+    date["numar_persoane"] = _parse_positive_int((post.get("numar_persoane") or "1").strip(), default=1)
+    return date
 
-    errors = []
-    if raspuns_raw is None:
-        errors.append("Alege dacă poți veni.")
-    if not prenume:
-        errors.append("Completează prenumele.")
-    if not nume:
-        errors.append("Completează numele.")
 
-    numar_persoane = _parse_positive_int(nr_raw, default=1)
+def _erori(raspuns, date) -> list:
+    erori = []
+    if raspuns is None:
+        erori.append("Alege dacă poți veni.")
+    if not date["prenume"]:
+        erori.append("Completează prenumele.")
+    if not date["nume"]:
+        erori.append("Completează numele.")
+    return erori
 
-    if errors:
-        for error in errors:
-            messages.error(request, error)
-        return None
 
-    response = Raspunsuri.objects.create(
-        invitatie=invitatie,
-        confirmare=confirmare,
-        raspuns=raspuns_raw,
-        nume=nume,
-        prenume=prenume,
-        email=email,
-        numar_persoane=numar_persoane,
-        meniu=meniu,
-        alergii=alergii,
-        mesaj=mesaj,
-    )
-    session_key = _gallery_session_key(invitatie.id)
-    if confirmare:
-        token_obj = _ensure_gallery_token(invitatie, response, allow_upload=False)
-        if token_obj:
-            request.session[session_key] = token_obj.token
-            request.session.modified = True
-    else:
-        token_obj = _mark_token_status(invitatie, response, GalleryAccessToken.STATUS_RSVP_NO)
-        session_token = request.session.get(session_key)
-        if session_token and (not token_obj or token_obj.token != session_token):
-            other = GalleryAccessToken.objects.filter(
-                invitation=invitatie,
-                token=session_token,
-            ).first()
-            if other:
-                other.status = GalleryAccessToken.STATUS_RSVP_NO
-                other.allow_upload = False
-                other.save(update_fields=["status", "allow_upload", "updated_at"])
-        if session_key in request.session:
-            del request.session[session_key]
-            request.session.modified = True
-    messages.success(request, "Multumim! Ti-am inregistrat raspunsul.")
-    # Notificare in-app catre organizator
+def _acorda_acces_galerie(request, invitatie, raspuns):
+    token = _ensure_gallery_token(invitatie, raspuns, allow_upload=False)
+    if token:
+        request.session[_gallery_session_key(invitatie.id)] = token.token
+        request.session.modified = True
+
+
+def _retrage_acces_galerie(request, invitatie, raspuns):
+    """La „nu”/„poate”: tokenul răspunsului și cel din sesiune (dacă e altul) trec pe RSVP_NO."""
+    cheie = _gallery_session_key(invitatie.id)
+    token = _mark_token_status(invitatie, raspuns, GalleryAccessToken.STATUS_RSVP_NO)
+    din_sesiune = request.session.get(cheie)
+    if din_sesiune and (not token or token.token != din_sesiune):
+        altul = GalleryAccessToken.objects.filter(invitation=invitatie, token=din_sesiune).first()
+        if altul:
+            altul.status = GalleryAccessToken.STATUS_RSVP_NO
+            altul.allow_upload = False
+            altul.save(update_fields=["status", "allow_upload", "updated_at"])
+    if cheie in request.session:
+        del request.session[cheie]
+        request.session.modified = True
+
+
+def _notifica(invitatie, raspuns):
     try:
-        notifica_rsvp_nou(invitatie, response)
+        notifica_rsvp_nou(invitatie, raspuns)
     except Exception:  # notificarea nu trebuie să blocheze RSVP-ul
         logger.exception("Notificarea de RSVP nou a eșuat (invitație %s)", invitatie.pk)
-    redirect_kwargs = redirect_kwargs or {}
-    return redirect(redirect_name, **redirect_kwargs)
+
+
+def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
+    """Salvează RSVP-ul din POST; None dacă nu e POST sau datele sunt invalide (erorile în messages)."""
+    if request.method != "POST":
+        return None
+    raspuns_ales = _raspuns_din_cerere(request.POST)
+    date = _date_din_cerere(request.POST)
+    erori = _erori(raspuns_ales, date)
+    if erori:
+        for eroare in erori:
+            messages.error(request, eroare)
+        return None
+
+    confirmare = raspuns_ales == Raspunsuri.RASPUNS_DA
+    raspuns = Raspunsuri.objects.create(invitatie=invitatie, confirmare=confirmare, raspuns=raspuns_ales, **date)
+    if confirmare:
+        _acorda_acces_galerie(request, invitatie, raspuns)
+    else:
+        _retrage_acces_galerie(request, invitatie, raspuns)
+    messages.success(request, "Multumim! Ti-am inregistrat raspunsul.")
+    _notifica(invitatie, raspuns)
+    return redirect(redirect_name, **(redirect_kwargs or {}))
