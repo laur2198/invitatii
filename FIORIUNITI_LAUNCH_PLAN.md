@@ -34,10 +34,10 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 **Curățenie repo:**
 - [x] Scoate din git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `code.html`, `screen.png`, `media/`. Mută `stitch/` în afara repo-ului (sau `.gitignore`). Actualizează `.gitignore`.
-- [ ] Settings separate: `proiect/settings/base.py`, `dev.py`, `prod.py`. PostgreSQL prin `DATABASE_URL` în prod.
+- [x] Settings separate: `proiect/settings/base.py`, `dev.py`, `prod.py`. PostgreSQL prin `DATABASE_URL` în prod.
 - [ ] Feature flags: `core/features.py` + context processor + ascundere din sidebar și URL-uri (404 când flag OFF) pentru funcțiile din lista din `CLAUDE.md`.
-- [ ] Scoate provider-ul Apple din `INSTALLED_APPS`.
-- [ ] Fixture `plans.json` actualizat la prețurile noi (Esențial 179 / Complet 299 / Premium 449 / Galerie 199).
+- [x] Scoate provider-ul Apple din `INSTALLED_APPS`.
+- [x] Fixture `plans.json` actualizat la prețurile noi (Esențial 179 / Complet 299 / Premium 449 / Galerie 199).
 
 **Harta proiectului:**
 - [x] Comanda `genereaza_mapa` + primul `MAPA.md` (construit în paralel cu reparațiile din S1). Regenerat la fiecare task de aici încolo.

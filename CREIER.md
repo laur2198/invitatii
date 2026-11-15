@@ -43,9 +43,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | ID | Grav. | Unde | Problema | Plan |
 |---|---|---|---|---|
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
-| B14 | 🟡 | `proiect/settings.py` | SQLite în producție, media pe disc local, email doar în consolă → fără reset parolă, fără notificări | S1–S2 |
-| B15 | 🟡 | `core/fixtures/plans.json` | Prețuri 99/199/349 — diferite de prețurile oficiale (179/299/449 + 199) | S1 |
-| B17 | 🟡 | `proiect/settings.py` | Provider Apple activ fără chei (warning la fiecare pornire) | S1 |
+| B14 | 🟡 | `proiect/settings/prod.py` | ~~SQLite în producție~~ (rezolvat: PostgreSQL prin `DATABASE_URL`, 5e6d6c7), ~~email doar în consolă~~ (prod: SMTP implicit). Rămâne: media pe disc local → R2 | S2 |
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
 | B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
 | B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
@@ -61,6 +59,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
 | B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
 | B41 | 🟡 | `core/templates/modele/belvedere_nocturn.html:60-179` | Poze stock hardcodate (`/media/pexels-….jpg`, `Group 59.png`) în locul pozelor cuplului, cu alt-uri „Portret mireasă”, „Nașa” etc. → un cuplu care alege șablonul vede oameni străini. După B22 fișierele nu mai sunt în repo → pe un server nou imaginile lipsesc. Șablon temporar: se înlocuiește în S5 (decizie: nu investim în el) | S5 |
+| B42 | 🟡 | `core/templates/index.html:1380-1430` | Landing-ul are prețuri hardcodate, învechite: Gratuit / „Premium 99 lei” / „Business 199 lei”, cu promisiuni inexistente („API acces”, „Branding propriu”, „Galerie 20 GB”) → contrazic prețurile oficiale (risc protecția consumatorului). Se rezolvă la landing-ul nou | S3 |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -92,7 +91,7 @@ Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `T
 
 Lista completă și actualizată: `MAPA.md` → „⚠️ Avertismente” → „Fișiere peste limita de linii” (51 de fișiere la 2026-11-15).
 
-Python (S1): `core/models.py` 1216 · `core/views/gallery.py` 1123 · `core/views/budget.py` 674 · `core/views/_base.py` 667 · `core/views/invitations.py` 641 · `core/urls.py` (152 rute) · `proiect/settings.py` 295 (→ base/dev/prod)
+Python (S1): ~~`proiect/settings.py`~~ (spart în base/dev/prod, 5e6d6c7) · `core/models.py` 1216 · `core/views/gallery.py` 1123 · `core/views/budget.py` 674 · `core/views/_base.py` 667 · `core/views/invitations.py` 641 · `core/urls.py` (152 rute)
 
 Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator/info_nunta.html` 1325 · `utilizator/organizare_mese.html` 1219 · `styles_utilizator/base_dashboard.css` 1188 · `raspunsurile_mele.html` 932 · `public/gallery_public.js` 914 · `dashboard/budget/summary.html` 818 · `utilizator/dashboard.html` 783 · `utilizator/galerie_foto.html` 717 · `utilizator/colaboratori.html` 634 · `catalog.html` 611 · `utilizator/includes/sidebar.html` 564 · `utilizator/base_dashboard.html` 560 · `utilizator/checklist.html` 558 · `utilizator/grupuri.html` 519 · `styles_utilizator/raspunsurile_mele.css` 505
 (funcțiile ascunse cu flag — transport, sondaje, wishlist — se sparg doar când sunt reactivate)
@@ -125,6 +124,8 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B13 | 2026-11-15 | `2e2f2a1` | Varianta B: `core/features.py` + flag `export_invitatie` OFF (butoane ascunse, rute 404). Export generat din șabloanele noi → „După lansare” |
 | B11 | 2026-11-15 | `529a8f6` | `core/services/cont.py::anonimizeaza_cont`: plăți păstrate (`SET_NULL` + `client_nume/email`, migrațiile 0050–0051), invitații + fișiere șterse, user anonim, sesiuni închise, allauth curățat, scos din colaborări, email de confirmare. 9 teste |
 | B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
+| B15 | 2026-11-15 | `f9a183a` | `plans.json`: Esențial 179 / Complet 299 / Premium 449 / Galerie 199 (add-on inactiv până în S7); limitele de invitați/MB de decis în S7 |
+| B17 | 2026-11-15 | `916101e` | Provider Apple scos din `INSTALLED_APPS` și `SOCIALACCOUNT_PROVIDERS` |
 
 ---
 
