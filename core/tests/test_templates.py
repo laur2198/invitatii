@@ -49,7 +49,7 @@ class TemplateInvitatieTest(StaticeCaInProductie, TestCase):
         def url_public(sablon):
             inv = creeaza_invitatie(
                 self.owner, slug=f"test-sablon-{sablon.id}",
-                sablon=sablon.template_url, cu_poze=False,
+                sablon=sablon.template_url, cu_poze=True,
             )
             return reverse("inv_publica", kwargs={"slug_or_id": inv.link_personalizat})
 

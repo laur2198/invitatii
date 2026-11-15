@@ -30,6 +30,7 @@ from core.models import (
     Plan, ProdusWishlist, Profile, Purchase, Raspunsuri, Sondaj,
     SupportArticle, SupportCategory, Templates, TransportInfo,
 )
+from core.views._base import INVITATION_MEDIA_FIELDS
 
 PAROLA_TEST = "Parola-Test-2026!"
 
@@ -79,9 +80,10 @@ def creeaza_user(username="mireasa", **extra):
         last_name="Popescu",
         **extra,
     )
-    Profile.objects.get_or_create(
-        user=user, defaults={"prenume": "Ana", "nume": "Popescu", "onboarding_done": True}
-    )
+    Profile.objects.get_or_create(user=user, defaults={
+        "prenume": "Ana", "nume": "Popescu", "onboarding_done": True,
+        "avatar": "avatars/test.jpg",
+    })
     return user
 
 
@@ -100,7 +102,7 @@ def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html"
     if cu_poze:
         # O invitație reală are poze încărcate; template-urile accesează `.url`.
         Invitatie.objects.filter(pk=inv.pk).update(
-            imagine_coperta="cover/test.jpg", mireasa_poza="miri/mireasa/test.jpg",
+            **{camp: f"test/{camp}.jpg" for camp, _ in INVITATION_MEDIA_FIELDS}
         )
         inv.refresh_from_db()
     return inv
