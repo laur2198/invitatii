@@ -33,7 +33,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
   ~~Export invitație JPG/PDF dă 500 (playwright lipsă). Decizie: generare cu Pillow/reportlab sau dezactivare la lansare — **nu** instala Chromium pe server pentru asta.~~
 
 **Curățenie repo:**
-- [ ] Scoate din git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `code.html`, `screen.png`, `media/`. Mută `stitch/` în afara repo-ului (sau `.gitignore`). Actualizează `.gitignore`.
+- [x] Scoate din git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `code.html`, `screen.png`, `media/`. Mută `stitch/` în afara repo-ului (sau `.gitignore`). Actualizează `.gitignore`.
 - [ ] Settings separate: `proiect/settings/base.py`, `dev.py`, `prod.py`. PostgreSQL prin `DATABASE_URL` în prod.
 - [ ] Feature flags: `core/features.py` + context processor + ascundere din sidebar și URL-uri (404 când flag OFF) pentru funcțiile din lista din `CLAUDE.md`.
 - [ ] Scoate provider-ul Apple din `INSTALLED_APPS`.

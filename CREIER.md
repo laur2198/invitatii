@@ -49,7 +49,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
 | B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
 | B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
-| B22 | 🟢 | Repo | Fișiere care nu au ce căuta în git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `media/` (deși e în `.gitignore`), `stitch/` (38 MB). `typing_extensions.py` din rădăcină umbrește pachetul instalat când Django rulează din rădăcină | S1 |
 | B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (task în plan) — azi doar setările de test, vezi B16 |
 | B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
 | B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
@@ -61,6 +60,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
 | B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
 | B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
+| B41 | 🟡 | `core/templates/modele/belvedere_nocturn.html:60-179` | Poze stock hardcodate (`/media/pexels-….jpg`, `Group 59.png`) în locul pozelor cuplului, cu alt-uri „Portret mireasă”, „Nașa” etc. → un cuplu care alege șablonul vede oameni străini. După B22 fișierele nu mai sunt în repo → pe un server nou imaginile lipsesc. Șablon temporar: se înlocuiește în S5 (decizie: nu investim în el) | S5 |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -70,9 +70,9 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 
 | ID | Ce | Dovadă | Stare |
 |---|---|---|---|
-| M01 | `setup_project.py` | Script de scaffolding inițial, nefolosit de aplicație | [ ] de șters |
-| M02 | `code.html`, `screen.png` (rădăcină) | Mockup-uri exportate, nereferite | [ ] de șters |
-| M03 | `typing_extensions.py`, `*.dist-info/`, `bin/`, `include/` | Pachete Python comise din greșeală | [ ] de șters |
+| M01 | `setup_project.py` | Script de scaffolding inițial, nefolosit de aplicație | [x] șters (9af1e46) |
+| M02 | `code.html`, `screen.png` (rădăcină) | Mockup-uri exportate, nereferite | [x] șters (9af1e46) |
+| M03 | `typing_extensions.py`, `*.dist-info/`, `bin/`, `include/` | Pachete Python comise din greșeală | [x] șters (f775d34) |
 | M04 | `core/templates/vizionare_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
 | M05 | `core/templates/editeaza_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
 | M06 | `core/templates/utilizator/catalog_dashboard.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
@@ -124,6 +124,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B39 | 2026-11-15 | `d14f042` | Refuză cu DEBUG=False; verificare SSL activă (certifi) |
 | B13 | 2026-11-15 | `2e2f2a1` | Varianta B: `core/features.py` + flag `export_invitatie` OFF (butoane ascunse, rute 404). Export generat din șabloanele noi → „După lansare” |
 | B11 | 2026-11-15 | `529a8f6` | `core/services/cont.py::anonimizeaza_cont`: plăți păstrate (`SET_NULL` + `client_nume/email`, migrațiile 0050–0051), invitații + fișiere șterse, user anonim, sesiuni închise, allauth curățat, scos din colaborări, email de confirmare. 9 teste |
+| B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
 
 ---
 
