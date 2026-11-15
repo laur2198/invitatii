@@ -6,7 +6,6 @@ from django.urls import reverse
 
 from core.models import BudgetCategory, BudgetItem, Invitatie
 
-# Create your tests here.
 
 
 class BudgetViewsTests(TestCase):
