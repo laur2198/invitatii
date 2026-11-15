@@ -179,7 +179,7 @@
 {% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url %}
 
   <footer class="footer">
-    <p class="footer-quote">{{ data.gand_miri|default:"„Dragostea este singura floare care înflorește în toate anotimpurile."" }}</p>
+    <p class="footer-quote">{{ data.gand_miri|default:"„Dragostea este singura floare care înflorește în toate anotimpurile.”" }}</p>
     <p class="footer-names">{{ data.prenume_mireasa|default:"Mireasa" }} &amp; {{ data.prenume_mire|default:"Mire" }}</p>
     {% if data.data_nunti %}<p class="footer-date">{{ data.data_nunti|date:"j F Y" }}</p>{% endif %}
   </footer>

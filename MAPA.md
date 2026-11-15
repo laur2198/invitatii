@@ -428,7 +428,7 @@
 | `modele/majorat_elegance.html` | 153 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/majorat_elegance.css` | ales dinamic (DB) |
 | `modele/majorat_neon.html` | 146 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/majorat_neon.css` | ales dinamic (DB) |
 | `modele/majorat_royal.html` | 147 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/majorat_royal.css` | ales dinamic (DB)<br>⚠️ eroare de sintaxă |
-| `modele/nunta_florala.html` | 223 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/nunta_florala.css` | ales dinamic (DB)<br>⚠️ eroare de sintaxă |
+| `modele/nunta_florala.html` | 223 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/nunta_florala.css` | ales dinamic (DB) |
 | `modele/nunta_minimalist.html` | 200 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/nunta_minimalist.css` | ales dinamic (DB) |
 | `modele/partials/gallery_strip.html` | 32 | — | — | — | — |
 | `modele/partials/rsvp_form.html` | 231 | — | — | — | — |
@@ -541,12 +541,11 @@
 
 - `404.html` — referit din core/views/gallery.py:119, core/views/invitations.py:470
 
-### Template-uri cu erori de sintaxă (4)
+### Template-uri cu erori de sintaxă (3)
 
 - `modele/aurfiligranregal.html` — Could not parse the remainder: '”rsvp-form”' from '”rsvp-form”'
 - `modele/botez_lumina.html` — Could not parse the remainder: ' == "a" and "ă" or ""' from 'data.prenume_mireasa|slice:"-1"|lower == "a" and "ă" or ""'
 - `modele/majorat_royal.html` — Could not parse the remainder: '"' from 'data.gand_miri|default:"„Viața este o aventură care merită trăită din plin. La mulți ani!""'
-- `modele/nunta_florala.html` — Could not parse the remainder: '"' from 'data.gand_miri|default:"„Dragostea este singura floare care înflorește în toate anotimpurile.""'
 
 ### Rute fără nume (1)
 
