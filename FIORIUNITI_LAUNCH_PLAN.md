@@ -28,7 +28,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [x] `collectstatic` eșuează: `preview_templates_css/aurfiligranregal.css` referă `hero.jpg` inexistent → în producție TOATE paginile dau 500.
 - [x] ~~5 template-uri crapă la invitați~~ → reparate, apoi scoase din DB și șterse (decizie 2026-11-15, șabloanele noi în S5): `adelina_alexandru.html` (filtru `default` fără argument), `nunta_florala.html` și `majorat_royal.html` (ghilimele în `default:`), `botez_lumina.html` (expresie invalidă în template), `eden_modern.html` (fișier lipsă — șterge înregistrarea sau creează template-ul). Template `aurfiligranregal.html` există dar nu e în DB.
 - [x] Export date cont (GDPR) crapă: `FieldError 'description'` pe ActivityLog (`core/views/account.py`).
-- [ ] Ștergere cont: `user.delete()` șterge în cascadă invitațiile și **plățile**. Înlocuiește cu anonimizare; `Purchase.user` → `on_delete=SET_NULL` (+ migrație).
+- [x] Ștergere cont: `user.delete()` șterge în cascadă invitațiile și **plățile**. Înlocuiește cu anonimizare; `Purchase.user` → `on_delete=SET_NULL` (+ migrație).
 - [x] Export invitație JPG/PDF dă 500 → ascuns cu feature flag la lansare (B13).
   ~~Export invitație JPG/PDF dă 500 (playwright lipsă). Decizie: generare cu Pillow/reportlab sau dezactivare la lansare — **nu** instala Chromium pe server pentru asta.~~
 
@@ -53,7 +53,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 **Teste de bază:**
 - [x] Repară cele 2 teste care pică (manifest static în teste → `STORAGES` simplu în test settings).
-- [~] Smoke test automat: fiecare URL GET al aplicației (user logat + anonim) nu dă 500.
+- [x] Smoke test automat: fiecare URL GET al aplicației (user logat + anonim) nu dă 500.
 - [~] Teste pentru: înregistrare, login, RSVP public, randare fiecare template activ.
 
 **Design:**

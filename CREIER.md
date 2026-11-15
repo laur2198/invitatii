@@ -4,7 +4,7 @@
 > Regulile de folosire sunt în `CLAUDE.md` → secțiunea „FIȘIERUL CREIER”.
 > Gravitate: 🔴 blochează clienții · 🟡 important · 🟢 minor
 
-Ultima actualizare: 2026-11-15 — S1: B01–B10, B16, B23, B32, B34 rezolvate; MAPA.md; cod mort M04–M11 șters. Anterior: S1 pornit: teste de bază scrise (smoke pe 178 de rute = 152 ale aplicației + allauth/sitemap/robots), B23–B34 adăugate
+Ultima actualizare: 2026-11-15 — S1: toate bug-urile blocante închise (B01–B13, B16, B23, B32, B34, B35, B37, B39); 53/53 teste; MAPA.md; cod mort M04–M11 șters. Anterior: S1 pornit: teste de bază scrise (smoke pe 178 de rute = 152 ale aplicației + allauth/sitemap/robots), B23–B34 adăugate
 
 ---
 
@@ -34,7 +34,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 15a. Branch de audit `claude/review-production-plan-oamuK`: cherry-pick (fără 5ae564a, fără partea `aurfiligranregal` din d32bd1b) + teste + verificare JS headless → B37 · 11 commit-uri (8192279…4858b7c); 12 pagini fără erori JS, checklist + desfășurător testate prin click
   - [x] 15b. B39 — `creeaza_cont_test` refuză cu DEBUG=False (d14f042)
   - [x] 15c. B13 — varianta B: feature flag `export_invitatie` OFF (butoane ascunse, rute 404) (2e2f2a1); M13 șters (d3d23e0)
-  - [ ] 15. B11 — anonimizare cont (aprobat): + sesiuni închise, SocialAccount/EmailAddress șterse, scos din colaborări, email de confirmare
+  - [x] 15. B11 — anonimizare cont (aprobat) (529a8f6): + sesiuni închise, SocialAccount/EmailAddress șterse, scos din colaborări, email de confirmare
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
 
@@ -42,7 +42,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 
 | ID | Grav. | Unde | Problema | Plan |
 |---|---|---|---|---|
-| B11 | 🔴 | `core/views/account.py` `cont_sterge` + `Purchase.user` (CASCADE) | `user.delete()` șterge definitiv invitațiile (soft-delete inutil) și **istoricul plăților** (obligație fiscală) | S1 |
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
 | B14 | 🟡 | `proiect/settings.py` | SQLite în producție, media pe disc local, email doar în consolă → fără reset parolă, fără notificări | S1–S2 |
 | B15 | 🟡 | `core/fixtures/plans.json` | Prețuri 99/199/349 — diferite de prețurile oficiale (179/299/449 + 199) | S1 |
@@ -82,7 +81,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [x] șters (d8b80b4) |
 | M10 | `core/views/_base.py:1-100` | Zeci de importuri (`login`, `logout`, `AuthenticationForm`, `LoginRequiredMixin`, `CreateView`…) aparent nefolosite în `_base.py` — de verificat cine le importă prin `_base` | [ ] de verificat la spargerea `_base.py` |
 | M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
-| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, `send_account_deletion_confirmation` + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **de decis**: S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
+| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **de decis** (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
 | M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
@@ -124,6 +123,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B37 | 2026-11-15 | `8f63b1a` (+ teste) | Pagini 404/500 proprii recuperate de pe branch-ul de audit (`d0664b3`). Testat: `/inv/link-gresit/`, `/galerie-publica/link-gresit/`, rută inexistentă → 404 propriu cu `noindex`; eroare neprevăzută → 500 propriu (standalone, nu depinde de request); verificat și în Chromium headless |
 | B39 | 2026-11-15 | `d14f042` | Refuză cu DEBUG=False; verificare SSL activă (certifi) |
 | B13 | 2026-11-15 | `2e2f2a1` | Varianta B: `core/features.py` + flag `export_invitatie` OFF (butoane ascunse, rute 404). Export generat din șabloanele noi → „După lansare” |
+| B11 | 2026-11-15 | `529a8f6` | `core/services/cont.py::anonimizeaza_cont`: plăți păstrate (`SET_NULL` + `client_nume/email`, migrațiile 0050–0051), invitații + fișiere șterse, user anonim, sesiuni închise, allauth curățat, scos din colaborări, email de confirmare. 9 teste |
 
 ---
 
