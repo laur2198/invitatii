@@ -6,7 +6,7 @@
 >
 > Legendă rute: **View** = fișier:linia `def`/`class` (prin decoratori) · **Template-uri** =
 > șiruri `.html`/`.txt` din codul view-ului (`{…}` = parte dinamică) · **Servicii** = funcții din
-> `services/`, `views/_base`, `notificari`, `emails`, `utils` · **CSS/JS** = din template-ul
+> `services/`, `notificari`, `emails`, `utils` · **CSS/JS** = din template-ul
 > paginii și ce include (fără layout-ul părinte, vezi secțiunea Template-uri).
 
 ## Cuprins
@@ -615,5 +615,5 @@ _(scrise de mână — păstrate la regenerare)_
 
 - **Fără pagină 404 proprie:** `404.html` nu există, dar e randat explicit în `invitations.py` și `gallery.py` → link greșit de invitație/galerie dă 500 (B37 în `CREIER.md`). Rutele inexistente primesc pagina 404 implicită Django.
 - **Șabloane de invitație:** fișierul e ales din `Invitatie.sablon` / `Templates.template_url` (DB), randat ca `modele/<fișier>`. Cele 14 din `modele/` sunt **temporare** (decizie 2026-11-15): se înlocuiesc în S5 cu `templates/invitatii/_base/` + `templates/invitatii/<nume>/`. Nu investi în ele.
-- **„Servicii”** înseamnă azi mai ales `core/views/_base.py`; la spargerea lui (S1) helper-ele se mută în `core/services/<funcționalitate>.py`, iar coloana se actualizează singură.
+- **„Servicii”** = `core/services/<funcționalitate>.py` (logica de business: acces, pachete, rsvp, galerie, mese, buget, cont, parametri) + `notificari`, `emails`, `utils`. `core/views/_base.py` nu mai există (2026-11-15).
 - **Funcțiile „(ascuns la lansare)”** nu sunt cod mort: se ascund cu feature flags (`core/features.py`, S1), codul rămâne.

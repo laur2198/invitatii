@@ -11,7 +11,7 @@ ANTET = """# MAPA.md — harta proiectului fioriuniti
 >
 > Legendă rute: **View** = fișier:linia `def`/`class` (prin decoratori) · **Template-uri** =
 > șiruri `.html`/`.txt` din codul view-ului (`{…}` = parte dinamică) · **Servicii** = funcții din
-> `services/`, `views/_base`, `notificari`, `emails`, `utils` · **CSS/JS** = din template-ul
+> `services/`, `notificari`, `emails`, `utils` · **CSS/JS** = din template-ul
 > paginii și ce include (fără layout-ul părinte, vezi secțiunea Template-uri).
 """
 

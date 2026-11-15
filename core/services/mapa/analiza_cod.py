@@ -13,9 +13,9 @@ from pathlib import Path
 from django.db import models
 from django.forms.forms import BaseForm
 
-# Modulele considerate „servicii” (logica de business, chiar dacă azi stă în views/_base).
+# Modulele considerate „servicii” (logica de business).
 MODULE_SERVICII = (
-    "core.services", "core.views._base", "core.notificari", "core.emails", "core.utils",
+    "core.services", "core.notificari", "core.emails", "core.utils",
 )
 
 EXTENSII_SABLON = (".html", ".txt")
