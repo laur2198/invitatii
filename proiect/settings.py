@@ -97,6 +97,11 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'core' / 'static']
 STORAGES = {
+    # Fișierele încărcate (poze invitație, galerie, avatar). Fără cheia asta, orice
+    # acces la un FileField dă InvalidStorageError. În S2 se mută pe R2 (django-storages).
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
