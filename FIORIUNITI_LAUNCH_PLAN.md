@@ -29,7 +29,8 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [x] ~~5 template-uri crapă la invitați~~ → reparate, apoi scoase din DB și șterse (decizie 2026-11-15, șabloanele noi în S5): `adelina_alexandru.html` (filtru `default` fără argument), `nunta_florala.html` și `majorat_royal.html` (ghilimele în `default:`), `botez_lumina.html` (expresie invalidă în template), `eden_modern.html` (fișier lipsă — șterge înregistrarea sau creează template-ul). Template `aurfiligranregal.html` există dar nu e în DB.
 - [x] Export date cont (GDPR) crapă: `FieldError 'description'` pe ActivityLog (`core/views/account.py`).
 - [ ] Ștergere cont: `user.delete()` șterge în cascadă invitațiile și **plățile**. Înlocuiește cu anonimizare; `Purchase.user` → `on_delete=SET_NULL` (+ migrație).
-- [ ] Export invitație JPG/PDF dă 500 (playwright lipsă). Decizie: generare cu Pillow/reportlab sau dezactivare la lansare — **nu** instala Chromium pe server pentru asta.
+- [x] Export invitație JPG/PDF dă 500 → ascuns cu feature flag la lansare (B13).
+  ~~Export invitație JPG/PDF dă 500 (playwright lipsă). Decizie: generare cu Pillow/reportlab sau dezactivare la lansare — **nu** instala Chromium pe server pentru asta.~~
 
 **Curățenie repo:**
 - [ ] Scoate din git: `*.dist-info/`, `bin/playwright.exe`, `typing_extensions.py`, `include/`, `code.html`, `screen.png`, `media/`. Mută `stitch/` în afara repo-ului (sau `.gitignore`). Actualizează `.gitignore`.

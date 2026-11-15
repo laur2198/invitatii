@@ -32,8 +32,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 8c. Decizie S5: 5 șabloane stricate scoase din DB (0049, fefd17d) + fișierele lor și `aurfiligranregal` șterse (d7b1c76); plan + decizie actualizate
   - [x] 14a. Cod mort: M04–M09 (d8b80b4), M11 (f70dcda)
   - [x] 15a. Branch de audit `claude/review-production-plan-oamuK`: cherry-pick (fără 5ae564a, fără partea `aurfiligranregal` din d32bd1b) + teste + verificare JS headless → B37 · 11 commit-uri (8192279…4858b7c); 12 pagini fără erori JS, checklist + desfășurător testate prin click
-  - [ ] 15b. B39 — `creeaza_cont_test` refuză cu DEBUG=False
-  - [ ] 15c. B13 — varianta B: feature flag `export_invitatie` OFF (butoane ascunse, rute 404)
+  - [x] 15b. B39 — `creeaza_cont_test` refuză cu DEBUG=False (d14f042)
+  - [x] 15c. B13 — varianta B: feature flag `export_invitatie` OFF (butoane ascunse, rute 404) (2e2f2a1); M13 șters (d3d23e0)
   - [ ] 15. B11 — anonimizare cont (aprobat): + sesiuni închise, SocialAccount/EmailAddress șterse, scos din colaborări, email de confirmare
   - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
@@ -44,7 +44,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 |---|---|---|---|---|
 | B11 | 🔴 | `core/views/account.py` `cont_sterge` + `Purchase.user` (CASCADE) | `user.delete()` șterge definitiv invitațiile (soft-delete inutil) și **istoricul plăților** (obligație fiscală) | S1 |
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
-| B13 | 🟡 | `core/views/exports.py` (nu `invitations.py`) export JPG/PDF | 500: `playwright` lipsă; și ar cere Chromium pe server. În plus: randează URL-ul public live → pică pe invitațiile cu parolă și înregistrează o „vizualizare” falsă (+ notificarea de primă vizualizare) | S1 (decizie) |
 | B14 | 🟡 | `proiect/settings.py` | SQLite în producție, media pe disc local, email doar în consolă → fără reset parolă, fără notificări | S1–S2 |
 | B15 | 🟡 | `core/fixtures/plans.json` | Prețuri 99/199/349 — diferite de prețurile oficiale (179/299/449 + 199) | S1 |
 | B17 | 🟡 | `proiect/settings.py` | Provider Apple activ fără chei (warning la fiecare pornire) | S1 |
@@ -62,7 +61,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
 | B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
 | B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
-| B39 | 🟡 | `core/management/commands/creeaza_cont_test.py` | `--reset` face `User.objects.filter(username=...).delete()` fără nicio protecție: cu un username real în `.env`, rulat în producție, șterge contul cu plăți cu tot (cascadă, B11). Plus verificare SSL dezactivată la descărcarea pozelor. De refuzat rularea cu DEBUG=False | S1 |
 | B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
@@ -85,6 +83,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M10 | `core/views/_base.py:1-100` | Zeci de importuri (`login`, `logout`, `AuthenticationForm`, `LoginRequiredMixin`, `CreateView`…) aparent nefolosite în `_base.py` — de verificat cine le importă prin `_base` | [ ] de verificat la spargerea `_base.py` |
 | M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
 | M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, `send_account_deletion_confirmation` + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **de decis**: S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
+| M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
@@ -123,6 +122,8 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B21 | 2026-11-15 | `d7b1c76` | Devenit irelevant: `aurfiligranregal.html` șters ca cod mort (decizia S5) |
 | B36 | 2026-11-15 | `d7b1c76` | Idem B21 |
 | B37 | 2026-11-15 | `8f63b1a` (+ teste) | Pagini 404/500 proprii recuperate de pe branch-ul de audit (`d0664b3`). Testat: `/inv/link-gresit/`, `/galerie-publica/link-gresit/`, rută inexistentă → 404 propriu cu `noindex`; eroare neprevăzută → 500 propriu (standalone, nu depinde de request); verificat și în Chromium headless |
+| B39 | 2026-11-15 | `d14f042` | Refuză cu DEBUG=False; verificare SSL activă (certifi) |
+| B13 | 2026-11-15 | `2e2f2a1` | Varianta B: `core/features.py` + flag `export_invitatie` OFF (butoane ascunse, rute 404). Export generat din șabloanele noi → „După lansare” |
 
 ---
 
