@@ -5,10 +5,6 @@ import re
 from datetime import date
 from core.models import Invitatie
 
-
-LINK_RE = re.compile(r"^[A-Za-z0-9_-]+$")  # litere, cifre, '-' și '_'
-
-
 TIME_RE = re.compile(r"^(?:[01]\d|2[0-3]):[0-5]\d$")  # HH:MM 24h
 
 
