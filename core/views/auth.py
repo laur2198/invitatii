@@ -21,7 +21,8 @@ def register_viewer(request):
         form = SignupForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
+            # Cu 2 backend-uri configurate, login() fără authenticate() cere backend explicit.
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             try:
                 notifica_bun_venit(user)
             except Exception:
