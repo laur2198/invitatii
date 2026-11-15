@@ -43,14 +43,12 @@ class StaticeCaInProductie:
             STATIC_ROOT=cls._static_root.name, STORAGES=STORAGES_PRODUCTIE,
         )
         cls._static_override.enable()
+        # Class cleanup (nu tearDownClass): Django scoate tot așa un @override_settings de pe
+        # clasă, iar ordinea LIFO trebuie păstrată, altfel manifestul „scapă” în clasele următoare.
+        cls.addClassCleanup(cls._static_root.cleanup)
+        cls.addClassCleanup(cls._static_override.disable)
         call_command("collectstatic", interactive=False, verbosity=0)
         super().setUpClass()
-
-    @classmethod
-    def tearDownClass(cls):
-        super().tearDownClass()
-        cls._static_override.disable()
-        cls._static_root.cleanup()
 
 
 # Namespace-uri care nu sunt ale aplicației (admin-ul Django are suita lui).
