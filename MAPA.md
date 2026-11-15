@@ -116,8 +116,8 @@
 | `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitations.py:217 | — | `Templates` | — | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
 | `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitations.py:193 | `modele/{…}` | `Templates` | — | — | — |
 | `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitations.py:457 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `Invitatie`<br>`InvitatieView` | — | `notificari.notifica_prima_vizualizare`<br>`views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._process_rsvp_submission` | — |
-| `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:62 | — | — | — | — | — |
-| `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:111 | — | — | — | — | — |
+| `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:31 | — | — | — | — | — |
+| `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:80 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitations.py:422 | `utilizator/invitatie_hub.html` | — | — | `views._base._get_accessible_events` | — |
 | `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitations.py:599 | — | — | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
 | `/invitatie/creare/` | `creare_invitatie` | core/views/invitations.py:63 | `creare_invitatie.html` | `Invitatie` | `InvitatieForm` | `views._base._user_can_create_event` | — |

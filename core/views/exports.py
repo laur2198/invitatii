@@ -26,37 +26,6 @@ def _build_inv_url(inv):
     return f"{base}/inv/{slug}/"
 
 
-def _render_page(url, *, fmt="jpeg", full_page=True, viewport_w=600, viewport_h=900):
-    """Launch Playwright Chromium, render the URL, return bytes."""
-    from playwright.sync_api import sync_playwright, Error as PWError
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
-        ctx = browser.new_context(
-            viewport={"width": viewport_w, "height": viewport_h},
-            device_scale_factor=2,        # retina → sharper image
-        )
-        page = ctx.new_page()
-        try:
-            page.goto(url, wait_until="networkidle", timeout=30_000)
-            # Hide password gate if present (editor is the one calling this, so auth is bypassed via session — but
-            # this is a fresh context, so we request with ?export=1 which the view ignores)
-            if fmt == "jpeg":
-                result = page.screenshot(
-                    type="jpeg",
-                    quality=88,
-                    full_page=full_page,
-                )
-            else:  # pdf
-                result = page.pdf(
-                    format="A5",
-                    print_background=True,
-                    margin={"top": "0", "bottom": "0", "left": "0", "right": "0"},
-                )
-        finally:
-            browser.close()
-    return result
-
-
 @necesita_flag("export_invitatie")
 @login_required
 def export_jpg(request, pk):
