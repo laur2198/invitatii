@@ -111,6 +111,10 @@ STORAGES = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# ── Teste ─────────────────────────────────────────────────────────────────────
+# Setări comune de test (fără redirect HTTPS, statice fără manifest): vezi runner-ul.
+TEST_RUNNER = 'core.tests.runner.RunnerFioriUniti'
+
 # ── Primary key ───────────────────────────────────────────────────────────────
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

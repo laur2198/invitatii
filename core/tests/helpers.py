@@ -1,12 +1,10 @@
 """
 Utilitare comune pentru teste: date de test realiste și enumerarea rutelor GET.
 
-Două moduri pentru fișierele statice:
-- `StaticeCaInProductie` (smoke, șabloane): rulează `collectstatic` într-un director
-  temporar și folosește manifestul real → orice `{% static %}` spre un fișier
-  inexistent dă 500, exact ca în producție;
-- `STATIC_SIMPLU` (restul testelor): fără manifest, testează doar logica.
-Storage-ul `default` rămâne mereu cel din settings.
+Statice: runner-ul (`core/tests/runner.py`) folosește implicit statice fără manifest.
+`StaticeCaInProductie` (smoke, șabloane) rulează `collectstatic` într-un director
+temporar și folosește manifestul real → orice `{% static %}` spre un fișier
+inexistent dă 500, exact ca în producție.
 """
 import logging
 import tempfile
@@ -14,7 +12,6 @@ from contextlib import contextmanager
 from datetime import date, time, timedelta
 from decimal import Decimal
 
-from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.core.management import call_command
@@ -32,12 +29,9 @@ from core.models import (
 )
 from core.views._base import INVITATION_MEDIA_FIELDS
 
-PAROLA_TEST = "Parola-Test-2026!"
+from .runner import STORAGES_PRODUCTIE
 
-STATIC_SIMPLU = {
-    **settings.STORAGES,
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-}
+PAROLA_TEST = "Parola-Test-2026!"
 
 class StaticeCaInProductie:
     """Mixin pentru TestCase: statice servite din manifestul generat de collectstatic."""
@@ -45,7 +39,9 @@ class StaticeCaInProductie:
     @classmethod
     def setUpClass(cls):
         cls._static_root = tempfile.TemporaryDirectory()
-        cls._static_override = override_settings(STATIC_ROOT=cls._static_root.name)
+        cls._static_override = override_settings(
+            STATIC_ROOT=cls._static_root.name, STORAGES=STORAGES_PRODUCTIE,
+        )
         cls._static_override.enable()
         call_command("collectstatic", interactive=False, verbosity=0)
         super().setUpClass()

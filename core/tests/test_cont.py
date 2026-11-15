@@ -1,15 +1,14 @@
 """Cont: exportul GDPR al datelor."""
 import json
 
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from core.models import ActivityLog
 
-from .helpers import STATIC_SIMPLU, creeaza_invitatie, creeaza_user
+from .helpers import creeaza_invitatie, creeaza_user
 
 
-@override_settings(STORAGES=STATIC_SIMPLU)
 class ExportDateTest(TestCase):
     def setUp(self):
         self.user = creeaza_user("ana")

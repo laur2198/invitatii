@@ -561,7 +561,7 @@ _nimic_
 - `utilizator/setari.html`
 - `vizionare_invitatie.html`
 
-### Fișiere peste limita de linii (51)
+### Fișiere peste limita de linii (52)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -604,6 +604,7 @@ _nimic_
 - core/views/seating.py — 319 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
+- proiect/settings.py — 304 linii (limită 300)
 - core/templates/utilizator/setari.html — 301 linii (limită 250)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 283 linii (limită 250)

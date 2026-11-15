@@ -13,6 +13,7 @@ from django.db import transaction
 from django.test import TestCase, override_settings
 from django.urls import NoReverseMatch, reverse
 
+from .runner import STORAGES_PRODUCTIE
 from .helpers import (
     StaticeCaInProductie, argumente_ruta, construieste_eveniment_complet,
     creeaza_user, fara_loguri, toate_rutele,
@@ -91,7 +92,7 @@ class CollectstaticTest(TestCase):
 
     def test_collectstatic_trece(self):
         with tempfile.TemporaryDirectory() as static_root:
-            with override_settings(STATIC_ROOT=static_root):
+            with override_settings(STATIC_ROOT=static_root, STORAGES=STORAGES_PRODUCTIE):
                 call_command("collectstatic", interactive=False, verbosity=0)
                 manifest = settings.STORAGES["staticfiles"]["BACKEND"]
         self.assertIn("Manifest", manifest, "Producția trebuie să folosească manifestul.")

@@ -4,15 +4,14 @@
 from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from core.models import Profile
 
-from .helpers import PAROLA_TEST, STATIC_SIMPLU, creeaza_user
+from .helpers import PAROLA_TEST, creeaza_user
 
 
-@override_settings(STORAGES=STATIC_SIMPLU)
 class InregistrareTest(TestCase):
     def test_pagina_de_inregistrare_se_deschide(self):
         self.assertEqual(self.client.get(reverse("register"), secure=True).status_code, 200)
@@ -47,7 +46,6 @@ class InregistrareTest(TestCase):
         self.assertFalse(User.objects.filter(username="ana2").exists())
 
 
-@override_settings(STORAGES=STATIC_SIMPLU)
 class LoginTest(TestCase):
     def setUp(self):
         cache.clear()  # rate limit-ul de login ține contorul în cache
