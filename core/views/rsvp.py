@@ -18,14 +18,14 @@ RSVP_PAGE_SIZE = 50
 
 from core.models import ActivityLog, GrupInvitati, Invitatie, Raspunsuri
 
-from ._base import _parse_confirmare, _parse_positive_int
+from core.services.rsvp import _parse_confirmare, _parse_positive_int
 from core.services.acces import _get_accessible_events, _get_selected_event, user_can_access_event
 
 
 from urllib.parse import urlencode
 from uuid import UUID as _UUID
 
-from ._base import _process_rsvp_submission
+from core.services.rsvp import _process_rsvp_submission
 
 
 def _get_inv_by_slug_or_id(slug_or_id: str):

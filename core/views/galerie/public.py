@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from core.models import GalleryAccessToken
-from .._base import _parse_positive_int
+from core.services.rsvp import _parse_positive_int
 from core.services.galerie import (
     ACCESS_STATE_ALLOWED,
     ACCESS_STATE_INVALID,

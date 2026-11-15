@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from core.models import Invitatie
-from .._base import _process_rsvp_submission
+from core.services.rsvp import _process_rsvp_submission
 from core.services.galerie import _build_gallery_access_url, _gallery_session_key
 
 

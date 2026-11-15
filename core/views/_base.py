@@ -109,37 +109,6 @@ from core.services.acces import (  # noqa: F401 — re-export temporar, de șter
 
 
 # ---------------------------------------------------------------------------
-# Parse helpers
-# ---------------------------------------------------------------------------
-
-def _parse_confirmare(value, default=None):
-    if isinstance(value, bool):
-        return value
-    if value is None:
-        return default
-    normalized = str(value).strip().lower()
-    if not normalized:
-        return default
-    truthy = {"da", "true", "1", "on", "y", "yes"}
-    falsy = {"nu", "false", "0", "off", "n", "no"}
-    if normalized in truthy:
-        return True
-    if normalized in falsy:
-        return False
-    return default
-
-
-def _parse_positive_int(value, default=1, minimum=1, *, strict=False):
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError):
-        return default
-    if parsed < minimum:
-        return default if strict else minimum
-    return parsed
-
-
-# ---------------------------------------------------------------------------
 # RSVP helper
 # ---------------------------------------------------------------------------
 from core.services.galerie import (  # noqa: F401 — re-export temporar, de șters
@@ -176,88 +145,6 @@ from core.services.galerie import (  # noqa: F401 — re-export temporar, de șt
     _get_gallery_media_page,
 )
 
-def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
-    if request.method != "POST":
-        return None
-    raspuns_raw = (request.POST.get("raspuns") or "").strip().lower()
-    valid_raspunsuri = {Raspunsuri.RASPUNS_DA, Raspunsuri.RASPUNS_NU, Raspunsuri.RASPUNS_POATE}
-    # Backward-compat: accept old "confirmare" bool field too
-    if raspuns_raw not in valid_raspunsuri:
-        legacy = _parse_confirmare(request.POST.get("confirmare"))
-        if legacy is True:
-            raspuns_raw = Raspunsuri.RASPUNS_DA
-        elif legacy is False:
-            raspuns_raw = Raspunsuri.RASPUNS_NU
-        else:
-            raspuns_raw = None
-
-    confirmare = raspuns_raw == Raspunsuri.RASPUNS_DA
-
-    nume    = (request.POST.get("nume")    or "").strip()
-    prenume = (request.POST.get("prenume") or "").strip()
-    email   = (request.POST.get("email")   or "").strip()
-    nr_raw  = (request.POST.get("numar_persoane") or "1").strip()
-    mesaj   = (request.POST.get("mesaj")   or "").strip()
-    meniu   = (request.POST.get("meniu")   or "").strip()
-    alergii = (request.POST.get("alergii") or "").strip()
-
-    errors = []
-    if raspuns_raw is None:
-        errors.append("Alege dacă poți veni.")
-    if not prenume:
-        errors.append("Completează prenumele.")
-    if not nume:
-        errors.append("Completează numele.")
-
-    numar_persoane = _parse_positive_int(nr_raw, default=1)
-
-    if errors:
-        for error in errors:
-            messages.error(request, error)
-        return None
-
-    response = Raspunsuri.objects.create(
-        invitatie=invitatie,
-        confirmare=confirmare,
-        raspuns=raspuns_raw,
-        nume=nume,
-        prenume=prenume,
-        email=email,
-        numar_persoane=numar_persoane,
-        meniu=meniu,
-        alergii=alergii,
-        mesaj=mesaj,
-    )
-    session_key = _gallery_session_key(invitatie.id)
-    if confirmare:
-        token_obj = _ensure_gallery_token(invitatie, response, allow_upload=False)
-        if token_obj:
-            request.session[session_key] = token_obj.token
-            request.session.modified = True
-    else:
-        token_obj = _mark_token_status(invitatie, response, GalleryAccessToken.STATUS_RSVP_NO)
-        session_token = request.session.get(session_key)
-        if session_token and (not token_obj or token_obj.token != session_token):
-            other = GalleryAccessToken.objects.filter(
-                invitation=invitatie,
-                token=session_token,
-            ).first()
-            if other:
-                other.status = GalleryAccessToken.STATUS_RSVP_NO
-                other.allow_upload = False
-                other.save(update_fields=["status", "allow_upload", "updated_at"])
-        if session_key in request.session:
-            del request.session[session_key]
-            request.session.modified = True
-    messages.success(request, "Multumim! Ti-am inregistrat raspunsul.")
-    # Notificare in-app catre organizator
-    try:
-        notifica_rsvp_nou(invitatie, response)
-    except Exception:
-        pass
-    redirect_kwargs = redirect_kwargs or {}
-    return redirect(redirect_name, **redirect_kwargs)
-
 
 # ---------------------------------------------------------------------------
 # Model introspection helper
@@ -269,3 +156,9 @@ def _model_has_field(model, field_name: str) -> bool:
         return True
     except FieldDoesNotExist:
         return False
+
+from core.services.rsvp import (  # noqa: F401 — re-export temporar, de șters
+    _parse_confirmare,
+    _parse_positive_int,
+    _process_rsvp_submission,
+)
