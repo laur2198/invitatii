@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from core.notificari import notifica_foto_noua
 from core.models import GalleryAccessToken, GalleryMedia
-from .._base import (
+from core.services.galerie import (
     GALLERY_ALLOWED_TYPES,
     GALLERY_ALLOWED_VIDEO_TYPES,
     GALLERY_MAX_FILE_SIZE,

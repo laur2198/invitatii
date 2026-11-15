@@ -27,7 +27,7 @@ from core.models import (
     Plan, ProdusWishlist, Profile, Purchase, Raspunsuri, Sondaj,
     SupportArticle, SupportCategory, Templates, TransportInfo,
 )
-from core.views._base import INVITATION_MEDIA_FIELDS
+from core.services.galerie import INVITATION_MEDIA_FIELDS
 
 from .runner import STORAGES_PRODUCTIE
 

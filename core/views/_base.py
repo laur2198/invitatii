@@ -83,42 +83,6 @@ from core.models import (
 
 
 # ---------------------------------------------------------------------------
-# Invitation media fields
-# ---------------------------------------------------------------------------
-
-INVITATION_MEDIA_FIELDS = [
-    ("imagine_coperta", "Imagine coperta"),
-    ("mireasa_poza", "Mireasa"),
-    ("mire_poza", "Mire"),
-    ("nas_poza", "Nas"),
-    ("nasa_poza", "Nasa"),
-    ("parinti_mireasa_mama_poza", "Mama mireasa"),
-    ("parinti_mireasa_tata_poza", "Tata mireasa"),
-    ("parinti_mire_mama_poza", "Mama mire"),
-    ("parinti_mire_tata_poza", "Tata mire"),
-    ("civila_poza_locatie", "Cununie civila"),
-    ("religioasa_poza_locatie", "Cununie religioasa"),
-    ("petrecere_poza_locatie", "Petrecere"),
-]
-
-
-def _gather_invitation_media(invitation):
-    assets = []
-    for field_name, display_label in INVITATION_MEDIA_FIELDS:
-        image = getattr(invitation, field_name, None)
-        if not image:
-            continue
-        assets.append(
-            {
-                "field": field_name,
-                "label": display_label,
-                "url": image.url,
-            }
-        )
-    return assets
-
-
-# ---------------------------------------------------------------------------
 # Gallery constants — valori preluate din settings (cu fallback pentru siguranta)
 # ---------------------------------------------------------------------------
 from django.conf import settings as _dj_settings
@@ -142,255 +106,6 @@ from core.services.acces import (  # noqa: F401 — re-export temporar, de șter
     _get_selected_event,
     _resolve_invitation,
 )
-
-GALLERY_MEDIA_PAGE_SIZE = getattr(_dj_settings, "GALLERY_MEDIA_PAGE_SIZE", 16)
-GALLERY_MAX_FILE_SIZE = getattr(_dj_settings, "GALLERY_MAX_FILE_SIZE", 25 * 1024 * 1024)
-GALLERY_MAX_FILES_PER_REQUEST = getattr(_dj_settings, "GALLERY_MAX_FILES_PER_REQUEST", 10)
-GALLERY_MAX_MEDIA_PER_INVITATION = getattr(_dj_settings, "GALLERY_MAX_MEDIA_PER_INVITATION", 500)
-
-GALLERY_ALLOWED_IMAGE_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/heic",
-    "image/heif",
-}
-GALLERY_ALLOWED_VIDEO_TYPES = {
-    "video/mp4",
-    "video/quicktime",
-}
-GALLERY_ALLOWED_TYPES = GALLERY_ALLOWED_IMAGE_TYPES | GALLERY_ALLOWED_VIDEO_TYPES
-GALLERY_ALLOWED_IMAGE_EXTENSIONS = {
-    ".jpg",
-    ".jpeg",
-    ".png",
-    ".webp",
-    ".heic",
-    ".heif",
-}
-GALLERY_ALLOWED_VIDEO_EXTENSIONS = {
-    ".mp4",
-    ".mov",
-    ".qt",
-}
-GALLERY_ALLOWED_EXTENSIONS = GALLERY_ALLOWED_IMAGE_EXTENSIONS | GALLERY_ALLOWED_VIDEO_EXTENSIONS
-
-GALLERY_MAX_MP = 2_000_000  # 2 megapixeli pentru galerie web
-
-ACCESS_STATE_ALLOWED = "ALLOWED"
-ACCESS_STATE_MISSING_TOKEN = "MISSING_TOKEN"
-ACCESS_STATE_INVALID = "INVALID"
-ACCESS_STATE_RSVP_NO = GalleryAccessToken.STATUS_RSVP_NO
-ACCESS_STATE_NOT_PRESENT = GalleryAccessToken.STATUS_NOT_PRESENT
-ACCESS_STATE_REVOKED = GalleryAccessToken.STATUS_REVOKED
-
-GALLERY_SESSION_PREFIX = "gallery_token_"
-
-
-def _compress_gallery_image(media: "GalleryMedia") -> None:
-    """Comprimă in-place o fotografie la max 2MP (JPEG 85%). Nu face nimic la video/erori."""
-    if media.media_type != "photo":
-        return
-    try:
-        from PIL import Image
-        from django.core.files.base import ContentFile
-
-        with media.file.open("rb") as f:
-            img = Image.open(f)
-            img.load()
-
-        w, h = img.size
-        if w * h <= GALLERY_MAX_MP:
-            # Actualizăm doar dimensiunile dacă nu știm
-            if not media.width or not media.height:
-                media.width = w
-                media.height = h
-                media.save(update_fields=["width", "height"])
-            return
-
-        ratio = (GALLERY_MAX_MP / (w * h)) ** 0.5
-        new_w, new_h = int(w * ratio), int(h * ratio)
-        img = img.resize((new_w, new_h), Image.LANCZOS)
-
-        if img.mode in ("RGBA", "P"):
-            img = img.convert("RGB")
-
-        buf = io.BytesIO()
-        img.save(buf, format="JPEG", quality=85, optimize=True)
-        new_size = buf.tell()
-        buf.seek(0)
-
-        original_name = media.file.name.split("/")[-1]
-        # Forțăm extensia .jpg după compresie
-        stem = original_name.rsplit(".", 1)[0]
-        media.file.save(f"{stem}.jpg", ContentFile(buf.read()), save=False)
-        media.size = new_size
-        media.width = new_w
-        media.height = new_h
-        media.save(update_fields=["file", "size", "width", "height"])
-    except Exception:
-        pass  # Nu blocăm upload-ul dacă compresia eșuează
-
-
-def _gallery_session_key(invitation_id):
-    return f"{GALLERY_SESSION_PREFIX}{invitation_id}"
-
-
-def _guest_display_name(nume: str, prenume: str) -> str:
-    parts = [part.strip() for part in [nume or "", prenume or ""] if part and part.strip()]
-    return " ".join(parts)
-
-
-def _generate_gallery_token() -> str:
-    return secrets.token_urlsafe(16)
-
-
-def _find_token_by_guest(invitation: Invitatie, nume: str, prenume: str):
-    guest_name = _guest_display_name(nume, prenume)
-    if not guest_name:
-        return None
-    return (
-        GalleryAccessToken.objects.filter(
-            invitation=invitation, guest_name__iexact=guest_name
-        )
-        .order_by("-updated_at")
-        .first()
-    )
-
-
-def _ensure_gallery_token(invitation: Invitatie, response: Raspunsuri, *, allow_upload=False):
-    guest_name = _guest_display_name(response.nume, response.prenume)
-    token_obj = response.gallery_access_token
-    if token_obj:
-        token_obj.status = GalleryAccessToken.STATUS_ALLOWED
-        token_obj.allow_upload = allow_upload
-        if guest_name:
-            token_obj.guest_name = guest_name
-        token_obj.save(update_fields=["status", "allow_upload", "guest_name", "updated_at"])
-        return token_obj
-
-    existing = _find_token_by_guest(invitation, response.nume, response.prenume)
-    if existing:
-        existing.status = GalleryAccessToken.STATUS_ALLOWED
-        existing.allow_upload = allow_upload
-        if guest_name:
-            existing.guest_name = guest_name
-        existing.save(update_fields=["status", "allow_upload", "guest_name", "updated_at"])
-        response.gallery_access_token = existing
-        response.save(update_fields=["gallery_access_token"])
-        return existing
-
-    token_obj = GalleryAccessToken.objects.create(
-        invitation=invitation,
-        token=_generate_gallery_token(),
-        guest_name=guest_name,
-        status=GalleryAccessToken.STATUS_ALLOWED,
-        allow_upload=allow_upload,
-    )
-    response.gallery_access_token = token_obj
-    response.save(update_fields=["gallery_access_token"])
-    return token_obj
-
-
-def _mark_token_status(invitation: Invitatie, response: Raspunsuri, status: str):
-    token_obj = response.gallery_access_token
-    if not token_obj:
-        token_obj = _find_token_by_guest(invitation, response.nume, response.prenume)
-        if token_obj:
-            response.gallery_access_token = token_obj
-            response.save(update_fields=["gallery_access_token"])
-    if token_obj:
-        token_obj.status = status
-        token_obj.allow_upload = False
-        token_obj.save(update_fields=["status", "allow_upload", "updated_at"])
-    return token_obj
-
-
-def _build_gallery_access_url(request, invitation: Invitatie, slug_public: str, token: str) -> str:
-    base_url = reverse("galerie_publica", kwargs={"slug_or_id": slug_public})
-    if not token:
-        return ""
-    absolute = request.build_absolute_uri(base_url)
-    separator = "&" if "?" in absolute else "?"
-    return f"{absolute}{separator}token={token}"
-
-
-def _serialize_gallery_media(media: GalleryMedia, invitation: Invitatie):
-    base_url = media.file.url if media.file else ""
-    is_host = media.owner_id == (invitation.owner_id or 0)
-    uploader = media.uploader_name or (media.owner.get_full_name() if is_host else "") or ""
-    return {
-        "id": str(media.id),
-        "album_id": str(invitation.id),
-        "url_web": base_url,
-        "url_retina": base_url,
-        "url_original_private": base_url,
-        "caption": media.caption or "",
-        "tags": media.media_type or "",
-        "likes_count": 0,
-        "uploaded_by_role": "host" if is_host else "guest",
-        "uploader_name": uploader,
-        "status": "approved" if media.approved else "pending",
-        "created_at": media.created_at.isoformat(),
-        "media_type": media.media_type,
-        "width": media.width,
-        "height": media.height,
-        "duration": media.duration_seconds,
-    }
-
-
-def _serialize_fallback_asset(asset: dict, invitation: Invitatie, index: int):
-    return {
-        "id": f"asset-{index}-{asset['field']}",
-        "album_id": str(invitation.id),
-        "url_web": asset["url"],
-        "url_retina": asset["url"],
-        "url_original_private": asset["url"],
-        "caption": asset["label"],
-        "tags": asset["field"],
-        "likes_count": 0,
-        "uploaded_by_role": "host",
-        "status": "approved",
-        "created_at": invitation.created_at.isoformat()
-        if invitation.created_at
-        else timezone.now().isoformat(),
-        "media_type": "photo",
-        "width": None,
-        "height": None,
-        "duration": None,
-    }
-
-
-def _get_gallery_media_page(
-    invitation: Invitatie,
-    page: int,
-    page_size: int = GALLERY_MEDIA_PAGE_SIZE,
-    include_pending: bool = False,
-):
-    qs = GalleryMedia.objects.filter(invitation=invitation)
-    if not include_pending:
-        qs = qs.filter(approved=True)
-    qs = qs.order_by("-created_at")
-    total = qs.count()
-    if total:
-        paginator = Paginator(qs, page_size)
-        page_obj = paginator.get_page(page)
-        items = [_serialize_gallery_media(media, invitation) for media in page_obj.object_list]
-        return items, page_obj.has_next(), paginator.count, True
-
-    fallback = _gather_invitation_media(invitation)
-    total_fallback = len(fallback)
-    if not total_fallback:
-        return [], False, 0, False
-    start = (page - 1) * page_size
-    end = start + page_size
-    sliced = fallback[start:end]
-    items = [
-        _serialize_fallback_asset(asset, invitation, start + idx)
-        for idx, asset in enumerate(sliced)
-    ]
-    has_next = end < total_fallback
-    return items, has_next, total_fallback, False
 
 
 # ---------------------------------------------------------------------------
@@ -427,6 +142,39 @@ def _parse_positive_int(value, default=1, minimum=1, *, strict=False):
 # ---------------------------------------------------------------------------
 # RSVP helper
 # ---------------------------------------------------------------------------
+from core.services.galerie import (  # noqa: F401 — re-export temporar, de șters
+    INVITATION_MEDIA_FIELDS,
+    _gather_invitation_media,
+    GALLERY_MEDIA_PAGE_SIZE,
+    GALLERY_MAX_FILE_SIZE,
+    GALLERY_MAX_FILES_PER_REQUEST,
+    GALLERY_MAX_MEDIA_PER_INVITATION,
+    GALLERY_ALLOWED_IMAGE_TYPES,
+    GALLERY_ALLOWED_VIDEO_TYPES,
+    GALLERY_ALLOWED_TYPES,
+    GALLERY_ALLOWED_IMAGE_EXTENSIONS,
+    GALLERY_ALLOWED_VIDEO_EXTENSIONS,
+    GALLERY_ALLOWED_EXTENSIONS,
+    GALLERY_MAX_MP,
+    ACCESS_STATE_ALLOWED,
+    ACCESS_STATE_MISSING_TOKEN,
+    ACCESS_STATE_INVALID,
+    ACCESS_STATE_RSVP_NO,
+    ACCESS_STATE_NOT_PRESENT,
+    ACCESS_STATE_REVOKED,
+    GALLERY_SESSION_PREFIX,
+    _compress_gallery_image,
+    _gallery_session_key,
+    _guest_display_name,
+    _generate_gallery_token,
+    _find_token_by_guest,
+    _ensure_gallery_token,
+    _mark_token_status,
+    _build_gallery_access_url,
+    _serialize_gallery_media,
+    _serialize_fallback_asset,
+    _get_gallery_media_page,
+)
 
 def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
     if request.method != "POST":
