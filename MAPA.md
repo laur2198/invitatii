@@ -107,7 +107,7 @@
 | `/notificari/` | `notificari` | core/views/notificari.py:39 | `utilizator/notificari.html` | `Notificare` | — | — | — |
 | `/notificari/<int:pk>/citit/` | `notificare_citita` | core/views/notificari.py:64 | — | `Notificare` | — | — | — |
 | `/notificari/api/` | `notificari_api` | core/views/notificari.py:13 | — | `Notificare` | — | — | — |
-| `/notificari/toate-citite/` | `notificari_toate_citite` | core/views/notificari.py:72 | — | `Notificare` | — | — | — |
+| `/notificari/toate-citite/` | `notificari_toate_citite` | core/views/notificari.py:74 | — | `Notificare` | — | — | — |
 
 <a id="f-invitatie"></a>
 ### Invitație, catalog și export

@@ -121,10 +121,10 @@ def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html"
     return inv
 
 
-def construieste_eveniment_complet(owner):
+def construieste_eveniment_complet(owner, sufix=""):
     """Un eveniment cu câte un obiect din fiecare modul; întoarce id-urile pentru rute."""
-    inv = creeaza_invitatie(owner)
-    colaborator = creeaza_user("nasa")
+    inv = creeaza_invitatie(owner, slug=f"ana-si-mihai{sufix}")
+    colaborator = creeaza_user(f"nasa{sufix}")
     raspuns = Raspunsuri.objects.create(
         invitatie=inv, confirmare=True, raspuns="da", nume="Pop", prenume="Ion",
         email="ion@exemplu.ro", numar_persoane=2,
@@ -138,7 +138,7 @@ def construieste_eveniment_complet(owner):
         invitation=inv, user=colaborator, email=colaborator.email,
         role=EventCollaborator.ROLE_NAS, invited_by=owner,
     )
-    plan = Plan.objects.create(name="Complet", slug="complet", price=Decimal("299"))
+    plan = Plan.objects.create(name="Complet", slug=f"complet{sufix}", price=Decimal("299"))
     purchase = Purchase.objects.create(
         user=owner, plan=plan, invitation=inv, amount=Decimal("299"),
         status=Purchase.STATUS_PAID,
@@ -148,9 +148,9 @@ def construieste_eveniment_complet(owner):
     )
     transport = TransportInfo.objects.create(invitation=inv, info_general="Parcare la sală")
     sondaj = Sondaj.objects.create(invitation=inv, intrebare="Ce meniu preferați?")
-    support_cat = SupportCategory.objects.create(name="General", slug="general-test")
+    support_cat = SupportCategory.objects.create(name="General", slug=f"general-test{sufix}")
     support = SupportArticle.objects.create(
-        category=support_cat, title="Cum public", slug="cum-public-test", content="Text",
+        category=support_cat, title="Cum public", slug=f"cum-public-test{sufix}", content="Text",
     )
     blog = ArticolBlog.objects.filter(publicat=True).first() or ArticolBlog.objects.create(
         titlu="Articol test", slug="articol-test", publicat=True,

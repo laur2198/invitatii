@@ -63,7 +63,9 @@ def notificari_viewer(request):
 @require_POST
 def notificare_citita(request, pk: int):
     """POST /notificari/<pk>/citit/ — marcheaza o notificare ca citita."""
-    Notificare.objects.filter(pk=pk, user=request.user).update(citita=True)
+    actualizate = Notificare.objects.filter(pk=pk, user=request.user).update(citita=True)
+    if not actualizate:  # inexistentă sau a altui user (B52)
+        return JsonResponse({"ok": False}, status=404)
     return JsonResponse({"ok": True})
 
 

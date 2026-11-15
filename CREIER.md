@@ -18,7 +18,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] Q11. CI GitHub Actions (ruff, check, makemigrations, teste pe Postgres, collectstatic)
   - [x] Q10. ruff în `pyproject.toml`; `--fix` doar importuri (commit separat)
   - [x] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
-  - [ ] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
+  - [x] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
   - [ ] Q2. `except Exception`/`pass` restrânse sau logate
   - [ ] Q3/Q4. Teste de comportament + complexitate < C (upload invitat, contact, galerie publică, RSVP); acoperire services ≥80%, views galerie/rsvp/plăți ≥70%
 
@@ -156,6 +156,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B48 | 2026-11-15 | `8b631aa` | `/inv/<slug>/confirmare/` salva RSVP după termen / dezactivat / pe invitație expirată / ocolind parola; acum aceleași reguli ca pagina invitației |
 | B49 | 2026-11-16 | `3ee435b` | Regresie introdusă de mine la settings: `.env.example` avea comentarii pe aceeași linie cu valoarea → `ValueError` la pornire cu `.env` copiat. Comentarii mutate deasupra; test care copiază `.env.example` ca `.env` și rulează `check`; prod forțează SMTP; `test_setari` nu mai citește `.env`-ul local (`ENV_DIR`) |
 | B51 | 2026-11-16 | `6c0dbf6` | 🔴 Regresie introdusă de mine la spargerea `gallery.py` / `rsvp.py` în pachete: `from ._log import log_activity` din interiorul funcțiilor rămăsese neajustat → `ImportError` (500) la aprobarea/respingerea pozelor (respingerea nici nu mai ștergea poza), la ștergerea unui răspuns RSVP și la marcarea prezenței. Reparat + `test_importuri.py` (rezolvă toate importurile relative, inclusiv cele locale) + `test_jurnal_activitate.py` |
+| B52 | 2026-11-16 | (acest commit) | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
 | B15 | 2026-11-15 | `f9a183a` | `plans.json`: Esențial 179 / Complet 299 / Premium 449 / Galerie 199 (add-on inactiv până în S7); limitele de invitați/MB de decis în S7 |
 | B17 | 2026-11-15 | `916101e` | Provider Apple scos din `INSTALLED_APPS` și `SOCIALACCOUNT_PROVIDERS` |
