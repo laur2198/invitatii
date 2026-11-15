@@ -719,9 +719,10 @@ class BudgetItem(models.Model):
 
 class Plan(models.Model):
     """Pachet/plan disponibil pentru cumpărare."""
-    SLUG_STARTER   = 'starter'
-    SLUG_PRO       = 'pro'
+    SLUG_ESENTIAL  = 'esential'
+    SLUG_COMPLET   = 'complet'
     SLUG_PREMIUM   = 'premium'
+    SLUG_GALERIE   = 'galerie'   # add-on (inactiv până la logica de add-on din S7)
 
     name           = models.CharField(max_length=100)
     slug           = models.SlugField(unique=True)

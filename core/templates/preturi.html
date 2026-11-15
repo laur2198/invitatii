@@ -333,8 +333,8 @@
   {# ── Plans ── #}
   <div class="pr-grid">
     {% for plan in plans %}
-    <div class="pr-card{% if plan.slug == 'pro' %} pr-card--featured{% endif %}">
-      {% if plan.slug == 'pro' %}<div class="pr-badge">Cel mai popular</div>{% endif %}
+    <div class="pr-card{% if plan.slug == 'complet' %} pr-card--featured{% endif %}">
+      {% if plan.slug == 'complet' %}<div class="pr-badge">Cel mai popular</div>{% endif %}
       <div class="pr-plan-name">{{ plan.name }}</div>
       <div class="pr-amount">{{ plan.price|floatformat:0 }} <span style="font-size:1rem;font-weight:400">{{ plan.currency }}</span></div>
       <div class="pr-period">per eveniment · plată unică</div>
