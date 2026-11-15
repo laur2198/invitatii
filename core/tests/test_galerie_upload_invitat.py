@@ -117,3 +117,23 @@ class UploadInvitatTest(TestCase):
         self.assertEqual(self._trimite([png()]).status_code, 400)
         url = reverse("galerie_publica_guest_upload", kwargs={"slug_or_id": "nu-exista"})
         self.assertEqual(self.client.post(url, {"files": [png()]}).status_code, 404)
+
+
+@override_settings(MEDIA_ROOT=MEDIA_TEMP)
+class UploadOrganizatorTest(TestCase):
+    def setUp(self):
+        self.owner = creeaza_user("ana")
+        self.inv = creeaza_invitatie(self.owner, cu_poze=False)
+        self.url = reverse("galerie_publica_upload_api", kwargs={"slug_or_id": self.inv.link_personalizat})
+
+    def test_proprietarul_incarca_strainul_nu(self):
+        self.client.force_login(creeaza_user("altul"))
+        self.assertEqual(self.client.post(self.url, {"files": [png()]}).status_code, 403)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.post(self.url, {}).status_code, 400)
+        response = self.client.post(self.url, {"files": [png()]})
+        self.assertEqual(response.status_code, 200)
+        media = GalleryMedia.objects.get()
+        self.assertEqual((media.owner, media.approved), (self.owner, media._meta.get_field("approved").default))
+        url = reverse("galerie_publica_upload_api", kwargs={"slug_or_id": "nu-exista"})
+        self.assertEqual(self.client.post(url, {"files": [png()]}).status_code, 404)
