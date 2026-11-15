@@ -71,6 +71,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] R2: bucket media + `django-storages`; uploadurile galeriei merg direct în R2.
 - [ ] Brevo SMTP + SPF, DKIM, DMARC pe domeniu.
 - [ ] Sentry (backend).
+- [ ] CSP în format django-csp 4.0 (`CONTENT_SECURITY_POLICY_REPORT_ONLY`), cu nonce, în mod **report-only** (B40): vedem ce ar bloca fără să stricăm nimic; raportările colectate (Sentry sau endpoint propriu).
 - [ ] Turnstile pe înregistrare, resetare parolă, contact, RSVP, upload galerie invitat.
 - [ ] Rate limit și pe înregistrare și resetare parolă.
 - [ ] Proxy HTTPS (B24): `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')` + nginx trimite `X-Forwarded-Proto`; verificat că nu apare buclă de redirect pe staging.
@@ -167,6 +168,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Analytics + evenimente: înscriere, onboarding complet, publicare, plată, galerie cumpărată.
 - [ ] Google Ads (Search, termeni cu intenție) + Meta (logodiți) pregătite, buget test 1.000–1.500 lei/lună.
 - [ ] Monitorizare: Sentry alerte, uptime check, backup verificat.
+- [ ] CSP trecut din report-only pe **enforce** (`CONTENT_SECURITY_POLICY`), după ce raportările din staging/beta sunt curate (B40).
 - [ ] Checklist lansare: `check --deploy` curat, DEBUG=False, secrete rotite, Stripe live.
 
 ## 🚀 26 ianuarie 2027 — LANSARE
@@ -195,3 +197,4 @@ Metrici urmărite săptămânal: înscrieri, % onboarding complet, % publicare (
 - Subdomenii per eveniment (`ana-ion.fioriuniti.ro`).
 - Template-uri botez/majorat/aniversare în marketing.
 - +1 șablon nou de invitație la fiecare 2 săptămâni.
+- Export PDF/JPG al invitației, generat din șabloanele noi (la lansare exportul e ascuns cu feature flag — B13).

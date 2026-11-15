@@ -31,8 +31,11 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 8b. B35 — `og-image.png` nou + placeholder (3c69504); test `test_static_refs.py` (5060777)
   - [x] 8c. Decizie S5: 5 șabloane stricate scoase din DB (0049, fefd17d) + fișierele lor și `aurfiligranregal` șterse (d7b1c76); plan + decizie actualizate
   - [x] 14a. Cod mort: M04–M09 (d8b80b4), M11 (f70dcda)
-  - [ ] 15. B11 — propunere anonimizare cont → **așteaptă aprobare**
-  - [ ] 16. B13 — propunere 2 variante export JPG/PDF → **așteaptă decizie**
+  - [ ] 15a. Branch de audit `claude/review-production-plan-oamuK`: cherry-pick (fără 5ae564a, fără partea `aurfiligranregal` din d32bd1b) + teste + verificare JS headless → B37
+  - [ ] 15b. B39 — `creeaza_cont_test` refuză cu DEBUG=False
+  - [ ] 15c. B13 — varianta B: feature flag `export_invitatie` OFF (butoane ascunse, rute 404)
+  - [ ] 15. B11 — anonimizare cont (aprobat): + sesiuni închise, SocialAccount/EmailAddress șterse, scos din colaborări, email de confirmare
+  - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
 ---
 
 ## 🐞 Probleme deschise
@@ -61,7 +64,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B37 | 🔴 | `core/views/invitations.py:470`, `core/views/gallery.py:119` | `render(request, "404.html")`, dar `404.html` nu există → orice link greșit/expirat/șters de invitație sau galerie publică dă **500** în loc de 404 (reprodus: `/inv/link-gresit/`, `/galerie-publica/link-gresit/`). Nu există pagină 404 proprie | S1 (găsit 2026-11-15, propunere la raport) |
 | B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
 | B39 | 🟡 | `core/management/commands/creeaza_cont_test.py` | `--reset` face `User.objects.filter(username=...).delete()` fără nicio protecție: cu un username real în `.env`, rulat în producție, șterge contul cu plăți cu tot (cascadă, B11). Plus verificare SSL dezactivată la descărcarea pozelor. De refuzat rularea cu DEBUG=False | S1 |
-| B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 (cu securitatea) |
+| B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 

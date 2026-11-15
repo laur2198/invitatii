@@ -81,6 +81,7 @@ proiect/settings/base.py, dev.py, prod.py
 - Fișier Python: maxim ~300 de linii. Peste → îl spargi pe sub-responsabilități.
 - Template HTML: maxim ~250 de linii. Secțiunile repetitive sau mari merg în `partials/`.
 - CSS și JS: în fișiere separate pe funcționalitate, nu inline în template (excepție: bucăți sub ~20 de linii, cu nonce CSP).
+- Template-urile noi și cele refăcute nu folosesc handlere inline (`onclick=`, `onchange=`, `onsubmit=` etc.) — doar `addEventListener` în fișierele JS (altfel CSP-ul le blochează).
 - O funcție/view: maxim ~50 de linii. Logica de business merge în `services/`, nu în view.
 
 **Cum aplici:**
