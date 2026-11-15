@@ -92,7 +92,7 @@ from .seating import (
 )
 
 # Gallery
-from .gallery import (
+from .galerie import (
     galerie_foto_viewer,
     galerie_publica_viewer,
     galerie_publica_message_api,

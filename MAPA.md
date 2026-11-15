@@ -146,26 +146,26 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/galerie-publica/<str:slug_or_id>/` | `galerie_publica` | core/views/gallery.py:116 | `404.html`<br>`public/gallery_public.html` | — | — | `views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._get_gallery_media_page`<br>`views._base._resolve_invitation` | `public/gallery_public.css`<br>`public/gallery_public.js` |
-| `/galerie-publica/<str:slug_or_id>/acces/` | `galerie_publica_access_api` | core/views/gallery.py:258 | — | `GalleryAccessToken` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/auto-aprobare/` | `galerie_auto_aprobare` | core/views/gallery.py:615 | — | — | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/gallery.py:659 | — | `CerereStergere`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cerere-stergere/<int:cerere_pk>/` | `galerie_cerere_stergere_procesa` | core/views/gallery.py:696 | — | `CerereStergere` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/cereri/` | `galerie_cereri_list` | core/views/gallery.py:738 | — | `CerereStergere` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/gallery.py:1040 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/guestbook/` | `galerie_guestbook` | core/views/gallery.py:779 | — | `GuestbookMessage` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/guestbook/<int:mesaj_pk>/` | `galerie_guestbook_modereaza` | core/views/gallery.py:834 | — | `GuestbookMessage` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/media/` | `galerie_publica_media_api` | core/views/gallery.py:352 | — | — | — | `views._base._get_gallery_media_page`<br>`views._base._parse_positive_int`<br>`views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/mesaj/` | `galerie_publica_message_api` | core/views/gallery.py:232 | — | — | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/gallery.py:571 | — | `ActivityLog`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/gallery.py:637 | — | `GalleryMedia` | — | `views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
-| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/gallery.py:460 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`views._base._compress_gallery_image`<br>`views._base._gallery_session_key`<br>`views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
-| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/gallery.py:383 | — | `GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`views._base._compress_gallery_image`<br>`views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
-| `/galerie/` | `galerie_foto` | core/views/gallery.py:65 | `utilizator/galerie_foto.html` | — | — | `views._base._gather_invitation_media`<br>`views._base._get_selected_event` | — |
-| `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/gallery.py:996 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/guestbook/print/` | `galerie_guestbook_print` | core/views/gallery.py:1102 | `utilizator/guestbook_print.html` | `GuestbookMessage`<br>`Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/qr/` | `galerie_qr` | core/views/gallery.py:870 | — | `Invitatie` | — | — | — |
-| `/galerie/<uuid:pk>/statistici/` | `galerie_statistici` | core/views/gallery.py:913 | `utilizator/statistici_galerie.html` | `CerereStergere`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie` | — | — | — |
+| `/galerie-publica/<str:slug_or_id>/` | `galerie_publica` | core/views/galerie/public.py:28 | `404.html`<br>`public/gallery_public.html` | — | — | `views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._get_gallery_media_page`<br>`views._base._resolve_invitation` | `public/gallery_public.css`<br>`public/gallery_public.js` |
+| `/galerie-publica/<str:slug_or_id>/acces/` | `galerie_publica_access_api` | core/views/galerie/public.py:170 | — | `GalleryAccessToken` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/auto-aprobare/` | `galerie_auto_aprobare` | core/views/galerie/moderare.py:62 | — | — | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/galerie/moderare.py:106 | — | `CerereStergere`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cerere-stergere/<int:cerere_pk>/` | `galerie_cerere_stergere_procesa` | core/views/galerie/moderare.py:143 | — | `CerereStergere` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/cereri/` | `galerie_cereri_list` | core/views/galerie/moderare.py:185 | — | `CerereStergere` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/galerie/export.py:61 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/guestbook/` | `galerie_guestbook` | core/views/galerie/guestbook.py:17 | — | `GuestbookMessage` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/guestbook/<int:mesaj_pk>/` | `galerie_guestbook_modereaza` | core/views/galerie/guestbook.py:72 | — | `GuestbookMessage` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/media/` | `galerie_publica_media_api` | core/views/galerie/public.py:264 | — | — | — | `views._base._get_gallery_media_page`<br>`views._base._parse_positive_int`<br>`views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/mesaj/` | `galerie_publica_message_api` | core/views/galerie/public.py:144 | — | — | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/galerie/moderare.py:18 | — | `ActivityLog`<br>`GalleryMedia` | — | `views._base._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/galerie/moderare.py:84 | — | `GalleryMedia` | — | `views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
+| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:114 | — | `GalleryAccessToken`<br>`GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`views._base._compress_gallery_image`<br>`views._base._gallery_session_key`<br>`views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
+| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:37 | — | `GalleryMedia` | — | `notificari.notifica_foto_noua`<br>`views._base._compress_gallery_image`<br>`views._base._resolve_invitation`<br>`views._base._serialize_gallery_media` | — |
+| `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:15 | `utilizator/galerie_foto.html` | — | — | `views._base._gather_invitation_media`<br>`views._base._get_selected_event` | — |
+| `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/galerie/export.py:17 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/guestbook/print/` | `galerie_guestbook_print` | core/views/galerie/guestbook.py:108 | `utilizator/guestbook_print.html` | `GuestbookMessage`<br>`Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/qr/` | `galerie_qr` | core/views/galerie/organizator.py:72 | — | `Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/statistici/` | `galerie_statistici` | core/views/galerie/organizator.py:115 | `utilizator/statistici_galerie.html` | `CerereStergere`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie` | — | — | — |
 
 <a id="f-mese"></a>
 ### Plan de mese
@@ -562,12 +562,11 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (46)
+### Fișiere peste limita de linii (45)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
 - core/templates/utilizator/organizare_mese.html — 1219 linii (limită 250)
-- core/views/gallery.py — 1123 linii (limită 300)
 - core/templates/raspunsurile_mele.html — 932 linii (limită 250)
 - core/templates/dashboard/budget/summary.html — 818 linii (limită 250)
 - core/templates/utilizator/dashboard.html — 783 linii (limită 250)
