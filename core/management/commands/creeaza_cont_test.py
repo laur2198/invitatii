@@ -3,6 +3,10 @@ Management command: creeaza_cont_test
 Creeaza un cont de test cu o invitatie de nunta completata,
 cu poze descarcate automat de pe Unsplash.
 
+Credențialele vin din .env (fără valori implicite — comanda refuză să ruleze fără ele):
+    CONT_TEST_USERNAME=...
+    CONT_TEST_PAROLA=...
+
 Utilizare:
     python manage.py creeaza_cont_test
     python manage.py creeaza_cont_test --reset
@@ -12,18 +16,28 @@ import ssl
 from datetime import date, timedelta
 from pathlib import Path
 
+from decouple import config
 from django.contrib.auth.models import User
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.conf import settings
+from django.utils.text import slugify
 
 from core.models import Invitatie, Templates
 
 
 MEDIA = Path(settings.MEDIA_ROOT)
 
-USERNAME = "laurentiu"
-PASSWORD = "G@rdenal"
-SLUG     = "laurentiu-ana-mihai"
+
+def _credentiale():
+    """(username, parolă) din .env; refuză să continue dacă lipsesc."""
+    username = config("CONT_TEST_USERNAME", default="").strip()
+    parola = config("CONT_TEST_PAROLA", default="")
+    if not username or not parola:
+        raise CommandError(
+            "Lipsesc CONT_TEST_USERNAME și/sau CONT_TEST_PAROLA în .env "
+            "(vezi .env.example). Comanda nu are valori implicite."
+        )
+    return username, parola
 
 # Unsplash photo IDs per slot (format: photo-XXXXX)
 PHOTOS = {
@@ -77,13 +91,16 @@ def _download(url, dest_rel, stdout):
 
 
 class Command(BaseCommand):
-    help = "Creeaza contul de test laurentiu + invitatie nunta completata cu poze Unsplash"
+    help = "Creeaza contul de test (CONT_TEST_USERNAME din .env) + invitatie nunta cu poze Unsplash"
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true",
                             help="Sterge si recreeaza contul si invitatia")
 
     def handle(self, *args, **options):
+        USERNAME, PASSWORD = _credentiale()
+        SLUG = slugify(f"{USERNAME}-ana-mihai")
+
         # 1. Utilizator
         if options["reset"]:
             User.objects.filter(username=USERNAME).delete()
@@ -91,8 +108,8 @@ class Command(BaseCommand):
 
         user, created = User.objects.get_or_create(username=USERNAME)
         user.set_password(PASSWORD)
-        user.first_name = "Laurentiu"
-        user.email = "laurentiu@test.local"
+        user.first_name = USERNAME.capitalize()
+        user.email = f"{SLUG}@test.local"
         user.is_active = True
         user.save()
         self.stdout.write(
@@ -207,7 +224,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("=================================="))
         self.stdout.write("  URL login :  /login/")
         self.stdout.write("  Username  :  " + USERNAME)
-        self.stdout.write("  Parola    :  " + PASSWORD)
+        self.stdout.write("  Parola    :  (din CONT_TEST_PAROLA, .env)")
         self.stdout.write("  Template  :  " + sablon)
         self.stdout.write("  Invitatie :  /inv/" + SLUG + "/")
         self.stdout.write("  Data nunta:  " + str(inv.data_nunti))
