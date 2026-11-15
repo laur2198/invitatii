@@ -1,17 +1,18 @@
 """
-Fiori Uniti — Django settings
-Folosește python-decouple: valorile sensibile vin din .env
+Fiori Uniti — setări comune tuturor mediilor.
+Mediile: proiect/settings/dev.py (local, implicit pentru manage.py) și
+proiect/settings/prod.py (implicit pentru wsgi/asgi). Valorile sensibile vin din .env.
 """
 
 import os
 from pathlib import Path
 from decouple import config, Csv
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent  # proiect/settings/base.py → rădăcina
 
 # ── Securitate ────────────────────────────────────────────────────────────────
 SECRET_KEY = config('SECRET_KEY')
-DEBUG = config('DEBUG', default=False, cast=bool)
+DEBUG = False  # dev.py îl pornește; prod.py îl ține oprit
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 
 # ── Aplicații ─────────────────────────────────────────────────────────────────
@@ -71,13 +72,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'proiect.wsgi.application'
 
-# ── Baza de date ──────────────────────────────────────────────────────────────
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+# ── Baza de date: definită per mediu (dev: SQLite, prod: DATABASE_URL) ──────────
 
 # ── Parole ────────────────────────────────────────────────────────────────────
 AUTH_PASSWORD_VALIDATORS = [
@@ -290,16 +285,3 @@ GALLERY_MAX_FILE_SIZE = config('GALLERY_MAX_FILE_SIZE', default=25 * 1024 * 1024
 GALLERY_MAX_FILES_PER_REQUEST = config('GALLERY_MAX_FILES_PER_REQUEST', default=10, cast=int)
 GALLERY_MAX_MEDIA_PER_INVITATION = config('GALLERY_MAX_MEDIA_PER_INVITATION', default=500, cast=int)
 GALLERY_MEDIA_PAGE_SIZE = config('GALLERY_MEDIA_PAGE_SIZE', default=16, cast=int)
-
-# ── Setări suplimentare producție (active doar când DEBUG=False) ───────────────
-if not DEBUG:
-    SECURE_HSTS_SECONDS = 31536000
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    SECURE_HSTS_PRELOAD = True
-    SECURE_SSL_REDIRECT = True
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_BROWSER_XSS_FILTER = True
-    SECURE_CONTENT_TYPE_NOSNIFF = True
-    X_FRAME_OPTIONS = 'DENY'
-    SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'

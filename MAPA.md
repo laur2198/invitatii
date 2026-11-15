@@ -41,6 +41,7 @@
 - [Statistici extinse (ascuns la lansare)](#f-statistici-extinse) — 1 rute
 - [SEO (sitemap, robots)](#f-seo) — 2 rute
 - [Login social (django-allauth)](#f-social) — 32 rute
+- [Altele (negrupate — de adăugat în functionalitati.py)](#f-altele) — 1 rute
 
 **Restul hărții**
 
@@ -371,6 +372,13 @@
 
 32 rute din pachet extern, sub `/social/`. Nu sunt detaliate (nu e codul nostru).
 
+<a id="f-altele"></a>
+### Altele (negrupate — de adăugat în functionalitati.py)
+
+| URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
+|---|---|---|---|---|---|---|---|
+| `/media/(?P<path>.*)` | ⚠️ fără nume | pachet: `django.views.static.serve` | — | — | — | — | — |
+
 <a id="sectiune-sabloane"></a>
 ## Template-uri
 
@@ -537,8 +545,9 @@ _nimic_
 
 _nimic_
 
-### Rute fără nume (1)
+### Rute fără nume (2)
 
+- `/media/(?P<path>.*)` — pachet: `django.views.static.serve`
 - `/robots.txt` — pachet: `django.views.generic.base.TemplateView`
 
 ### View-uri fără rută (candidați de cod mort → CREIER.md) (0)
@@ -553,7 +562,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (49)
+### Fișiere peste limita de linii (48)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -596,7 +605,6 @@ _nimic_
 - core/views/seating.py — 319 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
-- proiect/settings.py — 305 linii (limită 300)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 286 linii (limită 250)
 - core/templates/legal/terms.html — 283 linii (limită 250)
