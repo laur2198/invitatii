@@ -429,6 +429,7 @@
             <span class="material-symbols-outlined">qr_code_2</span>
             <span class="hub-tool-link__label">QR Code galerie</span>
           </a>
+          {% if features.export_invitatie %}
           <a class="hub-tool-link" href="{% url 'export_jpg' inv.id %}">
             <span class="material-symbols-outlined">image</span>
             <span class="hub-tool-link__label">Export JPG</span>
@@ -437,6 +438,7 @@
             <span class="material-symbols-outlined">picture_as_pdf</span>
             <span class="hub-tool-link__label">Export PDF</span>
           </a>
+          {% endif %}
           <a class="hub-tool-link" href="{% url 'etichete_preview' %}?inv={{ inv_id }}">
             <span class="material-symbols-outlined">label</span>
             <span class="hub-tool-link__label">Etichete</span>

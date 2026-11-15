@@ -116,8 +116,8 @@
 | `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitations.py:217 | — | `Templates` | — | `services.parametri.uuid_valid`<br>`views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
 | `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitations.py:193 | `modele/{…}` | `Templates` | — | — | — |
 | `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitations.py:457 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `Invitatie`<br>`InvitatieView` | — | `notificari.notifica_prima_vizualizare`<br>`views._base._build_gallery_access_url`<br>`views._base._gallery_session_key`<br>`views._base._process_rsvp_submission` | — |
-| `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:60 | — | — | — | — | — |
-| `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:108 | — | — | — | — | — |
+| `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:62 | — | — | — | — | — |
+| `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:111 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitations.py:422 | `utilizator/invitatie_hub.html` | — | — | `views._base._get_accessible_events` | — |
 | `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitations.py:599 | — | — | — | `views._base._get_accessible_events`<br>`views._base.user_has_perm` | — |
 | `/invitatie/creare/` | `creare_invitatie` | core/views/invitations.py:63 | `creare_invitatie.html` | `Invitatie` | `InvitatieForm` | `views._base._user_can_create_event` | — |
@@ -468,7 +468,7 @@
 | `utilizator/info_nunta.html` | 1325 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/inv_expirata.html` | 119 | — | — | — | — |
 | `utilizator/inv_password.html` | 197 | — | — | — | — |
-| `utilizator/invitatie_hub.html` | 480 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/invitatie_hub.html` | 482 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/invitatiile_mele.html` | 475 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/notificari.html` | 81 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/organizare_mese.html` | 1219 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
@@ -579,7 +579,7 @@ _nimic_
 - core/templates/utilizator/dar_digital.html — 494 linii (limită 250)
 - core/templates/utilizator/timeline.html — 487 linii (limită 250)
 - core/templates/preturi.html — 482 linii (limită 250)
-- core/templates/utilizator/invitatie_hub.html — 480 linii (limită 250)
+- core/templates/utilizator/invitatie_hub.html — 482 linii (limită 250)
 - core/templates/utilizator/invitatiile_mele.html — 475 linii (limită 250)
 - core/templates/contact.html — 450 linii (limită 250)
 - core/templates/utilizator/ecard_editor.html — 437 linii (limită 250)
@@ -596,7 +596,7 @@ _nimic_
 - core/views/seating.py — 319 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
-- proiect/settings.py — 304 linii (limită 300)
+- proiect/settings.py — 305 linii (limită 300)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 286 linii (limită 250)
 - core/templates/legal/terms.html — 283 linii (limită 250)

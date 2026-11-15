@@ -90,3 +90,9 @@ def global_settings(request):
         "SUPPORT_WHATSAPP_LINK": wa_link,
         "DEBUG": settings.DEBUG,
     }
+
+
+def features(request):
+    """Feature flags în template-uri: {% if features.export_invitatie %}…{% endif %}."""
+    from .features import toate
+    return {"features": toate()}

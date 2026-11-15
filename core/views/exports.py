@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 
+from core.features import necesita_flag
 from core.models import Invitatie
 from ._base import _get_accessible_events
 
@@ -56,6 +57,7 @@ def _render_page(url, *, fmt="jpeg", full_page=True, viewport_w=600, viewport_h=
     return result
 
 
+@necesita_flag("export_invitatie")
 @login_required
 def export_jpg(request, pk):
     inv = _get_inv(request, pk)
@@ -104,6 +106,7 @@ def export_jpg(request, pk):
     )
 
 
+@necesita_flag("export_invitatie")
 @login_required
 def export_pdf(request, pk):
     inv = _get_inv(request, pk)

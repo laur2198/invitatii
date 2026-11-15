@@ -63,6 +63,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.sidebar_invitations',
                 'core.context_processors.global_settings',
+                'core.context_processors.features',
             ],
         },
     },
