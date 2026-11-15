@@ -39,7 +39,7 @@ class SmokeTest(StaticeCaInProductie, TestCase):
         cls.owner = creeaza_user("mireasa")
         cls.ids = construieste_eveniment_complet(cls.owner)
 
-    def _parcurge(self, client):
+    def _parcurge(self, client, query=""):
         erori, sarite, verificate = [], [], 0
         with fara_loguri():
             for nume, parametri in toate_rutele():
@@ -53,7 +53,7 @@ class SmokeTest(StaticeCaInProductie, TestCase):
                     sarite.append(nume)
                     continue
                 verificate += 1
-                eroare = _cere(client, url)
+                eroare = _cere(client, url + query)
                 if eroare:
                     erori.append(f"{url}  →  {eroare}")
         return erori, sarite, verificate
@@ -76,6 +76,14 @@ class SmokeTest(StaticeCaInProductie, TestCase):
     def test_logat_nicio_ruta_nu_da_500(self):
         self.client.force_login(self.owner)
         self._raporteaza("logat", *self._parcurge(self.client))
+
+    # Oricine poate scrie un ?inv= greșit în URL (link trunchiat, copiat greșit).
+    def test_anonim_inv_invalid_nu_da_500(self):
+        self._raporteaza("anonim, ?inv invalid", *self._parcurge(self.client, "?inv=nu-e-uuid"))
+
+    def test_logat_inv_invalid_nu_da_500(self):
+        self.client.force_login(self.owner)
+        self._raporteaza("logat, ?inv invalid", *self._parcurge(self.client, "?inv=nu-e-uuid"))
 
 
 class CollectstaticTest(TestCase):

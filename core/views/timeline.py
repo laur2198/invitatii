@@ -9,6 +9,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST, require_http_methods
 
+from core.services.parametri import uuid_valid
 from core.models import Invitatie, MomentEveniment
 from ._base import _get_selected_event, _get_accessible_events
 
@@ -33,7 +34,7 @@ def _get_inv_from_body(request):
         data = json.loads(request.body)
     except (json.JSONDecodeError, AttributeError):
         data = {}
-    inv_id = data.get("inv") or request.GET.get("inv") or ""
+    inv_id = uuid_valid(data.get("inv") or request.GET.get("inv"))
     if not inv_id:
         return None, data
     accessible = _get_accessible_events(request.user)

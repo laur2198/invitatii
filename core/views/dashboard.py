@@ -12,6 +12,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from core.services.parametri import uuid_valid
 from core.models import Invitatie, InvitatieView, Raspunsuri
 
 from ._base import (
@@ -28,7 +29,7 @@ def set_active_invitation(request):
     Seteaza invitatia activa in sesiune.
     Apelat de sidebar dropdown via fetch POST.
     """
-    inv_id = (request.POST.get("inv") or "").strip()
+    inv_id = uuid_valid(request.POST.get("inv"))
     if not inv_id:
         return JsonResponse({"ok": False, "error": "Missing inv"}, status=400)
 

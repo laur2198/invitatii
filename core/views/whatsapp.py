@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.urls import reverse
 
+from core.services.parametri import uuid_valid
 from core.models import GrupInvitati, Invitatie, Raspunsuri
 
 from ._base import _get_accessible_events
@@ -57,7 +58,7 @@ def _build_mesaj(tip, prenume, eveniment, data_str, locatie, zile, rsvp_url, sit
 def whatsapp_generator(request):
     invitatii = _get_accessible_events(request.user).order_by("-created_at")
 
-    inv_id = (request.GET.get("inv") or "").strip()
+    inv_id = uuid_valid(request.GET.get("inv"))
     tip = (request.GET.get("tip") or "invitatie").strip()
     if tip not in TIPURI:
         tip = "invitatie"

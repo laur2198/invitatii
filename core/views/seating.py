@@ -9,6 +9,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
+from core.services.parametri import uuid_valid
 from core.models import Invitatie, Raspunsuri, SeatingPlan
 
 from ._base import (
@@ -152,6 +153,9 @@ def organizare_mese_api(request):
     invitation_id = request.GET.get("inv") or request.POST.get("inv") or None
     invitation = None
     if invitation_id:
+        invitation_id = uuid_valid(invitation_id)
+        if not invitation_id:
+            return JsonResponse({"error": "Invitația nu a fost găsită"}, status=404)
         try:
             invitation = Invitatie.objects.get(id=invitation_id)
         except Invitatie.DoesNotExist:
@@ -190,7 +194,7 @@ def organizare_mese_api(request):
 def mese_export_pdf(request):
     """Export plan mese ca PDF A4 — plan complet + listă per masă."""
     invitatii_qs = _get_accessible_events(request.user)
-    requested_inv = request.GET.get("inv")
+    requested_inv = uuid_valid(request.GET.get("inv"))
     current_invitation = None
     if requested_inv:
         current_invitation = invitatii_qs.filter(id=requested_inv).first()

@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from core.services.parametri import uuid_valid
 from core.emails import send_collaborator_invite
 from core.models import ActivityLog, EventCollaborator, Invitatie
 from ._log import log_activity
@@ -67,7 +68,7 @@ def colaboratori_viewer(request):
 @login_required
 @require_POST
 def colaborator_invita(request):
-    inv_id = request.POST.get("inv", "").strip()
+    inv_id = uuid_valid(request.POST.get("inv"))
     current_invitation = None
     if inv_id:
         accessible = _get_accessible_events(request.user)

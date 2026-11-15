@@ -46,6 +46,7 @@ from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from django.core.exceptions import FieldDoesNotExist, ValidationError
 
 from core.emails import send_collaborator_invite  # ramane email — destinatar extern
+from core.services.parametri import uuid_valid
 from core.notificari import (
     notifica_bun_venit,
     notifica_foto_noua,
@@ -638,14 +639,16 @@ def _get_selected_event(request):
     requested_inv = (request.GET.get("inv") or request.POST.get("inv") or "").strip()
 
     if requested_inv:
-        selected = accessible_events.filter(id=requested_inv).first()
+        # Un ?inv= care nu e UUID = invitație inexistentă (altfel ValidationError → 500).
+        inv_id = uuid_valid(requested_inv)
+        selected = accessible_events.filter(id=inv_id).first() if inv_id else None
         if selected:
             request.session[ACTIVE_INV_SESSION_KEY] = str(selected.id)
             return selected, accessible_events, True
         return None, accessible_events, False
 
     # Incearca sesiunea
-    session_inv_id = request.session.get(ACTIVE_INV_SESSION_KEY, "")
+    session_inv_id = uuid_valid(request.session.get(ACTIVE_INV_SESSION_KEY, ""))
     if session_inv_id:
         selected = accessible_events.filter(id=session_inv_id).first()
         if selected:

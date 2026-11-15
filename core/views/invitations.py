@@ -18,6 +18,7 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, UpdateView
 
+from core.services.parametri import uuid_valid
 from core.forms import InvitatieForm
 from core.models import Invitatie, Templates
 
@@ -222,7 +223,8 @@ def sablon_viewer(request, sablon):
     accessible = _get_accessible_events(request.user)
     invitatie = None
     if invitation_id:
-        invitatie = accessible.filter(id=invitation_id).first()
+        invitation_id = uuid_valid(invitation_id)
+        invitatie = accessible.filter(id=invitation_id).first() if invitation_id else None
         if not invitatie:
             messages.error(request, "Invitatia selectata nu exista sau nu ai acces la ea.")
             return redirect("catalog")
@@ -290,6 +292,8 @@ class CreateViewInfo(LoginRequiredMixin, UpdateView):
         accessible = _get_accessible_events(self.request.user)
         invitation_id = self.request.GET.get("inv") or self.kwargs.get("pk")
         if invitation_id:
+            if not uuid_valid(invitation_id):
+                raise Http404("No invitation available for editing.")
             obj = get_object_or_404(accessible, pk=invitation_id)
         else:
             obj = accessible.order_by("-created_at").first()

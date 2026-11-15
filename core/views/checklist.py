@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
 
+from core.services.parametri import uuid_valid
 from core.models import ChecklistTask, Invitatie
 from ._base import _get_selected_event, _get_accessible_events
 
@@ -67,6 +68,7 @@ def _get_inv_from_request(request):
         data = {}
         inv_id = request.GET.get("inv") or request.POST.get("inv") or ""
 
+    inv_id = uuid_valid(inv_id)
     if not inv_id:
         return None, data
 
