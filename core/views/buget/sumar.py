@@ -54,7 +54,8 @@ def budget_summary(request):
     if request.method == "POST":
         currency_form = BudgetCurrencyForm(request.POST, instance=current_invitation)
         if currency_form.is_valid():
-            currency_form.save(update_fields=["currency"])
+            invitatie = currency_form.save(commit=False)
+            invitatie.save(update_fields=["currency"])
             messages.success(request, "Moneda bugetului a fost actualizata.")
             return redirect(f"{reverse('budget_summary')}?inv={current_invitation.id}")
     else:
