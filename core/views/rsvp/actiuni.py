@@ -1,12 +1,23 @@
 """Acțiuni pe un răspuns: ștergere, editare, marcare prezent."""
 from django.contrib.auth.decorators import login_required
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from core.models import ActivityLog, GrupInvitati, Raspunsuri
 from core.services.acces import user_can_access_event
+from core.services.activitate import log_activity
 from core.services.rsvp import _parse_positive_int
+
+
+def _inapoi(request):
+    """Redirect la `next` doar dacă e o cale locală (B63: `//site-strain.ro` trecea de `startswith("/")`)."""
+    next_url = request.POST.get("next") or ""
+    if next_url.startswith("/") and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return HttpResponseRedirect(next_url)
+    return redirect("raspunsurile_mele")
 
 
 @login_required
@@ -15,16 +26,10 @@ def delete_raspuns(request, pk):
     r = get_object_or_404(Raspunsuri, pk=pk)
     if not user_can_access_event(request.user, r.invitatie):
         raise Http404
-    from core.services.activitate import log_activity
     name = " ".join(filter(None, [r.prenume, r.nume])) or r.email or "invitat"
     log_activity(r.invitatie, request.user, ActivityLog.ACTION_RSVP_DELETED, f"Șters: {name}")
     r.delete()
-    next_url = request.POST.get("next") or "raspunsurile_mele"
-    # next_url may be a full path or a name
-    if next_url.startswith("/"):
-        from django.http import HttpResponseRedirect
-        return HttpResponseRedirect(next_url)
-    return redirect("raspunsurile_mele")
+    return _inapoi(request)
 
 
 @login_required
@@ -56,11 +61,7 @@ def edit_raspuns(request, pk):
         grup_ids = request.POST.getlist("grupuri[]")
         valid_grupuri = GrupInvitati.objects.filter(pk__in=grup_ids, invitatie=r.invitatie)
         r.grupuri.set(valid_grupuri)
-        next_url = request.POST.get("next") or ""
-        if next_url.startswith("/"):
-            from django.http import HttpResponseRedirect
-            return HttpResponseRedirect(next_url)
-        return redirect("raspunsurile_mele")
+        return _inapoi(request)
 
     # GET: return JSON for modal population
     grupuri_inv = list(GrupInvitati.objects.filter(invitatie=r.invitatie).values("id", "nume", "culoare"))
@@ -89,13 +90,8 @@ def toggle_present(request, pk):
     r.is_present = not r.is_present
     r.save(update_fields=["is_present"])
     if r.is_present:
-        from core.services.activitate import log_activity
         name = " ".join(filter(None, [r.prenume, r.nume])) or "invitat"
         log_activity(r.invitatie, request.user, ActivityLog.ACTION_RSVP_PRESENT, f"Prezent: {name}")
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return JsonResponse({"is_present": r.is_present})
-    next_url = request.POST.get("next") or ""
-    if next_url.startswith("/"):
-        from django.http import HttpResponseRedirect
-        return HttpResponseRedirect(next_url)
-    return redirect("raspunsurile_mele")
+    return _inapoi(request)

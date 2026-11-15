@@ -13,6 +13,7 @@ from django.utils.timezone import localtime
 
 from core.models import GrupInvitati, Invitatie, Raspunsuri
 from core.services.acces import _get_selected_event, user_can_access_event
+from core.services.parametri import uuid_valid
 from core.services.rsvp import _parse_positive_int
 
 RSVP_PAGE_SIZE = 50
@@ -22,7 +23,9 @@ RSVP_PAGE_SIZE = 50
 def raspunsurile_mele(request):
     """Review RSVP responses, allow manual additions, and export CSV."""
     if request.method == "POST":
-        invitatie_id = request.POST.get("invitatie_id")
+        invitatie_id = uuid_valid(request.POST.get("invitatie_id"))  # B62: id invalid → 404, nu 500
+        if not invitatie_id:
+            raise Http404("Invitatia nu a fost gasita.")
         inv = get_object_or_404(Invitatie, id=invitatie_id)
         if not user_can_access_event(request.user, inv):
             raise Http404("Invitatia nu a fost gasita.")
@@ -95,7 +98,7 @@ def raspunsurile_mele(request):
         qs = qs.filter(raspuns=Raspunsuri.RASPUNS_POATE)
 
     grup_id = (request.GET.get("grup") or "").strip()
-    if grup_id:
+    if grup_id.isdigit():  # B62: ?grup=abc dădea 500
         qs = qs.filter(grupuri__pk=grup_id)
 
     sort = (request.GET.get("sort") or "").strip() or "-created_at"
