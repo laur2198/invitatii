@@ -19,7 +19,7 @@
   <header class="hero"{% if data.imagine_coperta %} style="--hero-image: url('{{ data.imagine_coperta.url }}');"{% endif %}>
     <div class="hero-ornament top"></div>
     <div class="hero-content">
-      <p class="hero-eyebrow">Sunt botezat{{ data.prenume_mireasa|slice:"-1"|lower == "a" and "ă" or "" }}!</p>
+      <p class="hero-eyebrow">Sunt botezat{% with ultima_litera=data.prenume_mireasa|slice:"-1:"|lower %}{% if ultima_litera == "a" %}ă{% endif %}{% endwith %}!</p>
       <h1 class="hero-name">{{ data.prenume_mireasa|default:"Micuțul nostru" }}</h1>
       {% if data.data_nunti %}
         <p class="hero-date">{{ data.data_nunti|date:"j F Y" }}</p>

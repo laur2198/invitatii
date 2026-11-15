@@ -420,7 +420,7 @@
 | `modele/aniversare_noir.html` | 169 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_noir.css` | ales dinamic (DB) |
 | `modele/aurfiligranregal.html` | 258 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aurfiligranregal.css` | ales dinamic (DB)<br>⚠️ peste 250 linii<br>⚠️ eroare de sintaxă |
 | `modele/belvedere_nocturn.html` | 293 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/belvedere_nocturn.css`<br>`scripts/preview.js` | ales dinamic (DB)<br>⚠️ peste 250 linii |
-| `modele/botez_lumina.html` | 165 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_lumina.css` | ales dinamic (DB)<br>⚠️ eroare de sintaxă |
+| `modele/botez_lumina.html` | 165 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_lumina.css` | ales dinamic (DB) |
 | `modele/botez_nour.html` | 163 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_nour.css` | ales dinamic (DB) |
 | `modele/botez_pearl.html` | 164 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_pearl.css` | ales dinamic (DB) |
 | `modele/celestial_midnight.html` | 215 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/celestial_midnight.css` | ales dinamic (DB) |
@@ -541,10 +541,9 @@
 
 - `404.html` — referit din core/views/gallery.py:119, core/views/invitations.py:470
 
-### Template-uri cu erori de sintaxă (2)
+### Template-uri cu erori de sintaxă (1)
 
 - `modele/aurfiligranregal.html` — Could not parse the remainder: '”rsvp-form”' from '”rsvp-form”'
-- `modele/botez_lumina.html` — Could not parse the remainder: ' == "a" and "ă" or ""' from 'data.prenume_mireasa|slice:"-1"|lower == "a" and "ă" or ""'
 
 ### Rute fără nume (1)
 
