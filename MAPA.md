@@ -116,7 +116,7 @@
 | `/catalog/` | `catalog` | core/views/invitatie/catalog.py:29 | `catalog.html` | — | — | — | — |
 | `/catalog/aplica/<str:sablon>/` | `sablon` | core/views/invitatie/catalog.py:157 | — | — | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
 | `/catalog/model/<str:model>/` | `afisare_model` | core/views/invitatie/catalog.py:133 | `modele/{…}` | — | — | — | — |
-| `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitatie/publica.py:12 | `404.html`<br>`modele/{…}`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | `Invitatie`<br>`InvitatieView` | — | `notificari.notifica_prima_vizualizare`<br>`services.galerie_acces._build_gallery_access_url`<br>`services.galerie_acces._gallery_session_key`<br>`services.rsvp._process_rsvp_submission` | — |
+| `/inv/<str:slug_or_id>/` | `inv_publica` | core/views/invitatie/publica.py:14 | `404.html`<br>`utilizator/inv_expirata.html`<br>`utilizator/inv_password.html` | — | — | `services.invitatie_publica.e_expirata`<br>`services.invitatie_publica.gaseste_invitatia`<br>`services.invitatie_publica.inregistreaza_vizualizare`<br>`services.invitatie_publica.pagina_publica`<br>`services.invitatie_publica.rsvp_inchis`<br>`services.invitatie_publica.verifica_parola`<br>`services.rsvp._process_rsvp_submission` | — |
 | `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/exports.py:31 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/exports.py:80 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitatie/lista.py:74 | `utilizator/invitatie_hub.html` | — | — | `services.acces._get_accessible_events` | — |
