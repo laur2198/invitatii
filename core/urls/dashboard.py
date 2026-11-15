@@ -1,10 +1,10 @@
 """Rute: Dashboard."""
 from django.urls import path
 
-from core import views
+from core.views.dashboard import dashboard_viewer, set_active_invitation
 
 urlpatterns = [
     # ── Dashboard ────────────────────────────────────────────────────────────
-    path('dashboard/', views.dashboard_viewer, name='dashboard'),
-    path('dashboard/set-inv/', views.set_active_invitation, name='set_active_invitation'),
+    path('dashboard/', dashboard_viewer, name='dashboard'),
+    path('dashboard/set-inv/', set_active_invitation, name='set_active_invitation'),
 ]

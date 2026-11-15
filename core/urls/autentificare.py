@@ -8,12 +8,12 @@ from django.contrib.auth.views import (
 )
 from django.urls import include, path
 
-from core import views
+from core.views.autentificare import login_viewer, register_viewer
 
 urlpatterns = [
     # ── Autentificare ────────────────────────────────────────────────────────
-    path('login/', views.login_viewer, name='login'),
-    path('register/', views.register_viewer, name='register'),
+    path('login/', login_viewer, name='login'),
+    path('register/', register_viewer, name='register'),
     path('logout/', LogoutView.as_view(next_page='home'), name='logout'),
 
     # ── Resetare parolă ──────────────────────────────────────────────────────

@@ -17,7 +17,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] Q8/Q9. `.env.example` compatibil decouple; prod forțează SMTP; `test_setari` independent de `.env`
   - [x] Q11. CI GitHub Actions (ruff, check, makemigrations, teste pe Postgres, collectstatic)
   - [x] Q10. ruff în `pyproject.toml`; `--fix` doar importuri (commit separat)
-  - [ ] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
+  - [x] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
   - [ ] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
   - [ ] Q2. `except Exception`/`pass` restrânse sau logate
   - [ ] Q3/Q4. Teste de comportament + complexitate < C (upload invitat, contact, galerie publică, RSVP); acoperire services ≥80%, views galerie/rsvp/plăți ≥70%
