@@ -21,7 +21,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
   - [x] Q2. `except Exception`/`pass` restrânse sau logate
   - [x] Q3/Q4a. Teste + complexitate < C: upload invitat B(8) (aa47b77), contact A(4) (1eaa083), galerie publică D(27)→A(2) (1a5802e), RSVP D(27)→B(6) (77bf6b3); pe drum B58 + B59 (dcb6196)
-  - [ ] Q3b. Acoperire services ≥80%, views galerie/rsvp/plăți ≥70%
+  - [x] Q3b. Acoperire: toate modulele din services ≥80%, views/galerie, views/rsvp, plăți ≥70% (teste: servicii galerie, API galerie, RSVP organizator, plăți); pe drum B60–B67
+  - [x] Q10b. `ruff check .` curat: 51 → 0 (a47ad4c)
 
 - Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13 + B23, B34, B32, B16)** · branch `s1-fundatie`
   - [x] 1. Branch `s1-fundatie` + commit `CLAUDE.md`, `CREIER.md`, plan (bb3a109)
@@ -112,7 +113,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [x] șters (d8b80b4) |
 | M10 | `core/views/_base.py` — ~40 de importuri nefolosite + re-exporturi fără consumatori | `grep`: niciun import din `_base` după mutarea în `core/services/` | [x] șters (e8208cf) |
 | M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
-| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **S2** — decizie per funcție la configurarea emailurilor; (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg |
+| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **S2** — decizie per funcție la configurarea emailurilor; (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg. **La refolosire:** `send_first_view_notification` trimite `stats_url` relativ, iar șablonul nu pune `SITE_URL` în față → link mort în email (B68). Notă: `genereaza_mapa` nu le semnalează șabloanele ca nereferite (orice șir din Python contează ca referință) |
 | M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
 | M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
 | M15 | `_model_has_field` din `core/views/_base.py` | Dublură; `core/utils.py` are propria definiție, folosită acolo | [x] șters (e8208cf) |
