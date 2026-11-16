@@ -133,6 +133,8 @@ class Invitatie(models.Model):
     # S7: publicată = vizibilă public (invitație, RSVP, galerie). Nepublicată: 404 pentru public, previzualizare
     # pentru owner/colaboratori. Se publică din `services/publicare.py` (pachet plătit + email confirmat).
     publicata_la = models.DateTimeField(null=True, blank=True, db_index=True)
+    # S7: emailul de după nuntă (raport + oferta de galerie) a plecat — se trimite o singură dată.
+    raport_trimis_la = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     sablon = models.CharField(max_length=255, blank=True, null=True)
 

@@ -69,7 +69,19 @@
     <a href="{{ raport_url }}" class="btn">Vezi raportul complet</a>
   </p>
 
+  {% if galerie_url %}
+  <p>Pozele încărcate de invitați vă așteaptă în galerie — le puteți aproba și descărca de aici:<br>
+    <a href="{{ galerie_url }}">{{ galerie_url }}</a></p>
+  {% elif oferta_galerie %}
+  <h3 style="margin-top:28px">Strângeți pozele invitaților într-un singur loc</h3>
+  <p>Cu galeria, invitații încarcă fotografiile și filmările lor direct de pe telefon, iar voi le descărcați pe toate,
+    la calitate originală.</p>
+  <p style="text-align:center">
+    <a href="{{ oferta_url }}" class="btn">{{ oferta_galerie.eticheta }}</a>
+  </p>
+  {% endif %}
+
   <p style="font-size:13px;color:#6b7280;text-align:center;margin-top:16px">
-    Felicitări pentru evenimentul reușit! Echipa Fiori Uniti Events Planner
+    Felicitări pentru nunta voastră! Echipa Fiori Uniti
   </p>
 {% endblock %}

@@ -84,15 +84,15 @@ class Pagina:
         self.assertEqual(set(toate), {"emails/mort.html", "recursiv.html", "viu.html", "tag.html", "cbv.html"})
         self.assertEqual(set(vii), {"viu.html", "tag.html", "cbv.html"})
 
-    def test_sabloanele_de_email_nefolosite_apar_nereferite(self):
-        """M12 (decizia S2): raportul post-eveniment nu are încă apelant (se conectează în S7) → nereferit;
-        emailurile conectate în S2 și cele folosite deja rămân referite."""
+    def test_sabloanele_de_email_folosite_apar_referite(self):
+        """M12: emailurile conectate (S2, plus raportul de după nuntă din S7) apar referite — generatorul vede
+        apelurile din funcții la care ajunge ceva (task-urile Celery)."""
         from django.conf import settings
 
         from core.services.mapa.sabloane import construieste_harta
         nereferite = set(construieste_harta(settings.BASE_DIR).nereferite)
-        self.assertIn("emails/raport_post_eveniment.html", nereferite)
-        self.assertFalse({"emails/welcome.html", "emails/rsvp_notification.html", "emails/payment_receipt.html",
+        self.assertFalse({"emails/raport_post_eveniment.html", "emails/welcome.html",
+                          "emails/rsvp_notification.html", "emails/payment_receipt.html",
                           "emails/collaborator_invite.html", "emails/ecard_broadcast.html",
                           "emails/account_deleted.html", "emails/dar_receipt.html"} & nereferite)
 

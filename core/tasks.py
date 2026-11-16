@@ -66,10 +66,20 @@ def email_brut(mesaj: dict) -> bool:
     return email.send() == 1
 
 
+@shared_task(**REINCERCARE)
+def email_raport_post_eveniment(invitatie_id) -> bool:
+    from core.models import Invitatie
+    inv = Invitatie.objects.select_related("owner").filter(pk=invitatie_id).first()
+    if inv is None or inv.owner is None:
+        return False
+    return emails.send_raport_post_eveniment(inv, inv.owner, ridica=True)
+
+
 @shared_task
-def rapoarte_post_eveniment(days_ago: int = 1) -> dict:
+def rapoarte_post_eveniment() -> dict:
+    """Beat, zilnic: emailul de după nuntă pentru invitațiile cu nunta acum 1–2 zile (o singură dată)."""
     from core.services.rapoarte import trimite_rapoarte
-    return trimite_rapoarte(days_ago=days_ago)
+    return trimite_rapoarte()
 
 
 @shared_task

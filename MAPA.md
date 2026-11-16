@@ -130,8 +130,8 @@
 | `/invitatie/<uuid:pk>/export/jpg/` | `export_jpg` | core/views/invitatie/export.py:31 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/export/pdf/` | `export_pdf` | core/views/invitatie/export.py:80 | — | — | — | — | — |
 | `/invitatie/<uuid:pk>/hub/` | `invitatie_hub` | core/views/invitatie/lista.py:76 | `utilizator/invitatie_hub.html` | `EventCollaborator`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.acces._get_accessible_events`<br>`services.pachete.drepturi` | — |
-| `/invitatie/<uuid:pk>/publica/` | `invitatie_publicare` | core/views/invitatie/publicare.py:13 | — | `EmailAddress`<br>`Invitatie`<br>`Plan`<br>`Templates` | — | `services.publicare.publica` | — |
-| `/invitatie/<uuid:pk>/retrage/` | `invitatie_retragere` | core/views/invitatie/publicare.py:26 | — | `Invitatie` | — | `services.publicare.retrage` | — |
+| `/invitatie/<uuid:pk>/publica/` | `invitatie_publicare` | core/views/invitatie/publicare.py:13 | — | `EmailAddress`<br>`Invitatie`<br>`Plan`<br>`Purchase`<br>`Templates` | — | `services.oferte.oferta_galerie`<br>`services.publicare.publica` | — |
+| `/invitatie/<uuid:pk>/retrage/` | `invitatie_retragere` | core/views/invitatie/publicare.py:30 | — | `Invitatie` | — | `services.publicare.retrage` | — |
 | `/invitatie/autosave/` | `invitatie_autosave` | core/views/invitatie/editor.py:215 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
 | `/invitatie/creare/` | `creare_invitatie` | core/views/invitatie/editor.py:26 | `creare_invitatie.html` | `Invitatie`<br>`Purchase` | `InvitatieForm` | `services.pachete.poate_crea_invitatie` | — |
 | `/invitatie/editare/` | `edit` | core/views/invitatie/editor.py:107 | `utilizator/info_nunta.html` | `EventCollaborator`<br>`Invitatie`<br>`Templates` | `InvitatieForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.parametri.uuid_valid` | — |
@@ -459,7 +459,7 @@
 | `emails/dar_receipt.html` | 29 | `emails/base_email.html` | — | — | — |
 | `emails/ecard_broadcast.html` | 26 | `emails/base_email.html` | — | — | — |
 | `emails/payment_receipt.html` | 30 | `emails/base_email.html` | — | — | — |
-| `emails/raport_post_eveniment.html` | 75 | `emails/base_email.html` | — | — | ⚠️ nereferit |
+| `emails/raport_post_eveniment.html` | 87 | `emails/base_email.html` | — | — | — |
 | `emails/rsvp_notification.html` | 32 | `emails/base_email.html` | — | — | — |
 | `emails/welcome.html` | 15 | `emails/base_email.html` | — | — | — |
 | `footermodele.html` | 50 | — | — | `preview_templates_css/footer_preview.css` | — |
@@ -604,7 +604,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `GuestbookMessage` | core/models/galerie.py:86 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
 | `HotelRecomandat` | core/models/transport.py:27 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
 | `Invitatie` | core/models/invitatie.py:21 | `owner` → `User` (FK, CASCADE, `invitatii`) |
-| `InvitatieView` | core/models/invitatie.py:217 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
+| `InvitatieView` | core/models/invitatie.py:219 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
 | `MelodieSugerate` | core/models/playlist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
 | `MomentEveniment` | core/models/desfasurator.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
 | `Notificare` | core/models/notificari.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
@@ -644,9 +644,9 @@ _nimic_
 - `lipseste` — core/views/pachet_necesar.py:36
 - `pachet_necesar` — core/views/pachet_necesar.py:19
 
-### Template-uri nereferite (candidați de cod mort → CREIER.md) (1)
+### Template-uri nereferite (candidați de cod mort → CREIER.md) (0)
 
-- `emails/raport_post_eveniment.html`
+_nimic_
 
 ### Fișiere statice nereferite (candidați de cod mort → CREIER.md) (0)
 

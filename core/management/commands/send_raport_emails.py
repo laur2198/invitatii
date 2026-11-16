@@ -12,12 +12,12 @@ from core.services.rapoarte import trimite_rapoarte
 
 
 class Command(BaseCommand):
-    help = "Creează notificare raport post-eveniment la 24h după data evenimentului."
+    help = "Raportul de după nuntă (notificare + email cu oferta de galerie), o singură dată per invitație."
 
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true", help="Simulează fără a crea efectiv notificări.")
-        parser.add_argument("--days-ago", type=int, default=1,
-                            help="Numărul de zile în urmă față de azi (default: 1).")
+        parser.add_argument("--days-ago", type=int, default=None,
+                            help="O zi anume (N zile în urmă). Implicit: fereastra de 1–2 zile, ca beat-ul.")
 
     def handle(self, *args, **options):
         trimite_rapoarte(days_ago=options["days_ago"], dry_run=options["dry_run"], scrie=self.stdout.write)

@@ -140,7 +140,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [x] **Paywall real:** invitația nu se poate publica fără pachet plătit; limitele pachetelor aplicate în cod (template-uri, colaboratori, exporturi, galerie, branding). — backend `s4-s7-backend`: `services/pachete.py` (B12, B29, B76)
 - [~] Stripe Checkout live: Esențial, Complet, Premium, add-on Galerie. Webhook idempotent. — **cod gata** (mod test; add-on doar pe Esențial, webhook idempotent pe `EvenimentStripe`); rămâne: cheile live (CE_FACE §8)
 - [x] Upgrade de pachet (diferența de preț). — `services/oferte.py`: prețul țintă minus tot ce s-a plătit; gratuit dacă suma ≥ prețul
-- [ ] Oferta de galerie la publicare + email după eveniment.
+- [x] Oferta de galerie la publicare + email după eveniment. — mesaj la publicare + emailul de după nuntă (beat, 1–2 zile, o singură dată), oferta după pachet (`services/oferte.py`)
 - [ ] PWA: service worker, manifest complet, iconițe, instalare pe ecran.
 
 ---

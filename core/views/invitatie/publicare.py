@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
 
 from core.models import Invitatie
-from core.services import publicare
+from core.services import oferte, publicare
 
 
 @login_required
@@ -18,6 +18,10 @@ def invitatie_publicare(request, pk):
             messages.error(request, motiv)
     else:
         messages.success(request, "Invitația e publicată. Linkul poate fi trimis invitaților.")
+        oferta = oferte.oferta_galerie(invitatie)  # S7: oferta de galerie la publicare
+        if oferta:
+            messages.info(request, "Vreți și pozele invitaților într-un singur loc? Galeria foto/video: "
+                                   f"{oferta.eticheta} (din pagina Pachete).")
     return redirect("invitatie_hub", pk=invitatie.pk)
 
 

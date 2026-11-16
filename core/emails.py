@@ -110,10 +110,12 @@ def send_payment_receipt(purchase, user, ridica: bool = False) -> bool:
     )
 
 
-def send_raport_post_eveniment(invitation, user) -> bool:
-    """Email cu raportul post-eveniment, trimis la 24h după data evenimentului."""
+def send_raport_post_eveniment(invitation, user, ridica: bool = False) -> bool:
+    """Emailul de după nuntă: raportul + oferta de galerie potrivită pachetului (services/oferte.py).
+    Linkurile sunt absolute. Secțiunea de melodii apare doar dacă playlist-ul e activ (flag)."""
     from decimal import Decimal
 
+    from core import features
     from core.models import (
         BudgetCategory,
         ChecklistTask,
@@ -121,6 +123,7 @@ def send_raport_post_eveniment(invitation, user) -> bool:
         MelodieSugerate,
         Raspunsuri,
     )
+    from core.services import oferte, pachete
 
     rsvp_qs = Raspunsuri.objects.filter(invitatie=invitation)
     confirmed = rsvp_qs.filter(confirmare=True).count()
@@ -133,7 +136,10 @@ def send_raport_post_eveniment(invitation, user) -> bool:
     planificat = sum(c.estimated_total for c in cats) or Decimal("0")
     cheltuit   = sum(c.actual_total    for c in cats) or Decimal("0")
 
-    top_melodii = MelodieSugerate.objects.filter(invitation=invitation).order_by("-votes")[:5]
+    top_melodii = (MelodieSugerate.objects.filter(invitation=invitation).order_by("-votes")[:5]
+                   if features.activ("playlist") else [])
+    oferta = oferte.oferta_galerie(invitation)
+    are_galerie = pachete.are_functie(invitation, pachete.GALERIE)
 
     tasks_total = ChecklistTask.objects.filter(invitation=invitation).count()
     tasks_done  = ChecklistTask.objects.filter(invitation=invitation, completed=True).count()
@@ -154,8 +160,12 @@ def send_raport_post_eveniment(invitation, user) -> bool:
             "tasks_done": tasks_done,
             "tasks_total": tasks_total,
             "raport_url": url_site("raport_eveniment", query=f"?inv={invitation.id}"),
+            "oferta_galerie": oferta,
+            "oferta_url": url_site("preturi", query=f"?inv={invitation.id}"),
+            "galerie_url": url_site("galerie_foto", query=f"?inv={invitation.id}") if are_galerie else "",
         },
         recipient=user.email,
+        ridica=ridica,
     )
 
 
