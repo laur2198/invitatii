@@ -1,7 +1,6 @@
 """
 Faza 7.2 — Sondaje & Votare.
 """
-import csv
 import io
 import json
 
@@ -12,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from core.models import Invitatie, OptiuneSondaj, RaspunsSondaj, Sondaj
+from core.services import csv_sigur
 from core.services.acces import _get_accessible_events, _get_selected_event
 from core.services.parametri import uuid_valid
 
@@ -178,7 +178,7 @@ def sondaje_export_csv(request):
     titlu_safe = (inv.titlu_eveniment or "sondaje").replace(" ", "_")
     response["Content-Disposition"] = f'attachment; filename="sondaje_{titlu_safe}.csv"'
     response.write("\ufeff")
-    writer = csv.writer(response)
+    writer = csv_sigur.writer(response)
 
     for s in sondaje:
         writer.writerow([f"Sondaj: {s.intrebare}", f"Tip: {s.get_tip_display()}",

@@ -1,11 +1,10 @@
 """Exporturile bugetului (CSV și PDF)."""
-import csv
-
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 
 from core.models import BudgetCategory, BudgetItem
+from core.services import csv_sigur
 from core.services.acces import _get_selected_event, user_has_perm
 from core.services.buget import _resolve_currency_code
 from core.services.buget_pdf import pdf_buget
@@ -28,7 +27,7 @@ def budget_export_summary(request):
 
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="budget-summary.csv"'
-    writer = csv.writer(response)
+    writer = csv_sigur.writer(response)
     writer.writerow(
         ["currency", "category", "title", "vendor", "estimated", "actual", "over_under"]
     )
@@ -62,7 +61,7 @@ def budget_export_category(request, category_id: int):
 
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="budget-{category.id}.csv"'
-    writer = csv.writer(response)
+    writer = csv_sigur.writer(response)
     writer.writerow(
         ["currency", "category", "title", "vendor", "estimated", "actual", "over_under"]
     )

@@ -1,7 +1,6 @@
 """
 Faza 7.1 — Playlist colaborativ pentru DJ.
 """
-import csv
 import io
 import json
 
@@ -12,6 +11,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from core.models import Invitatie, MelodieSugerate, VotMelodie
+from core.services import csv_sigur
 from core.services.acces import _get_accessible_events, _get_selected_event
 
 
@@ -125,7 +125,7 @@ def playlist_export_csv(request):
     titlu_safe = (inv.titlu_eveniment or "playlist").replace(" ", "_")
     response["Content-Disposition"] = f'attachment; filename="playlist_{titlu_safe}.csv"'
     response.write("\ufeff")  # BOM for Excel
-    writer = csv.writer(response)
+    writer = csv_sigur.writer(response)
     writer.writerow(["Nr.", "Titlu", "Artist", "Sugerat de", "Mesaj DJ", "Voturi"])
     for i, m in enumerate(melodii, 1):
         writer.writerow([i, m.titlu, m.artist, m.sugerat_de, m.mesaj_dj, m.votes])

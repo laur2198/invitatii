@@ -1,5 +1,4 @@
 """Lista de răspunsuri a organizatorului (filtre, paginare, export)."""
-import csv
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
@@ -12,6 +11,7 @@ from django.utils import timezone
 from django.utils.timezone import localtime
 
 from core.models import GrupInvitati, Invitatie, Raspunsuri
+from core.services import csv_sigur
 from core.services.acces import _get_selected_event, user_can_access_event
 from core.services.parametri import uuid_valid
 from core.services.rsvp import _parse_positive_int
@@ -159,7 +159,7 @@ def raspunsurile_mele(request):
     if (request.GET.get("export") or "").lower() == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="raspunsuri.csv"'
-        writer = csv.writer(response)
+        writer = csv_sigur.writer(response)  # B64
         writer.writerow(
             ["Nume", "Prenume", "Răspuns", "Email", "Persoane", "Meniu", "Alergii", "Mesaj", "Data", "Invitație"]
         )
