@@ -17,6 +17,9 @@ from .galerie import (
     _serialize_gallery_media,
 )
 from .galerie_acces import _gallery_session_key
+from .pastrare_galerie import galerie_expirata
+
+MESAJ_EXPIRATA = "Galeria acestui eveniment a expirat (se păstrează 12 luni de la nuntă)."
 
 # Caractere de control (null bytes etc.) — eliminate din textele introduse de invitați.
 _SAFE_TEXT_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -52,6 +55,8 @@ def eroare_cerere(fisiere, invitation, verifica_limita_galeriei: bool):
     """Mesajul de eroare pentru cererea întreagă (fără fișiere, prea multe, galerie plină) sau None."""
     if not fisiere:
         return "Nu ai selectat fisiere."
+    if galerie_expirata(invitation):
+        return MESAJ_EXPIRATA
     if len(fisiere) > GALLERY_MAX_FILES_PER_REQUEST:
         return f"Se pot incarca cel mult {GALLERY_MAX_FILES_PER_REQUEST} fisiere simultan."
     if verifica_limita_galeriei and (

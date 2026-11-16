@@ -40,7 +40,8 @@ from .galerie import (
     GALLERY_MAX_MEDIA_PER_INVITATION,
     _serialize_gallery_media,
 )
-from .galerie_upload import curata_text
+from .galerie_upload import MESAJ_EXPIRATA, curata_text
+from .pastrare_galerie import galerie_expirata
 
 logger = logging.getLogger(__name__)
 
@@ -116,6 +117,8 @@ def _valideaza(meta) -> tuple[dict | None, str | None]:
 
 
 def _verifica_cererea(invitatie, fisiere: list, autor: Autor) -> None:
+    if galerie_expirata(invitatie):
+        raise Refuz(MESAJ_EXPIRATA)
     if autor.verifica_numarul:
         existente = GalleryMedia.toate.filter(invitation=invitatie).exclude(stare=GalleryMedia.STARE_RESPINS)
         if existente.count() + len(fisiere) > GALLERY_MAX_MEDIA_PER_INVITATION:

@@ -24,7 +24,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
     - [x] 5a. Original + variantă web (fără EXIF), stări, validare după conținut (B56), HEIC (`pillow-heif`) (a75e639)
     - [x] 5a'. Cod mort: `_compress_gallery_image` (înlocuit de procesare) — M19 (02f299a)
     - [x] 5b. Upload direct în R2 (URL semnat / multipart), confirmare, curățenie zilnică, teste pe S3 local (moto) + Chromium (9a078f4)
-    - [ ] 5c. Păstrare 12 luni: remindere, marcare, grație 7 zile, limită pe rulare + Sentry
+    - [x] 5c. Păstrare 12 luni: remindere, marcare, grație 7 zile, limită pe rulare + Sentry _(acest commit)_
     - [ ] 5d. CORS + lifecycle în `deploy/CE_FACE_LAURENTIU.md`
 
 - Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)
@@ -143,6 +143,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B44 | 🟢 | `core/services/buget_pdf.py` (și celelalte PDF-uri reportlab) | Helvetica nu are diacritice românești → „ș/ț/ă/î/â” din numele cuplului și categorii ies greșit în PDF. Necesită un font TTF înregistrat | S8 |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
+| B97 | 🟡 | `core/models/invitatie.py:212` `soft_delete` | O invitație ștearsă de organizator primește doar `deleted_at`; datele ei (RSVP-uri cu nume și telefoane, bonuri din buget, poze) rămân pentru totdeauna — nu există nicio curățare ulterioară. Galeria e acoperită acum de păstrarea de 12 luni (și pentru invitațiile șterse), restul nu | De decis: ștergere definitivă la N zile după soft delete (job pe beat, ca păstrarea galeriei) |
 | B94 | 🟡 | `core/templates/utilizator/galerie_foto.html:473-477,556,601-608` | Pagina „Galerie” din dashboard e doar machetă: câmpul de upload (`#upload`, și zona de drop cu `onclick=` inline), „Aprobă” și „Șterge selectate” nu au niciun handler JS — selectezi fișiere și nu se întâmplă nimic. Organizatorul poate încărca/modera doar din galeria publică (preview) | Redesign-ul galeriei (S8, partea de design): butoanele legate la API-urile existente (upload direct, `galerie_moderare`) |
 | B92 | 🟡 | `core/views/galerie/organizator.py` `galerie_qr_view` + `views/galerie/public.py:96` | QR-ul galeriei (de pus la nuntă) duce la `/galerie-publica/<slug>/` fără token; accesul cere tokenul personal primit la RSVP „da” → invitații care scanează QR-ul văd „Lipsește tokenul de acces” și nu pot încărca. QR-ul e practic inutil | Pasul 5 (galerie S8): cod de acces la nivel de eveniment în QR, de decis cu Laurențiu |
 | B83 | 🟡 | `core/urls/{dar_digital,ecard,playlist,sondaje,transport,wishlist}.py` + exporturile playlist/sondaje/etichete | Funcțiile ascunse la lansare (flag OFF → 404 azi) au rute publice `/inv/<x>/…` care nu verifică publicarea, parola invitației și `noindex`, iar exporturile lor nu cer pachetul Complet. Inofensiv cât timp flag-urile sunt OFF | La reactivare (După lansare): `publicare.invitatie_vizibila` + `galerie_deblocata` + `@noindex`, `lipseste(…, EXPORTURI)` |
@@ -195,8 +196,8 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
-| B95 | 2026-11-16 | _(acest commit)_ | Respingerea la moderare și cererea de ștergere aprobată ștergeau doar rândul din DB: fișierul (și varianta web) rămânea în stocare — inclusiv poza pe care un invitat ceruse s-o șteargă (GDPR) și costuri R2 fără nicio referință. Acum `services/galerie.sterge_media` șterge rândul și, după commit, ambele fișiere |
-| B96 | 2026-11-16 | _(acest commit)_ | Regresie din 5a (managerul implicit arată doar „gata”): la ștergerea contului, anonimizarea numelui celui care a încărcat și exportul GDPR al uploadurilor omiteau fișierele în procesare / încărcare. Ambele folosesc acum `GalleryMedia.toate` |
+| B95 | 2026-11-16 | (227382c) | Respingerea la moderare și cererea de ștergere aprobată ștergeau doar rândul din DB: fișierul (și varianta web) rămânea în stocare — inclusiv poza pe care un invitat ceruse s-o șteargă (GDPR) și costuri R2 fără nicio referință. Acum `services/galerie.sterge_media` șterge rândul și, după commit, ambele fișiere |
+| B96 | 2026-11-16 | (227382c) | Regresie din 5a (managerul implicit arată doar „gata”): la ștergerea contului, anonimizarea numelui celui care a încărcat și exportul GDPR al uploadurilor omiteau fișierele în procesare / încărcare. Ambele folosesc acum `GalleryMedia.toate` |
 | B72 | 2026-11-16 | (9a078f4) | Limita Cloudflare de 100 MB pe cerere nu mai contează în prod: fișierele urcă direct din browser în R2 (endpoint-ul S3 al R2, nu prin fioriuniti.ro), fiecare cu cererea lui — un PUT până la 25 MB, multipart cu părți de 10 MB peste (video până la 500 MB). Upload-ul prin server rămâne doar local (fără R2), cu limita veche de 25 MB |
 | B93 | 2026-11-16 | (9a078f4) | Organizatorul nu putea încărca nimic din galeria publică: JS-ul căuta `#guestUploadBar`/`#uploadBtn`, care nu existau în template, iar în modul preview `ensureAccess` ieșea înainte de `showUploadControls()`. Acum butonul „Încarcă poze” apare în bara galeriei (preview), testat în Chromium cap-coadă |
 | B56 | 2026-11-16 | `a75e639` | Tipul fișierelor din galerie se stabilește după conținut (semnătura din primii octeți: JPEG/PNG/WEBP/HEIC, MP4/MOV), în procesarea din fundal, înainte ca fișierul să apară în galerie. Nepotrivire (ex. HTML/SVG declarat `image/jpeg`, video declarat poză) → `respins` și fișierul șters din stocare. Pozele mai trec și prin Pillow (o semnătură bună cu conținut corupt e respinsă). Pe drum: procesarea veche ÎNLOCUIA originalul cu un JPEG de 2 MP (și lăsa fișierul vechi orfan) — acum originalul rămâne, iar varianta web (2048 px, fără EXIF/GPS) e separată |
@@ -297,6 +298,13 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
     iar R2 nu acceptă upload POST cu politică de mărime — deci un invitat cu token valid poate urca un obiect mai mare
     decât a declarat până la confirmare. Apărarea e pe server: la confirmare mărimea reală (HEAD) trebuie să fie exact
     cea declarată (altfel obiectul e șters), iar ce nu e confirmat dispare în ≤ 24 h (jobul zilnic) — risc acceptat.
+  - **Păstrarea galeriei, cum am aplicat-o (5c):** „ștergerea” din remindere = termenul de 12 luni, când media
+    dispare din galerie (data din email); cele 7 zile de grație sunt plasa internă (restaurare prin suport:
+    `pastrare_galerie --restaureaza <ID>`, de obicei cu data nunții corectată). Un reminder întârziat (job căzut)
+    amână marcarea: între ultimul reminder și dispariție sunt mereu ≥ 2 zile; restanțele multiple → un singur email
+    (cel mai recent). Limita de 20 e pe etapă (marcare, ștergere): peste ea nu se atinge nimic din etapa respectivă
+    (nu „primele 20”) — un val e mai probabil un bug. După marcare, upload-ul e închis; ZIP-ul nu mai conține media
+    marcată. Invitațiile șterse (soft delete) trec prin aceiași pași, fără emailuri.
 
 - 2026-11-16 — **Mesajele de pe paginile publice (RSVP, galerie) nu dispar singure**, aprobat de Laurențiu: rămân
   până le închide invitatul (×, 44 px), au role `alert` (erori) / `status`, stau lângă formular (RSVP: copia principală

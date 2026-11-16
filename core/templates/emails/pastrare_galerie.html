@@ -1,0 +1,16 @@
+{% extends "emails/base_email.html" %}
+{% block subject %}Galeria evenimentului {{ invitation.titlu_eveniment }}{% endblock %}
+{% block body %}
+  <h2>{% if tip == "2_zile" %}Ultimele zile ca să descărcați galeria{% elif tip == "14_zile" %}Mai sunt 2 săptămâni pentru galerie{% else %}Galeria rămâne online încă o lună{% endif %}</h2>
+  <p>{% if user.first_name %}Dragă {{ user.first_name }},{% else %}Bună,{% endif %}</p>
+  <p>Galeria evenimentului <strong>{{ invitation.titlu_eveniment }}</strong> are
+    {{ poze }} {% if poze == 1 %}fotografie{% else %}fotografii{% endif %} și
+    {{ clipuri }} {% if clipuri == 1 %}clip video{% else %}clipuri video{% endif %}.</p>
+  <p>Păstrăm galeria 12 luni de la nuntă. <strong>Pe {{ data_disparitiei|date:"j E Y"|lower }}</strong> pozele și clipurile
+    nu vor mai fi disponibile, iar apoi vor fi șterse definitiv. Descărcați-le acum, la calitatea originală:</p>
+  <p style="text-align:center;margin:28px 0"><a href="{{ zip_url }}" class="btn">Descarcă arhiva ZIP</a></p>
+  <p style="font-size:14px;color:#6b7280">Linkul cere autentificarea în contul vostru. Poți vedea galeria și
+    <a href="{{ galerie_url }}" style="color:#6366f1">aici</a>.</p>
+  <hr class="divider">
+  <p style="font-size:13px;color:#6b7280;">Ai o întrebare? Scrie-ne {% if SUPPORT_WHATSAPP_LINK %}pe <a href="{{ SUPPORT_WHATSAPP_LINK }}" style="color:#6366f1;">WhatsApp</a>{% else %}prin <a href="{{ contact_url }}" style="color:#6366f1;">formularul de contact</a>{% endif %}.</p>
+{% endblock %}

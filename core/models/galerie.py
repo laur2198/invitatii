@@ -31,8 +31,9 @@ class GalleryMedia(models.Model):
     STARE_PROCESARE = "procesare"  # în R2; se validează și se generează varianta web
     STARE_GATA = "gata"
     STARE_RESPINS = "respins"      # conținutul nu corespunde tipului declarat → fișierul e șters din stocare
+    STARE_MARCAT = "marcat"        # 12 luni de la nuntă: ascuns, se șterge după perioada de grație (pastrare_galerie)
     STARI = [(STARE_INCARCARE, "Se încarcă"), (STARE_PROCESARE, "Se procesează"), (STARE_GATA, "Gata"),
-             (STARE_RESPINS, "Respins")]
+             (STARE_RESPINS, "Respins"), (STARE_MARCAT, "Marcat pentru ștergere")]
 
     invitation = models.ForeignKey(
         Invitatie, on_delete=models.CASCADE, related_name="gallery_media"
@@ -73,6 +74,22 @@ class GalleryMedia(models.Model):
 
     def __str__(self):
         return f"GalleryMedia({self.invitation_id}, {self.media_type}, {self.original_name})"
+
+
+class PastrareGalerie(models.Model):
+    """S8: galeria se păstrează 12 luni de la nuntă (services/pastrare_galerie.py) — singura ștergere automată
+    de date ale clienților. Fiecare pas are data lui: remindere fără dubluri, marcare, ștergere după grație."""
+    invitatie = models.OneToOneField(Invitatie, on_delete=models.CASCADE, related_name="pastrare_galerie")
+    reminder_11_luni_la = models.DateTimeField(null=True, blank=True)
+    reminder_14_zile_la = models.DateTimeField(null=True, blank=True)
+    reminder_2_zile_la = models.DateTimeField(null=True, blank=True)
+    marcata_la = models.DateTimeField(null=True, blank=True)  # media ascunsă; ștergerea după încă 7 zile
+    stearsa_la = models.DateTimeField(null=True, blank=True)
+    fisiere_sterse = models.PositiveIntegerField(default=0)
+    octeti_stersi = models.BigIntegerField(default=0)
+
+    def __str__(self):
+        return f"PastrareGalerie({self.invitatie_id})"
 
 
 class GalleryAccessToken(models.Model):

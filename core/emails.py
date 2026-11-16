@@ -169,6 +169,37 @@ def send_raport_post_eveniment(invitation, user, ridica: bool = False) -> bool:
     )
 
 
+SUBIECTE_PASTRARE = {
+    "11_luni": "Galeria nunții rămâne online încă o lună — descarcă pozele",
+    "14_zile": "Mai sunt 2 săptămâni ca să descarci galeria nunții",
+    "2_zile": "Ultimele zile: descarcă acum galeria nunții",
+}
+
+
+def send_pastrare_galerie(invitation, user, tip: str, ridica: bool = False) -> bool:
+    """Reminderele de păstrare a galeriei (services/pastrare_galerie.py): data dispariției + link direct spre ZIP."""
+    from core.models import GalleryMedia
+    from core.services.pastrare_galerie import data_disparitiei
+
+    media = GalleryMedia.objects.filter(invitation=invitation)
+    return _send(
+        subject=SUBIECTE_PASTRARE[tip],
+        template="emails/pastrare_galerie.html",
+        context={
+            "invitation": invitation,
+            "user": user,
+            "tip": tip,
+            "poze": media.filter(media_type="photo").count(),
+            "clipuri": media.filter(media_type="video").count(),
+            "data_disparitiei": data_disparitiei(invitation),
+            "zip_url": url_site("galerie_download_zip", pk=invitation.pk),
+            "galerie_url": url_site("galerie_foto", query=f"?inv={invitation.id}"),
+        },
+        recipient=user.email,
+        ridica=ridica,
+    )
+
+
 def send_ecard_broadcast(invitation, config: dict) -> int:
     """Trimite eCard mulțumire la toți invitații confirmați cu email.
     Returnează numărul de email-uri trimise cu succes."""

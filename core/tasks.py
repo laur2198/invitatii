@@ -75,6 +75,22 @@ def email_raport_post_eveniment(invitatie_id) -> bool:
     return emails.send_raport_post_eveniment(inv, inv.owner, ridica=True)
 
 
+@shared_task(**REINCERCARE)
+def email_pastrare_galerie(invitatie_id, tip: str) -> bool:
+    from core.models import Invitatie
+    inv = Invitatie.objects.select_related("owner").filter(pk=invitatie_id).first()
+    if inv is None or inv.owner is None:
+        return False
+    return emails.send_pastrare_galerie(inv, inv.owner, tip, ridica=True)
+
+
+@shared_task
+def pastrare_galerie() -> dict:
+    """Beat, zilnic: galeria se păstrează 12 luni de la nuntă — remindere, marcare, ștergere după grație."""
+    from core.services.pastrare_galerie import ruleaza
+    return ruleaza()
+
+
 @shared_task
 def rapoarte_post_eveniment() -> dict:
     """Beat, zilnic: emailul de după nuntă pentru invitațiile cu nunta acum 1–2 zile (o singură dată)."""

@@ -10,7 +10,14 @@ from .colaboratori import ActivityLog, EventCollaborator  # noqa: F401
 from .cont import Profile  # noqa: F401
 from .dar_digital import DarDigital, DaruriPrimite  # noqa: F401
 from .desfasurator import MomentEveniment  # noqa: F401
-from .galerie import CerereStergere, GalleryAccessToken, GalleryMedia, GuestbookMessage, upload_to_gallery  # noqa: F401
+from .galerie import (  # noqa: F401
+    CerereStergere,
+    GalleryAccessToken,
+    GalleryMedia,
+    GuestbookMessage,
+    PastrareGalerie,
+    upload_to_gallery,
+)
 from .invitati import GrupInvitati, Raspunsuri  # noqa: F401
 from .invitatie import HHMM_HELP, Invitatie, InvitatieView, _ActiveInvitatieManager  # noqa: F401
 from .mese import SeatingPlan  # noqa: F401

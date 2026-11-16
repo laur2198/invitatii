@@ -32,6 +32,11 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'core.tasks.curata_uploaduri_abandonate',
         'schedule': crontab(hour=4, minute=10),
     },
+    # S8: singura ștergere automată de date ale clienților — limită pe rulare + alertă Sentry (services/…)
+    'pastrare-galerie': {
+        'task': 'core.tasks.pastrare_galerie',
+        'schedule': crontab(hour=5, minute=40),
+    },
     'curata-sesiuni-expirate': {
         'task': 'core.tasks.curata_sesiuni',
         'schedule': crontab(hour=3, minute=30),
