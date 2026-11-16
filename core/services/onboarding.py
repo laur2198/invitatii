@@ -1,4 +1,4 @@
-"""Servicii: onboarding — un cont nou ajunge cu evenimentul creat și checklist-ul gata.
+"""Servicii: onboarding — un cont nou ajunge cu evenimentul creat și checklist-ul pe luni generat.
 
 Onboarding-ul nu se poate sări (decizie S4): fără invitație, paginile de organizare n-au pe ce lucra.
 Excepție: cine are deja acces la o invitație (colaboratorii — nași, părinți, planner — sau conturile vechi)
@@ -8,6 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core.models import Invitatie, Profile
+from core.services import checklist
 from core.services.acces import _get_accessible_events
 
 
@@ -53,4 +54,5 @@ def finalizeaza(user, date: dict) -> Invitatie:
         p.termeni_acceptati_la = timezone.now()
         campuri.append("termeni_acceptati_la")
     p.save(update_fields=campuri)
+    checklist.genereaza(invitatie)  # checklist-ul pe luni, din data exactă sau estimată
     return invitatie

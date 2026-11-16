@@ -166,6 +166,7 @@
 .ck-task:hover { background: #EAE8E3; }
 .ck-task.done { opacity: .55; }
 .ck-task.done .ck-task-title { text-decoration: line-through; }
+.ck-task-detalii { font-size: .875rem; color: rgba(23,42,30,.65); margin-top: .25rem; line-height: 1.45; }
 
 /* Checkbox */
 .ck-check {
@@ -368,6 +369,7 @@
       <div class="ck-check {% if task.completed %}checked{% endif %}" data-toggle="{{ task.id }}"></div>
       <div class="ck-task-body">
         <div class="ck-task-title">{{ task.titlu }}</div>
+        {% if task.detalii %}<div class="ck-task-detalii">{{ task.detalii }}</div>{% endif %}
         <div class="ck-task-meta">
           {% if task.deadline %}
           <span class="ck-task-deadline {% if task.deadline < today and not task.completed %}overdue{% endif %}">
@@ -511,7 +513,9 @@ function appendTask(task) {
     const asIcon=document.createElement('span'); asIcon.className='material-symbols-outlined'; asIcon.textContent='person';
     as.append(asIcon, task.assignee_name); ckMeta.appendChild(as);
   }
-  ckBody.append(ckTitle, ckMeta);
+  ckBody.append(ckTitle);
+  if (task.detalii) { const ckDet = document.createElement('div'); ckDet.className='ck-task-detalii'; ckDet.textContent=task.detalii; ckBody.append(ckDet); }
+  ckBody.append(ckMeta);
   const ckDel = document.createElement('button'); ckDel.className='ck-task-del'; ckDel.title='Șterge task'; ckDel.addEventListener('click', function(){ deleteTask(task.id, this); });
   const ckDelIcon = document.createElement('span'); ckDelIcon.className='material-symbols-outlined'; ckDelIcon.textContent='close'; ckDel.appendChild(ckDelIcon);
   div.append(ckCheck, ckBody, ckDel);

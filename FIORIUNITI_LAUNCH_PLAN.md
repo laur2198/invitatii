@@ -103,7 +103,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 ## S4 · 7–13 dec · Onboarding + dashboard
 
 - [x] Înregistrare simplificată: email + parolă (fără username, login cu email). Checkbox acceptare termeni. — backend `s4-s7-backend` (B18); designul paginii la redesign
-- [ ] Onboarding de 2 minute: prenume miri → data nunții → oraș → număr estimat invitați → generează automat checklist-ul pe luni.
+- [x] Onboarding de 2 minute: prenume miri → data nunții → oraș → număr estimat invitați → generează automat checklist-ul pe luni. — backend `s4-s7-backend` (data poate fi estimată: lună + an); designul paginii la redesign
 - [ ] Dashboard nou: „ce aveți de făcut luna asta”, progres checklist, RSVP-uri, buget pe scurt, CTA publicare invitație.
 - [ ] Sidebar curat (doar funcțiile active).
 - [ ] Empty states utile pe fiecare modul.
