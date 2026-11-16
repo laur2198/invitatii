@@ -24,6 +24,7 @@ FUNCTIONALITATI = [
     ("suport", "Suport", ["core.views.suport"]),
     ("admin-intern", "Admin intern", ["core.views.admin_intern"]),
     ("monitorizare", "Monitorizare (CSP, healthz)", ["core.views.monitorizare"]),
+    ("pwa", "PWA (service worker)", ["core.views.pwa"]),
     ("playlist", "Playlist (ascuns la lansare)", ["core.views.playlist"]),
     ("sondaje", "Sondaje (ascuns la lansare)", ["core.views.sondaje"]),
     ("ecard", "eCard (ascuns la lansare)", ["core.views.ecard"]),

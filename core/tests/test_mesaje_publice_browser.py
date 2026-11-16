@@ -1,55 +1,15 @@
 """Mesajele de pe paginile publice, verificate în browser real (Chromium, Playwright):
 vizibile lângă formular, rămân până le închide invitatul (fără auto-dismiss), au role alert/status.
 
-Rulează în CI (Playwright + Chromium instalate în workflow) și local, unde există un Chromium Playwright.
-Fără Playwright sau fără browser, testul e sărit cu motivul afișat (nu trece pe tăcute).
+Baza (Playwright, live server, sărit cu motiv fără browser): core/tests/browser.py.
 """
-import os
-import unittest
-
-from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-from django.urls import reverse
-
+from .browser import BrowserTestCase
 from .helpers import creeaza_invitatie, creeaza_user
-
-try:
-    from playwright.sync_api import sync_playwright
-except ImportError:  # pragma: no cover — CI îl instalează din requirements-dev.txt
-    sync_playwright = None
 
 ASTEAPTA_MS = 4000  # mai mult decât orice auto-dismiss vechi (toast-ul galeriei dispărea după 1,8–3 s)
 
 
-@unittest.skipIf(sync_playwright is None, "playwright lipsește (pip install -r requirements-dev.txt)")
-class MesajePubliceBrowserTest(StaticLiveServerTestCase):
-    @classmethod
-    def setUpClass(cls):
-        # Playwright (sync) rulează un event loop în firul testului; ORM-ul Django ar refuza apelurile.
-        os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
-        super().setUpClass()
-        cls._pw = sync_playwright().start()
-        try:
-            cls.browser = cls._pw.chromium.launch()
-        except Exception as eroare:  # browserul lipsește: sărit explicit, cu motiv
-            cls._pw.stop()
-            super().tearDownClass()
-            raise unittest.SkipTest(f"Chromium pentru Playwright indisponibil: {eroare}") from eroare
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls._pw.stop()
-        super().tearDownClass()
-
-    def setUp(self):
-        self.page = self.browser.new_page(viewport={"width": 390, "height": 844})  # telefon
-
-    def tearDown(self):
-        self.page.close()
-
-    def _url(self, nume, slug):
-        return self.live_server_url + reverse(nume, kwargs={"slug_or_id": slug})
-
+class MesajePubliceBrowserTest(BrowserTestCase):
     def _trimite_rsvp_invalid(self, slug):
         p = self.page
         p.goto(self._url("inv_publica", slug))
@@ -85,12 +45,6 @@ class MesajePubliceBrowserTest(StaticLiveServerTestCase):
                 self.assertEqual(p.locator('.pub-mesaj[data-mesaj="1"]').count(), 0)
                 self.assertEqual(p.locator(".pub-mesaj").count(), 2)  # celălalt mesaj rămâne
                 self.assertEqual(sus.count(), 1)
-
-    def _logheaza(self, user):
-        """Sesiunea organizatorului (acces direct la galerie, fără poarta invitaților)."""
-        self.client.force_login(user)
-        cookie = self.client.cookies["sessionid"]
-        self.page.context.add_cookies([{"name": "sessionid", "value": cookie.value, "url": self.live_server_url}])
 
     def test_galeria_mesajul_e_langa_formular_si_nu_dispare_singur(self):
         owner = creeaza_user("ana")

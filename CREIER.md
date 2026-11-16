@@ -19,7 +19,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 2. B86 — un plan de mese pe invitație (migrații 0061–0063, versiune anti-suprascriere), teste de izolare; pe drum B91
   - [x] 3. Stripe: upgrade cu diferența (credit = tot ce s-a plătit), add-on Galerie doar pentru Esențial, „Upgrade la Premium” pentru Complet, webhook idempotent
   - [x] 4. Emailul de după nuntă pe Celery beat (1–2 zile după, o singură dată, oferta potrivită pachetului)
-  - [ ] 6. PWA: manifest, iconițe, service worker doar pentru `/static/`
+  - [x] 6. PWA: manifest, iconițe, service worker doar pentru `/static/`
   - [ ] 5. Galerie S8 backend: original + variantă web, video 500 MB, upload direct în R2, validare după conținut (B56), păstrare 12 luni cu remindere și perioadă de grație
 
 - Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)

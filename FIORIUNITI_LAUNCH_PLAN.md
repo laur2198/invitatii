@@ -141,7 +141,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [~] Stripe Checkout live: Esențial, Complet, Premium, add-on Galerie. Webhook idempotent. — **cod gata** (mod test; add-on doar pe Esențial, webhook idempotent pe `EvenimentStripe`); rămâne: cheile live (CE_FACE §8)
 - [x] Upgrade de pachet (diferența de preț). — `services/oferte.py`: prețul țintă minus tot ce s-a plătit; gratuit dacă suma ≥ prețul
 - [x] Oferta de galerie la publicare + email după eveniment. — mesaj la publicare + emailul de după nuntă (beat, 1–2 zile, o singură dată), oferta după pachet (`services/oferte.py`)
-- [ ] PWA: service worker, manifest complet, iconițe, instalare pe ecran.
+- [x] PWA: service worker, manifest complet, iconițe, instalare pe ecran. — worker-ul cachează doar `/static/` (verificat în Chromium); iconițe provizorii (monograma FU), de înlocuit la S3
 
 ---
 

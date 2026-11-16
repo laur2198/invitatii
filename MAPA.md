@@ -34,6 +34,7 @@
 - [Suport](#f-suport) — 3 rute
 - [Admin intern](#f-admin-intern) — 1 rute
 - [Monitorizare (CSP, healthz)](#f-monitorizare) — 2 rute
+- [PWA (service worker)](#f-pwa) — 1 rute
 - [Playlist (ascuns la lansare)](#f-playlist) — 7 rute
 - [Sondaje (ascuns la lansare)](#f-sondaje) — 7 rute
 - [eCard (ascuns la lansare)](#f-ecard) — 4 rute
@@ -294,6 +295,13 @@
 | `/csp-report/` | `csp_raport` | core/views/monitorizare.py:28 | — | — | — | — | — |
 | `/healthz/` | `healthz` | core/views/monitorizare.py:91 | — | — | — | — | — |
 
+<a id="f-pwa"></a>
+### PWA (service worker)
+
+| URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
+|---|---|---|---|---|---|---|---|
+| `/sw.js` | `service_worker` | core/views/pwa.py:16 | — | — | — | — | — |
+
 <a id="f-playlist"></a>
 ### Playlist (ascuns la lansare)
 
@@ -443,7 +451,7 @@
 | `auth/password_reset_done.html` | 40 | `base.html` | — | — | — |
 | `auth/password_reset_email.txt` | 13 | — | — | — | — |
 | `auth/password_reset_subject.txt` | 1 | — | — | — | — |
-| `base.html` | 420 | — | — | `scripts/site.js` | ⚠️ peste 250 linii |
+| `base.html` | 422 | — | — | `pwa/inregistrare.js`<br>`scripts/site.js` | ⚠️ peste 250 linii |
 | `catalog.html` | 611 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `contact.html` | 464 | `base.html` | `partials/turnstile.html` | — | ⚠️ peste 250 linii |
 | `creare_invitatie.html` | 10 | `utilizator/info_nunta.html` | — | — | — |
@@ -509,7 +517,7 @@
 | `suport/articol.html` | 397 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `suport/index.html` | 314 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/activitate.html` | 123 | `utilizator/base_dashboard.html` | — | — | — |
-| `utilizator/base_dashboard.html` | 464 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
+| `utilizator/base_dashboard.html` | 466 | — | `utilizator/includes/sidebar.html` | `pwa/inregistrare.js`<br>`styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
 | `utilizator/checklist.html` | 572 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/colaboratori.html` | 637 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/cont_setari.html` | 419 | `utilizator/base_dashboard.html` | `utilizator/partials/confirmare_email.html` | — | ⚠️ peste 250 linii |
@@ -554,7 +562,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 |---|---|---|
 | `favicon.svg` | 0.2 | `core/static/manifest.json`<br>`core/templates/base.html`<br>`core/templates/index.html`<br>`core/templates/utilizator/base_dashboard.html` |
 | `img/placeholder-4x3.png` | 4.4 | `core/templates/public/blog.html` |
-| `manifest.json` | 0.4 | `core/templates/base.html`<br>`core/templates/utilizator/base_dashboard.html` |
+| `manifest.json` | 1.0 | `core/templates/base.html`<br>`core/templates/utilizator/base_dashboard.html` |
 | `og-image.png` | 15.7 | `core/templates/catalog.html`<br>`core/templates/contact.html`<br>`core/templates/index.html`<br>`core/templates/preturi.html` |
 | `onboarding/onboarding.css` | 2.0 | `core/templates/onboarding/onboarding.html` |
 | `onboarding/onboarding.js` | 0.7 | `core/templates/onboarding/onboarding.html` |
@@ -577,6 +585,12 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `public/gallery_public.js` | 39.8 | `core/templates/public/gallery_public.html` |
 | `public/mesaje.js` | 0.6 | `core/templates/modele/_public_nav.html`<br>`core/templates/modele/partials/mesaje.html` |
 | `public/public_shell.css` | 12.7 | `core/templates/modele/_public_nav.html` |
+| `pwa/apple-touch-icon.png` | 1.4 | `core/templates/base.html`<br>`core/templates/utilizator/base_dashboard.html` |
+| `pwa/icon-192.png` | 1.5 | `core/static/manifest.json` |
+| `pwa/icon-512.png` | 4.0 | `core/static/manifest.json` |
+| `pwa/icon-maskable-512.png` | 3.4 | `core/static/manifest.json` |
+| `pwa/inregistrare.js` | 0.3 | `core/templates/base.html`<br>`core/templates/utilizator/base_dashboard.html` |
+| `pwa/sw.js` | 1.6 | `core/static/pwa/inregistrare.js`<br>`core/urls/pwa.py`<br>`core/views/pwa.py` |
 | `scripts/preview.js` | 2.4 | `core/templates/modele/belvedere_nocturn.html` |
 | `scripts/site.js` | 5.3 | `core/templates/base.html` |
 | `styles_utilizator/base_dashboard.css` | 35.6 | `core/templates/utilizator/base_dashboard.html` |
@@ -674,11 +688,11 @@ _nimic_
 - core/templates/utilizator/dar_digital.html — 494 linii (limită 250)
 - core/templates/utilizator/timeline.html — 487 linii (limită 250)
 - core/templates/utilizator/invitatiile_mele.html — 475 linii (limită 250)
+- core/templates/utilizator/base_dashboard.html — 466 linii (limită 250)
 - core/templates/contact.html — 464 linii (limită 250)
-- core/templates/utilizator/base_dashboard.html — 464 linii (limită 250)
 - core/templates/utilizator/ecard_editor.html — 437 linii (limită 250)
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
-- core/templates/base.html — 420 linii (limită 250)
+- core/templates/base.html — 422 linii (limită 250)
 - core/templates/utilizator/cont_setari.html — 419 linii (limită 250)
 - core/templates/suport/articol.html — 397 linii (limită 250)
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
