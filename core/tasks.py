@@ -92,5 +92,12 @@ def proceseaza_media(media_id: int) -> str:
 
 
 @shared_task
+def curata_uploaduri_abandonate() -> int:
+    """Beat, zilnic: uploadurile directe în R2 neconfirmate de peste 24 h (obiect + rând; eliberează cota)."""
+    from core.services.galerie_direct import curata_abandonate
+    return curata_abandonate()
+
+
+@shared_task
 def curata_sesiuni() -> None:
     call_command("clearsessions")

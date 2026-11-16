@@ -22,8 +22,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 6. PWA: manifest, iconițe, service worker doar pentru `/static/`
   - [ ] 5. Galerie S8 backend: original + variantă web, video 500 MB, upload direct în R2, validare după conținut (B56), păstrare 12 luni cu remindere și perioadă de grație
     - [x] 5a. Original + variantă web (fără EXIF), stări, validare după conținut (B56), HEIC (`pillow-heif`) (a75e639)
-    - [x] 5a'. Cod mort: `_compress_gallery_image` (înlocuit de procesare) — M19
-    - [ ] 5b. Upload direct în R2 (URL semnat / multipart), confirmare, teste pe MinIO, CI
+    - [x] 5a'. Cod mort: `_compress_gallery_image` (înlocuit de procesare) — M19 (02f299a)
+    - [x] 5b. Upload direct în R2 (URL semnat / multipart), confirmare, curățenie zilnică, teste pe S3 local (moto) + Chromium _(acest commit)_
     - [ ] 5c. Păstrare 12 luni: remindere, marcare, grație 7 zile, limită pe rulare + Sentry
     - [ ] 5d. CORS + lifecycle în `deploy/CE_FACE_LAURENTIU.md`
 
@@ -143,10 +143,10 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B44 | 🟢 | `core/services/buget_pdf.py` (și celelalte PDF-uri reportlab) | Helvetica nu are diacritice românești → „ș/ț/ă/î/â” din numele cuplului și categorii ies greșit în PDF. Necesită un font TTF înregistrat | S8 |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
+| B94 | 🟡 | `core/templates/utilizator/galerie_foto.html:473-477,556,601-608` | Pagina „Galerie” din dashboard e doar machetă: câmpul de upload (`#upload`, și zona de drop cu `onclick=` inline), „Aprobă” și „Șterge selectate” nu au niciun handler JS — selectezi fișiere și nu se întâmplă nimic. Organizatorul poate încărca/modera doar din galeria publică (preview) | Redesign-ul galeriei (S8, partea de design): butoanele legate la API-urile existente (upload direct, `galerie_moderare`) |
 | B92 | 🟡 | `core/views/galerie/organizator.py` `galerie_qr_view` + `views/galerie/public.py:96` | QR-ul galeriei (de pus la nuntă) duce la `/galerie-publica/<slug>/` fără token; accesul cere tokenul personal primit la RSVP „da” → invitații care scanează QR-ul văd „Lipsește tokenul de acces” și nu pot încărca. QR-ul e practic inutil | Pasul 5 (galerie S8): cod de acces la nivel de eveniment în QR, de decis cu Laurențiu |
 | B83 | 🟡 | `core/urls/{dar_digital,ecard,playlist,sondaje,transport,wishlist}.py` + exporturile playlist/sondaje/etichete | Funcțiile ascunse la lansare (flag OFF → 404 azi) au rute publice `/inv/<x>/…` care nu verifică publicarea, parola invitației și `noindex`, iar exporturile lor nu cer pachetul Complet. Inofensiv cât timp flag-urile sunt OFF | La reactivare (După lansare): `publicare.invitatie_vizibila` + `galerie_deblocata` + `@noindex`, `lipseste(…, EXPORTURI)` |
 | B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | S9 (pagini legale); textul trebuie gata înainte de aplicația Facebook (CE_FACE pasul 11) |
-| B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S8 (galerie) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -174,7 +174,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (623880c) |
 | M17 | Turul vechi de pornire din `utilizator/base_dashboard.html` (5 ecrane „Bun venit pe Fiori Uniti Events Planner”, ~100 linii JS inline) + `.onboard-*` din `base_dashboard.css` + ruta `cont/onboarding/gata/` (`onboarding_done`) | Înlocuit de onboarding-ul real (S4). După el, turul mai apărea doar colaboratorilor (cu text greșit: „Creează prima ta invitație”), iar ruta lui marca onboarding-ul ca terminat fără invitație | [x] șters (`c9d279c`) |
 | M18 | `core/management/commands/creeaza_cont_test.py` + `core/tests/test_comenzi.py` + `CONT_TEST_*` din `.env.example` | Înlocuit de `creeaza_cont_demo` (decizie Laurențiu, 2026-11-16): descărca poze de pe internet, cerea credențiale în `.env` | [x] șters (aace52f) |
-| M19 | `core/services/galerie.py`: `_compress_gallery_image` + `GALLERY_MAX_MP` (+ `CompresieTest` din `core/tests/test_servicii_galerie.py`) | Înlocuite de `services/galerie_procesare.py` (5a); `grep -rn _compress_gallery_image` → doar testele proprii, niciun apel din cod | [x] șters _(acest commit)_ |
+| M19 | `core/services/galerie.py`: `_compress_gallery_image` + `GALLERY_MAX_MP` (+ `CompresieTest` din `core/tests/test_servicii_galerie.py`) | Înlocuite de `services/galerie_procesare.py` (5a); `grep -rn _compress_gallery_image` → doar testele proprii, niciun apel din cod | [x] șters (02f299a) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
@@ -186,7 +186,7 @@ Lista completă și actualizată: `MAPA.md` → „⚠️ Avertismente” → �
 
 Python (S1): ~~`proiect/settings.py`, `core/models.py`, `core/urls.py`, `core/forms.py`, `core/views/gallery.py`, `budget.py`, `invitations.py`~~ (sparte, vezi „Rezolvate”/pașii S1) · niciun fișier Python peste limită · funcții > 50 linii rămase: `raspunsurile_mele` (198), `mese_export_pdf` (126), `activitate_log` (117), `budget_category_detail` (57) și altele — la redesign-ul ecranelor (S8)
 
-Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator/info_nunta.html` 1325 · `utilizator/organizare_mese.html` 1219 · `styles_utilizator/base_dashboard.css` 1188 · `raspunsurile_mele.html` 932 · `public/gallery_public.js` 914 · `dashboard/budget/summary.html` 818 · `utilizator/dashboard.html` 783 · `utilizator/galerie_foto.html` 717 · `utilizator/colaboratori.html` 634 · `catalog.html` 611 · `utilizator/includes/sidebar.html` 564 · `utilizator/base_dashboard.html` 560 · `utilizator/checklist.html` 558 · `utilizator/grupuri.html` 519 · `styles_utilizator/raspunsurile_mele.css` 505
+Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator/info_nunta.html` 1325 · `utilizator/organizare_mese.html` 1219 · `styles_utilizator/base_dashboard.css` 1188 · `raspunsurile_mele.html` 932 · `public/gallery_public.js` 970 · `public/gallery_public.html` 251 · `dashboard/budget/summary.html` 818 · `utilizator/dashboard.html` 783 · `utilizator/galerie_foto.html` 717 · `utilizator/colaboratori.html` 634 · `catalog.html` 611 · `utilizator/includes/sidebar.html` 564 · `utilizator/base_dashboard.html` 560 · `utilizator/checklist.html` 558 · `utilizator/grupuri.html` 519 · `styles_utilizator/raspunsurile_mele.css` 505
 (funcțiile ascunse cu flag — transport, sondaje, wishlist — se sparg doar când sunt reactivate)
 
 ---
@@ -195,6 +195,8 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
+| B72 | 2026-11-16 | _(acest commit)_ | Limita Cloudflare de 100 MB pe cerere nu mai contează în prod: fișierele urcă direct din browser în R2 (endpoint-ul S3 al R2, nu prin fioriuniti.ro), fiecare cu cererea lui — un PUT până la 25 MB, multipart cu părți de 10 MB peste (video până la 500 MB). Upload-ul prin server rămâne doar local (fără R2), cu limita veche de 25 MB |
+| B93 | 2026-11-16 | _(acest commit)_ | Organizatorul nu putea încărca nimic din galeria publică: JS-ul căuta `#guestUploadBar`/`#uploadBtn`, care nu existau în template, iar în modul preview `ensureAccess` ieșea înainte de `showUploadControls()`. Acum butonul „Încarcă poze” apare în bara galeriei (preview), testat în Chromium cap-coadă |
 | B56 | 2026-11-16 | `a75e639` | Tipul fișierelor din galerie se stabilește după conținut (semnătura din primii octeți: JPEG/PNG/WEBP/HEIC, MP4/MOV), în procesarea din fundal, înainte ca fișierul să apară în galerie. Nepotrivire (ex. HTML/SVG declarat `image/jpeg`, video declarat poză) → `respins` și fișierul șters din stocare. Pozele mai trec și prin Pillow (o semnătură bună cu conținut corupt e respinsă). Pe drum: procesarea veche ÎNLOCUIA originalul cu un JPEG de 2 MP (și lăsa fișierul vechi orfan) — acum originalul rămâne, iar varianta web (2048 px, fără EXIF/GPS) e separată |
 | B86 | 2026-11-16 | `9a13f95` | Un singur plan de mese per invitație (`SeatingPlan.invitatie` OneToOne; `owner` → `actualizat_de`), comun mirilor și colaboratorilor. Migrații 0061 (câmpuri) → 0062 (date: rămâne planul owner-ului, altfel cel mai recent; copiile colaboratorilor și planurile fără invitație se șterg) → 0063 (schema), separate pentru că PostgreSQL refuză CREATE INDEX / ALTER TABLE după modificări de rânduri în aceeași tranzacție (prins de testul de migrare rulat pe Postgres). `versiune`: salvarea peste o versiune veche dă 409 („modificat între timp”), nu suprascrie. Logica în `services/mese.py`; view-ul de 125 de linii a scăzut la ~25. Exportul PDF și etichetele folosesc planul comun |
 | B91 | 2026-11-16 | `9a13f95` | 🟡 Găsit la B86: API-ul planului verifica doar accesul la invitație, nu permisiunea → cu planul comun, fotograful/vizualizatorul l-ar fi putut modifica. Editarea cere acum `manage_guests` (403 altfel; pagina arată planul doar în citire). Fără `?inv=`, API-ul crea un plan „orfan” fără invitație → acum 404 |
@@ -287,8 +289,12 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
     (nu mai apare în galerie); ștergerea efectivă din R2 și din DB după încă 7 zile de grație. Jobul loghează ce
     urmează să șteargă (invitație, nr. de fișiere, MB) și are o limită pe rulare (max 20 de invitații pe zi); peste
     limită se oprește și trimite alertă în Sentry. Fără dată exactă a nunții nu se atinge nimic.
-  - **Galerie, tehnic:** upload direct în R2 (URL semnat; multipart pentru video), teste cu MinIO în CI; CORS și
-    lifecycle pe bucket în `deploy/CE_FACE_LAURENTIU.md`.
+  - **Galerie, tehnic:** upload direct în R2 (URL semnat; multipart pentru video); CORS și lifecycle pe bucket în
+    `deploy/CE_FACE_LAURENTIU.md`. Testele folosesc **moto** ca S3 local (server HTTP real, `core/tests/s3_local.py`)
+    în loc de MinIO: rulează și local, fără serviciu în CI. Limitele cunoscute: moto nu verifică semnătura URL-urilor,
+    iar R2 nu acceptă upload POST cu politică de mărime — deci un invitat cu token valid poate urca un obiect mai mare
+    decât a declarat până la confirmare. Apărarea e pe server: la confirmare mărimea reală (HEAD) trebuie să fie exact
+    cea declarată (altfel obiectul e șters), iar ce nu e confirmat dispare în ≤ 24 h (jobul zilnic) — risc acceptat.
 
 - 2026-11-16 — **Mesajele de pe paginile publice (RSVP, galerie) nu dispar singure**, aprobat de Laurențiu: rămân
   până le închide invitatul (×, 44 px), au role `alert` (erori) / `status`, stau lângă formular (RSVP: copia principală

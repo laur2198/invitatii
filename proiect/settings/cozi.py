@@ -28,6 +28,10 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'core.tasks.rapoarte_post_eveniment',
         'schedule': crontab(hour=10, minute=0),
     },
+    'curata-uploaduri-abandonate': {
+        'task': 'core.tasks.curata_uploaduri_abandonate',
+        'schedule': crontab(hour=4, minute=10),
+    },
     'curata-sesiuni-expirate': {
         'task': 'core.tasks.curata_sesiuni',
         'schedule': crontab(hour=3, minute=30),

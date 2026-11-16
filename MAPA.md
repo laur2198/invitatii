@@ -22,7 +22,7 @@
 - [Notificări](#f-notificari) — 4 rute
 - [Invitație, catalog și export](#f-invitatie) — 14 rute
 - [RSVP, invitați și grupuri](#f-rsvp) — 9 rute
-- [Galerie](#f-galerie) — 20 rute
+- [Galerie](#f-galerie) — 23 rute
 - [Plan de mese](#f-mese) — 3 rute
 - [Buget](#f-buget) — 13 rute
 - [Checklist](#f-checklist) — 5 rute
@@ -159,7 +159,7 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/galerie-publica/<str:slug_or_id>/` | `galerie_publica` | core/views/galerie/public.py:30 | `404.html`<br>`public/gallery_public.html` | `GalleryMedia`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.galerie_publica.context_galerie_publica`<br>`services.galerie_publica.galerie_deblocata`<br>`services.publicare.galerie_vizibila` | `public/gallery_public.css`<br>`public/gallery_public.js` |
+| `/galerie-publica/<str:slug_or_id>/` | `galerie_publica` | core/views/galerie/public.py:30 | `404.html`<br>`public/gallery_public.html` | `GalleryMedia`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.galerie_publica.context_galerie_publica`<br>`services.galerie_publica.galerie_deblocata`<br>`services.publicare.galerie_vizibila` | `public/galerie_upload_direct.js`<br>`public/gallery_public.css`<br>`public/gallery_public.js` |
 | `/galerie-publica/<str:slug_or_id>/acces/` | `galerie_publica_access_api` | core/views/galerie/public.py:89 | — | `GalleryAccessToken`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.galerie_publica.e_organizator`<br>`services.publicare.galerie_vizibila` | — |
 | `/galerie-publica/<str:slug_or_id>/auto-aprobare/` | `galerie_auto_aprobare` | core/views/galerie/moderare.py:65 | — | `Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/galerie/moderare.py:109 | — | `CerereStergere`<br>`GalleryMedia`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.publicare.galerie_vizibila` | — |
@@ -172,6 +172,9 @@
 | `/galerie-publica/<str:slug_or_id>/mesaj/` | `galerie_publica_message_api` | core/views/galerie/public.py:42 | — | `Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/galerie/moderare.py:21 | — | `ActivityLog`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.activitate.log_activity` | — |
 | `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/galerie/moderare.py:87 | — | `GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie._serialize_gallery_media` | — |
+| `/galerie-publica/<str:slug_or_id>/upload-direct/` | `galerie_upload_direct_init` | core/views/galerie/upload_direct.py:66 | — | `GalleryMedia`<br>`Invitatie`<br>`Plan` | — | `services.galerie_direct.initiaza` | — |
+| `/galerie-publica/<str:slug_or_id>/upload-direct/anuleaza/` | `galerie_upload_direct_anuleaza` | core/views/galerie/upload_direct.py:103 | — | `GalleryMedia` | — | `services.galerie_direct.ale_autorului`<br>`services.galerie_direct.anuleaza` | — |
+| `/galerie-publica/<str:slug_or_id>/upload-direct/confirma/` | `galerie_upload_direct_confirma` | core/views/galerie/upload_direct.py:81 | — | `GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.galerie_direct.ale_autorului`<br>`services.galerie_direct.confirma`<br>`services.utilizator.nume_afisat` | — |
 | `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:67 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Plan`<br>`Purchase` | — | `notificari.notifica_foto_noua`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere`<br>`services.galerie_upload.token_invitat`<br>`services.publicare.galerie_vizibila`<br>`services.turnstile.turnstile_valid` | — |
 | `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:44 | — | `GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Plan`<br>`Purchase` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere`<br>`services.utilizator.nume_afisat` | — |
 | `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:20 | `utilizator/galerie_foto.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.galerie._gather_invitation_media` | — |
@@ -507,7 +510,7 @@
 | `public/dar_digital_public.html` | 188 | — | — | — | — |
 | `public/despre.html` | 138 | `base.html` | — | — | — |
 | `public/galerie_landing.html` | 178 | `base.html` | — | — | — |
-| `public/gallery_public.html` | 248 | — | `partials/turnstile.html` | `public/gallery_public.css`<br>`public/gallery_public.js` | — |
+| `public/gallery_public.html` | 251 | — | `partials/turnstile.html` | `public/galerie_upload_direct.js`<br>`public/gallery_public.css`<br>`public/gallery_public.js` | ⚠️ peste 250 linii |
 | `public/transport_public.html` | 103 | — | — | — | — |
 | `raspunsurile_mele.html` | 932 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `register.html` | 296 | `base.html` | `partials/turnstile.html` | — | ⚠️ peste 250 linii |
@@ -581,8 +584,9 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `preview_templates_css/riviera_blush.css` | 11.4 | `core/templates/modele/riviera_blush.html` |
 | `preview_templates_css/sage_botanical.css` | 14.0 | `core/templates/modele/sage_botanical.html` |
 | `preview_templates_css/velvet_ivory.css` | 12.7 | `core/templates/modele/velvet_ivory.html` |
+| `public/galerie_upload_direct.js` | 4.6 | `core/templates/public/gallery_public.html` |
 | `public/gallery_public.css` | 12.6 | `core/templates/public/gallery_public.html` |
-| `public/gallery_public.js` | 39.8 | `core/templates/public/gallery_public.html` |
+| `public/gallery_public.js` | 41.0 | `core/templates/public/gallery_public.html` |
 | `public/mesaje.js` | 0.6 | `core/templates/modele/_public_nav.html`<br>`core/templates/modele/partials/mesaje.html` |
 | `public/public_shell.css` | 12.7 | `core/templates/modele/_public_nav.html` |
 | `pwa/apple-touch-icon.png` | 1.4 | `core/templates/base.html`<br>`core/templates/utilizator/base_dashboard.html` |
@@ -605,17 +609,17 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `ArticolBlog` | core/models/blog.py:7 | — |
 | `BudgetCategory` | core/models/buget.py:14 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
 | `BudgetItem` | core/models/buget.py:60 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
-| `CerereStergere` | core/models/galerie.py:130 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
+| `CerereStergere` | core/models/galerie.py:132 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
 | `ChecklistTask` | core/models/checklist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
 | `ContactRequest` | core/models/suport.py:5 | — |
 | `DarDigital` | core/models/dar_digital.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
 | `DaruriPrimite` | core/models/dar_digital.py:32 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
 | `EvenimentStripe` | core/models/plati.py:89 | — |
 | `EventCollaborator` | core/models/colaboratori.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
-| `GalleryAccessToken` | core/models/galerie.py:76 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
+| `GalleryAccessToken` | core/models/galerie.py:78 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
 | `GalleryMedia` | core/models/galerie.py:24 | `access_token` → `GalleryAccessToken` (FK, SET_NULL, `media`)<br>`invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
 | `GrupInvitati` | core/models/invitati.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
-| `GuestbookMessage` | core/models/galerie.py:113 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
+| `GuestbookMessage` | core/models/galerie.py:115 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
 | `HotelRecomandat` | core/models/transport.py:27 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
 | `Invitatie` | core/models/invitatie.py:21 | `owner` → `User` (FK, CASCADE, `invitatii`) |
 | `InvitatieView` | core/models/invitatie.py:219 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
@@ -666,7 +670,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (39)
+### Fișiere peste limita de linii (40)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -707,6 +711,7 @@ _nimic_
 - core/templates/modele/velvet_ivory.html — 261 linii (limită 250)
 - core/templates/utilizator/statistici_galerie.html — 258 linii (limită 250)
 - core/templates/utilizator/statistici_invitatie.html — 255 linii (limită 250)
+- core/templates/public/gallery_public.html — 251 linii (limită 250)
 
 <a id="sectiune-note"></a>
 ## 📝 Note

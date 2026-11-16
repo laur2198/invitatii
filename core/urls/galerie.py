@@ -27,6 +27,11 @@ from core.views.galerie.public import (
     galerie_publica_viewer,
 )
 from core.views.galerie.upload import galerie_publica_guest_upload_api, galerie_publica_upload_api
+from core.views.galerie.upload_direct import (
+    galerie_upload_direct_anuleaza_api,
+    galerie_upload_direct_confirma_api,
+    galerie_upload_direct_init_api,
+)
 
 urlpatterns = [
     # ── Galerie (zona autentificată) ──────────────────────────────────────────
@@ -40,6 +45,13 @@ urlpatterns = [
     path('galerie-publica/<str:slug_or_id>/upload/', galerie_publica_upload_api, name='galerie_publica_upload_api'),
     path('galerie-publica/<str:slug_or_id>/upload-guest/', galerie_publica_guest_upload_api,
          name='galerie_publica_guest_upload'),
+    # Upload direct în R2 (S8): inițiere → PUT din browser → confirmare
+    path('galerie-publica/<str:slug_or_id>/upload-direct/', galerie_upload_direct_init_api,
+         name='galerie_upload_direct_init'),
+    path('galerie-publica/<str:slug_or_id>/upload-direct/confirma/', galerie_upload_direct_confirma_api,
+         name='galerie_upload_direct_confirma'),
+    path('galerie-publica/<str:slug_or_id>/upload-direct/anuleaza/', galerie_upload_direct_anuleaza_api,
+         name='galerie_upload_direct_anuleaza'),
     path('galerie-publica/<str:slug_or_id>/modereaza/', galerie_moderare_api, name='galerie_moderare'),
     path('galerie-publica/<str:slug_or_id>/auto-aprobare/', galerie_auto_approve_api, name='galerie_auto_aprobare'),
     path('galerie-publica/<str:slug_or_id>/pending/', galerie_pending_api, name='galerie_pending'),

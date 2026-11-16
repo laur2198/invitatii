@@ -5,3 +5,5 @@ radon==6.0.1
 coverage==7.17.3
 # Teste în browser real (mesajele publice: vizibile, persistente) — Chromium se instalează în CI.
 playwright==1.63.0
+# S3 local pentru testele uploadului direct în R2 (core/tests/s3_local.py): server HTTP real, fără cont Cloudflare.
+moto[s3,server]==5.2.5

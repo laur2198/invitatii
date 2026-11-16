@@ -2,6 +2,7 @@
 Setări de producție (implicite pentru wsgi/asgi).
 Obligatorii în .env: SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL (PostgreSQL), REDIS_URL.
 """
+import copy
 import os
 
 import dj_database_url
@@ -74,6 +75,13 @@ STORAGES = {
     }},
 }
 STORAGES['default'] = STORAGES['privat']  # orice câmp fără zonă explicită ajunge în privat
+
+# Upload direct în galerie (S8): browserul face PUT pe endpoint-ul R2 al bucket-ului privat (URL semnat).
+# Ambele forme de adresare (path: cont.r2…/bucket, virtual-host: bucket.cont.r2…) — boto3 o alege singur.
+_R2_ENDPOINT = _R2['endpoint_url']
+_R2_GAZDA = _R2_ENDPOINT.removeprefix('https://')
+CONTENT_SECURITY_POLICY_REPORT_ONLY = copy.deepcopy(CONTENT_SECURITY_POLICY_REPORT_ONLY)  # noqa: F405
+CONTENT_SECURITY_POLICY_REPORT_ONLY['DIRECTIVES']['connect-src'] += [_R2_ENDPOINT, f"https://*.{_R2_GAZDA}"]
 
 # Forțat pe SMTP: un EMAIL_BACKEND=console rămas în .env nu trebuie să „înghită” emailurile în prod.
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

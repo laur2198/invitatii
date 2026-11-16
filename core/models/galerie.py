@@ -46,6 +46,8 @@ class GalleryMedia(models.Model):
     # Implicit „gata” (fișiere create direct: admin, contul demo); upload-urile reale pornesc explicit din
     # „procesare” / „incarcare” (services/galerie_upload.py) și ajung „gata” doar după validare.
     stare = models.CharField(max_length=12, choices=STARI, default=STARE_GATA, db_index=True)
+    # Upload direct în R2, peste 25 MB: id-ul upload-ului multipart, până la confirmare (services/galerie_direct.py)
+    upload_id = models.CharField(max_length=255, blank=True, default="")
     original_name = models.CharField(max_length=255, blank=True, default="")
     media_type = models.CharField(max_length=16, choices=MEDIA_TYPES, default=TYPE_PHOTO)
     caption = models.CharField(max_length=255, blank=True, default="")

@@ -17,6 +17,7 @@
   data-media-endpoint="{{ media_endpoint }}"
   data-upload-endpoint="{{ upload_endpoint }}"
   data-guest-upload-endpoint="{{ guest_upload_endpoint }}"
+  data-upload-direct-endpoint="{{ upload_direct_endpoint }}"
   data-guestbook-endpoint="{{ guestbook_endpoint }}"
   data-cerere-stergere-endpoint="{{ cerere_stergere_endpoint }}"
   data-initial-page="{{ initial_page }}"
@@ -57,6 +58,7 @@
     <div class="toolbar" role="toolbar" aria-label="Acțiuni galerie">
       <button class="btn" id="copyLinkBtn">📋 Copiază link</button>
       <button class="btn" id="downloadZipBtn" hidden>↓ Pozele mele (ZIP)</button>
+      <span id="guestUploadBar" hidden><button class="btn primary" id="uploadBtn" type="button">⬆ Încarcă poze</button></span>
       <!-- Tab navigare -->
       <div class="tab-nav" role="tablist">
         <button class="tab-btn active" id="tabFotos" role="tab" aria-selected="true" aria-controls="panelFotos">📷 Galerie</button>
@@ -112,10 +114,10 @@
         <h3 style="margin:0">Încarcă pozele tale</h3>
         <button class="x" id="uploadClose">✕</button>
       </div>
-      <p class="muted" style="margin-top:0">Max 10 fișiere · până la 25 MB fiecare · JPG/PNG/HEIC/MP4</p>
+      <p class="muted" style="margin-top:0">Max 10 fișiere · {% if upload_direct_endpoint %}poze până la 25 MB, video până la 500 MB{% else %}până la 25 MB fiecare{% endif %} · JPG/PNG/HEIC/MP4/MOV</p>
       <div class="drop" id="drop">
         <p style="margin:0 0 8px">Trage fișiere aici sau</p>
-        <input type="file" id="fileInput" accept="image/*,video/mp4" multiple>
+        <input type="file" id="fileInput" accept="image/*,video/mp4,video/quicktime" multiple>
       </div>
       <label style="display:flex;align-items:center;gap:8px;margin-top:10px" class="muted">
         <input type="checkbox" id="gdpr"/> Confirm că am acordul persoanelor vizibile în fotografii.
@@ -243,6 +245,7 @@
 
   {{ album_json|json_script:"album-data" }}
   {{ media_json|json_script:"media-data" }}
+  <script src="{% static 'public/galerie_upload_direct.js' %}" defer></script>
   <script src="{% static 'public/gallery_public.js' %}" defer></script>
 </body>
 </html>

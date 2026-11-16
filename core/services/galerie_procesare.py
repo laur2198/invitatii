@@ -44,6 +44,12 @@ def detecteaza_tip(cap: bytes) -> str | None:
 
 
 def _citeste_cap(media) -> bytes:
+    stocare = media.file.storage
+    bucket = getattr(stocare, "bucket_name", None)
+    if bucket:  # R2: doar primii octeți (S3File ar descărca tot obiectul — până la 500 MB la video)
+        raspuns = stocare.connection.meta.client.get_object(
+            Bucket=bucket, Key=media.file.name, Range=f"bytes=0-{OCTETI_CITITI - 1}")
+        return raspuns["Body"].read()
     with media.file.open("rb") as fisier:
         return fisier.read(OCTETI_CITITI)
 

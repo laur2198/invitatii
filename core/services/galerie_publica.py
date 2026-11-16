@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from django.urls import reverse
 
+from . import galerie_direct
 from .galerie import _get_gallery_media_page
 from .galerie_acces import _build_gallery_access_url, _gallery_session_key
 
@@ -82,6 +83,8 @@ def _endpointuri(slug_public, preview) -> dict:
         "guest_upload_endpoint": url("galerie_publica_guest_upload"),
         "guestbook_endpoint": url("galerie_guestbook"),
         "cerere_stergere_endpoint": url("galerie_cerere_stergere"),
+        # S8: upload direct în R2 (doar când zona privată e pe S3/R2; altfel JS-ul urcă prin server)
+        "upload_direct_endpoint": url("galerie_upload_direct_init") if galerie_direct.activ() else "",
     }
 
 

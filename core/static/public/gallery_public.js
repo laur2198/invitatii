@@ -12,6 +12,7 @@ const accessEndpoint         = document.body.dataset.accessEndpoint || '';
 const mediaEndpoint          = document.body.dataset.mediaEndpoint || '';
 const uploadEndpoint         = document.body.dataset.uploadEndpoint || '';         // owner only
 const guestUploadEndpoint    = document.body.dataset.guestUploadEndpoint || '';   // guest cu token
+const uploadDirectEndpoint   = document.body.dataset.uploadDirectEndpoint || '';  // S8: direct în R2 (gol local)
 const guestbookEndpoint      = document.body.dataset.guestbookEndpoint || '';
 const cerereStergereEndpoint = document.body.dataset.cerereStergereEndpoint || '';
 const initialPage    = parseInt(document.body.dataset.initialPage || '0', 10);
@@ -318,6 +319,7 @@ const ACCESS_STATES = { ALLOWED:'ALLOWED', MISSING_TOKEN:'MISSING_TOKEN', INVALI
 const PAGE_SIZE = 16;
 const MAX_FILES = 10;
 const MAX_SIZE  = 25 * 1024 * 1024;
+const MAX_VIDEO = uploadDirectEndpoint ? 500 * 1024 * 1024 : MAX_SIZE;  // video până la 500 MB doar direct în R2
 const ALLOWED_TYPES = ['image/jpeg','image/png','image/webp','image/heic','image/heif','video/mp4','video/quicktime'];
 let loading = false;
 let page = 0;
@@ -594,7 +596,8 @@ function addFilesToQueue(files, listEl, queueRef){
   for(const f of files){
     if(queueRef.length >= MAX_FILES){ showToast('Maxim 10 fișiere simultan.'); break; }
     if(!ALLOWED_TYPES.includes(f.type)){ showToast('Format neacceptat: '+f.type); continue; }
-    if(f.size > MAX_SIZE){ showToast(`Fișier prea mare (${human(f.size)}). Max 25MB.`); continue; }
+    const limita = f.type.startsWith('video/') ? MAX_VIDEO : MAX_SIZE;
+    if(f.size > limita){ showToast(`Fișier prea mare (${human(f.size)}). Max ${human(limita)}.`); continue; }
     const id = Math.random().toString(36).slice(2,9);
     queueRef.push({id, file:f});
   }
@@ -638,13 +641,28 @@ function doUploadWithProgress(endpoint, queueRef, gdprEl, extraFields={}, progre
     if(gdprEl && !gdprEl.checked){ showToast('Bifați acordul.'); resolve(false); return; }
     if(!queueRef.length){ showToast('Nu ai selectat fișiere.'); resolve(false); return; }
 
+    // S8: direct în R2 (fișierul nu trece prin server); local, fără R2, rămâne upload-ul prin server
+    const progressBar = progressListEl ? progressListEl.querySelector('.upload-global-progress') : null;
+    if(uploadDirectEndpoint && window.FioriUploadDirect){
+      const campuri = {...extraFields, ...(GUEST_TOKEN ? {token: GUEST_TOKEN} : {})};
+      window.FioriUploadDirect.incarca(uploadDirectEndpoint, queueRef.map(q=> q.file), campuri, pct=>{
+        if(!progressBar) return;
+        progressBar.style.width = pct + '%';
+        progressBar.textContent = pct < 100 ? pct + '%' : '✓';
+      }).then(rez=>{
+        if(!rez.items.length){ showToast(rez.error || 'Încărcarea a eșuat.'); resolve(false); return; }
+        if(rez.errors.length) showToast(rez.errors[0]);
+        resolve(rez.items);
+      }).catch(()=>{ showToast('Eroare rețea. Încearcă din nou.'); resolve(false); });
+      return;
+    }
+
     const form = new FormData();
     queueRef.forEach(item=> form.append('files', item.file, item.file.name));
     for(const [k,v] of Object.entries(extraFields)) form.append(k, v);
     if(GUEST_TOKEN) form.append('token', GUEST_TOKEN);
 
     // Bara de progres globală (un singur XHR pentru toate fișierele)
-    const progressBar = progressListEl ? progressListEl.querySelector('.upload-global-progress') : null;
 
     const xhr = new XMLHttpRequest();
     xhr.open('POST', endpoint);
@@ -883,7 +901,7 @@ async function validateAccessOnServer(token){
 }
 
 async function ensureAccess(force=false){
-  if(IS_PREVIEW) return true;
+  if(IS_PREVIEW){ showUploadControls(); return true; }  // organizatorul: butonul de upload din bară
   if(!gate) return true;
   const sessionKey = `fioriuniti_access_${ALBUM.slug_public}`;
   try{ if(!force && sessionStorage.getItem(sessionKey)==='ok') return true; }catch(_e){}
