@@ -29,7 +29,7 @@ def mese_export_pdf(request):
     if blocat:
         return blocat
 
-    plan = SeatingPlan.objects.filter(owner=request.user, invitatie=current_invitation).first()
+    plan = SeatingPlan.objects.filter(invitatie=current_invitation).first()  # B86: planul comun al invitației
     plan_data = (plan.data or {}) if plan else {}
     tables = plan_data.get("tables", [])
     unassigned = plan_data.get("unassigned", [])

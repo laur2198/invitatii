@@ -37,7 +37,7 @@ def _build_label_data(invitation):
     """
     # Build masa lookup from SeatingPlan
     masa_by_rsvp = {}
-    plan = SeatingPlan.objects.filter(invitatie=invitation).first()
+    plan = SeatingPlan.objects.filter(invitatie=invitation).first()  # unul per invitație (B86)
     if plan:
         for table in (plan.data or {}).get("tables", []):
             table_name = table.get("name") or table.get("label") or "Masă"

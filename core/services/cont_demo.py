@@ -29,7 +29,7 @@ from core.models import (
     Raspunsuri,
     SeatingPlan,
 )
-from core.services import checklist
+from core.services import checklist, mese
 from core.services.cont_nou import username_aleator
 
 SLUG = "demo-ana-si-mihai"
@@ -57,12 +57,6 @@ def _plan(slug: str) -> Plan:
     cale = settings.BASE_DIR / "core" / "fixtures" / "plans.json"
     campuri = next(o["fields"] for o in json.loads(cale.read_text(encoding="utf-8")) if o["fields"]["slug"] == slug)
     return Plan.objects.get_or_create(slug=slug, defaults={k: v for k, v in campuri.items() if k != "slug"})[0]
-
-
-def _invitat_in_plan(r: Raspunsuri) -> dict:
-    """Forma unui invitat în planul de mese (ca în pagina planului)."""
-    return {"id": str(r.id), "name": f"{r.nume} {r.prenume}".strip(),
-            "group": r.invitatie.oras or "Invitați confirmați", "count": max(1, r.numar_persoane or 1)}
 
 
 def parola_noua() -> str:
@@ -165,9 +159,9 @@ def _plan_mese(user, inv, raspunsuri) -> None:
     for nr in range(4):
         grupa = confirmati[nr * 4:(nr + 1) * 4]
         mese_demo.append({"id": f"tbl-demo-{nr + 1}", "name": f"Masa {nr + 1}", "capacity": 10,
-                          "guests": [_invitat_in_plan(r) for r in grupa]})
-    SeatingPlan.objects.create(owner=user, invitatie=inv, data={
-        "tables": mese_demo, "unassigned": [_invitat_in_plan(r) for r in confirmati[16:]],
+                          "guests": [mese.invitat_in_plan(r) for r in grupa]})
+    SeatingPlan.objects.create(invitatie=inv, actualizat_de=user, data={
+        "tables": mese_demo, "unassigned": [mese.invitat_in_plan(r) for r in confirmati[16:]],
     })
 
 

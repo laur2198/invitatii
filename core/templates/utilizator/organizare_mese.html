@@ -775,6 +775,9 @@
   state.unassigned = state.unassigned.map(normalizeGuest);
 
   const hasInvitation = {{ has_invitation|yesno:"true,false" }};
+  // B86: un plan comun per invitație; versiunea previne suprascrierea muncii altcuiva (409 la conflict)
+  let planVersiune = {{ plan_versiune|default:0 }};
+  const poateEdita = {{ poate_edita|yesno:"true,false" }};
   const currentInvitationId = "{{ current_invitation_id }}";
   const apiBase = "{% url 'organizare_mese_api' %}";
   const apiEndpoint = currentInvitationId ? `${apiBase}?inv=${encodeURIComponent(currentInvitationId)}` : apiBase;
@@ -1171,6 +1174,7 @@
 
   async function triggerSave(manual = true){
     if(!hasInvitation){ showStatus('Selectează o invitație pentru a salva planul.'); return; }
+    if(!poateEdita){ showStatus('Puteți vedea planul, dar nu îl puteți modifica.', 'error'); return; }
     if(!isDirty && !manual) return;
     showStatus(manual ? 'Se salvează...' : 'Salvare automată în curs...');
     if(manual) savePlanBtn?.setAttribute('disabled','disabled');
@@ -1178,10 +1182,16 @@
       const response = await fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
-        body: JSON.stringify({ data: state }),
+        body: JSON.stringify({ data: state, versiune: planVersiune }),
       });
+      const rezultat = await response.json().catch(() => ({}));
+      if(response.status === 409){
+        if(manual) savePlanBtn?.removeAttribute('disabled');
+        showStatus(rezultat.error || 'Planul a fost modificat de altcineva. Reîncărcați pagina.', 'error');
+        return;
+      }
       if(!response.ok) throw new Error(`Status ${response.status}`);
-      await response.json();
+      planVersiune = rezultat.versiune;
       markSaved(manual ? 'Planul a fost salvat' : 'Salvare automată reușită');
     } catch(error){
       isDirty = true;

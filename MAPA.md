@@ -90,7 +90,7 @@
 |---|---|---|---|---|---|---|---|
 | `/cont/export-date/` | `cont_export_date` | core/views/cont.py:91 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
 | `/cont/setari/` | `cont_setari` | core/views/cont.py:28 | `utilizator/cont_setari.html` | `EmailAddress`<br>`Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | `services.verificare_email.email_verificat` | — |
-| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:68 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
+| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:68 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
 | `/cont/verificare-email/` | `cont_retrimite_verificare` | core/views/cont.py:155 | — | `EmailAddress` | — | `services.verificare_email.email_verificat`<br>`services.verificare_email.trimite_verificare` | — |
 
 <a id="f-onboarding"></a>
@@ -184,8 +184,8 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/mese/` | `organizare_mese` | core/views/mese/pagina.py:16 | `utilizator/organizare_mese.html` | `EventCollaborator`<br>`Invitatie`<br>`Raspunsuri`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary` | — |
-| `/mese/api/` | `organizare_mese_api` | core/views/mese/pagina.py:145 | — | `EventCollaborator`<br>`Invitatie`<br>`SeatingPlan` | — | `services.acces.user_can_access_event`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
+| `/mese/` | `organizare_mese` | core/views/mese/pagina.py:26 | `utilizator/organizare_mese.html` | `EventCollaborator`<br>`Invitatie`<br>`Raspunsuri`<br>`SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`services.mese.invitati_confirmati`<br>`services.mese.plan_pentru`<br>`services.mese.poate_edita`<br>`services.mese.sincronizeaza` | — |
+| `/mese/api/` | `organizare_mese_api` | core/views/mese/pagina.py:62 | — | `EventCollaborator`<br>`Invitatie`<br>`SeatingPlan` | — | `services.mese._compute_seating_summary`<br>`services.mese.plan_pentru`<br>`services.mese.poate_edita`<br>`services.mese.salveaza` | — |
 | `/mese/pdf/` | `mese_export_pdf` | core/views/mese/export.py:16 | — | `EventCollaborator`<br>`Invitatie`<br>`SeatingPlan` | — | `services.acces._get_accessible_events`<br>`services.mese._compute_seating_summary`<br>`services.parametri.uuid_valid` | — |
 
 <a id="f-buget"></a>
@@ -530,7 +530,7 @@
 | `utilizator/invitatie_hub.html` | 515 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/invitatiile_mele.html` | 475 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/notificari.html` | 81 | `utilizator/base_dashboard.html` | — | — | — |
-| `utilizator/organizare_mese.html` | 1219 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/organizare_mese.html` | 1229 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/partials/confirmare_email.html` | 13 | — | — | — | — |
 | `utilizator/plati.html` | 348 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/playlist.html` | 350 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
@@ -614,7 +614,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `Purchase` | core/models/plati.py:36 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
 | `RaspunsSondaj` | core/models/sondaje.py:38 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
 | `Raspunsuri` | core/models/invitati.py:22 | `gallery_access_token` → `GalleryAccessToken` (FK, SET_NULL, `responses`)<br>`grupuri` → `GrupInvitati` (M2M, —, `membri`)<br>`invitatie` → `Invitatie` (FK, CASCADE, `raspunsuri`) |
-| `SeatingPlan` | core/models/mese.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `seating_plans`)<br>`owner` → `User` (FK, CASCADE, `seating_plans`) |
+| `SeatingPlan` | core/models/mese.py:8 | `actualizat_de` → `User` (FK, SET_NULL, `planuri_mese_actualizate`)<br>`invitatie` → `Invitatie` (O2O, CASCADE, `plan_mese`) |
 | `Sondaj` | core/models/sondaje.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
 | `SupportArticle` | core/models/suport.py:48 | `category` → `SupportCategory` (FK, CASCADE, `articles`) |
 | `SupportCategory` | core/models/suport.py:33 | — |
@@ -655,7 +655,7 @@ _nimic_
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
-- core/templates/utilizator/organizare_mese.html — 1219 linii (limită 250)
+- core/templates/utilizator/organizare_mese.html — 1229 linii (limită 250)
 - core/templates/raspunsurile_mele.html — 932 linii (limită 250)
 - core/templates/dashboard/budget/summary.html — 818 linii (limită 250)
 - core/templates/utilizator/dashboard.html — 783 linii (limită 250)

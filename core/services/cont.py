@@ -30,7 +30,6 @@ from core.models import (
     Notificare,
     Profile,
     Purchase,
-    SeatingPlan,
 )
 from core.services.utilizator import nume_afisat
 from core.tasks import email_cont_sters, programeaza
@@ -135,7 +134,6 @@ def anonimizeaza_cont(user):
         SocialAccount.objects.filter(user=user).delete()
         EmailAddress.objects.filter(user=user).delete()
         Notificare.objects.filter(user=user).delete()
-        SeatingPlan.objects.filter(owner=user).delete()
         fisiere += _anonimizeaza_profilul(user)
         _anonimizeaza_userul(user)
         _inchide_sesiunile(user)
