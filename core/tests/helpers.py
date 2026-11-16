@@ -17,6 +17,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.management import call_command
 from django.test import override_settings
 from django.urls import URLPattern, URLResolver, get_resolver
+from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
@@ -100,7 +101,8 @@ def creeaza_user(username="mireasa", **extra):
     return user
 
 
-def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html", cu_poze=True):
+def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html", cu_poze=True, publicata=True):
+    """Implicit publicată (fluxurile publice — invitație, RSVP, galerie — cer publicarea, S7)."""
     inv = Invitatie.objects.create(
         owner=owner,
         prenume_mireasa="Ana", nume_mireasa="Popescu",
@@ -111,6 +113,7 @@ def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html"
         link_personalizat=slug,
         sablon=sablon,
         rsvp_activ=True,
+        publicata_la=timezone.now() if publicata else None,
     )
     if cu_poze:
         # O invitație reală are poze încărcate; template-urile accesează `.url`.

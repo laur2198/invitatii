@@ -13,6 +13,7 @@ from core.services.galerie_upload import (
     salveaza_fisiere,
     token_invitat,
 )
+from core.services.publicare import invitatie_vizibila
 from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
 from core.services.turnstile import turnstile_valid
 from core.services.utilizator import nume_afisat
@@ -60,7 +61,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
 @require_POST
 def galerie_publica_guest_upload_api(request, slug_or_id: str):
     """Invitatul încarcă fișiere cu tokenul de acces (din sesiune, JSON sau formular)."""
-    invitation = _resolve_invitation(slug_or_id)
+    invitation = invitatie_vizibila(request, slug_or_id)
     if not invitation:
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
     if _e_organizator(request, invitation):

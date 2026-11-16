@@ -43,10 +43,10 @@ def invitatiile_mele(request):
         )
 
     status = (request.GET.get("status") or "").strip()
-    if status == "live":
-        qs = qs.filter(rsvp_activ=True)
+    if status == "live":  # publicată (S7), nu „RSVP activ”
+        qs = qs.filter(publicata_la__isnull=False)
     elif status == "draft":
-        qs = qs.filter(rsvp_activ=False)
+        qs = qs.filter(publicata_la__isnull=True)
 
     sort = (request.GET.get("sort") or "").strip() or "-created_at"
     if sort not in {"-created_at", "data_nunti", "-confirmed_people"}:

@@ -130,6 +130,9 @@ class Invitatie(models.Model):
         help_text="Opțional. După această dată invitația afișează un mesaj de expirare.",
     )
 
+    # S7: publicată = vizibilă public (invitație, RSVP, galerie). Nepublicată: 404 pentru public, previzualizare
+    # pentru owner/colaboratori. Se publică din `services/publicare.py` (pachet plătit + email confirmat).
+    publicata_la = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     sablon = models.CharField(max_length=255, blank=True, null=True)
 
@@ -162,6 +165,10 @@ class Invitatie(models.Model):
     def titlu_eveniment(self) -> str:
         """Titlul scurt al evenimentului, generat din prenumele cuplului."""
         return str(self)
+
+    @property
+    def e_publicata(self) -> bool:
+        return self.publicata_la is not None
 
     @property
     def data_referinta(self):

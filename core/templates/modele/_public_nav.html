@@ -2,6 +2,9 @@
 {% if not is_preview %}
 {% if is_public == False %}<meta name="robots" content="noindex,nofollow">{% endif %}
 <link rel="stylesheet" href="{% static 'public/public_shell.css' %}">
+{% if previzualizare_nepublicata %}
+<div class="pub-preview-banner" role="status">Previzualizare — invitația nu e publicată încă. Doar voi și colaboratorii o vedeți; răspunsurile se pot trimite după publicare.</div>
+{% endif %}
 {% if obj.data_nunti %}
 <div class="pub-countdown" id="pubCountdown" aria-live="polite"></div>
 <script nonce="{{ request.csp_nonce }}">

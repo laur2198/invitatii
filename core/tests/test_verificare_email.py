@@ -1,7 +1,6 @@
 """Verificarea emailului (nu blochează contul; obligatorie la plată, la publicare din S7) și conturile sociale
 (B20: Google se unește automat cu contul existent la același email verificat, Facebook nu)."""
 import re
-import unittest
 from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
@@ -22,7 +21,7 @@ from django.urls import reverse
 from core.models import Plan, Profile, Purchase
 from core.services.verificare_email import email_verificat, poate_publica
 
-from .helpers import PAROLA_TEST, creeaza_user
+from .helpers import PAROLA_TEST, creeaza_invitatie, creeaza_user
 
 SITE = "https://fioriuniti.ro"
 
@@ -102,12 +101,19 @@ class PublicareS7Test(TestCase):
         _verifica(user)
         self.assertTrue(poate_publica(user))
 
-    @unittest.skip("S7: publicarea invitației apare cu paywall-ul (B12); view-ul trebuie să cheme poate_publica")
     def test_view_de_publicare_refuza_fara_email_confirmat(self):
+        """Pregătit în S2, activ din S7: publicarea cere emailul confirmat."""
         user = creeaza_user("ana")
+        inv = creeaza_invitatie(user, cu_poze=False, publicata=False)
         self.client.force_login(user)
-        r = self.client.post(reverse("invitatie_publica_publicare"))  # numele rutei se fixează în S7
-        self.assertNotEqual(r.status_code, 200)
+        r = self.client.post(reverse("invitatie_publicare", kwargs={"pk": inv.pk}))
+        self.assertRedirects(r, reverse("invitatie_hub", kwargs={"pk": inv.pk}), fetch_redirect_response=False)
+        inv.refresh_from_db()
+        self.assertFalse(inv.e_publicata)
+        _verifica(user)
+        self.client.post(reverse("invitatie_publicare", kwargs={"pk": inv.pk}))
+        inv.refresh_from_db()
+        self.assertTrue(inv.e_publicata)
 
 
 def _furnizori_cu_aplicatie():

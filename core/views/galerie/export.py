@@ -9,7 +9,7 @@ from django.utils.text import slugify
 from django.views.decorators.http import require_GET
 
 from core.models import GalleryAccessToken, GalleryMedia, Invitatie
-from core.services.acces import _resolve_invitation
+from core.services.publicare import invitatie_vizibila
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +66,7 @@ def galerie_download_zip_owner(request, pk):
 @require_GET
 def galerie_download_zip_guest(request, slug_or_id: str):
     """Invitatul descarcă propriile poze (identificat prin token) ca ZIP."""
-    invitation = _resolve_invitation(slug_or_id)
+    invitation = invitatie_vizibila(request, slug_or_id)
     if not invitation:
         from django.http import Http404
         raise Http404

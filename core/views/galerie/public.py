@@ -19,11 +19,14 @@ from core.services.galerie_acces import (
     ACCESS_STATE_RSVP_NO,
 )
 from core.services.galerie_publica import context_galerie_publica, e_organizator, galerie_deblocata
+from core.services.publicare import invitatie_vizibila
 from core.services.rsvp import _parse_positive_int
+from core.views.decoratori import noindex
 
 
+@noindex
 def galerie_publica_viewer(request, slug_or_id: str):
-    invitatie = _resolve_invitation(slug_or_id)
+    invitatie = invitatie_vizibila(request, slug_or_id)
     if not invitatie:
         return render(request, "404.html", status=404)
     if not galerie_deblocata(request, invitatie):
@@ -82,7 +85,7 @@ def _token_din_corp(request) -> str:
 
 @require_POST
 def galerie_publica_access_api(request, slug_or_id: str):
-    invitation = _resolve_invitation(slug_or_id)
+    invitation = invitatie_vizibila(request, slug_or_id)
     if not invitation:
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
     if e_organizator(request, invitation):  # acces direct, inclusiv în preview
@@ -104,7 +107,7 @@ def galerie_publica_access_api(request, slug_or_id: str):
 
 @require_GET
 def galerie_publica_media_api(request, slug_or_id: str):
-    invitation = _resolve_invitation(slug_or_id)
+    invitation = invitatie_vizibila(request, slug_or_id)
     if not invitation:
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
 

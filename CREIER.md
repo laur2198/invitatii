@@ -19,7 +19,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 3. Onboarding (prenume miri, data exactă sau lună+an estimate, oraș, nr. invitați) → creează invitația (`Invitatie.data_estimata`, 0056)
   - [ ] 4. B77 — checklist pe luni generat automat (`services/checklist.py`), recalculat la data exactă (lista aprobată înainte de commit)
   - [x] 5. B46 — redirect în onboarding (clasic, social, plasă de siguranță); `next` sigur are prioritate
-  - [ ] 6. Starea „publicată” (`publicata_la`): public 404 pentru nepublicate, preview pentru owner/colaboratori
+  - [x] 6. Starea „publicată” (`publicata_la`, 0057): public 404 pentru nepublicate, preview pentru owner/colaboratori; pe drum B80, B81
   - [ ] 7. B12 + B29 + B76 — `services/pachete.py`: drepturi per invitație, aplicate în view-uri; checkout legat de invitație; testul de publicare activ
 
 - Task: **S2 — infrastructură, doar cod** ✅ (cod complet; infrastructura: `deploy/CE_FACE_LAURENTIU.md`) · branch `s2-infra` (din `s1-fundatie` = 77d2221; PR #1 încă nemergiat pe GitHub la 2026-11-16)
@@ -181,6 +181,8 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
+| B80 | 2026-11-16 | _(acest commit)_ | 🟡 Găsit la publicare: paginile publice de invitație (șabloanele `modele/*`) și galeria publică **nu aveau `noindex`** în producție (meta doar pentru `is_public=False`; header doar pe staging) — contrar regulii GDPR din CLAUDE.md. Acum `X-Robots-Tag: noindex, nofollow, noarchive` pe invitație, RSVP și galerie (`views/decoratori.noindex`), indiferent de șablon |
+| B81 | 2026-11-16 | _(acest commit)_ | 🟢 Hub-ul și „Invitațiile mele” afișau „Publicată” / filtrau „live” după `rsvp_activ` (RSVP pornit), nu după publicare. Acum după `publicata_la` |
 | B46 | 2026-11-16 | _(acest commit)_ | Un cont fără onboarding și fără nicio invitație accesibilă e trimis la `/cont/onboarding/` de pe orice pagină de organizare (`OnboardingMiddleware`, o verificare pe sesiune), nu mai primește 404 pe `/buget/` etc. Înregistrarea duce la onboarding (un `next` sigur are prioritate — ex. acceptarea colaborării); conturile Google/Facebook noi: `ACCOUNT_SIGNUP_REDIRECT_URL`. Contul, plățile, paginile publice și acceptarea colaborării rămân accesibile |
 | B18 | 2026-11-16 | _(acest commit)_ | Înregistrare cu email + parolă (un câmp, cu afișare) + termeni (`Profile.termeni_acceptati_la`, migrația 0054). Login doar cu email (backend allauth, `ACCOUNT_LOGIN_METHODS={'email'}`); adminul Django rămâne pe username. Username-ul e aleator (`u_<16 hex>`, fără date personale), și pentru conturile Google/Facebook (`AdaptorCont.populate_username`). Email unic indiferent de majuscule: index `LOWER(email)` pe emailurile nevide (0055, cu verificare prealabilă a duplicatelor). Rate limit-ul de login pe IP + email |
 | B78 | 2026-11-16 | _(acest commit)_ | Username-ul nu se mai afișează: `services/utilizator.nume_afisat` (nume complet sau email) + filtrul `nume_afisat` în factură, setări, colaboratori, plăți, jurnal; saluturile din emailuri folosesc doar prenumele, altfel salut fără nume. Ștergerea contului se confirmă cu emailul („ȘTERGE” pentru cont fără email) |
