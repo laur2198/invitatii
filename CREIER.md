@@ -4,13 +4,23 @@
 > Regulile de folosire sunt în `CLAUDE.md` → secțiunea „FIȘIERUL CREIER”.
 > Gravitate: 🔴 blochează clienții · 🟡 important · 🟢 minor
 
-Ultima actualizare: 2026-11-15 — S1: toate bug-urile blocante închise (B01–B13, B16, B23, B32, B34, B35, B37, B39); 53/53 teste; MAPA.md; cod mort M04–M11 șters. Anterior: S1 pornit: teste de bază scrise (smoke pe 178 de rute = 152 ale aplicației + allauth/sitemap/robots), B23–B34 adăugate
+Ultima actualizare: 2026-11-16 — S4/S7 backend pornit pe `s4-s7-backend` (înregistrare cu email, onboarding, publicare, paywall B12). Anterior: S2 cod complet (PR #2), S1 unit în main (PR #1)
 
 ---
 
 ## 🔨 În lucru
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
+
+- Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)
+  - [x] 0. Documente: B76–B78, B56/B72 → S8, B74 → S9, decizii, tabelul de prețuri din CLAUDE.md
+  - [ ] 1. B75 — `STATICFILES_DIRS` scos
+  - [ ] 2. B18 + B78 — înregistrare și login doar cu email; username aleator; termeni acceptați; email unic
+  - [ ] 3. Onboarding (prenume miri, data exactă sau lună+an estimate, oraș, nr. invitați) → creează invitația
+  - [ ] 4. B77 — checklist pe luni generat automat (`services/checklist.py`), recalculat la data exactă (lista aprobată înainte de commit)
+  - [ ] 5. B46 — redirect în onboarding (clasic, social, plasă de siguranță); `next` sigur are prioritate
+  - [ ] 6. Starea „publicată” (`publicata_la`): public 404 pentru nepublicate, preview pentru owner/colaboratori
+  - [ ] 7. B12 + B29 + B76 — `services/pachete.py`: drepturi per invitație, aplicate în view-uri; checkout legat de invitație; testul de publicare activ
 
 - Task: **S2 — infrastructură, doar cod** ✅ (cod complet; infrastructura: `deploy/CE_FACE_LAURENTIU.md`) · branch `s2-infra` (din `s1-fundatie` = 77d2221; PR #1 încă nemergiat pe GitHub la 2026-11-16)
   - [x] 1. B24 proxy SSL (`SECURE_PROXY_SSL_HEADER`) + test fără buclă de redirect
@@ -122,10 +132,13 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
+| B76 | 🟡 | `core/views/plati.py:58` `stripe_create_checkout` | `inv_id` e opțional, iar o invitație care nu e a userului e ignorată în tăcere → plata se poate face fără invitație. Cu plata per invitație (S7) clientul ar plăti și n-ar putea publica | S4/S7 backend (pasul 7) |
+| B77 | 🟢 | `requirements.txt` / `core/views/checklist.py:171` | `python-dateutil` nu e în `requirements.txt` (vine doar ca dependență a altor pachete); fără el sugestiile de checklist se creează fără termene, fără nicio eroare | S4/S7 backend (pasul 4) |
+| B78 | 🟢 | `utilizator/cont_sterge.html:168`, `views/cont.py:75`, `views/plati.py` `client_nume`, 4 emailuri, `plata/factura.html` | Ștergerea contului se confirmă cu username-ul; username-ul e și rezerva pentru numele afișat. Cu username generat (B18) userul nu-l știe | S4/S7 backend (pasul 2) |
 | B75 | 🟢 | `proiect/settings/base.py` `STATICFILES_DIRS` | `STATICFILES_DIRS = [core/static]` dublează finder-ul de aplicații (`core` e app) → `collectstatic` găsește fiecare fișier de două ori („Found another file with the destination path…”, ~150 de avertismente în CI). Inofensiv azi; de scos `STATICFILES_DIRS` (+ verificat MAPA statice) | S3 |
-| B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | Înainte de aplicația Facebook (CE_FACE pasul 11) |
-| B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S6 (galerie) |
-| B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S2 (cu R2) |
+| B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | S9 (pagini legale); textul trebuie gata înainte de aplicația Facebook (CE_FACE pasul 11) |
+| B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S8 (galerie) |
+| B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S8 (galerie, cu B72) — rămas din S2 |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -230,6 +243,18 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 ---
 
 ## 📌 Decizii luate (nu se rediscută fără motiv)
+
+- 2026-11-16 — **S4/S7 backend, aprobate de Laurențiu:**
+  - **Drepturi pe pachete — „folosirea e gratuită, rezultatul e plătit”:** Gratuit și Esențial au buget, checklist,
+    desfășurător, invitați/grupuri și plan de mese (editare completă). Complet și Premium: + colaboratori și toate
+    exporturile (PDF plan de mese, buget CSV/PDF, RSVP CSV). Exportul GDPR e gratuit pentru toți. Publicarea cere
+    pachet plătit. Premium: + șabloane premium, fără branding, galerie inclusă. Drepturile țin de invitație, nu de user.
+  - **`max_invitati`: limită soft** — RSVP-ul unui invitat nu se refuză niciodată; organizatorul e anunțat și primește
+    ofertă de upgrade; adăugarea manuală peste limită e blocată.
+  - **Add-on Galerie: 10 GB** (ca Premium).
+  - **Onboarding obligatoriu, data nu:** „Nu avem încă data” cere luna + anul estimate; checklist-ul se calculează după
+    estimare și se recalculează (sarcinile generate și nebifate) când se introduce data exactă.
+  - **`Templates.premium`** există, dar niciun șablon nu e marcat acum — se decide în S5, la șabloanele noi.
 
 - 2026-11-16 — **S2, aprobate de Laurențiu:**
   - **Emailuri (M12):** se păstrează bun venit, notificarea RSVP către organizator, confirmarea plății; raportul

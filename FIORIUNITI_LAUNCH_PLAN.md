@@ -148,6 +148,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 ## S8 · 4–10 ian · Ecrane critice + teste
 
 - [ ] Redesign: invitați/răspunsuri, grupuri, buget, checklist, plan de mese, galerie (organizator), colaboratori.
+- [ ] Galerie: upload câte un fișier pe cerere (limita de 100 MB/cerere a Cloudflare, B72) + validarea tipului după conținut, nu după `content_type` (B56).
 - [ ] Teste automate pe fluxurile critice: înregistrare → onboarding → editor → plată (Stripe test) → publicare → RSVP → răspunsul apare la organizator → upload galerie invitat → moderare.
 - [ ] Verificare permisiuni: un user nu poate accesa datele altui user (test pe fiecare view cu `pk`/`id`).
 
@@ -157,7 +158,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 - [ ] 3–5 cupluri reale în beta (cont gratuit Complet în schimbul feedback-ului).
 - [ ] Reparare bug-uri din beta.
-- [ ] Pagini legale actualizate: termeni, confidențialitate (GDPR), cookie-uri, link ANPC + SOL în footer.
+- [ ] Pagini legale actualizate: termeni, confidențialitate (GDPR), cookie-uri, link ANPC + SOL în footer. Confidențialitate: pașii concreți de ștergere a contului (B74 — cerut de Meta pentru aplicația Facebook; textul trebuie gata înainte de CE_FACE pasul 11).
 - [ ] Banner cookie-uri cu **Consent Mode v2** (necesar pentru Google Ads și Meta Pixel în UE).
 - [ ] Facturare: factură pentru fiecare plată (serviciu de facturare sau manual la început). Green Pheonix e neplătitoare de TVA.
 - [ ] Descărcarea facturii (B26): azi `factura_download` cade în tăcere pe HTML (`xhtml2pdf` lipsă) — înlocuit cu factura reală din serviciul de facturare.
