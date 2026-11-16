@@ -160,6 +160,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
 | M15 | `_model_has_field` din `core/views/_base.py` | Dublură; `core/utils.py` are propria definiție, folosită acolo | [x] șters (e8208cf) |
 | M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (623880c) |
+| M17 | Turul vechi de pornire din `utilizator/base_dashboard.html` (5 ecrane „Bun venit pe Fiori Uniti Events Planner”, ~100 linii JS inline) + `.onboard-*` din `base_dashboard.css` + ruta `cont/onboarding/gata/` (`onboarding_done`) | Înlocuit de onboarding-ul real (S4). După el, turul mai apărea doar colaboratorilor (cu text greșit: „Creează prima ta invitație”), iar ruta lui marca onboarding-ul ca terminat fără invitație | [x] șters (_(acest commit)_) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 

@@ -16,7 +16,7 @@
 
 - [Pagini publice și blog](#f-public) — 9 rute
 - [Autentificare](#f-autentificare) — 7 rute
-- [Cont](#f-cont) — 5 rute
+- [Cont](#f-cont) — 4 rute
 - [Onboarding](#f-onboarding) — 1 rute
 - [Dashboard](#f-dashboard) — 2 rute
 - [Notificări](#f-notificari) — 4 rute
@@ -88,11 +88,10 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/export-date/` | `cont_export_date` | core/views/cont.py:100 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
-| `/cont/onboarding/gata/` | `onboarding_done` | core/views/cont.py:64 | — | `Profile` | — | — | — |
+| `/cont/export-date/` | `cont_export_date` | core/views/cont.py:91 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
 | `/cont/setari/` | `cont_setari` | core/views/cont.py:28 | `utilizator/cont_setari.html` | `EmailAddress`<br>`Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | `services.verificare_email.email_verificat` | — |
-| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:77 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
-| `/cont/verificare-email/` | `cont_retrimite_verificare` | core/views/cont.py:164 | — | `EmailAddress` | — | `services.verificare_email.email_verificat`<br>`services.verificare_email.trimite_verificare` | — |
+| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:68 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
+| `/cont/verificare-email/` | `cont_retrimite_verificare` | core/views/cont.py:155 | — | `EmailAddress` | — | `services.verificare_email.email_verificat`<br>`services.verificare_email.trimite_verificare` | — |
 
 <a id="f-onboarding"></a>
 ### Onboarding
@@ -506,7 +505,7 @@
 | `suport/articol.html` | 397 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `suport/index.html` | 314 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/activitate.html` | 123 | `utilizator/base_dashboard.html` | — | — | — |
-| `utilizator/base_dashboard.html` | 563 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
+| `utilizator/base_dashboard.html` | 463 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
 | `utilizator/checklist.html` | 568 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/colaboratori.html` | 637 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/cont_setari.html` | 419 | `utilizator/base_dashboard.html` | `utilizator/partials/confirmare_email.html` | — | ⚠️ peste 250 linii |
@@ -575,7 +574,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `public/public_shell.css` | 11.2 | `core/templates/modele/_public_nav.html` |
 | `scripts/preview.js` | 2.4 | `core/templates/modele/belvedere_nocturn.html` |
 | `scripts/site.js` | 5.2 | `core/templates/base.html` |
-| `styles_utilizator/base_dashboard.css` | 38.0 | `core/templates/utilizator/base_dashboard.html` |
+| `styles_utilizator/base_dashboard.css` | 35.6 | `core/templates/utilizator/base_dashboard.html` |
 | `styles_utilizator/statistici_invitatie.css` | 4.4 | `core/templates/utilizator/statistici_invitatie.html` |
 
 <a id="sectiune-modele"></a>
@@ -662,7 +661,6 @@ _nimic_
 - core/templates/utilizator/includes/sidebar.html — 580 linii (limită 250)
 - core/templates/utilizator/wishlist.html — 575 linii (limită 250)
 - core/templates/utilizator/checklist.html — 568 linii (limită 250)
-- core/templates/utilizator/base_dashboard.html — 563 linii (limită 250)
 - core/templates/utilizator/grupuri.html — 519 linii (limită 250)
 - core/templates/utilizator/invitatie_hub.html — 498 linii (limită 250)
 - core/templates/utilizator/dar_digital.html — 494 linii (limită 250)
@@ -670,6 +668,7 @@ _nimic_
 - core/templates/preturi.html — 482 linii (limită 250)
 - core/templates/utilizator/invitatiile_mele.html — 475 linii (limită 250)
 - core/templates/contact.html — 464 linii (limită 250)
+- core/templates/utilizator/base_dashboard.html — 463 linii (limită 250)
 - core/templates/utilizator/ecard_editor.html — 437 linii (limită 250)
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
 - core/templates/base.html — 420 linii (limită 250)
