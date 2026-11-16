@@ -1,6 +1,8 @@
 """
 Înregistrare și login, cap-coadă, cu DEBUG=False (cum rulează în producție).
 """
+from unittest import mock
+
 from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import User
 from django.core.cache import cache
@@ -79,9 +81,12 @@ class LoginTest(TestCase):
         self.assertNotIn(SESSION_KEY, self.client.session)
 
     def test_rate_limit_dupa_10_incercari(self):
-        for _ in range(10):
-            self._login(parola="gresita")
-        response = self._login()  # a 11-a, chiar cu parola corectă
+        # Ceas înghețat: django-ratelimit folosește ferestre fixe de 5 minute; dacă cele 11 cereri treceau
+        # peste capătul unei ferestre, contorul se reseta și testul pica la întâmplare.
+        with mock.patch("django_ratelimit.core.time.time", return_value=1_800_000_000):
+            for _ in range(10):
+                self._login(parola="gresita")
+            response = self._login()  # a 11-a, chiar cu parola corectă
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(SESSION_KEY, self.client.session)
 
