@@ -1,6 +1,6 @@
 """
 Setări de producție (implicite pentru wsgi/asgi).
-Obligatorii în .env: SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL (PostgreSQL).
+Obligatorii în .env: SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL (PostgreSQL), REDIS_URL.
 """
 import dj_database_url
 
@@ -19,6 +19,19 @@ DATABASES = {
         conn_health_checks=True,
     )
 }
+
+# Redis obligatoriu: cache comun (rate limit — B25) și broker Celery. Fără REDIS_URL serverul nu pornește.
+REDIS_URL = config('REDIS_URL')
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': REDIS_URL,
+        'KEY_PREFIX': 'fiori',
+        'TIMEOUT': 300,
+    }
+}
+CELERY_BROKER_URL = config('CELERY_BROKER_URL', default=REDIS_URL.rsplit('/', 1)[0] + '/1')
+CELERY_TASK_ALWAYS_EAGER = False
 
 # Forțat pe SMTP: un EMAIL_BACKEND=console rămas în .env nu trebuie să „înghită” emailurile în prod.
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

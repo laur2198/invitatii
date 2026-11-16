@@ -36,6 +36,7 @@ class SetariPeMediiTest(SimpleTestCase):
     def test_prod_foloseste_postgres_din_database_url(self):
         rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
                             DATABASE_URL="postgres://u:p@db.local:5432/fioriuniti", DEBUG="True",
+                            REDIS_URL="redis://cache.local:6379/0",
                             EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend")
         self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
         valori = json.loads(rezultat.stdout.strip().splitlines()[-1])
@@ -48,9 +49,27 @@ class SetariPeMediiTest(SimpleTestCase):
                          "prod trebuie să ignore EMAIL_BACKEND din mediu")
 
     def test_prod_refuza_sa_porneasca_fara_database_url(self):
-        rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro")
+        rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
+                            REDIS_URL="redis://cache.local:6379/0")
         self.assertNotEqual(rezultat.returncode, 0)
         self.assertIn("DATABASE_URL", rezultat.stderr)
+
+    def test_prod_refuza_sa_porneasca_fara_redis(self):
+        rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
+                            DATABASE_URL="sqlite:///:memory:")
+        self.assertNotEqual(rezultat.returncode, 0)
+        self.assertIn("REDIS_URL", rezultat.stderr)
+
+    def test_prod_cache_redis_si_broker_celery(self):
+        script = ("import django; django.setup(); from django.conf import settings as s; "
+                  "print(s.CACHES['default']['BACKEND'], s.CACHES['default']['LOCATION'], s.CELERY_BROKER_URL, "
+                  "s.CELERY_TASK_ALWAYS_EAGER)")
+        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+                            ALLOWED_HOSTS="fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
+                            REDIS_URL="redis://127.0.0.1:6379/0")
+        self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
+        self.assertEqual(rezultat.stdout.split(), ["django.core.cache.backends.redis.RedisCache",
+                                                   "redis://127.0.0.1:6379/0", "redis://127.0.0.1:6379/1", "False"])
 
     def test_dev_foloseste_sqlite_si_debug(self):
         rezultat = _ruleaza("proiect.settings.dev", SECRET_KEY="test")
@@ -81,7 +100,8 @@ class ProxyHttpsTest(SimpleTestCase):
 
     def test_x_forwarded_proto_https_nu_mai_e_redirectionat(self):
         rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", PROXY], SECRET_KEY="test",
-                            ALLOWED_HOSTS="testserver", DATABASE_URL="sqlite:///:memory:")
+                            ALLOWED_HOSTS="testserver", DATABASE_URL="sqlite:///:memory:",
+                            REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-800:])
         cod_http, locatie, cod_https, locatie_https = (rezultat.stdout.strip().splitlines()[-1].split(" ") + [""])[:4]
         self.assertEqual((cod_http, locatie), ("301", "https://testserver/b24-nu-exista/"))
@@ -92,6 +112,7 @@ class ProxyHttpsTest(SimpleTestCase):
         script = ("import django; django.setup(); from django.conf import settings as s; "
                   "print(','.join(s.CSRF_TRUSTED_ORIGINS))")
         rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", script], SECRET_KEY="t",
-                            ALLOWED_HOSTS="fioriuniti.ro,www.fioriuniti.ro", DATABASE_URL="sqlite:///:memory:")
+                            ALLOWED_HOSTS="fioriuniti.ro,www.fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
+                            REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertEqual(rezultat.stdout.strip().splitlines()[-1],
                          "https://fioriuniti.ro,https://www.fioriuniti.ro")

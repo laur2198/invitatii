@@ -14,7 +14,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 
 - Task: **S2 — infrastructură, doar cod** · branch `s2-infra` (din `s1-fundatie` = 77d2221; PR #1 încă nemergiat pe GitHub la 2026-11-16)
   - [x] 1. B24 proxy SSL (`SECURE_PROXY_SSL_HEADER`) + test fără buclă de redirect
-  - [ ] 2. Redis: cache în prod, setări Celery
+  - [x] 2. Redis: cache în prod, setări Celery
   - [ ] 3. Rate limit pe IP-ul real (X-Real-IP de la nginx) — B19, B25, B33; login IP+user + global IP; RSVP invitație+IP; înregistrare; contact; resetare parolă
   - [ ] 4. Sentry (`send_default_pii=False`, environment)
   - [ ] 5. R2: zona PUBLICĂ (poze invitație, OG, `media.fioriuniti.ro`) + zona PRIVATĂ (galerie, chitanțe, avatare; URL semnat 1h)
