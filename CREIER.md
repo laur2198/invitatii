@@ -26,7 +26,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 11. `/healthz/` (DB, Redis, storage)
   - [x] 12. Staging: `noindex` global + Basic Auth
   - [x] 13. `deploy/` (VPS, SSH doar cu cheie, fail2ban, ufw doar Cloudflare, nginx real_ip, systemd, deploy.sh, backup age → R2 14 zile, restaurare)
-  - [ ] 14. `deploy/CE_FACE_LAURENTIU.md`
+  - [x] 14. `deploy/CE_FACE_LAURENTIU.md`
   - [ ] 15. (opțional) MAPA: apelurile `modul.functie` în coloana Servicii
 
 - Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
@@ -98,6 +98,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
+| B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | Înainte de aplicația Facebook (CE_FACE pasul 11) |
 | B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S6 (galerie) |
 | B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S2 (cu R2) |
 
