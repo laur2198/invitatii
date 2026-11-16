@@ -18,6 +18,11 @@ class GaleriePublicaTest(TestCase):
                                                     file="g/a.jpg", approved=True)
         GalleryMedia.objects.create(invitation=self.inv, owner=self.owner, file="g/b.jpg", approved=False)
 
+    def test_pagina_seteaza_cookie_ul_csrf(self):
+        """B89: JS-ul face POST (acces, guestbook, upload) cu tokenul din cookie; fără el → 403 HTML."""
+        response = self.client.get(self.url)
+        self.assertIn("csrftoken", response.cookies)
+
     def test_vizitator_vede_doar_media_aprobate(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)

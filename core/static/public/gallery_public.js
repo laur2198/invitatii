@@ -38,12 +38,44 @@ function getCookie(name){
   }
   return null;
 }
-function showToast(msg, duration=1800){
+// Mesajele nu dispar singure (decizie 2026-11-16): rămân până le închide invitatul (×). Apar lângă formularul
+// activ — dialogul deschis sau guestbook-ul (`langa`) —, altfel în caseta de jos. Erorile au role="alert".
+// Al doilea parametru (durata) a rămas doar pentru apelurile existente; nu mai are efect.
+const RE_SUCCES = /(✨|💌|🙏|copiat|salvat|trimis|încărcate|Adăugat|Eliminat)/i;
+function zonaMesaj(langa){
+  if(langa) return document.getElementById(langa);
+  for(const id of ['deleteRequestModal','uploadSheet','uploadModal']){
+    const d = document.getElementById(id);
+    if(d && d.getAttribute('aria-hidden') === 'false') return d.querySelector('.modal-card') || d;
+  }
+  return null;
+}
+function umpleMesaj(box, msg){
+  box.setAttribute('role', RE_SUCCES.test(msg) ? 'status' : 'alert');
+  box.classList.toggle('gp-mesaj--eroare', !RE_SUCCES.test(msg));
+  box.textContent = '';
+  const text = document.createElement('span');
+  text.className = 'gp-mesaj__text';
+  text.textContent = msg;
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'gp-mesaj__inchide';
+  x.setAttribute('aria-label', 'Închide mesajul');
+  x.textContent = '×';
+  x.addEventListener('click', ()=>{ box.classList.remove('show'); if(box.id !== 'toast') box.remove(); });
+  box.append(text, x);
+  box.classList.add('show');
+}
+function showToast(msg, _durata, langa){
+  const zona = zonaMesaj(langa);
+  if(zona){
+    let box = zona.querySelector(':scope > .gp-mesaj');
+    if(!box){ box = document.createElement('div'); box.className = 'gp-mesaj'; zona.appendChild(box); }
+    umpleMesaj(box, msg);
+    return;
+  }
   const el = document.getElementById('toast');
-  if(!el) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(()=> el.classList.remove('show'), duration);
+  if(el) umpleMesaj(el, msg);
 }
 function human(size){
   if(size > 1024*1024) return (size/1024/1024).toFixed(1)+' MB';
@@ -259,8 +291,8 @@ gbMesaj?.addEventListener('input', updateGbSend);
 gbSend?.addEventListener('click', async ()=>{
   const name = gbNume?.value.trim();
   const text = gbMesaj?.value.trim();
-  if(!name || !text){ showToast('Completează numele și mesajul.'); return; }
-  if(!guestbookEndpoint){ showToast('Funcție indisponibilă.'); return; }
+  if(!name || !text){ showToast('Completează numele și mesajul.', 0, 'gbForm'); return; }
+  if(!guestbookEndpoint){ showToast('Funcție indisponibilă.', 0, 'gbForm'); return; }
   gbSend.disabled = true;
   try{
     const resp = await apiFetch(guestbookEndpoint, {
@@ -270,10 +302,10 @@ gbSend?.addEventListener('click', async ()=>{
     });
     const data = await resp.json();
     if(!resp.ok) throw new Error(data.error || 'Eroare trimitere.');
-    showToast('Mesaj trimis! Va apărea după aprobare. ✨');
+    showToast('Mesaj trimis! Va apărea după aprobare. ✨', 0, 'gbForm');
     if(gbMesaj) gbMesaj.value = '';
     updateGbSend();
-  }catch(err){ showToast(err.message || 'Nu s-a putut trimite.'); gbSend.disabled = false; }
+  }catch(err){ showToast(err.message || 'Nu s-a putut trimite.', 0, 'gbForm'); gbSend.disabled = false; }
 });
 
 // ---------- Grid foto ----------
@@ -404,7 +436,8 @@ async function loadNextPage(){
   if(loading) return;
   if(!grid) return;
   if(USING_API){
-    if(page > 0 && !hasMore) return;
+    // B90: și la prima pagină — o galerie goală sau o eroare lăsau page = 0, iar observatorul cerea page=1 în buclă
+    if(!hasMore && !(page === 0 && PREFETCHED_MEDIA.length)) return;
     const nextPage = page + 1;
     if(nextPage === 1 && PREFETCHED_MEDIA.length){
       appendItems(PREFETCHED_MEDIA);
@@ -418,9 +451,9 @@ async function loadNextPage(){
     try{
       const connector = mediaEndpoint.includes('?') ? '&' : '?';
       const resp = await apiFetch(`${mediaEndpoint}${connector}page=${nextPage}`);
-      const data = await resp.json();
+      const data = await resp.json().catch(()=> null);
       clearSkeletons();
-      if(!resp.ok) throw new Error((data && data.error) || 'Nu s-a putut încărca galeria.');
+      if(!resp.ok || !data) throw new Error((data && data.error) || 'Nu s-a putut încărca galeria.');
       const items = Array.isArray(data.items) ? data.items : [];
       if(items.length){
         appendItems(items);
@@ -432,6 +465,7 @@ async function loadNextPage(){
       }
     }catch(err){
       clearSkeletons();
+      hasMore = false;  // B90: fără reîncercări în buclă; reîncărcarea paginii reia
       if(stateEl){ stateEl.hidden=false; stateEl.textContent=(err && err.message)||'Nu s-a putut încărca galeria.'; }
     }finally{ loading = false; }
     return;
@@ -840,8 +874,8 @@ async function validateAccessOnServer(token){
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({token: token || ''}),
     });
-    const data = await resp.json();
-    if(!resp.ok) throw new Error(data?.error||'Eroare verificare.');
+    const data = await resp.json().catch(()=> null);  // B89: o pagină HTML de eroare nu ajunge la invitat ca text brut
+    if(!resp.ok || !data) throw new Error((data && data.error) || 'Nu am putut verifica accesul. Reîncercați peste câteva momente.');
     return data;
   }catch(err){
     return {status: ACCESS_STATES.INVALID, error: err.message, can_upload: false};

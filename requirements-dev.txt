@@ -3,3 +3,5 @@
 ruff==0.17.5
 radon==6.0.1
 coverage==7.17.3
+# Teste în browser real (mesajele publice: vizibile, persistente) — Chromium se instalează în CI.
+playwright==1.63.0

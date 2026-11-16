@@ -99,8 +99,16 @@ input[type="search"]{
 .lb-nav button{pointer-events:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px);color:#fff;width:44px;height:44px;border-radius:999px;cursor:pointer}
 .lb-bottom .pill,.lb-top .pill{pointer-events:auto;background:rgba(17,24,39,.85);color:#fff;border:none;border-radius:999px;padding:6px 10px}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:.3s;z-index:60}
-.toast.show{opacity:1}
+/* Mesaje persistente (se închid doar cu ×): caseta de jos (#toast) și cele lângă formulare (.gp-mesaj) */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(92vw,520px);background:#111827;color:#fff;border-radius:10px;z-index:60;display:none}
+.toast.show{display:flex}
+.gp-mesaj{display:none;margin-top:12px;background:#EAF3E6;color:#1E4620;border-left:4px solid #2E6B30;border-radius:8px}
+.gp-mesaj.show{display:flex}
+.gp-mesaj--eroare{background:#FDECEC;color:#7A1010;border-left-color:#BA1A1A}
+.toast.gp-mesaj--eroare{background:#7A1010;color:#fff}
+.gp-mesaj__text{flex:1;padding:12px 4px 12px 14px;font-size:16px;line-height:1.45}
+.gp-mesaj__inchide{flex:none;min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer;border-radius:8px}
+.gp-mesaj__inchide:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
 
 footer{margin:32px 0;color:var(--muted);text-align:center}
 

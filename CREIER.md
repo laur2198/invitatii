@@ -179,7 +179,9 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
-| B88 | 2026-11-16 | `e756349` | 🔴 Găsit la plafonul RSVP: **doar 1 din 14 șabloane de invitație afișa mesajele** → pe celelalte 13, un RSVP fără nume, după termen, cu Turnstile picat sau peste limita de cereri părea trimis, dar nu se salva nimic, iar invitatul nu afla. Acum mesajele apar în `modele/_public_nav.html` (inclus în toate), cu `role="alert"`, text 16px, contrast AA; blocul propriu din `belvedere_nocturn` scos (altfel dublat). Test pe fiecare șablon + verificat în Chromium pe mobil |
+| B89 | 2026-11-16 | _(acest commit)_ | 🔴 Găsit de testul în browser: pagina publică a galeriei nu seta cookie-ul CSRF → un invitat venit direct pe link (ex. QR-ul de la nuntă) primea 403 HTML la verificarea accesului, afișat ca „Unexpected token '<'…”: nu putea intra în galerie, încărca poze sau scrie în guestbook. `@ensure_csrf_cookie` pe pagină; răspunsurile care nu sunt JSON dau un mesaj prietenos |
+| B90 | 2026-11-16 | _(acest commit)_ | 🟡 Galeria publică cerea `media/?page=1` în buclă (~55 de cereri în 2,5 s) la o galerie goală sau după o eroare: `page` rămânea 0, iar observatorul de scroll relansa încărcarea. Oprit după primul răspuns gol sau eroare; test în browser (≤ 1 cerere) |
+| B88 | 2026-11-16 | `e756349` | 🔴 Găsit la plafonul RSVP: **doar 1 din 14 șabloane de invitație afișa mesajele** → pe celelalte 13, un RSVP fără nume, după termen, cu Turnstile picat sau peste limita de cereri părea trimis, dar nu se salva nimic, iar invitatul nu afla. Acum mesajele apar în `modele/_public_nav.html` (inclus în toate), cu `role="alert"`, text 16px, contrast AA; blocul propriu din `belvedere_nocturn` scos (altfel dublat). Test pe fiecare șablon + verificat în Chromium pe mobil. Apoi (același branch): mesajele stau lângă formular și nu dispar singure — vezi „Decizii luate” |
 | B84 | 2026-11-16 | `58119b4` | `GALLERY_MAX_MEDIA_PER_INVITATION` 500 → 10.000 (decizie Laurențiu): la 50 GB cu originale de ~5 MB. Rămâne doar protecție anti-abuz; limita comercială e spațiul (`pachete.GALERIE_MB`) |
 | B77 | 2026-11-16 | `e71e8c4` | `python-dateutil==2.9.0.post0` în `requirements.txt`; sugestiile și onboarding-ul folosesc același serviciu (`services/checklist.py`), fără ramura care lăsa sarcinile fără termen. Checklist pe luni generat la onboarding (35 de sarcini, termen relativ la data exactă sau estimată, termen în trecut → azi), recalculat la schimbarea datei pentru sarcinile generate și nebifate (semnal pe `Invitatie`, toate căile de salvare). Sarcinile de Starea Civilă au explicația în `detalii` |
 | B87 | 2026-11-16 | `c1b23e5` | 🔴 Găsit la verificarea onboarding-ului în Chromium: constructorul de select-uri personalizate (`.csel`, în `scripts/site.js` și inline în `base_dashboard.html`) crea butonul, dar **nu-l adăuga în pagină** → orice `<select>` era invizibil pe tot site-ul: tipul evenimentului pe `/contact/` (obligatoriu → formularul nu se putea trimite), filtrele de răspunsuri, moneda bugetului, rolul colaboratorului, comutatorul de invitație. Reparat în ambele copii; verificat în Chromium (toate select-urile vizibile, alegerea ajunge în select-ul nativ, 0 erori JS) + test de regresie. Constructorul duplicat rămâne de unificat la redesign (S3) |
@@ -254,6 +256,12 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 ---
 
 ## 📌 Decizii luate (nu se rediscută fără motiv)
+
+- 2026-11-16 — **Mesajele de pe paginile publice (RSVP, galerie) nu dispar singure**, aprobat de Laurențiu: rămân
+  până le închide invitatul (×, 44 px), au role `alert` (erori) / `status`, stau lângă formular (RSVP: copia principală
+  lângă formular + copie vizuală sus, `aria-hidden`; galerie: lângă formularul/dialogul activ, altfel caseta de jos).
+  Vizibilitatea reală e verificată în Chromium (`test_mesaje_publice_browser.py`; Playwright în CI).
+- 2026-11-16 — **Istoria deja împinsă nu se rescrie** (fără amend/rebase/force push); corecțiile în commit-uri noi (CLAUDE.md).
 
 - 2026-11-16 — **Invitați: fără limite pe pachete** (corectează limita soft pe pachet din S4/S7), aprobată de Laurențiu.
   Pachetele se diferențiază prin funcții. Un singur plafon anti-abuz, același pentru toți: 1000 de invitați

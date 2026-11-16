@@ -1,4 +1,4 @@
-"""B88: invitatul vede mesajele după RSVP (erori, plafon) pe ORICE șablon de invitație.
+"""B88: invitatul vede mesajele după RSVP (erori, plafon) pe ORICE șablon de invitație, lângă formular.
 Înainte, doar `belvedere_nocturn` le afișa — pe celelalte, un RSVP fără nume părea trimis, dar nu se salva."""
 from pathlib import Path
 
@@ -23,5 +23,9 @@ class MesajeRsvpTest(TestCase):
                 r = self.client.post(reverse("inv_publica", kwargs={"slug_or_id": inv.link_personalizat}),
                                      {"raspuns": "da", "prenume": "", "nume": ""})
                 self.assertEqual(r.status_code, 200)
-                self.assertContains(r, "Completează prenumele.", count=1)  # o dată, nu de două ori
+                # o copie lângă formular (cu role) + una vizuală sus (aria-hidden) — nu mai multe
+                self.assertContains(r, "Completează prenumele.", count=2)
+                self.assertContains(r, 'id="mesaje-formular"', count=1)
+                self.assertContains(r, 'pub-mesaje pub-mesaje--sus" aria-hidden="true"', count=1)
+                self.assertContains(r, 'role="alert"', count=2)  # prenume + nume, doar în copia principală
         self.assertFalse(Raspunsuri.objects.exists())

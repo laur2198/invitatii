@@ -38,6 +38,7 @@
 .rsvp-error{color:#dc2626;font-size:.85rem;margin-top:.3rem;display:none;}
 </style>
 
+{% include "modele/partials/mesaje.html" %}
 <form id="{{ form_id|default:'rsvpForm' }}" class="rsvp-wizard {{ form_class|default:'' }}" method="post" novalidate>
   {% csrf_token %}
   <input type="hidden" name="raspuns" id="rsvp-confirmare-val">

@@ -60,6 +60,9 @@ jobs:
       - name: Dependențe
         run: pip install -r requirements-dev.txt
 
+      - name: Chromium pentru testele în browser (Playwright)
+        run: python -m playwright install --with-deps chromium
+
       - name: Ruff
         run: ruff check .
 
