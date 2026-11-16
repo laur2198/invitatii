@@ -18,7 +18,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 3. Rate limit pe IP-ul real (X-Real-IP de la nginx) — B19, B25, B33; login IP+user + global IP; RSVP invitație+IP; înregistrare; contact; resetare parolă
   - [x] 4. Sentry (`send_default_pii=False`, environment)
   - [x] 5. R2: zona PUBLICĂ (poze invitație, OG, `media.fioriuniti.ro`) + zona PRIVATĂ (galerie, chitanțe, avatare; URL semnat 1h)
-  - [ ] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
+  - [x] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
   - [ ] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
   - [ ] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
   - [ ] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
@@ -174,6 +174,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B69 | 2026-11-16 | _(acest commit)_ | 🔴 **Resetarea parolei trimitea linkul spre `https://example.com/...`**: domeniul venea din `django.contrib.sites` (Site implicit „example.com”, niciodată setat). Acum: linkul de resetare ia domeniul și protocolul din `SITE_URL`; Site-ul e sincronizat din `SITE_URL` la fiecare `migrate` (allauth); prefixul subiectelor allauth „Fiori Uniti — ” |
 | B14 | 2026-11-16 | `8177c5f` | 🟡 Media pe disc local în prod → Cloudflare R2, două bucket-uri (`core/stocare.py`, zonă aleasă pe câmp): PUBLIC (poze invitație, blog, șabloane; `media.fioriuniti.ro`, fără semnătură, cache 1 an) și PRIVAT (galerie, chitanțe, avatare; URL semnat 1h; și `default`). `og:image` reparat (`url_absolut`: `{{ site_url }}{{ url }}` ar fi dat „https://fioriuniti.rohttps://media…”). Migrația 0053 doar pe stare |
 | B19 | 2026-11-16 | `50769e6` | 🟡 Rate limit și pe înregistrare (5/oră/IP), resetare parolă (5/oră/IP + 3/oră/email), contact (5/oră/IP), RSVP (30/oră pe invitație + IP). Formularele allauth paralele (`/social/login|signup|password/reset/`) trimit acum la view-urile proprii — altfel ocoleau limitele |
 | B25 | 2026-11-16 | `50769e6` | 🟡 Rate limit pe IP-ul real: nginx pune în `X-Real-IP` IP-ul din `CF-Connecting-IP` (doar de la IP-uri Cloudflare), Django citește `RATELIMIT_IP_META_KEY`; contoare în Redis (comune worker-ilor). Login: 10/5 min pe IP + cont, 100/5 min pe IP (CGNAT). Răspuns 429 |

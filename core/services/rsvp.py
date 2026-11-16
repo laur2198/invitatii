@@ -4,6 +4,7 @@ import logging
 from django.contrib import messages
 from django.shortcuts import redirect
 
+from core.emails import send_rsvp_notification
 from core.models import GalleryAccessToken, Raspunsuri
 from core.notificari import notifica_rsvp_nou
 from core.services.galerie_acces import (
@@ -109,6 +110,7 @@ def _notifica(invitatie, raspuns):
         notifica_rsvp_nou(invitatie, raspuns)
     except Exception:  # notificarea nu trebuie să blocheze RSVP-ul
         logger.exception("Notificarea de RSVP nou a eșuat (invitație %s)", invitatie.pk)
+    send_rsvp_notification(invitatie, raspuns)  # email către organizator; _send înghite erorile SMTP
 
 
 def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):

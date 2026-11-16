@@ -7,5 +7,5 @@
 <p>Păstrăm doar evidența plăților efectuate (sumă, dată, nume și email), cât timp ne obligă legislația fiscală. Aceasta nu mai este legată de niciun cont.</p>
 <p>Ne pare rău să te vedem plecând. Dacă te-ai răzgândit sau crezi că ștergerea a fost o greșeală, te poți înregistra din nou oricând.</p>
 <hr class="divider">
-<p style="font-size:13px;color:#6b7280;">Dacă nu ai solicitat ștergerea contului, contactează-ne imediat la <a href="{{ SUPPORT_WHATSAPP_LINK }}" style="color:#6366f1;">WhatsApp</a>.</p>
+<p style="font-size:13px;color:#6b7280;">Dacă nu ai solicitat ștergerea contului, contactează-ne imediat {% if SUPPORT_WHATSAPP_LINK %}pe <a href="{{ SUPPORT_WHATSAPP_LINK }}" style="color:#6366f1;">WhatsApp</a>{% else %}prin <a href="{{ contact_url }}" style="color:#6366f1;">formularul de contact</a>{% endif %}.</p>
 {% endblock %}

@@ -6,7 +6,6 @@ import logging as _logging
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from core.models import Invitatie, Plan, Purchase
 from core.services.parametri import uuid_valid
-from core.services.plati import confirma_plata
+from core.services.plati import confirma_plata, trimite_bon
 
 _stripe_logger = _logging.getLogger("stripe")
 
@@ -120,15 +119,8 @@ def stripe_success(request):
                 stripe = _get_stripe()
                 session = stripe.checkout.Session.retrieve(session_id)
                 if session.payment_status == "paid":
-                    with transaction.atomic():
-                        purchase = Purchase.objects.select_for_update().get(pk=purchase.pk)
-                        if purchase.status != Purchase.STATUS_PAID:
-                            purchase.mark_paid(session.payment_intent or "")
-                        if not purchase.receipt_sent:
-                            from core.notificari import notifica_plata_confirmata
-                            notifica_plata_confirmata(purchase, request.user)
-                            purchase.receipt_sent = True
-                            purchase.save(update_fields=["receipt_sent"])
+                    confirma_plata(purchase.pk, session.payment_intent or "")
+                    purchase.refresh_from_db()
             except Exception as exc:
                 _stripe_logger.exception("Stripe success verify error: %s", exc)
 
@@ -187,8 +179,7 @@ def plati_retrimite_bon(request, purchase_id: int):
     purchase = get_object_or_404(Purchase, id=purchase_id, user=request.user)
     if purchase.status == Purchase.STATUS_PAID:
         try:
-            from core.notificari import notifica_plata_confirmata
-            notifica_plata_confirmata(purchase, request.user)
+            trimite_bon(purchase)
             purchase.receipt_sent = True
             purchase.save(update_fields=["receipt_sent"])
             messages.success(request, "Bonul a fost retrimis.")

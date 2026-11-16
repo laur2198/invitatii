@@ -83,7 +83,7 @@ class InregistrareTest(BazaLimite):
         url = reverse("register")
         for i in range(5):
             self.post(url, {"username": f"x{i}"})  # formular invalid: tot contează
-        r = self.post(url, {"username": "nou", "email": "nou@exemplu.ro", "first_name": "N", "last_name": "N",
+        r = self.post(url, {"username": "nou", "email": "nou@exemplu.ro", "prenume": "N", "nume": "N",
                             "password1": PAROLA_TEST, "password2": PAROLA_TEST})
         self.assertEqual(r.status_code, 429)
         self.assertFalse(User.objects.filter(username="nou").exists())

@@ -156,6 +156,7 @@ ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
 ACCOUNT_EMAIL_VERIFICATION = 'optional'   # schimbă în 'mandatory' după ce ai SMTP
 ACCOUNT_LOGIN_REDIRECT_URL = 'dashboard'
 ACCOUNT_LOGOUT_REDIRECT_URL = 'home'
+ACCOUNT_EMAIL_SUBJECT_PREFIX = 'Fiori Uniti — '  # implicit „[<Site.name>] ” (B69)
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {

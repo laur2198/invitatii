@@ -2,16 +2,19 @@
 Authentication views: register and login.
 """
 import logging
+from urllib.parse import urlparse
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import PasswordResetView
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from core.forms import SignupForm
-from core.notificari import notifica_bun_venit
+from core.services.cont_nou import la_cont_nou
 from core.services.limite import MESAJ_LIMITA, inregistrare_limitata, login_limitat, resetare_limitata
 
 logger = logging.getLogger(__name__)
@@ -33,10 +36,7 @@ def register_viewer(request):
             user = form.save()
             # Cu 2 backend-uri configurate, login() fără authenticate() cere backend explicit.
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-            try:
-                notifica_bun_venit(user)
-            except Exception:  # notificarea nu trebuie să blocheze înregistrarea
-                logger.exception("Notificarea de bun venit a eșuat (user %s)", user.pk)
+            la_cont_nou(user)
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect("dashboard")
@@ -87,6 +87,15 @@ class ResetareParolaView(PasswordResetView):
     email_template_name = "auth/password_reset_email.txt"
     subject_template_name = "auth/password_reset_subject.txt"
     success_url = "/parola/resetare/trimis/"
+
+    def form_valid(self, form):
+        """B69: domeniul și protocolul linkului vin din SITE_URL, nu din `Site` (implicit „example.com”)."""
+        site = urlparse(settings.SITE_URL)
+        form.save(domain_override=site.netloc, use_https=site.scheme == "https", request=self.request,
+                  token_generator=self.token_generator, from_email=self.from_email,
+                  email_template_name=self.email_template_name, subject_template_name=self.subject_template_name,
+                  html_email_template_name=self.html_email_template_name, extra_email_context=self.extra_email_context)
+        return HttpResponseRedirect(self.get_success_url())
 
     def post(self, request, *args, **kwargs):
         if resetare_limitata(request, request.POST.get("email")):

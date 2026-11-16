@@ -3,20 +3,38 @@ Fiori Uniti — email helpers centralizate
 Toate email-urile trimise din aplicație trec prin funcțiile de aici.
 """
 import logging
+import re
 
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils.html import strip_tags
 
 logger = logging.getLogger('core')
 
 
+def url_site(ruta: str, *args, query: str = "", **kwargs) -> str:
+    """URL ABSOLUT pentru emailuri: SITE_URL + ruta. Un link relativ într-un email nu duce nicăieri."""
+    return settings.SITE_URL.rstrip("/") + reverse(ruta, args=args or None, kwargs=kwargs or None) + query
+
+
+def _context_comun() -> dict:
+    cifre = re.sub(r"\D", "", getattr(settings, "SUPPORT_WHATSAPP_NUMBER", "") or "")
+    return {
+        "SITE_URL": settings.SITE_URL.rstrip("/"),
+        "SUPPORT_WHATSAPP_LINK": f"https://wa.me/{cifre}" if cifre else "",
+        "suport_url": url_site("suport"),
+        "contact_url": url_site("contact"),
+    }
+
+
 def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
     """Trimite un email HTML + text plain. Returnează True dacă a reușit."""
+    if not recipient:
+        return False
     try:
-        context.setdefault('SITE_URL', getattr(settings, 'SITE_URL', ''))
-        context.setdefault('SUPPORT_WHATSAPP_LINK', '')
+        context = {**_context_comun(), **context}
         html_body = render_to_string(template, context)
         text_body = strip_tags(html_body)
         send_mail(
@@ -41,7 +59,7 @@ def send_welcome_email(user) -> bool:
     return _send(
         subject="Bun venit la Fiori Uniti!",
         template="emails/welcome.html",
-        context={"user": user},
+        context={"user": user, "dashboard_url": url_site("dashboard")},
         recipient=user.email,
     )
 
@@ -49,12 +67,13 @@ def send_welcome_email(user) -> bool:
 def send_rsvp_notification(invitation, raspuns) -> bool:
     """Notificare organizator: a venit un nou RSVP."""
     owner = invitation.owner
-    if not owner.email:
+    if not owner or not owner.email:
         return False
     return _send(
         subject=f"Răspuns nou la invitația «{invitation.titlu_eveniment or str(invitation)}»",
         template="emails/rsvp_notification.html",
-        context={"invitation": invitation, "raspuns": raspuns, "owner": owner},
+        context={"invitation": invitation, "raspuns": raspuns, "owner": owner,
+                 "raspunsuri_url": url_site("raspunsurile_mele", query=f"?inv={invitation.id}")},
         recipient=owner.email,
     )
 
@@ -74,7 +93,7 @@ def send_payment_receipt(purchase, user) -> bool:
     return _send(
         subject=f"Confirmare plată — {purchase.plan.name}",
         template="emails/payment_receipt.html",
-        context={"purchase": purchase, "user": user, "plan": purchase.plan},
+        context={"purchase": purchase, "user": user, "plan": purchase.plan, "plati_url": url_site("plati")},
         recipient=user.email,
     )
 
@@ -122,7 +141,7 @@ def send_raport_post_eveniment(invitation, user) -> bool:
             "top_melodii": top_melodii,
             "tasks_done": tasks_done,
             "tasks_total": tasks_total,
-            "raport_url": f"/raport/?inv={invitation.id}",
+            "raport_url": url_site("raport_eveniment", query=f"?inv={invitation.id}"),
         },
         recipient=user.email,
     )
@@ -146,7 +165,7 @@ def send_ecard_broadcast(invitation, config: dict) -> int:
                 "invitation": invitation,
                 "config": config,
                 "guest_name": nume,
-                "ecard_url": f"/inv/{invitation.link_personalizat or str(invitation.id)}/ecard/",
+                "ecard_url": url_site("ecard_public", slug_or_id=invitation.link_personalizat or str(invitation.id)),
             },
             recipient=email,
         )
