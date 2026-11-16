@@ -116,3 +116,14 @@ class ProxyHttpsTest(SimpleTestCase):
                             REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertEqual(rezultat.stdout.strip().splitlines()[-1],
                          "https://fioriuniti.ro,https://www.fioriuniti.ro")
+
+
+class SentryInProdTest(SimpleTestCase):
+    def test_prod_cu_dsn_porneste_sentry_fara_pii(self):
+        script = ("import django; django.setup(); import sentry_sdk; o = sentry_sdk.get_client().options; "
+                  "print(o['environment'], o['send_default_pii'], o['max_request_body_size'])")
+        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+                            ALLOWED_HOSTS="fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
+                            REDIS_URL="redis://127.0.0.1:6379/0", SENTRY_DSN="https://k@o1.ingest.sentry.io/1")
+        self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
+        self.assertEqual(rezultat.stdout.split()[-3:], ["prod", "False", "never"])

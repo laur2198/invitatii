@@ -4,6 +4,8 @@ Obligatorii în .env: SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL (PostgreSQL), REDI
 """
 import dj_database_url
 
+from proiect.sentry import init_sentry
+
 from .base import *  # noqa: F401,F403
 from .base import Csv, config
 
@@ -60,3 +62,13 @@ CSRF_COOKIE_SECURE = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+# ── Sentry (erori) ───────────────────────────────────────────────────────────
+# SENTRY_ENVIRONMENT: prod | staging (staging.py îl setează pe staging). Fără DSN, Sentry e oprit.
+SENTRY_ENVIRONMENT = config('SENTRY_ENVIRONMENT', default='prod')
+init_sentry(
+    config('SENTRY_DSN', default=''),
+    environment=SENTRY_ENVIRONMENT,
+    release=config('SENTRY_RELEASE', default=''),
+    traces_sample_rate=config('SENTRY_TRACES_SAMPLE_RATE', default=0.0, cast=float),
+)

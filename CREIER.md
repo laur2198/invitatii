@@ -16,7 +16,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 1. B24 proxy SSL (`SECURE_PROXY_SSL_HEADER`) + test fără buclă de redirect
   - [x] 2. Redis: cache în prod, setări Celery
   - [x] 3. Rate limit pe IP-ul real (X-Real-IP de la nginx) — B19, B25, B33; login IP+user + global IP; RSVP invitație+IP; înregistrare; contact; resetare parolă
-  - [ ] 4. Sentry (`send_default_pii=False`, environment)
+  - [x] 4. Sentry (`send_default_pii=False`, environment)
   - [ ] 5. R2: zona PUBLICĂ (poze invitație, OG, `media.fioriuniti.ro`) + zona PRIVATĂ (galerie, chitanțe, avatare; URL semnat 1h)
   - [ ] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
   - [ ] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
