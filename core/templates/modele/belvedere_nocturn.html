@@ -17,15 +17,7 @@
 <body{% if is_preview %} data-preview-mobile-max="640" data-preview-tablet-max="1024"{% endif %}>
 {% include 'modele/_public_nav.html' %}
 <main id="content">
-  {% if messages %}
-  <div class="flash-wrap" style="max-width:900px;margin:16px auto;padding:0 16px">
-    {% for message in messages %}
-      <div class="flash{% if 'success' in message.tags %} flash-success{% elif 'error' in message.tags %} flash-error{% else %} flash-info{% endif %}">
-        {{ message }}
-      </div>
-    {% endfor %}
-  </div>
-  {% endif %}
+  {# mesajele: în modele/_public_nav.html (B88), comune tuturor șabloanelor #}
   {% include "modele/partials/gallery_strip.html" with gallery_access_url=gallery_access_url message=" "|invite_default:'gallery_thanks' outer_class="gallery-access-strip" inner_class="gallery-access-content" text_class="gallery-access-text" button_class="gallery-access-button" button_label=" "|invite_default:'gallery_cta' %}
 
   {% with bride_first=data.prenume_mireasa|default:data.nume_mireasa bride_last=data.nume_mireasa groom_first=data.prenume_mire|default:data.nume_mire groom_last=data.nume_mire %}

@@ -468,11 +468,11 @@
 | `legal/terms.html` | 283 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `login.html` | 315 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `modele/_public_head.html` | 14 | — | — | — | — |
-| `modele/_public_nav.html` | 130 | — | — | `public/public_shell.css` | — |
+| `modele/_public_nav.html` | 135 | — | — | `public/public_shell.css` | — |
 | `modele/aniversare_bloom.html` | 184 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_bloom.css` | ales dinamic (DB) |
 | `modele/aniversare_garden.html` | 197 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_garden.css` | ales dinamic (DB) |
 | `modele/aniversare_noir.html` | 169 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/aniversare_noir.css` | ales dinamic (DB) |
-| `modele/belvedere_nocturn.html` | 293 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/belvedere_nocturn.css`<br>`scripts/preview.js` | ales dinamic (DB)<br>⚠️ peste 250 linii |
+| `modele/belvedere_nocturn.html` | 285 | — | `footermodele.html`<br>`modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/belvedere_nocturn.css`<br>`scripts/preview.js` | ales dinamic (DB)<br>⚠️ peste 250 linii |
 | `modele/botez_nour.html` | 163 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_nour.css` | ales dinamic (DB) |
 | `modele/botez_pearl.html` | 164 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/botez_pearl.css` | ales dinamic (DB) |
 | `modele/celestial_midnight.html` | 215 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/celestial_midnight.css` | ales dinamic (DB) |
@@ -574,7 +574,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `preview_templates_css/velvet_ivory.css` | 12.7 | `core/templates/modele/velvet_ivory.html` |
 | `public/gallery_public.css` | 11.9 | `core/templates/public/gallery_public.html` |
 | `public/gallery_public.js` | 37.8 | `core/templates/public/gallery_public.html` |
-| `public/public_shell.css` | 11.5 | `core/templates/modele/_public_nav.html` |
+| `public/public_shell.css` | 12.1 | `core/templates/modele/_public_nav.html` |
 | `scripts/preview.js` | 2.4 | `core/templates/modele/belvedere_nocturn.html` |
 | `scripts/site.js` | 5.3 | `core/templates/base.html` |
 | `styles_utilizator/base_dashboard.css` | 35.6 | `core/templates/utilizator/base_dashboard.html` |
@@ -683,8 +683,8 @@ _nimic_
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
 - core/templates/register.html — 296 linii (limită 250)
-- core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 286 linii (limită 250)
+- core/templates/modele/belvedere_nocturn.html — 285 linii (limită 250)
 - core/templates/legal/terms.html — 283 linii (limită 250)
 - core/templates/utilizator/stats_dashboard.html — 272 linii (limită 250)
 - core/templates/modele/velvet_ivory.html — 261 linii (limită 250)

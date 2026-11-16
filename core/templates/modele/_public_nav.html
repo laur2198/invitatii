@@ -5,6 +5,11 @@
 {% if previzualizare_nepublicata %}
 <div class="pub-preview-banner" role="status">Previzualizare — invitația nu e publicată încă. Doar voi și colaboratorii o vedeți; răspunsurile se pot trimite după publicare.</div>
 {% endif %}
+{% if messages %}{# B88: mesajele RSVP (erori, confirmare, plafon) — înainte, doar un șablon din 14 le afișa #}
+<div class="pub-mesaje" role="alert">
+  {% for message in messages %}<p class="pub-mesaj pub-mesaj--{{ message.tags|default:'info' }}">{{ message }}</p>{% endfor %}
+</div>
+{% endif %}
 {% if obj.data_nunti %}
 <div class="pub-countdown" id="pubCountdown" aria-live="polite"></div>
 <script nonce="{{ request.csp_nonce }}">

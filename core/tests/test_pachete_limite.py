@@ -18,26 +18,54 @@ class LimiteTest(TestCase):
     def setUp(self):
         self.owner = creeaza_user("ana")
 
-    def _rsvp(self, inv, persoane):
+    def _rsvp(self, inv, persoane, raspuns="da"):
+        from django.contrib.auth.models import AnonymousUser
         from django.contrib.messages.storage.fallback import FallbackStorage
         from django.contrib.sessions.backends.db import SessionStore
         from django.test import RequestFactory
-        request = RequestFactory().post("/", {"raspuns": "da", "prenume": "Ion", "nume": "Pop",
+        request = RequestFactory().post("/", {"raspuns": raspuns, "prenume": "Ion", "nume": "Pop",
                                               "numar_persoane": str(persoane)})
         request.session = SessionStore()
         request._messages = FallbackStorage(request)
-        from django.contrib.auth.models import AnonymousUser
         request.user = AnonymousUser()
+        self.ultimul_request = request
         return _process_rsvp_submission(request, inv, "inv_publica", {"slug_or_id": inv.link_personalizat})
 
-    def test_rsvp_peste_plafon_e_salvat_si_organizatorul_anuntat_o_data(self):
+    def _mesaje(self):
+        return [str(m) for m in self.ultimul_request._messages]
+
+    def test_rsvp_peste_plafon_e_refuzat_si_organizatorul_anuntat_o_data(self):
+        """Decizie 2026-11-16: plafonul anti-abuz e strict și la RSVP."""
+        from core.services.rsvp import MESAJ_LISTA_COMPLETA
         inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="esential")
         Raspunsuri.objects.create(invitatie=inv, confirmare=True, raspuns="da", nume="A", prenume="B",
                                   numar_persoane=999)
-        self._rsvp(inv, 2)  # 1001 → peste plafon
+        self.assertIsNone(self._rsvp(inv, 2))  # 1001 → refuzat
+        self.assertEqual(self._mesaje(), [MESAJ_LISTA_COMPLETA])
         self._rsvp(inv, 3)
-        self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 3)  # invitatul nu e refuzat
+        self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 1)
         self.assertEqual(Notificare.objects.filter(invitation=inv, titlu=TITLU_LIMITA_INVITATI).count(), 1)
+
+    def test_exact_la_plafon_trece_refuzul_si_poate_raman_neafectate(self):
+        inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="esential")
+        Raspunsuri.objects.create(invitatie=inv, confirmare=True, raspuns="da", nume="A", prenume="B",
+                                  numar_persoane=999)
+        self.assertIsNotNone(self._rsvp(inv, 1))  # exact 1000: acceptat
+        self.assertIsNotNone(self._rsvp(inv, 2, raspuns="nu"))
+        self.assertIsNotNone(self._rsvp(inv, 2, raspuns="poate"))
+        self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 4)
+        self.assertFalse(Notificare.objects.filter(invitation=inv, titlu=TITLU_LIMITA_INVITATI).exists())
+
+    def test_pagina_publica_arata_mesajul_prietenos(self):
+        inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="esential")
+        Raspunsuri.objects.create(invitatie=inv, confirmare=True, raspuns="da", nume="A", prenume="B",
+                                  numar_persoane=1000)
+        url = reverse("inv_publica", kwargs={"slug_or_id": inv.link_personalizat})
+        r = self.client.post(url, {"raspuns": "da", "prenume": "Ion", "nume": "Pop", "numar_persoane": "1"},
+                             follow=True)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Lista de confirmări a acestei invitații e completă. Contactați direct mirii.")
+        self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 1)
 
     def test_rsvp_fara_galerie_nu_da_token_de_galerie(self):
         from core.models import GalleryAccessToken

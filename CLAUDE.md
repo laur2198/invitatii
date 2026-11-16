@@ -126,7 +126,7 @@ Principiul: **folosirea e gratuită, rezultatul e plătit.** Drepturile țin de 
 | Galerie (add-on) | 199 lei | Pentru Esențial și Complet, 50 GB |
 
 - Exportul datelor contului (GDPR) e gratuit pentru toată lumea.
-- **Pachetele se diferențiază prin funcții, nu prin numărul de invitați.** Toate (inclusiv Gratuit) au același plafon anti-abuz: 1000 de invitați confirmați per invitație — strict la adăugarea manuală; la RSVP invitatul nu e refuzat niciodată, organizatorul e anunțat.
+- **Pachetele se diferențiază prin funcții, nu prin numărul de invitați.** Toate (inclusiv Gratuit) au același plafon anti-abuz: 1000 de invitați confirmați per invitație — strict și la adăugarea manuală, și la RSVP (invitatul vede „Lista de confirmări a acestei invitații e completă. Contactați direct mirii.”, organizatorul e anunțat). Refuzurile și „poate” nu sunt afectate.
 
 Limitele pachetelor trebuie **aplicate în cod**, nu doar declarate în model.
 

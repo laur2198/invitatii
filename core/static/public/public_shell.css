@@ -416,3 +416,9 @@
   font: 600 1rem/1.4 system-ui, sans-serif;
   color: #fff; background: #172A1E;
 }
+
+/* B88: mesajele după RSVP (erori, confirmare), comune tuturor șabloanelor; text ≥16px, contrast AA */
+.pub-mesaje { max-width: 640px; margin: 1rem auto; padding: 0 1rem; position: relative; z-index: 999; }
+.pub-mesaj { margin: 0 0 .5rem; padding: .875rem 1rem; border-radius: .5rem; font: 500 1rem/1.45 system-ui, sans-serif; background: #F5F3EE; color: #172A1E; border-left: 4px solid #566342; }
+.pub-mesaj--error { background: #FDECEC; color: #7A1010; border-left-color: #BA1A1A; }
+.pub-mesaj--success { background: #EAF3E6; color: #1E4620; border-left-color: #2E6B30; }

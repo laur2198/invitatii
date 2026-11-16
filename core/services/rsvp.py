@@ -116,13 +116,19 @@ def _notifica(invitatie, raspuns):
     programeaza(email_rsvp_nou, raspuns.pk)  # email către organizator, în fundal
 
 
-def _verifica_limita_invitati(invitatie):
-    """Plafonul anti-abuz (MAX_INVITATI): răspunsul invitatului se salvează oricum; organizatorul e anunțat o dată."""
+MESAJ_LISTA_COMPLETA = "Lista de confirmări a acestei invitații e completă. Contactați direct mirii."
+
+
+def _plafon_atins(invitatie, persoane: int) -> bool:
+    """Plafonul anti-abuz (MAX_INVITATI), strict și la RSVP (decizie 2026-11-16): confirmarea care l-ar depăși
+    nu se salvează; organizatorul e anunțat o singură dată. Refuzurile și „poate” nu sunt afectate."""
+    if not pachete.peste_plafon_invitati(invitatie, in_plus=persoane):
+        return False
     try:
-        if pachete.peste_plafon_invitati(invitatie):
-            notifica_limita_invitati(invitatie, pachete.MAX_INVITATI)
-    except Exception:  # anunțul nu trebuie să blocheze RSVP-ul
-        logger.exception("Verificarea limitei de invitați a eșuat (invitație %s)", invitatie.pk)
+        notifica_limita_invitati(invitatie, pachete.MAX_INVITATI)
+    except Exception:  # anunțul nu trebuie să transforme refuzul într-o eroare
+        logger.exception("Anunțul de plafon atins a eșuat (invitație %s)", invitatie.pk)
+    return True
 
 
 def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
@@ -144,11 +150,13 @@ def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=
         return None
 
     confirmare = raspuns_ales == Raspunsuri.RASPUNS_DA
+    if confirmare and _plafon_atins(invitatie, date["numar_persoane"]):
+        messages.error(request, MESAJ_LISTA_COMPLETA)
+        return None
     raspuns = Raspunsuri.objects.create(invitatie=invitatie, confirmare=confirmare, raspuns=raspuns_ales, **date)
     if confirmare:
         if pachete.are_functie(invitatie, pachete.GALERIE):  # B12: fără galerie în pachet, fără link de galerie
             _acorda_acces_galerie(request, invitatie, raspuns)
-        _verifica_limita_invitati(invitatie)
     else:
         _retrage_acces_galerie(request, invitatie, raspuns)
     messages.success(request, "Multumim! Ti-am inregistrat raspunsul.")
