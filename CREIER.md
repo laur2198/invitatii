@@ -29,6 +29,30 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 14. `deploy/CE_FACE_LAURENTIU.md`
   - [x] 15. (opțional) MAPA: apelurile `modul.functie` în coloana Servicii
 
+  **Predare (sesiunea s-a închis aici, 2026-11-16):**
+  - **Oprit la:** S2 cod complet, totul commit-uit și împins; arbore curat. Ultimul pas făcut: B75 notat în CREIER.
+    PR #2 (`s2-infra → main`) e **draft, doar pentru CI — NU se unește** fără aprobarea explicită a lui Laurențiu.
+  - **PR #1 e unit** în `main` (merge commit `470ffac`), deci hash-urile S1 din CREIER există în `main`.
+    `s2-infra` pornește din `77d2221` (= capul `s1-fundatie`) → PR #2 arată doar commit-urile S2, fără rebase.
+  - **Urmează (nu e cod, e la Laurențiu):** `deploy/CE_FACE_LAURENTIU.md` pașii 1–15 (conturi, chei, DNS, server,
+    testul de restaurare OBLIGATORIU, lista de verificare pe staging). Pentru cod: S3 din plan, după decizia de
+    design; deschise din S2 → B72 (galerie vs. 100 MB Cloudflare, S6), B74 (text ștergere cont pentru Meta), B75.
+  - **Context care nu se vede din cod:**
+    - Containerul de lucru NU ajunge la `challenges.cloudflare.com` (politica de rețea): testul Turnstile pe
+      endpoint-ul real rulează doar în CI (`TURNSTILE_RETEA=1`); local e sărit.
+    - Testele cu Redis real rulează doar cu `REDIS_URL` setat (CI are serviciu Redis; local: `redis-server`).
+    - În teste, `RATELIMIT_ENABLE=False` din runner; testele de limitare îl pornesc și îngheață ceasul
+      `django_ratelimit.core.time.time` (ferestre fixe → altfel instabile).
+    - `staticfiles/` rămas local face să treacă teste care pică în CI (collectstatic rulează DUPĂ teste în CI):
+      șterge-l înainte de verificare.
+    - CSP report-only: Chrome raportează un handler inline abia la declanșarea evenimentului → auditul S10 se
+      face cu clickuri. 12 șabloane au încă handler-e inline.
+    - Funcții Celery: emailurile pleacă prin `core.tasks.programeaza` (după commit); `send_ecard_broadcast`
+      rămâne sincron (funcție ascunsă la lansare).
+    - Generatorul MAPA a fost modificat de 2 ori în faza 2 (defecte): referințe la template-uri doar din contexte
+      de randare + cod viu; apeluri `modul.functie`. Limită cunoscută rămasă: helper-ele locale din view-uri
+      (ex. `_adauga` din `views/rsvp/raspunsuri.py`) nu propagă serviciile lor în coloana Servicii.
+
 - Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
   - [x] Q1. Șterge `core/utils.py` (logică de acces veche) — cod mort
   - [x] Q8/Q9. `.env.example` compatibil decouple; prod forțează SMTP; `test_setari` independent de `.env`
@@ -206,6 +230,23 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 ---
 
 ## 📌 Decizii luate (nu se rediscută fără motiv)
+
+- 2026-11-16 — **S2, aprobate de Laurențiu:**
+  - **Emailuri (M12):** se păstrează bun venit, notificarea RSVP către organizator, confirmarea plății; raportul
+    post-eveniment rămâne și se conectează în S7 (email după eveniment cu oferta de galerie). Șterse:
+    `send_gallery_upload_notification`, `send_first_view_notification`. Toate linkurile din emailuri sunt absolute.
+  - **R2 în două zone, alese pe câmp (`core/stocare.py`):** PUBLIC (bucket separat, `media.fioriuniti.ro`, cache
+    Cloudflare, URL stabil) doar pentru pozele afișate pe invitație și OG; PRIVAT (URL semnat, 1h) pentru galerie,
+    uploaduri de la invitați, chitanțe, avatare. Două bucket-uri, nu prefixe.
+  - **Rate limit pentru CGNAT:** login pe IP + cont (10/5 min) plus global pe IP (100/5 min); RSVP pe invitație + IP
+    (30/oră); înregistrare 5/oră/IP; contact 5/oră/IP; resetare parolă 5/oră/IP + 3/oră/email.
+  - **Conturi sociale:** Google cu unire automată la același email; **Facebook fără** (nu garantează verificarea
+    emailului → risc de preluare a contului), cu conectare manuală din „Conturi conectate”.
+  - **Verificarea emailului:** nu blochează contul; obligatorie la plată (din S2) și la publicare (S7, `poate_publica`).
+  - **Server:** SSH doar cu cheie, fără root și fără parole, fail2ban; ufw cu 443 doar pentru IP-urile Cloudflare.
+  - **Backup:** cheia privată `age` NU stă pe server — doar în password manager (+ copie offline); test de
+    restaurare obligatoriu înainte de lansare, cu cheia din password manager (data se trece aici).
+  - **CI:** PR draft `s2-infra → main` deschis doar pentru CI, fără merge.
 
 - 2026-11-16 — **B50: excepție aprobată O SINGURĂ DATĂ de la regula „nu edita migrații aplicate”** (Laurențiu). Motiv: nu există nicio bază PostgreSQL. `0002` schimbă `Invitatie.id` bigint → uuid, ceea ce pe PostgreSQL eșuează; patch-ul (`AlterIdInvitatieInUuid`) rulează SQL explicit doar pe vendor-ul `postgresql`, iar pe SQLite comportamentul e identic (SQL-ul generat e același). Regula rămâne în vigoare pentru orice altă migrație.
 - 2026-11-15 — Poziționare: organizator de nuntă B2C. Lansare 26 ian 2027.
