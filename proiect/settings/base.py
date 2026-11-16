@@ -224,5 +224,6 @@ from .jurnal import LOGGING, LOGS_DIR  # noqa: E402,F401
 FREE_EVENTS_ALLOWED = config('FREE_EVENTS_ALLOWED', default=1, cast=int)
 GALLERY_MAX_FILE_SIZE = config('GALLERY_MAX_FILE_SIZE', default=25 * 1024 * 1024, cast=int)  # 25 MB
 GALLERY_MAX_FILES_PER_REQUEST = config('GALLERY_MAX_FILES_PER_REQUEST', default=10, cast=int)
-GALLERY_MAX_MEDIA_PER_INVITATION = config('GALLERY_MAX_MEDIA_PER_INVITATION', default=500, cast=int)
+# B84: protecție anti-abuz, nu limită comercială (aceea e spațiul: 50 GB pe nuntă, services/pachete.py)
+GALLERY_MAX_MEDIA_PER_INVITATION = config('GALLERY_MAX_MEDIA_PER_INVITATION', default=10000, cast=int)
 GALLERY_MEDIA_PAGE_SIZE = config('GALLERY_MEDIA_PAGE_SIZE', default=16, cast=int)

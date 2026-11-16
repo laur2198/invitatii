@@ -272,6 +272,14 @@ class LimiteTest(TestCase):
         self.client.post(reverse("raspunsurile_mele"), {**date, "raspuns": "nu"})  # refuzurile nu contează
         self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 3)
 
+    def test_limita_de_fisiere_e_doar_anti_abuz(self):
+        """B84: 10.000 de fișiere pe invitație (cu originale de ~5 MB, cam cât încap în 50 GB)."""
+        from django.conf import settings
+
+        from core.services import galerie_upload
+        self.assertEqual(settings.GALLERY_MAX_MEDIA_PER_INVITATION, 10000)
+        self.assertEqual(galerie_upload.GALLERY_MAX_MEDIA_PER_INVITATION, 10000)
+
     def test_spatiul_galeriei(self):
         """Limita reală e 50 GB; în test 1 MB (GalleryMedia.size e int pe 32 de biți — un fișier ≤ 25 MB)."""
         inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="premium")
