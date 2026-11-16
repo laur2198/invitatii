@@ -20,12 +20,12 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 3. Stripe: upgrade cu diferența (credit = tot ce s-a plătit), add-on Galerie doar pentru Esențial, „Upgrade la Premium” pentru Complet, webhook idempotent
   - [x] 4. Emailul de după nuntă pe Celery beat (1–2 zile după, o singură dată, oferta potrivită pachetului)
   - [x] 6. PWA: manifest, iconițe, service worker doar pentru `/static/`
-  - [ ] 5. Galerie S8 backend: original + variantă web, video 500 MB, upload direct în R2, validare după conținut (B56), păstrare 12 luni cu remindere și perioadă de grație
+  - [x] 5. Galerie S8 backend: original + variantă web, video 500 MB, upload direct în R2, validare după conținut (B56), păstrare 12 luni cu remindere și perioadă de grație
     - [x] 5a. Original + variantă web (fără EXIF), stări, validare după conținut (B56), HEIC (`pillow-heif`) (a75e639)
     - [x] 5a'. Cod mort: `_compress_gallery_image` (înlocuit de procesare) — M19 (02f299a)
     - [x] 5b. Upload direct în R2 (URL semnat / multipart), confirmare, curățenie zilnică, teste pe S3 local (moto) + Chromium (9a078f4)
-    - [x] 5c. Păstrare 12 luni: remindere, marcare, grație 7 zile, limită pe rulare + Sentry _(acest commit)_
-    - [ ] 5d. CORS + lifecycle în `deploy/CE_FACE_LAURENTIU.md`
+    - [x] 5c. Păstrare 12 luni: remindere, marcare, grație 7 zile, limită pe rulare + Sentry (4295fdf)
+    - [x] 5d. CORS + lifecycle în `deploy/CE_FACE_LAURENTIU.md` (§4.5) + verificările pe staging (§15) _(acest commit)_
 
 - Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)
   - [x] 0. Documente: B76–B78, B56/B72 → S8, B74 → S9, decizii, tabelul de prețuri din CLAUDE.md (9851244)

@@ -148,12 +148,12 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 ## S8 · 4–10 ian · Ecrane critice + teste
 
 - [ ] Redesign: invitați/răspunsuri, grupuri, buget, checklist, plan de mese, galerie (organizator), colaboratori.
-- [ ] Galerie (decizie 2026-11-16: 50 GB pe nuntă, Premium și add-on):
-  - [ ] Originalul pozei păstrat + o variantă web generată pentru afișare: galeria afișează varianta web; ZIP-ul și download-ul dau originalul.
-  - [ ] Video până la 500 MB pe fișier.
-  - [ ] Upload direct din browser în R2 (URL-uri semnate, multipart), fără să treacă prin server — rezolvă și limita de 100 MB/cerere a Cloudflare (B72).
-  - [ ] Validarea tipului după conținut, nu după `content_type` (B56): după upload, înainte ca fișierul să apară în galerie.
-  - [ ] Păstrare 12 luni de la data nunții: email de reamintire la 11 luni („descărcați arhiva”), apoi ștergere.
+- [x] Galerie (decizie 2026-11-16: 50 GB pe nuntă, Premium și add-on): — backend `s7-s8-backend`; UI-ul organizatorului rămâne la redesign (B94)
+  - [x] Originalul pozei păstrat + o variantă web generată pentru afișare: galeria afișează varianta web; ZIP-ul și download-ul dau originalul. — `services/galerie_procesare.py` (2048 px, fără EXIF/GPS; HEIC)
+  - [x] Video până la 500 MB pe fișier. — doar prin upload-ul direct (multipart)
+  - [x] Upload direct din browser în R2 (URL-uri semnate, multipart), fără să treacă prin server — rezolvă și limita de 100 MB/cerere a Cloudflare (B72). — `services/galerie_direct.py`; CORS + lifecycle: CE_FACE §4.5
+  - [x] Validarea tipului după conținut, nu după `content_type` (B56): după upload, înainte ca fișierul să apară în galerie.
+  - [x] Păstrare 12 luni de la data nunții: email de reamintire la 11 luni („descărcați arhiva”), apoi ștergere. — remindere la 11 luni, 14 și 2 zile; marcare la 12 luni; ștergere după 7 zile de grație; limită 20/etapă + Sentry (`services/pastrare_galerie.py`)
 - [ ] Teste automate pe fluxurile critice: înregistrare → onboarding → editor → plată (Stripe test) → publicare → RSVP → răspunsul apare la organizator → upload galerie invitat → moderare.
 - [ ] Verificare permisiuni: un user nu poate accesa datele altui user (test pe fiecare view cu `pk`/`id`).
 

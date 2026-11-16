@@ -69,7 +69,29 @@ ce urmează se salvează acolo. **Activează 2FA pe password manager și pe fiec
 4. Pe `fiori-backup` deschizi Settings → **Object lifecycle rules**:
    - ștergere după **30 de zile**: plasă de siguranță; scriptul păstrează oricum 14;
    - abort incomplete multipart uploads după 1 zi.
-5. **R2 → Manage API Tokens**. Creezi trei tokenuri, fiecare limitat la bucket-urile lui:
+5. Pe `fiori-privat` (galeria urcă din browser **direct** în bucket, fără să treacă prin server — S8):
+   - Settings → **CORS Policy** → Add CORS policy, exact asta (`ETag` e obligatoriu: fără el, clipurile mari,
+     urcate pe bucăți, nu se pot finaliza):
+
+     ```json
+     [
+       {
+         "AllowedOrigins": ["https://fioriuniti.ro"],
+         "AllowedMethods": ["PUT"],
+         "AllowedHeaders": ["content-type"],
+         "ExposeHeaders": ["ETag"],
+         "MaxAgeSeconds": 3600
+       }
+     ]
+     ```
+
+     Pe `fiori-staging-privat`: la fel, cu `"AllowedOrigins": ["https://staging.fioriuniti.ro"]`. Dacă site-ul ajunge
+     să fie servit și pe `www.fioriuniti.ro` (nu doar redirect), adaugi și originea aceea.
+   - Settings → **Object lifecycle rules** → doar **„Abort incomplete multipart uploads” după 1 zi** (un clip
+     abandonat la jumătate nu mai ocupă spațiu). **Fără** regulă de ștergere a obiectelor pe acest bucket: aici stau și
+     chitanțele și avatarele; galeria se șterge din aplicație, după 12 luni, cu remindere (`pastrare_galerie`).
+   - Idem pe `fiori-staging-privat`.
+6. **R2 → Manage API Tokens**. Creezi trei tokenuri, fiecare limitat la bucket-urile lui:
 
    | Token | Permisiune | Bucket-uri | → .env |
    |---|---|---|---|
@@ -240,6 +262,8 @@ Faci asta cu cheia luată din password manager. Dacă testul nu reușește, nu l
 | ☐ | Facebook login | cont nou; cu email existent NU se unește automat |
 | ☐ | RSVP pe o invitație | cu Turnstile; organizatorul primește email |
 | ☐ | Galerie | upload de la invitat → în `fiori-staging-privat`; URL-ul pozei are `X-Amz-Signature` și expiră |
+| ☐ | Galerie, upload direct (CORS) | de pe telefon: o poză și un clip de ≥ 30 MB; în DevTools → Network apar PUT-uri spre `<account>.r2.cloudflarestorage.com` (clipul: mai multe), fără erori CORS în consolă; ambele apar în galerie după câteva secunde |
+| ☐ | Păstrarea galeriei | `manage.py pastrare_galerie --dry-run` rulează fără erori; `journalctl -u fioriuniti-beat@staging` arată `core.tasks.pastrare_galerie` zilnic |
 | ☐ | Previzualizare WhatsApp / Facebook | linkul invitației arată coperta (de pe `media-staging.fioriuniti.ro`); Facebook Sharing Debugger |
 | ☐ | Plată Stripe (test) | card `4242 4242 4242 4242` → plata apare „Plătit”, bonul vine pe email (webhook) |
 | ☐ | Contact | mesajul ajunge la `hello@fioriuniti.ro` (B70, B73) |

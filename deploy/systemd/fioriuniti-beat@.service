@@ -1,4 +1,4 @@
-# Celery beat (programări: raport post-eveniment, curățarea sesiunilor). UNUL singur pe instanță.
+# Celery beat (programări: raport post-eveniment, păstrarea galeriei, uploaduri abandonate, sesiuni). UNUL singur pe instanță.
 [Unit]
 Description=Fiori Uniti (%i) — Celery beat
 After=network-online.target redis-server.service
