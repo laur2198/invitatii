@@ -93,8 +93,13 @@ class SetariPeMediiTest(SimpleTestCase):
         self.assertIn("no issues", rezultat.stdout)
 
 
+# Statice fără manifest (ca în restul testelor): pagina 404 nu trebuie să depindă de un collectstatic rulat
+# înainte (în CI rulează după teste).
 PROXY = (
-    "import django; django.setup(); from django.test import Client; c = Client(); "
+    "import django; django.setup(); from django.conf import settings as s; from django.test import Client; "
+    "from django.test.utils import override_settings; "
+    "st = {**s.STORAGES, 'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}}; "
+    "o = override_settings(STORAGES=st); o.enable(); c = Client(); "
     "r1 = c.get('/b24-nu-exista/'); r2 = c.get('/b24-nu-exista/', HTTP_X_FORWARDED_PROTO='https'); "
     "print(r1.status_code, r1.get('Location', ''), r2.status_code, r2.get('Location', ''))"
 )
