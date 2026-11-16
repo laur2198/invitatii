@@ -21,6 +21,7 @@ from core.models import (
     Raspunsuri,
 )
 from core.services.cont import anonimizeaza_cont
+from core.services.verificare_email import email_verificat, trimite_verificare
 
 
 @login_required
@@ -54,6 +55,7 @@ def cont_setari(request):
         "profile_form": profile_form,
         "password_form": password_form,
         "profile": profile,
+        "email_verificat": email_verificat(request.user),
     })
 
 
@@ -149,3 +151,16 @@ def cont_export_date(request):
     )
     response["Content-Disposition"] = 'attachment; filename="fioriuniti-datele-mele.json"'
     return response
+
+
+@login_required
+@require_POST
+def cont_retrimite_verificare(request):
+    """Retrimite linkul de confirmare a emailului (allauth limitează retrimiterile)."""
+    if email_verificat(request.user):
+        messages.info(request, "Adresa ta de email e deja confirmată.")
+    elif trimite_verificare(request, request.user):
+        messages.success(request, "Ți-am trimis din nou linkul de confirmare.")
+    else:
+        messages.error(request, "Adaugă o adresă de email în cont ca să o poți confirma.")
+    return redirect("cont_setari")

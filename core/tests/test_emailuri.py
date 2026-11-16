@@ -97,8 +97,8 @@ class FluxuriTest(TestCase):
     def test_inregistrarea_trimite_bun_venit(self):
         with self.captureOnCommitCallbacks(execute=True):
             self._inregistreaza()
-        self.assertEqual([m.to for m in mail.outbox], [["nou@exemplu.ro"]])
-        self.assertIn("Bun venit", mail.outbox[0].subject)
+        bun_venit = [m for m in mail.outbox if "Bun venit" in m.subject]  # + emailul de confirmare a adresei
+        self.assertEqual([m.to for m in bun_venit], [["nou@exemplu.ro"]])
 
     def _inregistreaza(self):
         self.client.post(reverse("register"), {"username": "nou", "email": "nou@exemplu.ro", "prenume": "N",

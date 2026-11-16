@@ -16,7 +16,7 @@
 
 - [Pagini publice și blog](#f-public) — 9 rute
 - [Autentificare](#f-autentificare) — 7 rute
-- [Cont](#f-cont) — 4 rute
+- [Cont](#f-cont) — 5 rute
 - [Dashboard](#f-dashboard) — 2 rute
 - [Notificări](#f-notificari) — 4 rute
 - [Invitație, catalog și export](#f-invitatie) — 12 rute
@@ -73,23 +73,24 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/login/` | `login` | core/views/autentificare.py:49 | `login.html` | — | `AuthenticationForm` | `services.limite.login_limitat` | — |
+| `/login/` | `login` | core/views/autentificare.py:52 | `login.html` | — | `AuthenticationForm` | `services.limite.login_limitat` | — |
 | `/logout/` | `logout` | pachet: `django.contrib.auth.views.LogoutView` | `registration/logged_out.html (implicit pachet)` | — | — | — | — |
-| `/parola/resetare/` | `password_reset` | core/views/autentificare.py:83 | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | `PasswordResetForm` | `services.limite.resetare_limitata` | — |
+| `/parola/resetare/` | `password_reset` | core/views/autentificare.py:86 | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | `PasswordResetForm` | `services.limite.resetare_limitata` | — |
 | `/parola/resetare/<uidb64>/<token>/` | `password_reset_confirm` | pachet: `django.contrib.auth.views.PasswordResetConfirmView` | `auth/password_reset_confirm.html` | — | — | — | — |
 | `/parola/resetare/gata/` | `password_reset_complete` | pachet: `django.contrib.auth.views.PasswordResetCompleteView` | `auth/password_reset_complete.html` | — | — | — | — |
 | `/parola/resetare/trimis/` | `password_reset_done` | pachet: `django.contrib.auth.views.PasswordResetDoneView` | `auth/password_reset_done.html` | — | — | — | — |
-| `/register/` | `register` | core/views/autentificare.py:23 | `register.html` | `Notificare` | `SignupForm` | `services.cont_nou.la_cont_nou`<br>`services.limite.inregistrare_limitata` | — |
+| `/register/` | `register` | core/views/autentificare.py:24 | `register.html` | `EmailAddress`<br>`Notificare` | `SignupForm` | `services.cont_nou.la_cont_nou`<br>`services.limite.inregistrare_limitata`<br>`services.verificare_email.trimite_verificare` | — |
 
 <a id="f-cont"></a>
 ### Cont
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/export-date/` | `cont_export_date` | core/views/cont.py:92 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
-| `/cont/onboarding/gata/` | `onboarding_done` | core/views/cont.py:62 | — | `Profile` | — | — | — |
-| `/cont/setari/` | `cont_setari` | core/views/cont.py:27 | `utilizator/cont_setari.html` | `Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | — | — |
-| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:70 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
+| `/cont/export-date/` | `cont_export_date` | core/views/cont.py:94 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
+| `/cont/onboarding/gata/` | `onboarding_done` | core/views/cont.py:64 | — | `Profile` | — | — | — |
+| `/cont/setari/` | `cont_setari` | core/views/cont.py:28 | `utilizator/cont_setari.html` | `EmailAddress`<br>`Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | `services.verificare_email.email_verificat` | — |
+| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:72 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
+| `/cont/verificare-email/` | `cont_retrimite_verificare` | core/views/cont.py:158 | — | `EmailAddress` | — | `services.verificare_email.email_verificat`<br>`services.verificare_email.trimite_verificare` | — |
 
 <a id="f-dashboard"></a>
 ### Dashboard
@@ -250,14 +251,14 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/plati/` | `plati` | core/views/plati.py:168 | `utilizator/plati.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:193 | `plata/factura.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:178 | — | `Notificare`<br>`Purchase` | — | `services.plati.trimite_bon` | — |
-| `/preturi/` | `preturi` | core/views/plati.py:29 | `preturi.html` | `Plan` | — | — | — |
-| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:133 | `plata/cancel.html` | — | — | — | — |
-| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:39 | — | `Invitatie`<br>`Plan`<br>`Purchase` | — | `services.parametri.uuid_valid` | — |
-| `/stripe/success/` | `stripe_success` | core/views/plati.py:109 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
-| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:139 | — | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
+| `/cont/plati/` | `plati` | core/views/plati.py:175 | `utilizator/plati.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:200 | `plata/factura.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:185 | — | `Notificare`<br>`Purchase` | — | `services.plati.trimite_bon` | — |
+| `/preturi/` | `preturi` | core/views/plati.py:30 | `preturi.html` | `Plan` | — | — | — |
+| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:140 | `plata/cancel.html` | — | — | — | — |
+| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:40 | — | `EmailAddress`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.parametri.uuid_valid`<br>`services.verificare_email.poate_plati`<br>`services.verificare_email.trimite_verificare` | — |
+| `/stripe/success/` | `stripe_success` | core/views/plati.py:116 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
+| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:146 | — | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
 
 <a id="f-suport"></a>
 ### Suport
@@ -488,7 +489,7 @@
 | `utilizator/base_dashboard.html` | 563 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
 | `utilizator/checklist.html` | 568 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/colaboratori.html` | 636 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/cont_setari.html` | 416 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/cont_setari.html` | 418 | `utilizator/base_dashboard.html` | `utilizator/partials/confirmare_email.html` | — | ⚠️ peste 250 linii |
 | `utilizator/cont_sterge.html` | 187 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/dar_digital.html` | 494 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/dashboard.html` | 783 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
@@ -507,6 +508,7 @@
 | `utilizator/invitatiile_mele.html` | 475 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/notificari.html` | 81 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/organizare_mese.html` | 1219 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/partials/confirmare_email.html` | 13 | — | — | — | — |
 | `utilizator/plati.html` | 348 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/playlist.html` | 350 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/raport_eveniment.html` | 191 | `utilizator/base_dashboard.html` | — | — | — |
@@ -622,7 +624,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (39)
+### Fișiere peste limita de linii (40)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -649,13 +651,14 @@ _nimic_
 - core/templates/utilizator/ecard_editor.html — 437 linii (limită 250)
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
 - core/templates/base.html — 420 linii (limită 250)
-- core/templates/utilizator/cont_setari.html — 416 linii (limită 250)
+- core/templates/utilizator/cont_setari.html — 418 linii (limită 250)
 - core/templates/suport/articol.html — 397 linii (limită 250)
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
 - core/templates/register.html — 324 linii (limită 250)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
+- proiect/settings/base.py — 305 linii (limită 300)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 286 linii (limită 250)
 - core/templates/legal/terms.html — 283 linii (limită 250)

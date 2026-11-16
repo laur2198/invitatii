@@ -142,16 +142,26 @@ SITE_ID = config('SITE_ID', default=1, cast=int)
 # ── django-allauth ────────────────────────────────────────────────────────────
 ACCOUNT_LOGIN_METHODS = {'email', 'username'}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
-ACCOUNT_EMAIL_VERIFICATION = 'optional'   # schimbă în 'mandatory' după ce ai SMTP
+ACCOUNT_EMAIL_VERIFICATION = 'optional'   # nu blochează accesul; e cerută la plată (și la publicare, S7)
 ACCOUNT_LOGIN_REDIRECT_URL = 'dashboard'
 ACCOUNT_LOGOUT_REDIRECT_URL = 'home'
 ACCOUNT_EMAIL_SUBJECT_PREFIX = 'Fiori Uniti — '  # implicit „[<Site.name>] ” (B69)
+ACCOUNT_ADAPTER = 'core.adaptoare.AdaptorCont'   # link de confirmare din SITE_URL, trimitere prin Celery
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = 'dashboard'
+# B20: unire automată la același email DOAR pentru Google (emailul e verificat de Google). Facebook nu
+# garantează verificarea → fără unire automată (risc de preluare a contului); userul se loghează și
+# conectează Facebook din „Conturi conectate”. EMAIL_AUTHENTICATION global rămâne False (altfel s-ar
+# aplica tuturor providerilor).
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'online'},
         'OAUTH_PKCE_ENABLED': True,
+        'EMAIL_AUTHENTICATION': True,
         'APP': {
             'client_id': config('GOOGLE_CLIENT_ID', default=''),
             'secret': config('GOOGLE_CLIENT_SECRET', default=''),
@@ -161,6 +171,8 @@ SOCIALACCOUNT_PROVIDERS = {
         'METHOD': 'oauth2',
         'SCOPE': ['email', 'public_profile'],
         'FIELDS': ['id', 'email', 'name', 'first_name', 'last_name'],
+        'EMAIL_AUTHENTICATION': False,
+        'VERIFIED_EMAIL': False,
         'APP': {
             'client_id': config('FACEBOOK_APP_ID', default=''),
             'secret': config('FACEBOOK_APP_SECRET', default=''),

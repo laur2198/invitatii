@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import stripe
+from allauth.account.models import EmailAddress
 from django.contrib.messages import get_messages
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -35,6 +36,8 @@ class BazaPlati(TestCase):
     def setUp(self):
         self.user = creeaza_user("ana")
         self.plan = Plan.objects.create(name="Complet", slug="complet", price=Decimal("299.00"))
+        # S2: plata cere email confirmat (test_verificare_email acoperă cazul neconfirmat).
+        EmailAddress.objects.create(user=self.user, email=self.user.email, verified=True, primary=True)
         self.client.force_login(self.user)
 
     def purchase(self, **campuri):

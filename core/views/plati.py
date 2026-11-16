@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 from core.models import Invitatie, Plan, Purchase
 from core.services.parametri import uuid_valid
 from core.services.plati import confirma_plata, trimite_bon
+from core.services.verificare_email import poate_plati, trimite_verificare
 
 _stripe_logger = _logging.getLogger("stripe")
 
@@ -40,6 +41,12 @@ def stripe_create_checkout(request):
     """Crează o sesiune Stripe Checkout pentru un plan."""
     plan_slug = request.POST.get("plan_slug", "").strip()
     inv_id = uuid_valid(request.POST.get("inv_id"))  # B67: id invalid → ignorat, nu 500
+
+    if not poate_plati(request.user):  # S2: emailul confirmat e obligatoriu înainte de plată
+        trimis = trimite_verificare(request, request.user)
+        messages.warning(request, "Confirmă-ți adresa de email înainte de plată."
+                         + (" Ți-am trimis linkul de confirmare." if trimis else ""))
+        return redirect("preturi")
 
     plan = Plan.objects.filter(slug=plan_slug, is_active=True).first()
     if not plan:

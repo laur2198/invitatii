@@ -9,3 +9,5 @@ class CoreConfig(AppConfig):
     def ready(self):
         from core.services.site import sincronizeaza_site
         post_migrate.connect(sincronizeaza_site, sender=self, dispatch_uid="core.sincronizeaza_site")
+        from core import semnale
+        semnale.conecteaza()

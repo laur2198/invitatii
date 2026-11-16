@@ -16,6 +16,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from core.forms import SignupForm
 from core.services.cont_nou import la_cont_nou
 from core.services.limite import MESAJ_LIMITA, inregistrare_limitata, login_limitat, resetare_limitata
+from core.services.verificare_email import trimite_verificare
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +38,8 @@ def register_viewer(request):
             # Cu 2 backend-uri configurate, login() fără authenticate() cere backend explicit.
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             la_cont_nou(user)
+            if trimite_verificare(request, user):
+                messages.info(request, "Ți-am trimis un email de confirmare. Confirmarea e necesară înainte de plată.")
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect("dashboard")

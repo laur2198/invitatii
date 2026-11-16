@@ -20,7 +20,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 5. R2: zona PUBLICĂ (poze invitație, OG, `media.fioriuniti.ro`) + zona PRIVATĂ (galerie, chitanțe, avatare; URL semnat 1h)
   - [x] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
   - [x] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
-  - [ ] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
+  - [x] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
   - [ ] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
   - [ ] 10. B40 CSP report-only cu nonce + endpoint de raportare
   - [ ] 11. `/healthz/` (DB, Redis, storage)
@@ -84,7 +84,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 |---|---|---|---|---|
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
-| B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
 | B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
 | B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
 | B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → ~~500 cu textul excepției în JSON~~ (din 2026-11-16: 400 cu mesaj generic + log; rămâne validarea de format/unicitate a slug-ului) | S5 |
@@ -174,6 +173,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B20 | 2026-11-16 | _(acest commit)_ | 🟡 Conturi sociale: Google se unește automat cu contul existent la același email (verificat de Google); Facebook nu (nu garantează verificarea → risc de preluare a contului) — conectare manuală din „Conturi conectate”. Contul social nou primește `Profile` (onboarding nebifat) și bun venit. Verificarea emailului: trimisă la înregistrare, nu blochează contul, obligatorie la plată (la publicare din S7: `poate_publica`, test pregătit); linkul de confirmare din `SITE_URL`, trimis prin Celery |
 | B69 | 2026-11-16 | `bb8fe17` | 🔴 **Resetarea parolei trimitea linkul spre `https://example.com/...`**: domeniul venea din `django.contrib.sites` (Site implicit „example.com”, niciodată setat). Acum: linkul de resetare ia domeniul și protocolul din `SITE_URL`; Site-ul e sincronizat din `SITE_URL` la fiecare `migrate` (allauth); prefixul subiectelor allauth „Fiori Uniti — ” |
 | B14 | 2026-11-16 | `8177c5f` | 🟡 Media pe disc local în prod → Cloudflare R2, două bucket-uri (`core/stocare.py`, zonă aleasă pe câmp): PUBLIC (poze invitație, blog, șabloane; `media.fioriuniti.ro`, fără semnătură, cache 1 an) și PRIVAT (galerie, chitanțe, avatare; URL semnat 1h; și `default`). `og:image` reparat (`url_absolut`: `{{ site_url }}{{ url }}` ar fi dat „https://fioriuniti.rohttps://media…”). Migrația 0053 doar pe stare |
 | B19 | 2026-11-16 | `50769e6` | 🟡 Rate limit și pe înregistrare (5/oră/IP), resetare parolă (5/oră/IP + 3/oră/email), contact (5/oră/IP), RSVP (30/oră pe invitație + IP). Formularele allauth paralele (`/social/login|signup|password/reset/`) trimit acum la view-urile proprii — altfel ocoleau limitele |

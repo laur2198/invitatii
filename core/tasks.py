@@ -56,6 +56,16 @@ def email_cont_sters(email: str) -> bool:
     return emails.send_account_deletion_confirmation(SimpleNamespace(email=email), ridica=True)
 
 
+@shared_task(**REINCERCARE)
+def email_brut(mesaj: dict) -> bool:
+    """Un email deja compus (ex. de allauth: confirmarea adresei), trimis în fundal."""
+    from django.core.mail import EmailMultiAlternatives
+    email = EmailMultiAlternatives(mesaj["subiect"], mesaj["corp"], mesaj["de_la"], mesaj["catre"],
+                                   alternatives=[tuple(a) for a in mesaj.get("alternative", [])])
+    email.content_subtype = mesaj.get("tip", "plain")
+    return email.send() == 1
+
+
 @shared_task
 def rapoarte_post_eveniment(days_ago: int = 1) -> dict:
     from core.services.rapoarte import trimite_rapoarte
