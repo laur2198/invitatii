@@ -227,7 +227,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("  CONT DE TEST GATA"))
         self.stdout.write(self.style.SUCCESS("=================================="))
         self.stdout.write("  URL login :  /login/")
-        self.stdout.write("  Username  :  " + USERNAME)
+        self.stdout.write("  Email     :  " + user.email + "  (login-ul se face cu emailul)")
         self.stdout.write("  Parola    :  (din CONT_TEST_PAROLA, .env)")
         self.stdout.write("  Template  :  " + sablon)
         self.stdout.write("  Invitatie :  /inv/" + SLUG + "/")

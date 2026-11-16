@@ -76,7 +76,7 @@
           {% for u in recent_users %}
           <tr>
             <td>{{ u.date_joined|date:"d.m.Y H:i" }}</td>
-            <td>{{ u.username }}</td>
+            <td>{{ u.email|default:u.username }}</td>
             <td>{{ u.email }}</td>
             <td>{{ u.last_login|date:"d.m.Y H:i"|default:"—" }}</td>
           </tr>

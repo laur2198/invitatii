@@ -1,4 +1,5 @@
 {% extends 'utilizator/base_dashboard.html' %}
+{% load utilizator %}
 {% load static %}
 
 {% block page_help_text %}
@@ -452,7 +453,7 @@
         {# Owner row #}
         <tr class="col-row col-row--owner">
           <td>{{ current_invitation.owner.email }}</td>
-          <td>{{ current_invitation.owner.get_full_name|default:current_invitation.owner.username }}</td>
+          <td>{{ current_invitation.owner|nume_afisat }}</td>
           <td><span class="col-badge col-badge--owner">Proprietar</span></td>
           <td><span class="col-badge col-badge--accepted">Activ</span></td>
           <td>—</td>
@@ -463,7 +464,7 @@
           <td>{{ collab.email }}</td>
           <td>
             {% if collab.user %}
-              {{ collab.user.get_full_name|default:collab.user.username }}
+              {{ collab.user|nume_afisat }}
             {% else %}
               <em style="color:rgba(23,42,30,.3)">—</em>
             {% endif %}

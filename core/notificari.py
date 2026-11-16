@@ -11,6 +11,8 @@ import logging
 
 from django.urls import reverse
 
+from core.services.utilizator import prenume_salut
+
 logger = logging.getLogger("core")
 
 
@@ -131,7 +133,7 @@ def notifica_bun_venit(user) -> None:
     _creeaza(
         user=user,
         tip="bun_venit",
-        titlu=f"Bun venit, {user.first_name or user.username}!",
+        titlu=f"Bun venit, {prenume_salut(user)}!" if prenume_salut(user) else "Bun venit!",
         mesaj="Contul tău Fiori Uniti a fost creat. Începe prin a crea prima ta invitație.",
         link=link,
     )

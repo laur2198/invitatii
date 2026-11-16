@@ -16,6 +16,7 @@ from core.models import ActivityLog, EventCollaborator
 from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
 from core.services.activitate import log_activity
 from core.services.parametri import uuid_valid
+from core.services.utilizator import nume_afisat
 from core.tasks import email_colaborator, programeaza
 
 logger = logging.getLogger(__name__)
@@ -116,7 +117,7 @@ def colaborator_invita(request):
     accept_url = request.build_absolute_uri(
         reverse("colaborator_accepta", kwargs={"token": collab.token})
     )
-    inviter_name = request.user.get_full_name() or request.user.username
+    inviter_name = nume_afisat(request.user)
     programeaza(email_colaborator, collab.pk, accept_url, inviter_name)
 
     log_activity(

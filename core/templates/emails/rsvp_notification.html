@@ -2,7 +2,7 @@
 {% block subject %}Răspuns nou la invitația ta{% endblock %}
 {% block body %}
 <h2>Ai primit un răspuns nou!</h2>
-<p>Salut, {{ owner.first_name|default:owner.username }},</p>
+<p>Salut{% if owner.first_name %}, {{ owner.first_name }}{% endif %},</p>
 <p><strong>{{ raspuns.prenume }} {{ raspuns.nume }}</strong> a răspuns la invitația <em>{{ invitation.titlu_eveniment|default:invitation }}</em>.</p>
 
 <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">

@@ -68,12 +68,17 @@ def onboarding_done(request):
     return JsonResponse({"ok": True})
 
 
+def _text_confirmare_stergere(user) -> str:
+    """B78: ștergerea se confirmă cu emailul (username-ul e generat); cont fără email → „ȘTERGE”."""
+    return user.email or "ȘTERGE"
+
+
 @login_required
 def cont_sterge(request):
     if request.method == "POST":
         confirm = request.POST.get("confirm_delete", "").strip()
-        if confirm != request.user.username:
-            messages.error(request, "Numele de utilizator introdus nu corespunde. Contul nu a fost șters.")
+        if confirm.lower() != _text_confirmare_stergere(request.user).lower():
+            messages.error(request, "Textul introdus nu corespunde. Contul nu a fost șters.")
             return redirect("cont_setari")
 
         anonimizeaza_cont(request.user)
@@ -87,6 +92,7 @@ def cont_sterge(request):
 
     return render(request, "utilizator/cont_sterge.html", {
         "sidebar_active": "cont_setari",
+        "text_confirmare": _text_confirmare_stergere(request.user),
     })
 
 

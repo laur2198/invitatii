@@ -15,6 +15,7 @@ from core.services.galerie_upload import (
 )
 from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
 from core.services.turnstile import turnstile_valid
+from core.services.utilizator import nume_afisat
 
 
 def _e_organizator(request, invitation) -> bool:
@@ -52,7 +53,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
 
     elemente, erori = salveaza_fisiere(fisiere, invitation, owner=request.user)
     if elemente:
-        notifica_foto_noua(invitation, request.user.get_full_name() or request.user.username)
+        notifica_foto_noua(invitation, nume_afisat(request.user))
     return _raspuns(elemente, erori)
 
 

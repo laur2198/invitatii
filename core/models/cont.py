@@ -14,6 +14,8 @@ class Profile(models.Model):
     phone = models.CharField(max_length=30, blank=True)
     currency = models.CharField(max_length=10, blank=True, default='RON')
     onboarding_done = models.BooleanField(default=False)
+    # B18: dovada acceptării termenilor (formular: la înregistrare; Google/Facebook: în onboarding).
+    termeni_acceptati_la = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         # user_id e coloana locala — nu declanseaza query extra fara select_related

@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 from core.models import Invitatie, Plan, Purchase
 from core.services.parametri import uuid_valid
 from core.services.plati import confirma_plata, trimite_bon
+from core.services.utilizator import nume_afisat
 from core.services.verificare_email import poate_plati, trimite_verificare
 
 _stripe_logger = _logging.getLogger("stripe")
@@ -60,7 +61,7 @@ def stripe_create_checkout(request):
     # Crează Purchase pending
     purchase = Purchase.objects.create(
         user=request.user,
-        client_nume=request.user.get_full_name() or request.user.username,
+        client_nume=nume_afisat(request.user),
         client_email=request.user.email,
         plan=plan,
         invitation=invitation,

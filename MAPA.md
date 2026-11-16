@@ -74,24 +74,24 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/login/` | `login` | core/views/autentificare.py:63 | `login.html` | — | `AuthenticationForm` | `services.limite.login_limitat` | — |
+| `/login/` | `login` | core/views/autentificare.py:62 | `login.html` | — | `LoginEmailForm` | `services.limite.login_limitat` | — |
 | `/logout/` | `logout` | pachet: `django.contrib.auth.views.LogoutView` | `registration/logged_out.html (implicit pachet)` | — | — | — | — |
-| `/parola/resetare/` | `password_reset` | core/views/autentificare.py:97 | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | `PasswordResetForm` | `services.limite.resetare_limitata`<br>`services.turnstile.turnstile_valid` | — |
+| `/parola/resetare/` | `password_reset` | core/views/autentificare.py:96 | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | `PasswordResetForm` | `services.limite.resetare_limitata`<br>`services.turnstile.turnstile_valid` | — |
 | `/parola/resetare/<uidb64>/<token>/` | `password_reset_confirm` | pachet: `django.contrib.auth.views.PasswordResetConfirmView` | `auth/password_reset_confirm.html` | — | — | — | — |
 | `/parola/resetare/gata/` | `password_reset_complete` | pachet: `django.contrib.auth.views.PasswordResetCompleteView` | `auth/password_reset_complete.html` | — | — | — | — |
 | `/parola/resetare/trimis/` | `password_reset_done` | pachet: `django.contrib.auth.views.PasswordResetDoneView` | `auth/password_reset_done.html` | — | — | — | — |
-| `/register/` | `register` | core/views/autentificare.py:48 | `register.html` | — | `SignupForm` | — | — |
+| `/register/` | `register` | core/views/autentificare.py:47 | `register.html` | — | `SignupForm` | — | — |
 
 <a id="f-cont"></a>
 ### Cont
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/export-date/` | `cont_export_date` | core/views/cont.py:94 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
+| `/cont/export-date/` | `cont_export_date` | core/views/cont.py:100 | — | `ActivityLog`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
 | `/cont/onboarding/gata/` | `onboarding_done` | core/views/cont.py:64 | — | `Profile` | — | — | — |
 | `/cont/setari/` | `cont_setari` | core/views/cont.py:28 | `utilizator/cont_setari.html` | `EmailAddress`<br>`Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | `services.verificare_email.email_verificat` | — |
-| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:72 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
-| `/cont/verificare-email/` | `cont_retrimite_verificare` | core/views/cont.py:158 | — | `EmailAddress` | — | `services.verificare_email.email_verificat`<br>`services.verificare_email.trimite_verificare` | — |
+| `/cont/sterge/` | `cont_sterge` | core/views/cont.py:77 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
+| `/cont/verificare-email/` | `cont_retrimite_verificare` | core/views/cont.py:164 | — | `EmailAddress` | — | `services.verificare_email.email_verificat`<br>`services.verificare_email.trimite_verificare` | — |
 
 <a id="f-dashboard"></a>
 ### Dashboard
@@ -162,8 +162,8 @@
 | `/galerie-publica/<str:slug_or_id>/mesaj/` | `galerie_publica_message_api` | core/views/galerie/public.py:37 | — | `Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/modereaza/` | `galerie_moderare` | core/views/galerie/moderare.py:20 | — | `ActivityLog`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.activitate.log_activity` | — |
 | `/galerie-publica/<str:slug_or_id>/pending/` | `galerie_pending` | core/views/galerie/moderare.py:86 | — | `GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie._serialize_gallery_media` | — |
-| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:60 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere`<br>`services.galerie_upload.token_invitat`<br>`services.turnstile.turnstile_valid` | — |
-| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:40 | — | `GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere` | — |
+| `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:61 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere`<br>`services.galerie_upload.token_invitat`<br>`services.turnstile.turnstile_valid` | — |
+| `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:41 | — | `GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere`<br>`services.utilizator.nume_afisat` | — |
 | `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:18 | `utilizator/galerie_foto.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.galerie._gather_invitation_media` | — |
 | `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/galerie/export.py:22 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
 | `/galerie/<uuid:pk>/guestbook/print/` | `galerie_guestbook_print` | core/views/galerie/guestbook.py:113 | `utilizator/guestbook_print.html` | `GuestbookMessage`<br>`Invitatie` | — | — | — |
@@ -225,13 +225,13 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/colaboratori/` | `colaboratori` | core/views/colaboratori/gestionare.py:25 | `utilizator/colaboratori.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/colaboratori/gestionare.py:179 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/colaboratori/gestionare.py:133 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
-| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/colaboratori/gestionare.py:157 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm`<br>`services.activitate.log_activity` | — |
-| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/colaboratori/gestionare.py:206 | — | `EventCollaborator`<br>`Notificare` | — | `notificari.notifica_colaborator_acceptat` | — |
+| `/colaboratori/` | `colaboratori` | core/views/colaboratori/gestionare.py:26 | `utilizator/colaboratori.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/perms/` | `colaborator_perms` | core/views/colaboratori/gestionare.py:180 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/rol/` | `colaborator_schimba_rol` | core/views/colaboratori/gestionare.py:134 | — | `EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
+| `/colaboratori/<int:collab_id>/sterge/` | `colaborator_sterge` | core/views/colaboratori/gestionare.py:158 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm`<br>`services.activitate.log_activity` | — |
+| `/colaboratori/accepta/<str:token>/` | `colaborator_accepta` | core/views/colaboratori/gestionare.py:207 | — | `EventCollaborator`<br>`Notificare` | — | `notificari.notifica_colaborator_acceptat` | — |
 | `/colaboratori/activitate/` | `activitate_log` | core/views/colaboratori/activitate.py:9 | `utilizator/activitate.html` | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
-| `/colaboratori/invita/` | `colaborator_invita` | core/views/colaboratori/gestionare.py:66 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.activitate.log_activity`<br>`services.parametri.uuid_valid` | — |
+| `/colaboratori/invita/` | `colaborator_invita` | core/views/colaboratori/gestionare.py:67 | — | `ActivityLog`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.activitate.log_activity`<br>`services.parametri.uuid_valid`<br>`services.utilizator.nume_afisat` | — |
 
 <a id="f-statistici"></a>
 ### Statistici invitație
@@ -252,14 +252,14 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/plati/` | `plati` | core/views/plati.py:175 | `utilizator/plati.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:200 | `plata/factura.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:185 | — | `Notificare`<br>`Purchase` | — | `services.plati.trimite_bon` | — |
-| `/preturi/` | `preturi` | core/views/plati.py:30 | `preturi.html` | `Plan` | — | — | — |
-| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:140 | `plata/cancel.html` | — | — | — | — |
-| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:40 | — | `EmailAddress`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.parametri.uuid_valid`<br>`services.verificare_email.poate_plati`<br>`services.verificare_email.trimite_verificare` | — |
-| `/stripe/success/` | `stripe_success` | core/views/plati.py:116 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
-| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:146 | — | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
+| `/cont/plati/` | `plati` | core/views/plati.py:176 | `utilizator/plati.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:201 | `plata/factura.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:186 | — | `Notificare`<br>`Purchase` | — | `services.plati.trimite_bon` | — |
+| `/preturi/` | `preturi` | core/views/plati.py:31 | `preturi.html` | `Plan` | — | — | — |
+| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:141 | `plata/cancel.html` | — | — | — | — |
+| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:41 | — | `EmailAddress`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.parametri.uuid_valid`<br>`services.utilizator.nume_afisat`<br>`services.verificare_email.poate_plati`<br>`services.verificare_email.trimite_verificare` | — |
+| `/stripe/success/` | `stripe_success` | core/views/plati.py:117 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
+| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:147 | — | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
 
 <a id="f-suport"></a>
 ### Suport
@@ -478,7 +478,7 @@
 | `modele/velvet_ivory.html` | 261 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/velvet_ivory.css` | ales dinamic (DB)<br>⚠️ peste 250 linii |
 | `partials/turnstile.html` | 5 | — | — | — | — |
 | `plata/cancel.html` | 113 | `base.html` | — | — | — |
-| `plata/factura.html` | 85 | — | — | — | — |
+| `plata/factura.html` | 86 | — | — | — | — |
 | `plata/success.html` | 132 | `base.html` | — | — | — |
 | `preturi.html` | 482 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `public/blog.html` | 162 | `base.html` | — | — | — |
@@ -489,7 +489,7 @@
 | `public/gallery_public.html` | 248 | — | `partials/turnstile.html` | `public/gallery_public.css`<br>`public/gallery_public.js` | — |
 | `public/transport_public.html` | 103 | — | — | — | — |
 | `raspunsurile_mele.html` | 932 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `register.html` | 325 | `base.html` | `partials/turnstile.html` | — | ⚠️ peste 250 linii |
+| `register.html` | 296 | `base.html` | `partials/turnstile.html` | — | ⚠️ peste 250 linii |
 | `robots.txt` | 30 | — | — | — | — |
 | `rsvp_confirmare.html` | 185 | — | — | — | — |
 | `sterge_invitatie.html` | 125 | `base.html` | — | — | — |
@@ -498,8 +498,8 @@
 | `utilizator/activitate.html` | 123 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/base_dashboard.html` | 563 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
 | `utilizator/checklist.html` | 568 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/colaboratori.html` | 636 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
-| `utilizator/cont_setari.html` | 418 | `utilizator/base_dashboard.html` | `utilizator/partials/confirmare_email.html` | — | ⚠️ peste 250 linii |
+| `utilizator/colaboratori.html` | 637 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
+| `utilizator/cont_setari.html` | 419 | `utilizator/base_dashboard.html` | `utilizator/partials/confirmare_email.html` | — | ⚠️ peste 250 linii |
 | `utilizator/cont_sterge.html` | 187 | `utilizator/base_dashboard.html` | — | — | — |
 | `utilizator/dar_digital.html` | 494 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/dashboard.html` | 783 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
@@ -644,7 +644,7 @@ _nimic_
 - core/templates/utilizator/dashboard.html — 783 linii (limită 250)
 - core/templates/utilizator/galerie_foto.html — 717 linii (limită 250)
 - core/templates/utilizator/transport_editor.html — 677 linii (limită 250)
-- core/templates/utilizator/colaboratori.html — 636 linii (limită 250)
+- core/templates/utilizator/colaboratori.html — 637 linii (limită 250)
 - core/templates/catalog.html — 611 linii (limită 250)
 - core/templates/utilizator/sondaje.html — 593 linii (limită 250)
 - core/templates/utilizator/includes/sidebar.html — 580 linii (limită 250)
@@ -661,13 +661,13 @@ _nimic_
 - core/templates/utilizator/ecard_editor.html — 437 linii (limită 250)
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
 - core/templates/base.html — 420 linii (limită 250)
-- core/templates/utilizator/cont_setari.html — 418 linii (limită 250)
+- core/templates/utilizator/cont_setari.html — 419 linii (limită 250)
 - core/templates/suport/articol.html — 397 linii (limită 250)
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
-- core/templates/register.html — 325 linii (limită 250)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
+- core/templates/register.html — 296 linii (limită 250)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 286 linii (limită 250)
 - core/templates/legal/terms.html — 283 linii (limită 250)

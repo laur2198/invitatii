@@ -15,7 +15,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 - Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)
   - [x] 0. Documente: B76–B78, B56/B72 → S8, B74 → S9, decizii, tabelul de prețuri din CLAUDE.md
   - [x] 1. B75 — `STATICFILES_DIRS` scos
-  - [ ] 2. B18 + B78 — înregistrare și login doar cu email; username aleator; termeni acceptați; email unic
+  - [x] 2. B18 + B78 (+ B79 găsit pe drum) — înregistrare și login doar cu email; username aleator; termeni acceptați; email unic
   - [ ] 3. Onboarding (prenume miri, data exactă sau lună+an estimate, oraș, nr. invitați) → creează invitația
   - [ ] 4. B77 — checklist pe luni generat automat (`services/checklist.py`), recalculat la data exactă (lista aprobată înainte de commit)
   - [ ] 5. B46 — redirect în onboarding (clasic, social, plasă de siguranță); `next` sigur are prioritate
@@ -117,7 +117,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | ID | Grav. | Unde | Problema | Plan |
 |---|---|---|---|---|
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
-| B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
 | B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
 | B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
 | B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → ~~500 cu textul excepției în JSON~~ (din 2026-11-16: 400 cu mesaj generic + log; rămâne validarea de format/unicitate a slug-ului) | S5 |
@@ -134,7 +133,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
 | B76 | 🟡 | `core/views/plati.py:58` `stripe_create_checkout` | `inv_id` e opțional, iar o invitație care nu e a userului e ignorată în tăcere → plata se poate face fără invitație. Cu plata per invitație (S7) clientul ar plăti și n-ar putea publica | S4/S7 backend (pasul 7) |
 | B77 | 🟢 | `requirements.txt` / `core/views/checklist.py:171` | `python-dateutil` nu e în `requirements.txt` (vine doar ca dependență a altor pachete); fără el sugestiile de checklist se creează fără termene, fără nicio eroare | S4/S7 backend (pasul 4) |
-| B78 | 🟢 | `utilizator/cont_sterge.html:168`, `views/cont.py:75`, `views/plati.py` `client_nume`, 4 emailuri, `plata/factura.html` | Ștergerea contului se confirmă cu username-ul; username-ul e și rezerva pentru numele afișat. Cu username generat (B18) userul nu-l știe | S4/S7 backend (pasul 2) |
 | B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | S9 (pagini legale); textul trebuie gata înainte de aplicația Facebook (CE_FACE pasul 11) |
 | B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S8 (galerie) |
 | B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S8 (galerie, cu B72) — rămas din S2 |
@@ -183,6 +181,9 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
+| B18 | 2026-11-16 | _(acest commit)_ | Înregistrare cu email + parolă (un câmp, cu afișare) + termeni (`Profile.termeni_acceptati_la`, migrația 0054). Login doar cu email (backend allauth, `ACCOUNT_LOGIN_METHODS={'email'}`); adminul Django rămâne pe username. Username-ul e aleator (`u_<16 hex>`, fără date personale), și pentru conturile Google/Facebook (`AdaptorCont.populate_username`). Email unic indiferent de majuscule: index `LOWER(email)` pe emailurile nevide (0055, cu verificare prealabilă a duplicatelor). Rate limit-ul de login pe IP + email |
+| B78 | 2026-11-16 | _(acest commit)_ | Username-ul nu se mai afișează: `services/utilizator.nume_afisat` (nume complet sau email) + filtrul `nume_afisat` în factură, setări, colaboratori, plăți, jurnal; saluturile din emailuri folosesc doar prenumele, altfel salut fără nume. Ștergerea contului se confirmă cu emailul („ȘTERGE” pentru cont fără email) |
+| B79 | 2026-11-16 | _(acest commit)_ | 🟡 Găsit la B18: la schimbarea emailului din setări, adresa veche rămânea în `EmailAddress` (allauth) → login posibil în continuare cu adresa veche. Acum adresele vechi se șterg la schimbare |
 | B75 | 2026-11-16 | _(acest commit)_ | `STATICFILES_DIRS` scos (dubla finder-ul de aplicații). Verificat: același set de fișiere colectate (diff gol), 0 avertismente „Found another file”, MAPA neschimbată |
 | B01 | 2026-11-15 | `c3b2942` | `requirements.txt` complet (cryptography, reportlab, django-ratelimit + pachetele din plan); `playwright` neadăugat (depinde de B13). Verificat în venv nou |
 | B02 | 2026-11-15 | `c3b2942` | Rezolvat de B01 (pachetul lipsea); cod neschimbat. Testele de login, inclusiv rate limit, trec |

@@ -35,12 +35,11 @@ class VerificareLaInregistrareTest(TestCase):
     def _inregistreaza(self):
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(reverse("register"), {
-                "username": "maria", "email": "maria@exemplu.ro", "prenume": "Maria", "nume": "Ionescu",
-                "password1": PAROLA_TEST, "password2": PAROLA_TEST})
+                "email": "maria@exemplu.ro", "password1": PAROLA_TEST, "termeni": "on"})
 
     def test_linkul_de_confirmare_e_absolut_si_confirma_adresa(self):
         self._inregistreaza()
-        user = User.objects.get(username="maria")
+        user = User.objects.get(email="maria@exemplu.ro")
         self.assertFalse(email_verificat(user))
         confirmare = next(m for m in mail.outbox if "confirm" in m.body.lower())
         link = re.search(rf"{re.escape(SITE)}/social/confirm-email/[^\s]+/", confirmare.body).group(0)

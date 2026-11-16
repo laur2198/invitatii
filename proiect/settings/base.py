@@ -141,8 +141,10 @@ AUTHENTICATION_BACKENDS = [
 SITE_ID = config('SITE_ID', default=1, cast=int)
 
 # ── django-allauth ────────────────────────────────────────────────────────────
-ACCOUNT_LOGIN_METHODS = {'email', 'username'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
+# B18: doar email + parolă. Username-ul rămâne în model (Django îl cere), generat aleator (AdaptorCont,
+# SignupForm); adminul Django se loghează tot cu username (ModelBackend).
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*']
 ACCOUNT_EMAIL_VERIFICATION = 'optional'   # nu blochează accesul; e cerută la plată (și la publicare, S7)
 ACCOUNT_LOGIN_REDIRECT_URL = 'dashboard'
 ACCOUNT_LOGOUT_REDIRECT_URL = 'home'

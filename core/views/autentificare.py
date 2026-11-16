@@ -7,13 +7,12 @@ from urllib.parse import urlparse
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
-from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import PasswordResetView
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from core.forms import SignupForm
+from core.forms import LoginEmailForm, SignupForm
 from core.services.cont_nou import la_cont_nou
 from core.services.limite import MESAJ_LIMITA, inregistrare_limitata, login_limitat, resetare_limitata
 from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
@@ -64,15 +63,15 @@ def login_viewer(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
 
-    # Rate limit (B25): 10/5 min pe IP + cont, 100/5 min pe IP (CGNAT: mulți useri pe același IP).
-    if request.method == "POST" and login_limitat(request, request.POST.get("username")):
+    # Rate limit (B25): 10/5 min pe IP + cont (email), 100/5 min pe IP (CGNAT: mulți useri pe același IP).
+    if request.method == "POST" and login_limitat(request, request.POST.get("email")):
         messages.error(request, MESAJ_LIMITA)
-        return render(request, "login.html", {"form": AuthenticationForm(), "next": ""}, status=429)
+        return render(request, "login.html", {"form": LoginEmailForm(request), "next": ""}, status=429)
 
     next_url = request.GET.get("next") or request.POST.get("next") or ""
 
     if request.method == "POST":
-        form = AuthenticationForm(data=request.POST)
+        form = LoginEmailForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
 
@@ -82,14 +81,14 @@ def login_viewer(request):
             else:
                 request.session.set_expiry(0)  # expiră la închiderea browserului
 
-            login(request, user)
+            login(request, user)  # backend-ul e cel care l-a autentificat (allauth, după email)
 
             # Redirecționează la pagina cerută dacă e safe
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect("dashboard")
     else:
-        form = AuthenticationForm()
+        form = LoginEmailForm(request)
 
     return render(request, "login.html", {"form": form, "next": next_url})
 

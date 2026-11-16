@@ -1,53 +1,33 @@
 """Formulare: Înregistrare și setările contului."""
+from allauth.account.models import EmailAddress
 from django import forms
-from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
+from django.contrib.auth import authenticate, password_validation
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from core.models import Profile
+from core.services.cont_nou import username_aleator
 
 
-class SignupForm(UserCreationForm):
-    nume = forms.CharField(
-        required=True,
-        label="Nume",
-        widget=forms.TextInput(attrs={"placeholder": "Ionescu"}),
-    )
-    prenume = forms.CharField(
-        required=True,
-        label="Prenume",
-        widget=forms.TextInput(attrs={"placeholder": "Maria"}),
-    )
+class SignupForm(forms.Form):
+    """B18: înregistrare cu email + parolă + acceptarea termenilor. Username-ul e generat (nu se cere)."""
+
     email = forms.EmailField(
-        required=True,
         label="Adresă de e-mail",
-        widget=forms.EmailInput(attrs={"placeholder": "maria@exemplu.ro"}),
+        widget=forms.EmailInput(attrs={"placeholder": "maria@exemplu.ro", "autocomplete": "email"}),
     )
-
-    class Meta:
-        model = User
-        fields = ("username", "email", "password1", "password2", "nume", "prenume")
-        labels = {
-            "username": "Nume de utilizator",
-        }
-        help_texts = {
-            "username": "Maxim 150 de caractere. Litere, cifre și @/./+/-/_ .",
-        }
-        error_messages = {
-            "username": {
-                "unique": "Acest nume de utilizator este deja folosit.",
-            }
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Mesaje de validare parolă în română
-        self.fields["password1"].label = "Parolă"
-        self.fields["password1"].help_text = (
-            "Minimum 8 caractere. Nu poate fi similară cu datele personale."
-        )
-        self.fields["password2"].label = "Confirmă parola"
-        self.fields["password2"].help_text = "Introdu aceeași parolă pentru verificare."
+    password1 = forms.CharField(
+        label="Parolă",
+        strip=False,
+        help_text="Minimum 8 caractere. Nu poate fi similară cu adresa de e-mail.",
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+    termeni = forms.BooleanField(
+        label="Sunt de acord cu Termenii și Condițiile și cu Politica de confidențialitate.",
+        error_messages={"required": "Trebuie să accepți termenii pentru a crea contul."},
+    )
 
     def clean_email(self):
         email = self.cleaned_data.get("email", "").strip().lower()
@@ -55,23 +35,52 @@ class SignupForm(UserCreationForm):
             raise ValidationError("Această adresă de e-mail este deja înregistrată.")
         return email
 
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        # Salvează emailul și pe obiectul User (necesar pentru resetare parolă)
-        user.email = self.cleaned_data.get("email", "")
-        user.first_name = self.cleaned_data.get("prenume", "")
-        user.last_name = self.cleaned_data.get("nume", "")
-        if commit:
-            user.save()
-            Profile.objects.get_or_create(
-                user=user,
-                defaults={
-                    "nume": self.cleaned_data.get("nume", ""),
-                    "prenume": self.cleaned_data.get("prenume", ""),
-                    "email": user.email,
-                },
-            )
+    def clean(self):
+        cleaned = super().clean()
+        parola = cleaned.get("password1")
+        if parola:
+            try:  # validatorii din AUTH_PASSWORD_VALIDATORS, inclusiv asemănarea cu emailul
+                password_validation.validate_password(parola, User(email=cleaned.get("email", "")))
+            except ValidationError as eroare:
+                self.add_error("password1", eroare)
+        return cleaned
+
+    def save(self):
+        user = User(username=username_aleator(), email=self.cleaned_data["email"])
+        user.set_password(self.cleaned_data["password1"])
+        user.save()
+        Profile.objects.get_or_create(user=user, defaults={
+            "email": user.email, "termeni_acceptati_la": timezone.now(),
+        })
         return user
+
+
+class LoginEmailForm(forms.Form):
+    """B18: login doar cu email (backend-ul allauth caută după email, inclusiv adresele confirmate)."""
+
+    email = forms.EmailField(
+        label="Adresă de e-mail",
+        widget=forms.EmailInput(attrs={"placeholder": "nume@exemplu.ro", "autocomplete": "email"}),
+    )
+    password = forms.CharField(
+        label="Parolă", strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, request=None, *args, **kwargs):
+        self.request = request
+        self.user_cache = None
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        email, parola = self.cleaned_data.get("email"), self.cleaned_data.get("password")
+        if email and parola:
+            self.user_cache = authenticate(self.request, email=email, password=parola)
+            if self.user_cache is None:  # și pentru conturile dezactivate: același mesaj, fără indicii
+                raise ValidationError("Adresa de e-mail sau parola nu sunt corecte.", code="invalid_login")
+        return self.cleaned_data
+
+    def get_user(self):
+        return self.user_cache
 
 
 # ─── Account settings forms ──────────────────────────────────────────────────
@@ -121,9 +130,12 @@ class ProfileInfoForm(forms.ModelForm):
         if self._user:
             self._user.first_name = self.cleaned_data.get("first_name", "")
             self._user.last_name = self.cleaned_data.get("last_name", "")
-            self._user.email = self.cleaned_data["email"]
+            email_vechi, self._user.email = self._user.email, self.cleaned_data["email"]
             if commit:
                 self._user.save(update_fields=["first_name", "last_name", "email"])
+                if email_vechi.lower() != self._user.email.lower():
+                    # B79: adresa veche rămânea în EmailAddress → login cu ea și „verificat” pe adresa nouă.
+                    EmailAddress.objects.filter(user=self._user).exclude(email__iexact=self._user.email).delete()
         if commit:
             profile.save()
         return profile
