@@ -233,6 +233,7 @@
         </h1>
       </div>
       <div class="hub-header-meta">
+        <span class="hub-badge">{{ drepturi.nume_pachet }}</span>
         {% if inv.e_publicata %}
           <span class="hub-badge hub-badge--live">Publicată</span>
         {% else %}
@@ -268,6 +269,9 @@
           <button class="hub-action-btn" type="submit">Retrage publicarea</button>
         </form>
         {% else %}
+        {% if not drepturi.functii %}
+        <a class="hub-action-btn" href="{% url 'preturi' %}?inv={{ inv.pk }}">Alege pachetul</a>
+        {% endif %}
         <form method="post" action="{% url 'invitatie_publicare' inv.pk %}">
           {% csrf_token %}
           <button class="hub-action-btn hub-action-btn--primary" type="submit">Publică invitația</button>

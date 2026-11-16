@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 
 from core.services.acces import _get_accessible_events
+from core.services.pachete import drepturi
 
 
 @login_required
@@ -102,5 +103,6 @@ def invitatie_hub(request, pk):
         "pending": pending,
         "public_url": public_url,
         "inv_id": str(inv.id),
+        "drepturi": drepturi(inv),
         "sidebar_active": "invitatiile_mele",
     })

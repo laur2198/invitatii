@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 from core.models import CerereStergere, GalleryMedia
 from core.services.acces import _resolve_invitation
 from core.services.galerie import _serialize_gallery_media
-from core.services.publicare import invitatie_vizibila
+from core.services.publicare import galerie_vizibila
 
 # ---------------------------------------------------------------------------
 # 4.4 Moderare — aprobare / respingere per item (owner only)
@@ -108,7 +108,7 @@ def galerie_pending_api(request, slug_or_id: str):
 @require_POST
 def galerie_cerere_stergere_api(request, slug_or_id: str):
     """Invitatul creează o cerere de ștergere pentru un item."""
-    invitation = invitatie_vizibila(request, slug_or_id)
+    invitation = galerie_vizibila(request, slug_or_id)
     if not invitation:
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
 

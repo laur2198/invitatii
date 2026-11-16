@@ -9,6 +9,7 @@ from django.http import Http404
 
 from core.models import Invitatie, InvitatieView
 
+from . import pachete
 from .galerie_acces import _build_gallery_access_url, _gallery_session_key
 from .limite import hash_ip
 
@@ -98,5 +99,7 @@ def pagina_publica(request, inv, inchis: bool) -> tuple:
         "is_preview": False,
         "rsvp_closed": inchis,
         "is_public": inv.is_public,
+        # B12: footer-ul „Creat cu Fiori Uniti” (vine în S5) se ascunde doar pe Premium
+        "afiseaza_branding": not pachete.are_functie(inv, pachete.FARA_BRANDING),
         "site_url": getattr(settings, "SITE_URL", "http://localhost:8000").rstrip("/"),
     }

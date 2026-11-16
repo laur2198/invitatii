@@ -8,6 +8,8 @@ from core.services import csv_sigur
 from core.services.acces import _get_selected_event, user_has_perm
 from core.services.buget import _resolve_currency_code
 from core.services.buget_pdf import pdf_buget
+from core.services.pachete import EXPORTURI
+from core.views.pachet_necesar import lipseste
 
 
 @login_required
@@ -17,6 +19,9 @@ def budget_export_summary(request):
         raise Http404("Invitatia nu a fost gasita.")
     if not current_invitation or not user_has_perm(request.user, current_invitation, "view_budget"):
         raise Http404("Invitatia nu a fost gasita.")
+    blocat = lipseste(request, current_invitation, EXPORTURI)  # B12
+    if blocat:
+        return blocat
 
     currency_code = _resolve_currency_code(current_invitation, request.user)
     items = (
@@ -52,6 +57,9 @@ def budget_export_category(request, category_id: int):
     category = get_object_or_404(BudgetCategory, id=category_id)
     if not user_has_perm(request.user, category.event, "view_budget"):
         raise Http404("Invitatia nu a fost gasita.")
+    blocat = lipseste(request, category.event, EXPORTURI)  # B12
+    if blocat:
+        return blocat
 
     currency_code = _resolve_currency_code(category.event, request.user)
     items = (
@@ -89,6 +97,9 @@ def budget_export_pdf(request):
         raise Http404
     if not user_has_perm(request.user, current_invitation, "view_budget"):
         raise Http404
+    blocat = lipseste(request, current_invitation, EXPORTURI)  # B12
+    if blocat:
+        return blocat
 
     moneda = _resolve_currency_code(current_invitation, request.user)
     slug = current_invitation.link_personalizat or str(current_invitation.id)

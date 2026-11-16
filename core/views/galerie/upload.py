@@ -13,10 +13,12 @@ from core.services.galerie_upload import (
     salveaza_fisiere,
     token_invitat,
 )
-from core.services.publicare import invitatie_vizibila
+from core.services.pachete import GALERIE
+from core.services.publicare import galerie_vizibila
 from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
 from core.services.turnstile import turnstile_valid
 from core.services.utilizator import nume_afisat
+from core.views.pachet_necesar import lipseste
 
 
 def _e_organizator(request, invitation) -> bool:
@@ -46,6 +48,9 @@ def galerie_publica_upload_api(request, slug_or_id: str):
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
     if not _e_organizator(request, invitation):
         return JsonResponse({"error": "Nu ai voie sa faci aceasta actiune"}, status=403)
+    blocat = lipseste(request, invitation, GALERIE)  # B12
+    if blocat:
+        return blocat
 
     fisiere = fisiere_din_cerere(request)
     eroare = eroare_cerere(fisiere, invitation, verifica_limita_galeriei=False)
@@ -61,7 +66,7 @@ def galerie_publica_upload_api(request, slug_or_id: str):
 @require_POST
 def galerie_publica_guest_upload_api(request, slug_or_id: str):
     """Invitatul încarcă fișiere cu tokenul de acces (din sesiune, JSON sau formular)."""
-    invitation = invitatie_vizibila(request, slug_or_id)
+    invitation = galerie_vizibila(request, slug_or_id)
     if not invitation:
         return JsonResponse({"error": "Invitatia nu a fost gasita"}, status=404)
     if _e_organizator(request, invitation):

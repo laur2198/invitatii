@@ -4,9 +4,11 @@
 - Nepublicată: 404 pentru oricine din afara echipei; owner-ul, colaboratorii acceptați și staff-ul văd
   o previzualizare (banner + RSVP dezactivat, ca să nu se creeze răspunsuri false).
 - Doar owner-ul publică sau retrage publicarea (plățile și pachetele țin de el).
+- Publicarea cere pachet plătit și un șablon permis de pachet (`services/pachete.py`) + email confirmat.
 """
 from django.utils import timezone
 
+from core.services import pachete
 from core.services.acces import _resolve_invitation, user_can_access_event
 from core.services.verificare_email import poate_publica as email_permite_publicarea
 
@@ -38,11 +40,19 @@ def invitatie_vizibila(request, slug_or_id: str):
     return invitatie
 
 
+def galerie_vizibila(request, slug_or_id: str):
+    """Invitația, dacă e vizibilă ȘI are galerie în pachet (altfel galeria „nu există” pentru invitați)."""
+    invitatie = invitatie_vizibila(request, slug_or_id)
+    if invitatie is None or not pachete.are_functie(invitatie, pachete.GALERIE):
+        return None
+    return invitatie
+
+
 def motive_blocare(user, invitatie) -> list[str]:
     """De ce nu se poate publica încă (listă goală = se poate)."""
     if invitatie.owner_id != user.id:
         return [MOTIV_DOAR_OWNER]
-    motive = []
+    motive = pachete.motive_publicare(invitatie)  # B12: pachet plătit, șablon permis de pachet
     if not email_permite_publicarea(user):
         motive.append(MOTIV_EMAIL)
     return motive

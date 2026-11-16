@@ -29,6 +29,7 @@ def _rute_publice():
         ("post", g("galerie_publica_guest_upload")),
         ("get", g("galerie_download_zip_guest") + "?token=x"),
         ("post", g("galerie_cerere_stergere")),
+        ("get", g("timeline_public")),
     ]
 
 
@@ -158,6 +159,26 @@ class PublicaTest(TestCase):
         strain = User.objects.create_user("x", "x@exemplu.ro", "p")
         self.assertEqual(publicare.publica(strain, self.inv), [publicare.MOTIV_DOAR_OWNER])
         self.assertFalse(publicare.retrage(strain, self.inv))
+
+
+class DesfasuratorPublicTest(TestCase):
+    """B82: /inv/<x>/timeline/ — fără publicare, fără parolă, iar un id care nu e UUID dădea 500."""
+
+    def test_id_invalid_404_nu_500(self):
+        with fara_loguri():
+            r = self.client.get(reverse("timeline_public", kwargs={"slug_or_id": "nu-exista"}))
+        self.assertEqual(r.status_code, 404)
+
+    def test_parola_si_publicare(self):
+        from django.contrib.auth.hashers import make_password
+        inv = creeaza_invitatie(creeaza_user("ana"), slug=SLUG, cu_poze=False)
+        url = reverse("timeline_public", kwargs={"slug_or_id": SLUG})
+        r = self.client.get(url)
+        self.assertEqual((r.status_code, r["X-Robots-Tag"]), (200, ROBOTS))
+        inv.access_password = make_password("secret")
+        inv.save(update_fields=["access_password"])
+        self.assertRedirects(self.client.get(url), reverse("inv_publica", kwargs={"slug_or_id": SLUG}),
+                             fetch_redirect_response=False)
 
 
 class NoindexTest(TestCase):

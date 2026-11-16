@@ -69,6 +69,29 @@ def notifica_rsvp_nou(invitation, raspuns) -> None:
     )
 
 
+TITLU_LIMITA_INVITATI = "Ați trecut de numărul de invitați inclus în pachet"
+
+
+def notifica_limita_invitati(invitation, max_invitati: int) -> None:
+    """B12, limită soft: RSVP-ul a fost salvat, organizatorul e anunțat o singură dată per invitație."""
+    from core.models import Notificare
+
+    owner = invitation.owner
+    if not owner or Notificare.objects.filter(
+        invitation=invitation, tip=Notificare.TIP_SISTEM, titlu=TITLU_LIMITA_INVITATI,
+    ).exists():
+        return
+    _creeaza(
+        user=owner,
+        tip=Notificare.TIP_SISTEM,
+        titlu=TITLU_LIMITA_INVITATI,
+        mesaj=f"Confirmările pentru «{invitation}» au trecut de {max_invitati} de persoane. Toate răspunsurile "
+              "sunt păstrate; un pachet superior include mai mulți invitați.",
+        link=f"{reverse('preturi')}?inv={invitation.id}",
+        invitation=invitation,
+    )
+
+
 def notifica_foto_noua(invitation, uploader_name: str) -> None:
     """Notificare owner: o fotografie/video nouă în galerie."""
     owner = invitation.owner

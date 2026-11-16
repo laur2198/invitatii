@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from core.models import InvitatieView, Raspunsuri
 from core.services.acces import ACTIVE_INV_SESSION_KEY, _get_accessible_events
-from core.services.pachete import _user_can_create_event
+from core.services.pachete import poate_crea_invitatie
 from core.services.parametri import uuid_valid
 
 
@@ -116,7 +116,7 @@ def dashboard_viewer(request):
     get_token(request)
 
     show_onboarding = (total_invites == 0)
-    can_create, _ = _user_can_create_event(request.user)
+    can_create, _ = poate_crea_invitatie(request.user)
 
     # Checklist "Pornit bine"
     first_inv = invitatii.first()

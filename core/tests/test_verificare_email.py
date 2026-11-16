@@ -73,10 +73,11 @@ class PlataCereEmailConfirmatTest(TestCase):
 
     def test_cu_confirmare_merge_mai_departe(self):
         _verifica(self.user)
+        inv = creeaza_invitatie(self.user, cu_poze=False, pachet=None)
         sesiune = SimpleNamespace(id="cs_1", url="https://checkout.stripe.test/x")
         stripe = SimpleNamespace(checkout=SimpleNamespace(Session=mock.Mock(**{"create.return_value": sesiune})))
         with mock.patch("core.views.plati._get_stripe", return_value=stripe):
-            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet-t"})
+            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet-t", "inv_id": str(inv.pk)})
         self.assertRedirects(r, "https://checkout.stripe.test/x", fetch_redirect_response=False)
 
 

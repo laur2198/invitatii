@@ -13,6 +13,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from core.models import Invitatie, Plan, Purchase
+from core.services import pachete
 from core.services.parametri import uuid_valid
 from core.services.plati import confirma_plata, trimite_bon
 from core.services.utilizator import nume_afisat
@@ -28,12 +29,45 @@ def _get_stripe():
     return stripe
 
 
+def _invitatii_proprii(request):
+    if not request.user.is_authenticated:
+        return Invitatie.objects.none()
+    return Invitatie.objects.filter(owner=request.user).order_by("-created_at")
+
+
 def preturi_viewer(request):
+    """B76: pachetul se cumpără pentru o invitație — ?inv= (a userului), altfel singura lui invitație,
+    altfel userul alege din listă."""
     plans = Plan.objects.filter(is_active=True).order_by("order")
+    proprii = _invitatii_proprii(request)
+    inv_id = uuid_valid(request.GET.get("inv"))
+    invitatie = proprii.filter(id=inv_id).first() if inv_id else None
+    if invitatie is None and proprii.count() == 1:
+        invitatie = proprii.first()
     return render(request, "preturi.html", {
         "plans": plans,
+        "invitatie_aleasa": invitatie,
+        "invitatii_proprii": proprii if invitatie is None else [],
+        "pachet_curent": pachete.drepturi(invitatie).pachet if invitatie else "",
         "sidebar_active": "",
     })
+
+
+def _refuz_checkout(plan, invitatie):
+    """B76 + B12: motivul pentru care nu se poate cumpăra planul pentru invitație, sau None."""
+    if invitatie is None:
+        return "Alegeți invitația pentru care cumpărați pachetul."
+    d = pachete.drepturi(invitatie)
+    if plan.slug == Plan.SLUG_GALERIE:
+        if d.are(pachete.GALERIE):
+            return "Invitația are deja galeria inclusă."
+        if not d.are(pachete.PUBLICARE):
+            return "Add-on-ul Galerie se adaugă la pachetul Esențial sau Complet."
+        return None
+    curent = Plan.objects.filter(slug=d.pachet).first()
+    if curent and (curent.order, curent.price) >= (plan.order, plan.price):
+        return f"Invitația are deja pachetul {curent.name}."
+    return None
 
 
 @login_required
@@ -54,9 +88,11 @@ def stripe_create_checkout(request):
         messages.error(request, "Pachetul selectat nu există.")
         return redirect("preturi")
 
-    invitation = None
-    if inv_id:
-        invitation = Invitatie.objects.filter(id=inv_id, owner=request.user).first()
+    invitation = Invitatie.objects.filter(id=inv_id, owner=request.user).first() if inv_id else None
+    refuz = _refuz_checkout(plan, invitation)
+    if refuz:
+        messages.error(request, refuz)
+        return redirect(f"{reverse('preturi')}?inv={invitation.id}" if invitation else "preturi")
 
     # Crează Purchase pending
     purchase = Purchase.objects.create(

@@ -79,7 +79,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Proxy HTTPS (B24): `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')` + nginx trimite `X-Forwarded-Proto`; verificat că nu apare buclă de redirect pe staging. — **cod gata + test** (S2); rămâne: verificarea pe staging
 - [ ] Rate limit pe IP-ul real (B25): `RATELIMIT_IP_META_KEY` pe `CF-Connecting-IP` (doar de la IP-urile Cloudflare) + cache Redis comun pentru toți workerii gunicorn. — **cod gata** (X-Real-IP setat de nginx din CF-Connecting-IP, Redis); rămâne: verificarea pe staging
 - [ ] Google OAuth + Facebook Login (aplicații create, chei în `.env`, testate pe domeniu). Unire automată de cont la același email. Utilizatorii sociali primesc `Profile` și intră în onboarding. — **cod gata** (Google unire automată, Facebook manual — decizie S2); rămâne: aplicațiile (CE_FACE §10–11)
-- [ ] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată. — **plată: gata** (S2); publicare: S7 (`poate_publica`, test pregătit)
+- [x] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată. — plată (S2), publicare (`s4-s7-backend`, testul pregătit e activ)
 - [x] Mutat cron-urile (`send_raport_emails`, remindere) pe Celery beat. — beat: raport post-eveniment + clearsessions (remindere nu există încă)
 - [ ] Staging live pe `staging.fioriuniti.ro`, **protejat cu parolă (sau Cloudflare Access) și `noindex` (header `X-Robots-Tag` + robots.txt) până la lansare** — landing-ul are încă prețuri vechi (B42, se reface în S3) și nu trebuie să apară public sau în Google. — **cod gata** (`proiect/settings/staging.py`); rămâne: serverul
 - [ ] Test manual pe staging: upload galerie de la invitat cap-coadă, emailuri (bun venit, reset, RSVP, colaborator), login Google/Facebook. — lista completă: CE_FACE §15
@@ -102,7 +102,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 ## S4 · 7–13 dec · Onboarding + dashboard
 
-- [ ] Înregistrare simplificată: email + parolă (fără username, login cu email). Checkbox acceptare termeni.
+- [x] Înregistrare simplificată: email + parolă (fără username, login cu email). Checkbox acceptare termeni. — backend `s4-s7-backend` (B18); designul paginii la redesign
 - [ ] Onboarding de 2 minute: prenume miri → data nunții → oraș → număr estimat invitați → generează automat checklist-ul pe luni.
 - [ ] Dashboard nou: „ce aveți de făcut luna asta”, progres checklist, RSVP-uri, buget pe scurt, CTA publicare invitație.
 - [ ] Sidebar curat (doar funcțiile active).
@@ -137,7 +137,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 ## S7 · 28 dec – 3 ian · Plăți + PWA (Revelion, ~6 ore)
 
-- [ ] **Paywall real:** invitația nu se poate publica fără pachet plătit; limitele pachetelor aplicate în cod (template-uri, colaboratori, exporturi, galerie, branding).
+- [x] **Paywall real:** invitația nu se poate publica fără pachet plătit; limitele pachetelor aplicate în cod (template-uri, colaboratori, exporturi, galerie, branding). — backend `s4-s7-backend`: `services/pachete.py` (B12, B29, B76)
 - [ ] Stripe Checkout live: Esențial, Complet, Premium, add-on Galerie. Webhook idempotent.
 - [ ] Upgrade de pachet (diferența de preț).
 - [ ] Oferta de galerie la publicare + email după eveniment.
