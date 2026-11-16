@@ -124,9 +124,10 @@ Principiul: **folosirea e gratuită, rezultatul e plătit.** Drepturile țin de 
 | Esențial | 179 lei | Tot din Gratuit + invitație publicată, RSVP |
 | Complet | 299 lei | + colaboratori (nași, părinți, planner), toate exporturile (PDF plan de mese, buget CSV/PDF, RSVP CSV) — pachetul principal |
 | Premium | 449 lei | + șabloane premium, fără branding, galerie inclusă (50 GB) |
-| Galerie (add-on) | 199 lei | Pentru Esențial și Complet, 50 GB |
+| Galerie (add-on) | 199 lei | **Doar pentru Esențial**, 50 GB. Pentru Complet se oferă în loc „Upgrade la Premium — 150 lei, include galeria” (Complet + Galerie = 498 lei > Premium 449) |
 
 - Exportul datelor contului (GDPR) e gratuit pentru toată lumea.
+- **Upgrade:** se plătește diferența dintre prețul pachetului țintă și tot ce s-a plătit deja pentru invitație (pachet + add-on). Dacă suma plătită ≥ prețul țintă, upgrade-ul e gratuit.
 - **Pachetele se diferențiază prin funcții, nu prin numărul de invitați.** Toate (inclusiv Gratuit) au același plafon anti-abuz: 1000 de invitați confirmați per invitație — strict și la adăugarea manuală, și la RSVP (invitatul vede „Lista de confirmări a acestei invitații e completă. Contactați direct mirii.”, organizatorul e anunțat). Refuzurile și „poate” nu sunt afectate.
 
 Limitele pachetelor trebuie **aplicate în cod**, nu doar declarate în model.

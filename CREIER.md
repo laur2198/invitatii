@@ -12,6 +12,16 @@ Ultima actualizare: 2026-11-16 — galerie corectată la 50 GB (restul în S8). 
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
 
+- Task: **S7 + S8 — backend fără design** · branch `s7-s8-backend` (din `main` = 49ab9ca, după PR #4)
+  - [x] 0. Documente: pașii, deciziile (upgrade, add-on doar pe Esențial, păstrarea galeriei), CLAUDE.md
+  - [ ] 1. `creeaza_cont_demo` (DEBUG=True): cont confirmat, invitație publicată cu Premium, 30 de RSVP, buget, checklist, plan de mese, poze
+  - [ ] 1b. Cod mort: `creeaza_cont_test` (înlocuit de demo)
+  - [ ] 2. B86 — un plan de mese pe invitație (migrație, versiune anti-suprascriere), teste de izolare
+  - [ ] 3. Stripe: upgrade cu diferența (credit = tot ce s-a plătit), add-on Galerie doar pentru Esențial, „Upgrade la Premium” pentru Complet, webhook idempotent
+  - [ ] 4. Emailul de după nuntă pe Celery beat (1–2 zile după, o singură dată, oferta potrivită pachetului)
+  - [ ] 6. PWA: manifest, iconițe, service worker doar pentru `/static/`
+  - [ ] 5. Galerie S8 backend: original + variantă web, video 500 MB, upload direct în R2, validare după conținut (B56), păstrare 12 luni cu remindere și perioadă de grație
+
 - Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)
   - [x] 0. Documente: B76–B78, B56/B72 → S8, B74 → S9, decizii, tabelul de prețuri din CLAUDE.md (9851244)
   - [x] 1. B75 — `STATICFILES_DIRS` scos (e6ea0a1)
@@ -256,6 +266,20 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 ---
 
 ## 📌 Decizii luate (nu se rediscută fără motiv)
+
+- 2026-11-16 — **S7/S8 backend, aprobate de Laurențiu:**
+  - **Upgrade:** prețul = prețul pachetului țintă − tot ce s-a plătit pentru invitație (pachet + add-on); dacă suma
+    plătită ≥ prețul țintă, upgrade-ul e gratuit.
+  - **Add-on Galerie doar pentru Esențial.** Pentru Complet, peste tot unde s-ar fi oferit add-on-ul (checkout,
+    pagina 402 a galeriei, emailul de după nuntă, /preturi/), se oferă „Upgrade la Premium — 150 lei, include galeria”.
+  - **`creeaza_cont_test` se șterge**, înlocuit de `creeaza_cont_demo`. **`pillow-heif`** (versiune fixă) pentru HEIC.
+  - **Păstrarea galeriei — singura ștergere automată de date ale clienților:** remindere la 11 luni, cu 2 săptămâni și
+    cu 2 zile înainte de ștergere (fiecare cu link direct spre arhiva ZIP); la 12 luni media e MARCATĂ pentru ștergere
+    (nu mai apare în galerie); ștergerea efectivă din R2 și din DB după încă 7 zile de grație. Jobul loghează ce
+    urmează să șteargă (invitație, nr. de fișiere, MB) și are o limită pe rulare (max 20 de invitații pe zi); peste
+    limită se oprește și trimite alertă în Sentry. Fără dată exactă a nunții nu se atinge nimic.
+  - **Galerie, tehnic:** upload direct în R2 (URL semnat; multipart pentru video), teste cu MinIO în CI; CORS și
+    lifecycle pe bucket în `deploy/CE_FACE_LAURENTIU.md`.
 
 - 2026-11-16 — **Mesajele de pe paginile publice (RSVP, galerie) nu dispar singure**, aprobat de Laurențiu: rămân
   până le închide invitatul (×, 44 px), au role `alert` (erori) / `status`, stau lângă formular (RSVP: copia principală
