@@ -11,6 +11,10 @@ from core.services.galerie_acces import (
     _gallery_session_key,
     _mark_token_status,
 )
+from core.services.limite import MESAJ_LIMITA, rsvp_limitat
+from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
+from core.services.turnstile import turnstile_valid
+from core.tasks import email_rsvp_nou, programeaza
 
 logger = logging.getLogger(__name__)
 
@@ -108,11 +112,18 @@ def _notifica(invitatie, raspuns):
         notifica_rsvp_nou(invitatie, raspuns)
     except Exception:  # notificarea nu trebuie să blocheze RSVP-ul
         logger.exception("Notificarea de RSVP nou a eșuat (invitație %s)", invitatie.pk)
+    programeaza(email_rsvp_nou, raspuns.pk)  # email către organizator, în fundal
 
 
 def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
     """Salvează RSVP-ul din POST; None dacă nu e POST sau datele sunt invalide (erorile în messages)."""
     if request.method != "POST":
+        return None
+    if rsvp_limitat(request, invitatie):  # 30/oră pe invitație + IP (generos: o familie pe același Wi-Fi)
+        messages.error(request, MESAJ_LIMITA)
+        return None
+    if not turnstile_valid(request):
+        messages.error(request, MESAJ_TURNSTILE)
         return None
     raspuns_ales = _raspuns_din_cerere(request.POST)
     date = _date_din_cerere(request.POST)

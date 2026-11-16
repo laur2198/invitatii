@@ -1,0 +1,28 @@
+# Celery worker (emailuri în fundal) pentru o instanță (%i = prod | staging).
+[Unit]
+Description=Fiori Uniti (%i) — Celery worker
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+User=fiori
+Group=fiori
+WorkingDirectory=/srv/fioriuniti/%i/app
+EnvironmentFile=/srv/fioriuniti/%i/.env
+EnvironmentFile=-/srv/fioriuniti/%i/release.env
+ExecStart=/srv/fioriuniti/%i/venv/bin/celery -A proiect worker --loglevel INFO --concurrency 2 \
+    --hostname worker-%i@%%h
+Restart=always
+RestartSec=5
+# Oprire grațioasă: task-ul curent se termină (acks_late: altfel e reluat la pornire).
+KillSignal=SIGTERM
+TimeoutStopSec=300
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/fioriuniti/%i/app/logs
+
+[Install]
+WantedBy=multi-user.target

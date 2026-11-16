@@ -1,0 +1,10 @@
+[Unit]
+Description=Lista de IP-uri Cloudflare — zilnic
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

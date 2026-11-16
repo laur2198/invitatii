@@ -18,6 +18,7 @@ config = AutoConfig(search_path=os.environ.get("ENV_DIR", str(BASE_DIR)))
 # ── Securitate ────────────────────────────────────────────────────────────────
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = False  # dev.py îl pornește; prod.py îl ține oprit
+STAGING = False  # staging.py: noindex global + parolă (core/middleware_staging.py)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 
 # ── Aplicații ─────────────────────────────────────────────────────────────────
@@ -32,6 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.sitemaps',
 
     'core',
+    'csp',  # verificările de sistem django-csp (avertizează la setări CSP_* în formatul vechi)
 
     'allauth',
     'allauth.account',
@@ -97,15 +99,24 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'core' / 'static']
 STORAGES = {
-    # Fișierele încărcate (poze invitație, galerie, avatar). Fără cheia asta, orice
-    # acces la un FileField dă InvalidStorageError. În S2 se mută pe R2 (django-storages).
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
+    # Fișierele încărcate — două zone (core/stocare.py), alese pe câmp. Dev: ambele pe disc local
+    # (MEDIA_ROOT). Prod (prod.py): R2, zona publică pe media.fioriuniti.ro, cea privată cu URL semnat.
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "public": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "privat": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+
+# ── Cache și cozi (Redis) ─────────────────────────────────────────────────────
+# Dev/teste: cache local în memorie. Prod: Redis obligatoriu (prod.py) — contoarele de rate limit
+# trebuie să fie comune tuturor worker-ilor gunicorn (B25).
+REDIS_URL = config('REDIS_URL', default='')
+CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+
+# Celery (task-uri în fundal, beat): proiect/settings/cozi.py.
+from .cozi import *  # noqa: E402,F401,F403
 
 # ── Media ─────────────────────────────────────────────────────────────────────
 MEDIA_URL = '/media/'
@@ -133,15 +144,26 @@ SITE_ID = config('SITE_ID', default=1, cast=int)
 # ── django-allauth ────────────────────────────────────────────────────────────
 ACCOUNT_LOGIN_METHODS = {'email', 'username'}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
-ACCOUNT_EMAIL_VERIFICATION = 'optional'   # schimbă în 'mandatory' după ce ai SMTP
+ACCOUNT_EMAIL_VERIFICATION = 'optional'   # nu blochează accesul; e cerută la plată (și la publicare, S7)
 ACCOUNT_LOGIN_REDIRECT_URL = 'dashboard'
 ACCOUNT_LOGOUT_REDIRECT_URL = 'home'
+ACCOUNT_EMAIL_SUBJECT_PREFIX = 'Fiori Uniti — '  # implicit „[<Site.name>] ” (B69)
+ACCOUNT_ADAPTER = 'core.adaptoare.AdaptorCont'   # link de confirmare din SITE_URL, trimitere prin Celery
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = 'dashboard'
+# B20: unire automată la același email DOAR pentru Google (emailul e verificat de Google). Facebook nu
+# garantează verificarea → fără unire automată (risc de preluare a contului); userul se loghează și
+# conectează Facebook din „Conturi conectate”. EMAIL_AUTHENTICATION global rămâne False (altfel s-ar
+# aplica tuturor providerilor).
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'online'},
         'OAUTH_PKCE_ENABLED': True,
+        'EMAIL_AUTHENTICATION': True,
         'APP': {
             'client_id': config('GOOGLE_CLIENT_ID', default=''),
             'secret': config('GOOGLE_CLIENT_SECRET', default=''),
@@ -151,6 +173,8 @@ SOCIALACCOUNT_PROVIDERS = {
         'METHOD': 'oauth2',
         'SCOPE': ['email', 'public_profile'],
         'FIELDS': ['id', 'email', 'name', 'first_name', 'last_name'],
+        'EMAIL_AUTHENTICATION': False,
+        'VERIFIED_EMAIL': False,
         'APP': {
             'client_id': config('FACEBOOK_APP_ID', default=''),
             'secret': config('FACEBOOK_APP_SECRET', default=''),
@@ -170,110 +194,28 @@ EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='Fiori Uniti <noreply@fioriuniti.ro>')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Cine primește cererile de contact (mail_admins). B73: gol → nimeni nu era anunțat.
+# Format .env: ADMINS=Laurențiu:adresa@exemplu.ro,Altcineva:alta@exemplu.ro
+ADMINS = [tuple(x.split(':', 1)) for x in config('ADMINS', default='', cast=Csv()) if ':' in x]
 
 # ── Stripe ────────────────────────────────────────────────────────────────────
 STRIPE_PUBLIC_KEY = config('STRIPE_PUBLIC_KEY', default='')
 STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY', default='')
 STRIPE_WEBHOOK_SECRET = config('STRIPE_WEBHOOK_SECRET', default='')
 
+# ── Cloudflare Turnstile (anti-robot) ─────────────────────────────────────────
+# Fără chei (dev) verificarea e sărită; în prod `check --deploy` le cere (core/checks.py).
+TURNSTILE_SITE_KEY = config('TURNSTILE_SITE_KEY', default='')
+TURNSTILE_SECRET_KEY = config('TURNSTILE_SECRET_KEY', default='')
+
 # ── Support ───────────────────────────────────────────────────────────────────
 SUPPORT_WHATSAPP_NUMBER = config('SUPPORT_WHATSAPP_NUMBER', default='')
 SITE_URL = config('SITE_URL', default='http://localhost:8000')
 
-# ── Logging ───────────────────────────────────────────────────────────────────
-LOGS_DIR = BASE_DIR / 'logs'
-LOGS_DIR.mkdir(exist_ok=True)
-
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
-        },
-        'simple': {
-            'format': '{levelname} {asctime} {message}',
-            'style': '{',
-        },
-    },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'simple',
-            'stream': 'ext://sys.stdout',
-        },
-        'file_general': {
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOGS_DIR / 'general.log',
-            'maxBytes': 5 * 1024 * 1024,  # 5 MB
-            'backupCount': 5,
-            'formatter': 'verbose',
-        },
-        'file_errors': {
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOGS_DIR / 'errors.log',
-            'maxBytes': 5 * 1024 * 1024,
-            'backupCount': 5,
-            'level': 'ERROR',
-            'formatter': 'verbose',
-        },
-    },
-    'root': {
-        'handlers': ['console', 'file_general'],
-        'level': 'INFO',
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['console', 'file_general', 'file_errors'],
-            'level': 'INFO',
-            'propagate': False,
-        },
-        'core': {
-            'handlers': ['console', 'file_general', 'file_errors'],
-            'level': 'DEBUG' if DEBUG else 'INFO',
-            'propagate': False,
-        },
-        'stripe': {
-            'handlers': ['console', 'file_general'],
-            'level': 'INFO',
-            'propagate': False,
-        },
-    },
-}
-
-# ── Content Security Policy (django-csp) ──────────────────────────────────────
-CSP_INCLUDE_NONCE_IN = ['script-src', 'style-src']
-CSP_DEFAULT_SRC = ("'self'",)
-CSP_SCRIPT_SRC = (
-    "'self'",
-    "https://js.stripe.com",
-    "https://cdn.jsdelivr.net",
-)
-CSP_STYLE_SRC = (
-    "'self'",
-    "'unsafe-inline'",   # inline styles în template-uri (style attr + <style> blocks)
-    "https://fonts.googleapis.com",
-)
-CSP_FONT_SRC = (
-    "'self'",
-    "https://fonts.gstatic.com",
-)
-CSP_IMG_SRC = (
-    "'self'",
-    "data:",
-    "https:",
-)
-CSP_FRAME_SRC = (
-    "'self'",
-    "https://js.stripe.com",
-)
-CSP_CONNECT_SRC = (
-    "'self'",
-    "https://api.stripe.com",
-)
-CSP_OBJECT_SRC = ("'none'",)
-CSP_BASE_URI = ("'self'",)
+# ── Logging: proiect/settings/jurnal.py ───────────────────────────────────────
+# ── Content Security Policy (B40): proiect/settings/csp.py ────────────────────
+from .csp import *  # noqa: E402,F401,F403
+from .jurnal import LOGGING, LOGS_DIR  # noqa: E402,F401
 
 # ── Constante aplicație (pot fi suprascrise prin .env) ───────────────────────
 FREE_EVENTS_ALLOWED = config('FREE_EVENTS_ALLOWED', default=1, cast=int)

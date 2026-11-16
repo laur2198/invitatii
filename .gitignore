@@ -54,3 +54,4 @@ static_root/
 # Coverage
 .coverage
 htmlcov/
+dump.rdb

@@ -1,0 +1,15 @@
+# /etc/fail2ban/jail.local — blochează IP-urile care încearcă parole / chei pe SSH.
+# (Portul 443 e oricum deschis doar pentru Cloudflare; rate limit-ul aplicației e în Django/Redis.)
+[DEFAULT]
+backend  = systemd
+banaction = ufw
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+# Recidiviștii: o săptămână.
+bantime.increment = true
+bantime.maxtime   = 1w
+
+[sshd]
+enabled = true
+mode    = aggressive

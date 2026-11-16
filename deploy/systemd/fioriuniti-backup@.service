@@ -1,0 +1,17 @@
+# Backup zilnic al bazei (%i = prod | staging): pg_dump → criptat cu age (cheia PUBLICĂ) → R2, retenție 14 zile.
+# Rulează din systemd, nu din Celery: trebuie să meargă și când aplicația e căzută.
+[Unit]
+Description=Fiori Uniti (%i) — backup PostgreSQL în R2
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=fiori
+Group=fiori
+EnvironmentFile=/srv/fioriuniti/%i/.env
+ExecStart=/srv/fioriuniti/%i/app/deploy/backup/backup.sh %i
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true

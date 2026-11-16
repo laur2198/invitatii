@@ -110,6 +110,7 @@
       <label for="rsvp-mesaj">Mesaj</label>
       <textarea id="rsvp-mesaj" name="mesaj" rows="4" placeholder="Felicitări, urări, amintiri..."></textarea>
     </div>
+    {% include "partials/turnstile.html" %}
     <div class="rsvp-nav">
       <button type="button" class="rsvp-nav-back" data-go-back-from4>← Înapoi</button>
       <button type="submit" class="rsvp-nav-next {{ button_class|default:'' }}" id="rsvpSubmitBtn">

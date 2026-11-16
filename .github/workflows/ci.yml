@@ -1,5 +1,5 @@
 # CI: pe fiecare PR și pe fiecare push pe main.
-# Lint (ruff), verificări Django, migrații, teste pe PostgreSQL (ca în producție), collectstatic.
+# Lint (ruff), verificări Django, migrații, teste pe PostgreSQL și Redis (ca în producție), collectstatic.
 name: CI
 
 on:
@@ -29,12 +29,24 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     env:
       # Valori doar pentru CI (nu sunt secrete reale).
       SECRET_KEY: ci-doar-pentru-teste-nu-e-secret
       DJANGO_SETTINGS_MODULE: proiect.settings.dev
       DATABASE_URL: postgres://fiori:fiori@localhost:5432/fiori
+      # Doar pentru testele care verifică Redis real (rate limit comun, /healthz/); dev rămâne pe cache local.
+      REDIS_URL: redis://localhost:6379/5
+      # Testul Turnstile cu endpoint-ul real Cloudflare și cheile oficiale de test (fără chei reale).
+      TURNSTILE_RETEA: "1"
 
     steps:
       - uses: actions/checkout@v4

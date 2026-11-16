@@ -344,6 +344,7 @@
         <div class="ct-hint">Preferi telefon? Scrie-ne și te sunăm.</div>
       </div>
       <input type="text" name="website" id="ct_hp" class="visually-hidden" tabindex="-1" autocomplete="off">
+      {% include "partials/turnstile.html" %}
       <div class="ct-form-actions">
         <button type="submit" class="ct-submit">
           <span class="material-symbols-outlined">send</span>
@@ -431,9 +432,22 @@
     submitBtn.disabled = true;
 
     try {
-      // TODO: înlocuiește cu endpoint-ul real
-      await new Promise(r => setTimeout(r, 600));
+      // B70: formularul simula trimiterea (setTimeout) și nu ajungea niciodată la server.
+      const resp = await fetch("{% url 'contact_submit' %}", {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': data.csrfmiddlewaretoken || ''},
+        body: JSON.stringify(data),
+      });
+      const rasp = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const erori = rasp.errors || {};
+        note.textContent = erori.__all__ || Object.values(erori)[0] || 'Nu am putut trimite mesajul. Încearcă din nou.';
+        note.className = 'ct-form-note error';
+        window.turnstile?.reset();
+        return;
+      }
       form.reset();
+      window.turnstile?.reset();
       required.forEach(el => el.classList.remove('is-invalid'));
       note.textContent = 'Mulțumim! Mesajul a fost trimis. Îți răspundem în cel mult 24h.';
       note.className = 'ct-form-note success';

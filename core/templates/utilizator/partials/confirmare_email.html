@@ -1,0 +1,13 @@
+{# Confirmarea emailului (S2): nu blochează contul, dar e cerută înainte de plată. #}
+<section class="cs-section cs-full" aria-labelledby="email-confirmare-title">
+  <div class="cs-section-label" id="email-confirmare-title">Confirmarea emailului</div>
+  {% if email_verificat %}
+    <p>Adresa <strong>{{ request.user.email }}</strong> e confirmată.</p>
+  {% else %}
+    <p>Adresa <strong>{{ request.user.email|default:"(lipsă)" }}</strong> nu e încă confirmată. Confirmarea e necesară înainte de plată.</p>
+    <form method="post" action="{% url 'cont_retrimite_verificare' %}">
+      {% csrf_token %}
+      <button type="submit" class="cs-submit-btn">Trimite din nou linkul de confirmare</button>
+    </form>
+  {% endif %}
+</section>

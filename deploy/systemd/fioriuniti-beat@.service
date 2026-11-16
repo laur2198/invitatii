@@ -1,0 +1,24 @@
+# Celery beat (programări: raport post-eveniment, curățarea sesiunilor). UNUL singur pe instanță.
+[Unit]
+Description=Fiori Uniti (%i) — Celery beat
+After=network-online.target redis-server.service
+Wants=network-online.target
+
+[Service]
+User=fiori
+Group=fiori
+WorkingDirectory=/srv/fioriuniti/%i/app
+EnvironmentFile=/srv/fioriuniti/%i/.env
+ExecStart=/srv/fioriuniti/%i/venv/bin/celery -A proiect beat --loglevel INFO \
+    --schedule /srv/fioriuniti/%i/stare/celerybeat-schedule
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/fioriuniti/%i/stare /srv/fioriuniti/%i/app/logs
+
+[Install]
+WantedBy=multi-user.target

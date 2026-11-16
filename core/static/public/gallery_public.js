@@ -731,7 +731,11 @@ sheetSend?.addEventListener('click', async ()=>{
   sheetSend.disabled=true;
   const progressWrap = document.getElementById('sheetProgressWrap');
   if(progressWrap){ progressWrap.hidden=false; const bar=progressWrap.querySelector('.bar'); if(bar){ bar.style.width='0'; bar.textContent=''; } }
-  const items = await doUpload(guestUploadEndpoint, sheetQueue, sheetGdpr, {uploader_name: name}, progressWrap);
+  // Turnstile: tokenul de unică folosință din widget-ul din sheet; widget-ul se resetează după trimitere.
+  const turnstileToken = document.querySelector('#sheetTurnstile [name="cf-turnstile-response"]')?.value || '';
+  const items = await doUpload(guestUploadEndpoint, sheetQueue, sheetGdpr,
+                               {uploader_name: name, 'cf-turnstile-response': turnstileToken}, progressWrap);
+  window.turnstile?.reset(document.querySelector('#sheetTurnstile .cf-turnstile'));
   if(progressWrap) progressWrap.hidden=true;
   if(items){
     sheetQueue=[]; renderQueueInto(sheetQueue, sheetFileList);

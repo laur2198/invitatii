@@ -2,6 +2,8 @@
 from django.contrib.auth.models import User
 from django.db import models
 
+from core.stocare import ZONA_PRIVATA
+
 from .invitatie import Invitatie
 
 
@@ -20,7 +22,7 @@ class GalleryMedia(models.Model):
     owner = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="uploaded_gallery_media"
     )
-    file = models.FileField(upload_to=upload_to_gallery)
+    file = models.FileField(storage=ZONA_PRIVATA, upload_to=upload_to_gallery)
     original_name = models.CharField(max_length=255, blank=True, default="")
     media_type = models.CharField(max_length=16, choices=MEDIA_TYPES, default=TYPE_PHOTO)
     caption = models.CharField(max_length=255, blank=True, default="")

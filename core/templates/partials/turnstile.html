@@ -1,0 +1,5 @@
+{# Cloudflare Turnstile (anti-robot). Pus în interiorul <form>: widget-ul adaugă câmpul ascuns cf-turnstile-response. #}
+{% if TURNSTILE_SITE_KEY %}
+<div class="cf-turnstile" data-sitekey="{{ TURNSTILE_SITE_KEY }}" data-language="ro" data-size="flexible"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}

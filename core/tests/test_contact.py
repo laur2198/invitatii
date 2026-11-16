@@ -60,3 +60,18 @@ class ContactTest(TestCase):
 
     def test_doar_post(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
+
+
+class DestinatariContactTest(TestCase):
+    """B73: ADMINS gol → mail_admins nu trimitea nimănui cererile de contact."""
+
+    @override_settings(ADMINS=[("Laurențiu", "admin@exemplu.ro")])
+    def test_cererea_ajunge_la_admini(self):
+
+        self.client.post(reverse("contact_submit"), {**VALID})
+        self.assertEqual([m.to for m in mail.outbox], [["admin@exemplu.ro"]])
+
+    @override_settings(ADMINS=[])
+    def test_check_deploy_avertizeaza_fara_admini(self):
+        from django.core.checks import run_checks
+        self.assertIn("fioriuniti.W001", [e.id for e in run_checks(include_deployment_checks=True)])

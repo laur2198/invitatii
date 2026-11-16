@@ -8,6 +8,7 @@ from django.core.validators import validate_email
 from django.utils.dateparse import parse_date
 
 from core.models import ContactRequest
+from core.services.limite import ip_client
 
 logger = logging.getLogger(__name__)
 
@@ -82,7 +83,7 @@ def valideaza(date):
 def salveaza_si_anunta(curate, request):
     """Salvează cererea și trimite emailul către admini (eșecul emailului doar se loghează)."""
     cerere = ContactRequest.objects.create(**curate, metadata={
-        "request_ip": request.META.get("REMOTE_ADDR", ""),
+        "request_ip": ip_client(request),
         "user_agent": request.META.get("HTTP_USER_AGENT", ""),
     })
     data = curate["event_date"]

@@ -7,6 +7,8 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
+from core.stocare import ZONA_PUBLICA
+
 HHMM_HELP = "Format 24h HH:MM"
 
 
@@ -47,46 +49,52 @@ class Invitatie(models.Model):
         help_text="ex: ana-si-mihai (doar litere/cifre si - sau _)",
     )
 
-    imagine_coperta = models.ImageField(upload_to="cover/", blank=True, null=True)
-    mireasa_poza = models.ImageField(upload_to="miri/mireasa/", blank=True, null=True)
-    mire_poza = models.ImageField(upload_to="miri/mire/", blank=True, null=True)
+    imagine_coperta = models.ImageField(storage=ZONA_PUBLICA, upload_to="cover/", blank=True, null=True)
+    mireasa_poza = models.ImageField(storage=ZONA_PUBLICA, upload_to="miri/mireasa/", blank=True, null=True)
+    mire_poza = models.ImageField(storage=ZONA_PUBLICA, upload_to="miri/mire/", blank=True, null=True)
 
     # Nasi
     nume_nas = models.CharField(max_length=255, blank=True, default="")
     nume_nasa = models.CharField(max_length=255, blank=True, default="")
     gand_nasi = models.CharField(max_length=255, blank=True, default="")
-    nas_poza = models.ImageField(upload_to="nasi/nas/", blank=True, null=True)
-    nasa_poza = models.ImageField(upload_to="nasi/nasa/", blank=True, null=True)
+    nas_poza = models.ImageField(storage=ZONA_PUBLICA, upload_to="nasi/nas/", blank=True, null=True)
+    nasa_poza = models.ImageField(storage=ZONA_PUBLICA, upload_to="nasi/nasa/", blank=True, null=True)
 
     # Parinti mireasa
     nume_mama_mireasa = models.CharField(max_length=255, blank=True, default="")
     nume_tata_mireasa = models.CharField(max_length=255, blank=True, default="")
     gand_parinti_mireasa = models.CharField(max_length=255, blank=True, default="")
-    parinti_mireasa_mama_poza = models.ImageField(upload_to="parinti/mireasa/mama/", blank=True, null=True)
-    parinti_mireasa_tata_poza = models.ImageField(upload_to="parinti/mireasa/tata/", blank=True, null=True)
+    parinti_mireasa_mama_poza = models.ImageField(
+        storage=ZONA_PUBLICA, upload_to="parinti/mireasa/mama/", blank=True, null=True)
+    parinti_mireasa_tata_poza = models.ImageField(
+        storage=ZONA_PUBLICA, upload_to="parinti/mireasa/tata/", blank=True, null=True)
 
     # Parinti mire
     nume_mama_mire = models.CharField(max_length=255, blank=True, default="")
     nume_tata_mire = models.CharField(max_length=255, blank=True, default="")
     gand_parinti_mire = models.CharField(max_length=255, blank=True, default="")
-    parinti_mire_mama_poza = models.ImageField(upload_to="parinti/mire/mama/", blank=True, null=True)
-    parinti_mire_tata_poza = models.ImageField(upload_to="parinti/mire/tata/", blank=True, null=True)
+    parinti_mire_mama_poza = models.ImageField(
+        storage=ZONA_PUBLICA, upload_to="parinti/mire/mama/", blank=True, null=True)
+    parinti_mire_tata_poza = models.ImageField(
+        storage=ZONA_PUBLICA, upload_to="parinti/mire/tata/", blank=True, null=True)
 
     # Locatii & ore
     civila_nume_locatie = models.CharField(max_length=255, blank=True, default="")
     civila_ora = models.CharField(max_length=5, blank=True, default="", help_text=HHMM_HELP)
     civila_link_maps = models.URLField(blank=True, default="")
-    civila_poza_locatie = models.ImageField(upload_to="locatii/civila/", blank=True, null=True)
+    civila_poza_locatie = models.ImageField(storage=ZONA_PUBLICA, upload_to="locatii/civila/", blank=True, null=True)
 
     biserica_nume = models.CharField(max_length=255, blank=True, default="")
     ora_biserica = models.CharField(max_length=5, blank=True, default="", help_text=HHMM_HELP)
     religioasa_link_maps = models.URLField(blank=True, default="")
-    religioasa_poza_locatie = models.ImageField(upload_to="locatii/religioasa/", blank=True, null=True)
+    religioasa_poza_locatie = models.ImageField(
+        storage=ZONA_PUBLICA, upload_to="locatii/religioasa/", blank=True, null=True)
 
     locatie_eveniment = models.CharField(max_length=255, blank=True, default="")
     ora_locatie = models.CharField(max_length=5, blank=True, default="", help_text=HHMM_HELP)
     petrecere_link_maps = models.URLField(blank=True, default="")
-    petrecere_poza_locatie = models.ImageField(upload_to="locatii/petrecere/", blank=True, null=True)
+    petrecere_poza_locatie = models.ImageField(
+        storage=ZONA_PUBLICA, upload_to="locatii/petrecere/", blank=True, null=True)
 
     # RSVP
     rsvp_activ = models.BooleanField(default=True, db_index=True)

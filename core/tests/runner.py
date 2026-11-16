@@ -2,6 +2,8 @@
 Runner de teste (TEST_RUNNER în settings): setări comune pentru toate testele.
 
 - SECURE_SSL_REDIRECT=False: cu DEBUG=False, clientul de test primea 301 spre HTTPS (B16).
+- RATELIMIT_ENABLE=False: contoarele din cache ar trece de la un test la altul; testele de limitare
+  (test_limite, test_auth) le pornesc explicit.
 - Statice fără manifest: testele de logică nu depind de collectstatic. Smoke-ul și
   testele de șabloane cer explicit manifestul real (STORAGES_PRODUCTIE), ca în producție.
 """
@@ -23,6 +25,7 @@ class RunnerFioriUniti(DiscoverRunner):
         super().setup_test_environment(**kwargs)
         self._setari_test = override_settings(
             SECURE_SSL_REDIRECT=False,
+            RATELIMIT_ENABLE=False,
             STORAGES=STORAGES_TEST,
         )
         self._setari_test.enable()

@@ -6,6 +6,8 @@ from django.db import models
 from django.db.models import Sum
 from django.db.models.functions import Coalesce
 
+from core.stocare import ZONA_PRIVATA
+
 from .invitatie import Invitatie
 
 
@@ -93,7 +95,7 @@ class BudgetItem(models.Model):
         max_length=12, choices=STATUS_CHOICES, default=STATUS_UNPAID
     )
     due_date = models.DateField(blank=True, null=True)
-    attachment = models.FileField(upload_to="budget/receipts/", blank=True, null=True)
+    attachment = models.FileField(storage=ZONA_PRIVATA, upload_to="budget/receipts/", blank=True, null=True)
     notes = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

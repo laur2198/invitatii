@@ -21,7 +21,6 @@ from django.contrib.sessions.models import Session
 from django.db import models, transaction
 from django.utils import timezone
 
-from core.emails import send_account_deletion_confirmation
 from core.models import (
     ActivityLog,
     BudgetItem,
@@ -33,6 +32,7 @@ from core.models import (
     Purchase,
     SeatingPlan,
 )
+from core.tasks import email_cont_sters, programeaza
 
 logger = logging.getLogger(__name__)
 
@@ -139,5 +139,5 @@ def anonimizeaza_cont(user):
         _anonimizeaza_userul(user)
         _inchide_sesiunile(user)
         _sterge_fisierele_dupa_commit(fisiere)
-        transaction.on_commit(lambda: send_account_deletion_confirmation(destinatar))
+        programeaza(email_cont_sters, destinatar.email)  # după commit, în fundal
     logger.info("Cont anonimizat: user_id=%s", user.pk)

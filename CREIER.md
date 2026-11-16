@@ -12,6 +12,47 @@ Ultima actualizare: 2026-11-15 — S1: toate bug-urile blocante închise (B01–
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
 
+- Task: **S2 — infrastructură, doar cod** ✅ (cod complet; infrastructura: `deploy/CE_FACE_LAURENTIU.md`) · branch `s2-infra` (din `s1-fundatie` = 77d2221; PR #1 încă nemergiat pe GitHub la 2026-11-16)
+  - [x] 1. B24 proxy SSL (`SECURE_PROXY_SSL_HEADER`) + test fără buclă de redirect
+  - [x] 2. Redis: cache în prod, setări Celery
+  - [x] 3. Rate limit pe IP-ul real (X-Real-IP de la nginx) — B19, B25, B33; login IP+user + global IP; RSVP invitație+IP; înregistrare; contact; resetare parolă
+  - [x] 4. Sentry (`send_default_pii=False`, environment)
+  - [x] 5. R2: zona PUBLICĂ (poze invitație, OG, `media.fioriuniti.ro`) + zona PRIVATĂ (galerie, chitanțe, avatare; URL semnat 1h)
+  - [x] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
+  - [x] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
+  - [x] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
+  - [x] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
+  - [x] 10. B40 CSP report-only cu nonce + endpoint de raportare
+  - [x] 11. `/healthz/` (DB, Redis, storage)
+  - [x] 12. Staging: `noindex` global + Basic Auth
+  - [x] 13. `deploy/` (VPS, SSH doar cu cheie, fail2ban, ufw doar Cloudflare, nginx real_ip, systemd, deploy.sh, backup age → R2 14 zile, restaurare)
+  - [x] 14. `deploy/CE_FACE_LAURENTIU.md`
+  - [x] 15. (opțional) MAPA: apelurile `modul.functie` în coloana Servicii
+
+  **Predare (sesiunea s-a închis aici, 2026-11-16):**
+  - **Oprit la:** S2 cod complet, totul commit-uit și împins; arbore curat. Ultimul pas făcut: B75 notat în CREIER.
+    PR #2 (`s2-infra → main`) e **draft, doar pentru CI — NU se unește** fără aprobarea explicită a lui Laurențiu.
+  - **PR #1 e unit** în `main` (merge commit `470ffac`), deci hash-urile S1 din CREIER există în `main`.
+    `s2-infra` pornește din `77d2221` (= capul `s1-fundatie`) → PR #2 arată doar commit-urile S2, fără rebase.
+  - **Urmează (nu e cod, e la Laurențiu):** `deploy/CE_FACE_LAURENTIU.md` pașii 1–15 (conturi, chei, DNS, server,
+    testul de restaurare OBLIGATORIU, lista de verificare pe staging). Pentru cod: S3 din plan, după decizia de
+    design; deschise din S2 → B72 (galerie vs. 100 MB Cloudflare, S6), B74 (text ștergere cont pentru Meta), B75.
+  - **Context care nu se vede din cod:**
+    - Containerul de lucru NU ajunge la `challenges.cloudflare.com` (politica de rețea): testul Turnstile pe
+      endpoint-ul real rulează doar în CI (`TURNSTILE_RETEA=1`); local e sărit.
+    - Testele cu Redis real rulează doar cu `REDIS_URL` setat (CI are serviciu Redis; local: `redis-server`).
+    - În teste, `RATELIMIT_ENABLE=False` din runner; testele de limitare îl pornesc și îngheață ceasul
+      `django_ratelimit.core.time.time` (ferestre fixe → altfel instabile).
+    - `staticfiles/` rămas local face să treacă teste care pică în CI (collectstatic rulează DUPĂ teste în CI):
+      șterge-l înainte de verificare.
+    - CSP report-only: Chrome raportează un handler inline abia la declanșarea evenimentului → auditul S10 se
+      face cu clickuri. 12 șabloane au încă handler-e inline.
+    - Funcții Celery: emailurile pleacă prin `core.tasks.programeaza` (după commit); `send_ecard_broadcast`
+      rămâne sincron (funcție ascunsă la lansare).
+    - Generatorul MAPA a fost modificat de 2 ori în faza 2 (defecte): referințe la template-uri doar din contexte
+      de randare + cod viu; apeluri `modul.functie`. Limită cunoscută rămasă: helper-ele locale din view-uri
+      (ex. `_adauga` din `views/rsvp/raspunsuri.py`) nu propagă serviciile lor în coloana Servicii.
+
 - Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
   - [x] Q1. Șterge `core/utils.py` (logică de acces veche) — cod mort
   - [x] Q8/Q9. `.env.example` compatibil decouple; prod forțează SMTP; `test_setari` independent de `.env`
@@ -66,21 +107,14 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | ID | Grav. | Unde | Problema | Plan |
 |---|---|---|---|---|
 | B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
-| B14 | 🟡 | `proiect/settings/prod.py` | ~~SQLite în producție~~ (rezolvat: PostgreSQL prin `DATABASE_URL`, 5e6d6c7), ~~email doar în consolă~~ (prod: SMTP implicit). Rămâne: media pe disc local → R2 | S2 |
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
-| B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
-| B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
-| B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (task în plan) — azi doar setările de test, vezi B16 |
-| B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
 | B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
 | B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
 | B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → ~~500 cu textul excepției în JSON~~ (din 2026-11-16: 400 cu mesaj generic + log; rămâne validarea de format/unicitate a slug-ului) | S5 |
 | B29 | 🟡 | `core/views/_base.py:561-566` | Limita de evenimente numără doar invitațiile ne-șterse → șterge + creează din nou ocolește limita (legat de B12) | S7 |
 | B30 | 🟢 | `core/views/invitations.py:438` | `confirmare__isnull=True` pe câmp non-null → „în așteptare” e mereu 0 în hub | S5 |
 | B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
-| B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
 | B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
-| B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
 | B41 | 🟡 | `core/templates/modele/belvedere_nocturn.html:60-179` | Poze stock hardcodate (`/media/pexels-….jpg`, `Group 59.png`) în locul pozelor cuplului, cu alt-uri „Portret mireasă”, „Nașa” etc. → un cuplu care alege șablonul vede oameni străini. După B22 fișierele nu mai sunt în repo → pe un server nou imaginile lipsesc. Șablon temporar: se înlocuiește în S5 (decizie: nu investim în el) | S5 |
 | B42 | 🟡 | `core/templates/index.html:1380-1430` | Landing-ul are prețuri hardcodate, învechite: Gratuit / „Premium 99 lei” / „Business 199 lei”, cu promisiuni inexistente („API acces”, „Branding propriu”, „Galerie 20 GB”) → contrazic prețurile oficiale (risc protecția consumatorului). Se rezolvă la landing-ul nou | S3 (staging protejat + noindex în S2) |
 | B43 | 🟢 | `core/services/buget.py` `CATEGORII_IMPLICITE` | Categoriile implicite ale bugetului sunt în engleză („Reception”, „Apparel”…) — contrar regulii de limbă. Traducere = schimbare de comportament (testele de caracterizare se actualizează) | S8 (redesign buget) |
@@ -88,6 +122,9 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
+| B75 | 🟢 | `proiect/settings/base.py` `STATICFILES_DIRS` | `STATICFILES_DIRS = [core/static]` dublează finder-ul de aplicații (`core` e app) → `collectstatic` găsește fiecare fișier de două ori („Found another file with the destination path…”, ~150 de avertismente în CI). Inofensiv azi; de scos `STATICFILES_DIRS` (+ verificat MAPA statice) | S3 |
+| B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | Înainte de aplicația Facebook (CE_FACE pasul 11) |
+| B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S6 (galerie) |
 | B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S2 (cu R2) |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
@@ -109,7 +146,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [x] șters (d8b80b4) |
 | M10 | `core/views/_base.py` — ~40 de importuri nefolosite + re-exporturi fără consumatori | `grep`: niciun import din `_base` după mutarea în `core/services/` | [x] șters (e8208cf) |
 | M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
-| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **S2** — decizie per funcție la configurarea emailurilor; (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg. **La refolosire:** `send_first_view_notification` trimite `stats_url` relativ, iar șablonul nu pune `SITE_URL` în față → link mort în email (B68). Din 2026-11-16 `genereaza_mapa` le semnalează corect ca nereferite (fix generator, faza 2) — **nu se șterg**, decizia rămâne pentru S2 |
+| M12 | `core/emails.py`: 6 funcții de email fără apelanți | 0 apeluri; `genereaza_mapa` le arăta șabloanele ca nereferite | **Decizie S2 (Laurențiu, 2026-11-16):** `send_gallery_upload_notification` și `send_first_view_notification` (cu B68) [x] șterse (`a474622`); `send_welcome_email`, `send_rsvp_notification`, `send_payment_receipt` se conectează în S2; `send_raport_post_eveniment` rămâne (linkuri absolute), se conectează în S7 (email după eveniment cu oferta de galerie) |
 | M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
 | M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
 | M15 | `_model_has_field` din `core/views/_base.py` | Dublură; `core/utils.py` are propria definiție, folosită acolo | [x] șters (e8208cf) |
@@ -162,6 +199,17 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B40 | 2026-11-16 | `0900186` | 🟡 Niciun antet CSP nu se trimitea (django-csp 4 ignoră `CSP_*`). Acum `CONTENT_SECURITY_POLICY_REPORT_ONLY` în formatul 4.0 (`proiect/settings/csp.py`), nonce în `script-src` (nu în `style-src`: ar anula `'unsafe-inline'`), raportare la `/csp-report/` (logat fără query string, 16 KB max, 120/min/IP). Verificat în Chromium: încălcare forțată → raport logat; paginile funcționează. **Rămâne pentru S10 (blocare):** 12 șabloane cu handler-e inline; Chrome le raportează abia când se declanșează evenimentul → auditul trebuie făcut cu clickuri, nu doar cu încărcarea paginilor |
+| B71 | 2026-11-16 | `23ebb65` | 🔴 `gunicorn` lipsea din `requirements.txt` → pe server aplicația nu avea cu ce porni. Adăugat `gunicorn==27.0.1`, verificat că servește `/healthz/` |
+| B73 | 2026-11-16 | `af818ab` | 🟡 `ADMINS = []` → `mail_admins()` (notificarea cererilor de contact, `fail_silently=True`) nu trimitea nimănui: cererile ajungeau doar în DB. Acum `ADMINS` din `.env` (`Nume:adresa,…`), iar `check --deploy` avertizează (și `deploy.sh` se oprește) dacă e gol |
+| B70 | 2026-11-16 | `f4ceb17` | 🔴 **Formularul de pe `/contact/` nu trimitea nimic la server**: JS-ul avea `// TODO: înlocuiește cu endpoint-ul real` + `setTimeout(600)` și afișa „Mulțumim! Mesajul a fost trimis” → toate cererile de contact se pierdeau. Acum `fetch` JSON (cu CSRF) spre `/contact/submit/`, erorile serverului sunt afișate. Verificat în Chromium: POST 200, cererea în DB |
+| B20 | 2026-11-16 | `febc797` | 🟡 Conturi sociale: Google se unește automat cu contul existent la același email (verificat de Google); Facebook nu (nu garantează verificarea → risc de preluare a contului) — conectare manuală din „Conturi conectate”. Contul social nou primește `Profile` (onboarding nebifat) și bun venit. Verificarea emailului: trimisă la înregistrare, nu blochează contul, obligatorie la plată (la publicare din S7: `poate_publica`, test pregătit); linkul de confirmare din `SITE_URL`, trimis prin Celery |
+| B69 | 2026-11-16 | `bb8fe17` | 🔴 **Resetarea parolei trimitea linkul spre `https://example.com/...`**: domeniul venea din `django.contrib.sites` (Site implicit „example.com”, niciodată setat). Acum: linkul de resetare ia domeniul și protocolul din `SITE_URL`; Site-ul e sincronizat din `SITE_URL` la fiecare `migrate` (allauth); prefixul subiectelor allauth „Fiori Uniti — ” |
+| B14 | 2026-11-16 | `8177c5f` | 🟡 Media pe disc local în prod → Cloudflare R2, două bucket-uri (`core/stocare.py`, zonă aleasă pe câmp): PUBLIC (poze invitație, blog, șabloane; `media.fioriuniti.ro`, fără semnătură, cache 1 an) și PRIVAT (galerie, chitanțe, avatare; URL semnat 1h; și `default`). `og:image` reparat (`url_absolut`: `{{ site_url }}{{ url }}` ar fi dat „https://fioriuniti.rohttps://media…”). Migrația 0053 doar pe stare |
+| B19 | 2026-11-16 | `50769e6` | 🟡 Rate limit și pe înregistrare (5/oră/IP), resetare parolă (5/oră/IP + 3/oră/email), contact (5/oră/IP), RSVP (30/oră pe invitație + IP). Formularele allauth paralele (`/social/login|signup|password/reset/`) trimit acum la view-urile proprii — altfel ocoleau limitele |
+| B25 | 2026-11-16 | `50769e6` | 🟡 Rate limit pe IP-ul real: nginx pune în `X-Real-IP` IP-ul din `CF-Connecting-IP` (doar de la IP-uri Cloudflare), Django citește `RATELIMIT_IP_META_KEY`; contoare în Redis (comune worker-ilor). Login: 10/5 min pe IP + cont, 100/5 min pe IP (CGNAT). Răspuns 429 |
+| B33 | 2026-11-16 | `50769e6` | 🟢 Hash-ul de IP al vizitelor: HMAC cu `SECRET_KEY` și sare per invitație (nu SHA-256 simplu, inversabil pentru IPv4), din IP-ul real; `X-Forwarded-For` nu mai e crezut |
+| B24 | 2026-11-16 | `7c2d027` | 🔴 `SECURE_SSL_REDIRECT` fără `SECURE_PROXY_SSL_HEADER` → buclă infinită de redirect în spatele nginx/Cloudflare. Prod: `SECURE_PROXY_SSL_HEADER = X-Forwarded-Proto` (nginx îl suprascrie mereu), `CSRF_TRUSTED_ORIGINS` din `ALLOWED_HOSTS`. Test în subproces cu setările de prod: HTTP → 301, HTTPS de la proxy → fără redirect (pe codul vechi: 301 din nou) |
 | B50 | 2026-11-16 | `5c8fc11` | 🔴 Migrațiile nu rulau pe PostgreSQL (`0002`: `cannot cast type bigint to uuid`). Patch doar pentru PostgreSQL (excepție aprobată, vezi „Decizii luate”). Verificat: `migrate` complet pe Postgres 16 gol (86 de migrații, 51 din `core`), toate testele pe Postgres, `migrate` pe o copie SQLite existentă → schema și datele identice (hash), SQL-ul lui 0002 pe SQLite identic cu cel vechi |
 | B64 | 2026-11-16 | `1611342` | 🟡 CSV/formula injection în toate cele 5 exporturi CSV (RSVP, buget ×2, playlist, sondaje): celulele text care încep cu `= + - @ tab CR` primesc apostrof (`services/csv_sigur.py`). Numerele (int/Decimal/float) rămân numere, ca sumele negative din buget să se poată aduna în Excel |
 | B60 | 2026-11-16 | `f9e9d48` | 🟡 Accesul la galerie era legat de **numele** invitatului: un RSVP „nu” cu numele altcuiva îi retrăgea accesul, un RSVP „da” cu același nume îi primea tokenul. Acum tokenul se refolosește doar dacă e al răspunsului sau e în sesiunea browserului care trimite (un token revocat nu se reactivează); căutarea după nume (`_find_token_by_guest`) a fost scoasă |
@@ -182,6 +230,23 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 ---
 
 ## 📌 Decizii luate (nu se rediscută fără motiv)
+
+- 2026-11-16 — **S2, aprobate de Laurențiu:**
+  - **Emailuri (M12):** se păstrează bun venit, notificarea RSVP către organizator, confirmarea plății; raportul
+    post-eveniment rămâne și se conectează în S7 (email după eveniment cu oferta de galerie). Șterse:
+    `send_gallery_upload_notification`, `send_first_view_notification`. Toate linkurile din emailuri sunt absolute.
+  - **R2 în două zone, alese pe câmp (`core/stocare.py`):** PUBLIC (bucket separat, `media.fioriuniti.ro`, cache
+    Cloudflare, URL stabil) doar pentru pozele afișate pe invitație și OG; PRIVAT (URL semnat, 1h) pentru galerie,
+    uploaduri de la invitați, chitanțe, avatare. Două bucket-uri, nu prefixe.
+  - **Rate limit pentru CGNAT:** login pe IP + cont (10/5 min) plus global pe IP (100/5 min); RSVP pe invitație + IP
+    (30/oră); înregistrare 5/oră/IP; contact 5/oră/IP; resetare parolă 5/oră/IP + 3/oră/email.
+  - **Conturi sociale:** Google cu unire automată la același email; **Facebook fără** (nu garantează verificarea
+    emailului → risc de preluare a contului), cu conectare manuală din „Conturi conectate”.
+  - **Verificarea emailului:** nu blochează contul; obligatorie la plată (din S2) și la publicare (S7, `poate_publica`).
+  - **Server:** SSH doar cu cheie, fără root și fără parole, fail2ban; ufw cu 443 doar pentru IP-urile Cloudflare.
+  - **Backup:** cheia privată `age` NU stă pe server — doar în password manager (+ copie offline); test de
+    restaurare obligatoriu înainte de lansare, cu cheia din password manager (data se trece aici).
+  - **CI:** PR draft `s2-infra → main` deschis doar pentru CI, fără merge.
 
 - 2026-11-16 — **B50: excepție aprobată O SINGURĂ DATĂ de la regula „nu edita migrații aplicate”** (Laurențiu). Motiv: nu există nicio bază PostgreSQL. `0002` schimbă `Invitatie.id` bigint → uuid, ceea ce pe PostgreSQL eșuează; patch-ul (`AlterIdInvitatieInUuid`) rulează SQL explicit doar pe vendor-ul `postgresql`, iar pe SQLite comportamentul e identic (SQL-ul generat e același). Regula rămâne în vigoare pentru orice altă migrație.
 - 2026-11-15 — Poziționare: organizator de nuntă B2C. Lansare 26 ian 2027.

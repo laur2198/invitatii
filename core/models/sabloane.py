@@ -2,6 +2,8 @@
 from django.db import models
 from django.db.models import Q
 
+from core.stocare import ZONA_PUBLICA
+
 
 class Templates(models.Model):
     TITLURI_CATEGORII = [
@@ -25,7 +27,7 @@ class Templates(models.Model):
     stil = models.CharField(max_length=20, choices=STILURI, blank=True, null=True)
     descriere = models.TextField(blank=True, null=True)
     pret = models.DecimalField(max_digits=7, decimal_places=2, blank=True, null=True)
-    imagine = models.ImageField(blank=True, null=True)
+    imagine = models.ImageField(storage=ZONA_PUBLICA, blank=True, null=True)
     template_url = models.CharField(max_length=255, blank=True, null=True)
 
     def __str__(self):

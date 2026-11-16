@@ -282,6 +282,7 @@
         <label for="reg_terms">Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</label>
       </div>
 
+      {% include "partials/turnstile.html" %}
       <button class="auth-submit" type="submit">
         <span class="material-symbols-outlined">person_add</span>
         Creează cont gratuit

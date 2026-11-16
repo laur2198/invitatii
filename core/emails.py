@@ -3,20 +3,41 @@ Fiori Uniti — email helpers centralizate
 Toate email-urile trimise din aplicație trec prin funcțiile de aici.
 """
 import logging
+import re
+from smtplib import SMTPException
 
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils.html import strip_tags
 
 logger = logging.getLogger('core')
 
 
-def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
-    """Trimite un email HTML + text plain. Returnează True dacă a reușit."""
+def url_site(ruta: str, *args, query: str = "", **kwargs) -> str:
+    """URL ABSOLUT pentru emailuri: SITE_URL + ruta. Un link relativ într-un email nu duce nicăieri."""
+    return settings.SITE_URL.rstrip("/") + reverse(ruta, args=args or None, kwargs=kwargs or None) + query
+
+
+def _context_comun() -> dict:
+    cifre = re.sub(r"\D", "", getattr(settings, "SUPPORT_WHATSAPP_NUMBER", "") or "")
+    return {
+        "SITE_URL": settings.SITE_URL.rstrip("/"),
+        "SUPPORT_WHATSAPP_LINK": f"https://wa.me/{cifre}" if cifre else "",
+        "suport_url": url_site("suport"),
+        "contact_url": url_site("contact"),
+    }
+
+
+def _send(subject: str, template: str, context: dict, recipient: str, ridica: bool = False) -> bool:
+    """Trimite un email HTML + text plain. Returnează True dacă a reușit.
+    `ridica=True` (task-urile Celery): erorile de transport (SMTP, rețea) sunt ridicate, ca task-ul să
+    reîncerce; erorile de șablon nu se reîncearcă (ar pica la fel)."""
+    if not recipient:
+        return False
     try:
-        context.setdefault('SITE_URL', getattr(settings, 'SITE_URL', ''))
-        context.setdefault('SUPPORT_WHATSAPP_LINK', '')
+        context = {**_context_comun(), **context}
         html_body = render_to_string(template, context)
         text_body = strip_tags(html_body)
         send_mail(
@@ -29,85 +50,63 @@ def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
         )
         logger.info("Email trimis: %s", subject)  # fără destinatar în log (GDPR)
         return True
-    except Exception:  # SMTP / template — emailul nu trebuie să blocheze fluxul care l-a declanșat
+    except (SMTPException, OSError):
+        logger.exception("Eroare de transport la emailul '%s'", subject)
+        if ridica:
+            raise
+        return False
+    except Exception:  # template / date — emailul nu trebuie să blocheze fluxul care l-a declanșat
         logger.exception("Eroare trimitere email '%s'", subject)
         return False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 
-def send_welcome_email(user) -> bool:
+def send_welcome_email(user, ridica: bool = False) -> bool:
     """Email de bun venit după înregistrare."""
     return _send(
         subject="Bun venit la Fiori Uniti!",
         template="emails/welcome.html",
-        context={"user": user},
+        context={"user": user, "dashboard_url": url_site("dashboard")},
         recipient=user.email,
+        ridica=ridica,
     )
 
 
-def send_rsvp_notification(invitation, raspuns) -> bool:
+def send_rsvp_notification(invitation, raspuns, ridica: bool = False) -> bool:
     """Notificare organizator: a venit un nou RSVP."""
     owner = invitation.owner
-    if not owner.email:
+    if not owner or not owner.email:
         return False
     return _send(
         subject=f"Răspuns nou la invitația «{invitation.titlu_eveniment or str(invitation)}»",
         template="emails/rsvp_notification.html",
-        context={"invitation": invitation, "raspuns": raspuns, "owner": owner},
+        context={"invitation": invitation, "raspuns": raspuns, "owner": owner,
+                 "raspunsuri_url": url_site("raspunsurile_mele", query=f"?inv={invitation.id}")},
         recipient=owner.email,
+        ridica=ridica,
     )
 
 
-def send_gallery_upload_notification(invitation, uploader_name: str) -> bool:
-    """Notificare organizator: o fotografie nouă a fost adăugată în galerie."""
-    owner = invitation.owner
-    if not owner.email:
-        return False
-    return _send(
-        subject=f"Fotografie nouă în galeria evenimentului «{invitation.titlu_eveniment or str(invitation)}»",
-        template="emails/gallery_upload.html",
-        context={"invitation": invitation, "uploader_name": uploader_name, "owner": owner},
-        recipient=owner.email,
-    )
-
-
-def send_collaborator_invite(collab, accept_url: str, inviter_name: str) -> bool:
+def send_collaborator_invite(collab, accept_url: str, inviter_name: str, ridica: bool = False) -> bool:
     """Invitație colaborare eveniment."""
     return _send(
         subject=f"Invitație colaborare — {collab.invitation.titlu_eveniment or 'eveniment'}",
         template="emails/collaborator_invite.html",
         context={"collab": collab, "accept_url": accept_url, "inviter_name": inviter_name},
         recipient=collab.email,
+        ridica=ridica,
     )
 
 
-def send_payment_receipt(purchase, user) -> bool:
+def send_payment_receipt(purchase, user, ridica: bool = False) -> bool:
     """Confirmare plată + receipt."""
     return _send(
         subject=f"Confirmare plată — {purchase.plan.name}",
         template="emails/payment_receipt.html",
-        context={"purchase": purchase, "user": user, "plan": purchase.plan},
+        context={"purchase": purchase, "user": user, "plan": purchase.plan, "plati_url": url_site("plati")},
         recipient=user.email,
-    )
-
-
-def send_first_view_notification(invitation) -> bool:
-    """Notificare organizator: invitația a fost deschisă pentru prima dată."""
-    owner = invitation.owner
-    if not owner.email:
-        return False
-    slug = invitation.link_personalizat or str(invitation.id)
-    return _send(
-        subject="Invitația ta a fost deschisă pentru prima dată!",
-        template="emails/first_view_notification.html",
-        context={
-            "invitation": invitation,
-            "owner": owner,
-            "public_url": f"/inv/{slug}/",
-            "stats_url": f"/invitatie/{invitation.id}/statistici/",
-        },
-        recipient=owner.email,
+        ridica=ridica,
     )
 
 
@@ -154,7 +153,7 @@ def send_raport_post_eveniment(invitation, user) -> bool:
             "top_melodii": top_melodii,
             "tasks_done": tasks_done,
             "tasks_total": tasks_total,
-            "raport_url": f"/raport/?inv={invitation.id}",
+            "raport_url": url_site("raport_eveniment", query=f"?inv={invitation.id}"),
         },
         recipient=user.email,
     )
@@ -178,7 +177,7 @@ def send_ecard_broadcast(invitation, config: dict) -> int:
                 "invitation": invitation,
                 "config": config,
                 "guest_name": nume,
-                "ecard_url": f"/inv/{invitation.link_personalizat or str(invitation.id)}/ecard/",
+                "ecard_url": url_site("ecard_public", slug_or_id=invitation.link_personalizat or str(invitation.id)),
             },
             recipient=email,
         )
@@ -187,7 +186,7 @@ def send_ecard_broadcast(invitation, config: dict) -> int:
     return sent
 
 
-def send_account_deletion_confirmation(user) -> bool:
+def send_account_deletion_confirmation(user, ridica: bool = False) -> bool:
     """Confirmare că datele au fost șterse."""
     if not user.email:
         return False
@@ -196,4 +195,5 @@ def send_account_deletion_confirmation(user) -> bool:
         template="emails/account_deleted.html",
         context={"user": user},
         recipient=user.email,
+        ridica=ridica,
     )
