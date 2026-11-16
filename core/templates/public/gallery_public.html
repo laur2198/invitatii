@@ -18,6 +18,7 @@
   data-upload-endpoint="{{ upload_endpoint }}"
   data-guest-upload-endpoint="{{ guest_upload_endpoint }}"
   data-upload-direct-endpoint="{{ upload_direct_endpoint }}"
+  data-join-endpoint="{{ join_endpoint }}"
   data-guestbook-endpoint="{{ guestbook_endpoint }}"
   data-cerere-stergere-endpoint="{{ cerere_stergere_endpoint }}"
   data-initial-page="{{ initial_page }}"
@@ -100,6 +101,10 @@
     <div class="gate-card">
       <h3 class="gate-title">Acces restricționat</h3>
       <p class="gate-text" id="gateMsg">Această galerie este disponibilă numai invitaților care au răspuns „DA" și au fost prezenți la eveniment.</p>
+      <form id="gateJoin" hidden>{# B92: intrat cu codul QR — numele, pentru atribuirea pozelor #}
+        <input type="text" id="gateNume" class="gb-input" placeholder="Numele tău *" maxlength="100" autocomplete="name" required>
+        <button type="submit" class="btn primary" id="gateJoinSend">Intră în galerie</button>
+      </form>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="gateRetry">Reîncearcă</button>
         <button class="btn" id="gateClose">Închide</button>

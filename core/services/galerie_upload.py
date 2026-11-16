@@ -4,8 +4,8 @@ import re
 
 from django.utils.html import strip_tags
 
-from core.models import GalleryAccessToken, GalleryMedia
-from core.services import pachete
+from core.models import GalleryMedia
+from core.services import galerie_cod, pachete
 from core.tasks import proceseaza_media, programeaza
 
 from .galerie import (
@@ -16,7 +16,6 @@ from .galerie import (
     GALLERY_MAX_MEDIA_PER_INVITATION,
     _serialize_gallery_media,
 )
-from .galerie_acces import _gallery_session_key
 from .pastrare_galerie import galerie_expirata
 
 MESAJ_EXPIRATA = "Galeria acestui eveniment a expirat (se păstrează 12 luni de la nuntă)."
@@ -34,21 +33,21 @@ def fisiere_din_cerere(request) -> list:
     return request.FILES.getlist("files") or request.FILES.getlist("file")
 
 
-def token_invitat(request, invitation):
-    """Tokenul de acces al invitatului: din sesiune, din corpul JSON sau din formular.
-    Corpul e citit ca JSON doar la application/json (B55: la multipart dădea RawPostDataException)."""
-    token = request.session.get(_gallery_session_key(invitation.id), "")
-    if not token and request.content_type == "application/json":
+def _token_din_corp(request) -> str:
+    """Corpul e citit ca JSON doar la application/json (B55: la multipart dădea RawPostDataException)."""
+    if request.content_type == "application/json":
         try:
-            token = str(json.loads(request.body.decode("utf-8") or "{}").get("token") or "").strip()
+            return str(json.loads(request.body.decode("utf-8") or "{}").get("token") or "").strip()
         except (json.JSONDecodeError, UnicodeDecodeError, AttributeError):
-            token = ""
-    token = token or (request.POST.get("token") or "").strip()
-    if not token:
-        return None
-    return GalleryAccessToken.objects.filter(
-        invitation=invitation, token=token, status=GalleryAccessToken.STATUS_ALLOWED
-    ).first()
+            return ""
+    return (request.POST.get("token") or "").strip()
+
+
+def token_invitat(request, invitation):
+    """Tokenul valid al invitatului: cel primit prin QR (cookie, B92), cel de la RSVP (sesiune),
+    apoi cel trimis explicit (JSON / formular)."""
+    candidati = galerie_cod.tokenuri_din_browser(request, invitation) + [_token_din_corp(request)]
+    return galerie_cod.token_permis(invitation, [t for t in candidati if t])
 
 
 def eroare_cerere(fisiere, invitation, verifica_limita_galeriei: bool):

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% comment %}B92: codul din QR-ul galeriei e greșit sau a fost regenerat de organizatori.{% endcomment %}
+
+{% block page_title %}Cod QR expirat — Fiori Uniti{% endblock %}
+
+{% block extra_css %}
+<meta name="robots" content="noindex">
+<style>
+.cod-wrap { max-width: 560px; margin: 5rem auto; text-align: center; padding: 2rem; }
+.cod-msg { color: #4a4a4a; margin: 1rem 0 2rem; line-height: 1.6; font-size: 1.0625rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cod-wrap">
+  <h1>Codul QR nu mai este valid</h1>
+  <p class="cod-msg" role="alert">{{ mesaj }}</p>
+</div>
+{% endblock %}

@@ -14,6 +14,9 @@ ACCESS_STATE_MISSING_TOKEN = "MISSING_TOKEN"  # noqa: S105 — stare de acces, n
 ACCESS_STATE_INVALID = "INVALID"
 
 
+ACCESS_STATE_NEEDS_NAME = "NEEDS_NAME"  # B92: intrat cu codul QR, își scrie numele ca să primească token
+
+
 ACCESS_STATE_RSVP_NO = GalleryAccessToken.STATUS_RSVP_NO
 
 

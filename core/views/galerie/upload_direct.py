@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from core.notificari import notifica_foto_noua
 from core.services import galerie_direct
 from core.services.acces import _resolve_invitation
+from core.services.galerie_cod import MESAJ_INCARCARI_OPRITE
 from core.services.galerie_upload import curata_text, token_invitat
 from core.services.pachete import GALERIE
 from core.services.publicare import galerie_vizibila
@@ -49,6 +50,8 @@ def _autor(request, slug_or_id, corp, initiere: bool):
     invitatie = galerie_vizibila(request, slug_or_id)
     if not invitatie:
         return None, _eroare("Invitatia nu a fost gasita", 404)
+    if initiere and invitatie.galerie_incarcari_oprite:  # B92: un lot deja urcat în R2 se poate confirma
+        return None, _eroare(MESAJ_INCARCARI_OPRITE, 403)
     token = token_invitat(request, invitatie)
     if not token or not token.allow_upload:
         return None, _eroare("Nu ai permisiunea să încarci fișiere.", 403)

@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from core.models import CerereStergere, GalleryMedia, GuestbookMessage, Invitatie
+from core.services import galerie_cod
 from core.services.acces import _get_selected_event
 from core.services.galerie import _gather_invitation_media
 from core.services.pachete import GALERIE
@@ -95,9 +96,7 @@ def galerie_qr_view(request, pk):
         return blocat
 
     slug_public = invitation.link_personalizat or str(invitation.id)
-    gallery_url = request.build_absolute_uri(
-        reverse("galerie_publica", kwargs={"slug_or_id": slug_public})
-    )
+    gallery_url = galerie_cod.link_qr(request, invitation)  # B92: cu codul de acces, nu doar adresa galeriei
 
     qr = qrcode.QRCode(
         version=1,
@@ -196,6 +195,7 @@ def galerie_statistici_view(request, pk):
         "qr_url": qr_url,
         "gallery_public_url": gallery_public_url,
         "gallery_auto_approve": invitation.gallery_auto_approve,
+        "incarcari_oprite": invitation.galerie_incarcari_oprite,
         "slug_public": slug_public,
         "pending_items": list(
             media_qs.filter(approved=False).order_by("created_at")[:20].values(

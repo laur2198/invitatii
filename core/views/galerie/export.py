@@ -8,7 +8,8 @@ from django.http import HttpResponse, JsonResponse
 from django.utils.text import slugify
 from django.views.decorators.http import require_GET
 
-from core.models import GalleryAccessToken, GalleryMedia, Invitatie
+from core.models import GalleryMedia, Invitatie
+from core.services import galerie_cod
 from core.services.pachete import GALERIE
 from core.services.publicare import galerie_vizibila
 from core.views.pachet_necesar import lipseste
@@ -77,13 +78,13 @@ def galerie_download_zip_guest(request, slug_or_id: str):
         from django.http import Http404
         raise Http404
 
-    token = (request.GET.get("token") or "").strip()
-    if not token:
+    # Tokenul din link (?token=), altfel cel din browser (B92: QR → cookie, RSVP → sesiune)
+    din_link = (request.GET.get("token") or "").strip()
+    candidati = [din_link] if din_link else galerie_cod.tokenuri_din_browser(request, invitation)
+    if not candidati:
         return JsonResponse({"error": "Token lipsă."}, status=403)
 
-    token_obj = GalleryAccessToken.objects.filter(
-        invitation=invitation, token=token, status=GalleryAccessToken.STATUS_ALLOWED
-    ).first()
+    token_obj = galerie_cod.token_permis(invitation, candidati)
     if not token_obj:
         return JsonResponse({"error": "Token invalid sau acces revocat."}, status=403)
 

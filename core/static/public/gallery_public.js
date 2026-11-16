@@ -13,6 +13,7 @@ const mediaEndpoint          = document.body.dataset.mediaEndpoint || '';
 const uploadEndpoint         = document.body.dataset.uploadEndpoint || '';         // owner only
 const guestUploadEndpoint    = document.body.dataset.guestUploadEndpoint || '';   // guest cu token
 const uploadDirectEndpoint   = document.body.dataset.uploadDirectEndpoint || '';  // S8: direct în R2 (gol local)
+const joinEndpoint           = document.body.dataset.joinEndpoint || '';          // B92: intrare cu codul QR
 const guestbookEndpoint      = document.body.dataset.guestbookEndpoint || '';
 const cerereStergereEndpoint = document.body.dataset.cerereStergereEndpoint || '';
 const initialPage    = parseInt(document.body.dataset.initialPage || '0', 10);
@@ -28,6 +29,7 @@ const IS_PREVIEW = previewFlag;
 let ACCESS_STATE  = null;   // 'ALLOWED' | altceva
 let CAN_UPLOAD    = false;  // guest are drept upload
 let GUEST_TOKEN   = null;   // token din URL
+let HAS_TOKEN     = false;  // B92: browserul are un token (din URL, cookie-ul de la QR sau sesiunea RSVP)
 let GUEST_NAME_LS_KEY = `fioriuniti_guestname_${ALBUM.slug_public || ''}`;
 
 // ---------- Utilitare ----------
@@ -315,7 +317,7 @@ const stateEl  = document.getElementById('state');
 const sentinel = document.getElementById('sentinel');
 const backTop  = document.getElementById('backTop');
 
-const ACCESS_STATES = { ALLOWED:'ALLOWED', MISSING_TOKEN:'MISSING_TOKEN', INVALID:'INVALID', RSVP_NO:'RSVP_NO', NOT_PRESENT:'NOT_PRESENT' };
+const ACCESS_STATES = { ALLOWED:'ALLOWED', MISSING_TOKEN:'MISSING_TOKEN', NEEDS_NAME:'NEEDS_NAME', INVALID:'INVALID', RSVP_NO:'RSVP_NO', NOT_PRESENT:'NOT_PRESENT' };
 const PAGE_SIZE = 16;
 const MAX_FILES = 10;
 const MAX_SIZE  = 25 * 1024 * 1024;
@@ -510,9 +512,10 @@ document.getElementById('copyLinkBtn')?.addEventListener('click', async ()=>{
 
 const downloadZipBtn = document.getElementById('downloadZipBtn');
 downloadZipBtn?.addEventListener('click', ()=>{
-  if(!GUEST_TOKEN){ showToast('Token lipsă.'); return; }
-  const guestZipUrl = `${guestUploadEndpoint.replace('upload-guest','download-zip')}?token=${encodeURIComponent(GUEST_TOKEN)}`;
-  window.location.href = guestZipUrl;
+  if(!HAS_TOKEN){ showToast('Token lipsă.'); return; }
+  // Fără token în URL, serverul îl ia din browser (cookie-ul de la QR / sesiunea RSVP)
+  const base = guestUploadEndpoint.replace('upload-guest','download-zip');
+  window.location.href = GUEST_TOKEN ? `${base}?token=${encodeURIComponent(GUEST_TOKEN)}` : base;
 });
 
 // ---------- Lightbox ----------
@@ -880,7 +883,26 @@ const gateMsg  = document.getElementById('gateMsg');
 const gateRetry= document.getElementById('gateRetry');
 const gateClose= document.getElementById('gateClose');
 
-gateRetry?.addEventListener('click', ()=> ensureAccess(true));
+const gateJoin = document.getElementById('gateJoin');
+const gateNume = document.getElementById('gateNume');
+
+gateRetry?.addEventListener('click', ()=> init());
+// B92: intrat cu codul QR → numele → token propriu (cookie), apoi galeria
+gateJoin?.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const nume = gateNume?.value.trim();
+  if(!nume){ gateNume?.focus(); return; }
+  const btn = document.getElementById('gateJoinSend');
+  if(btn) btn.disabled = true;
+  try{
+    const resp = await apiFetch(joinEndpoint, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({nume}),
+    });
+    const data = await resp.json().catch(()=> null);
+    if(!resp.ok){ gateMsg.textContent = (data && data.error) || 'Nu am putut deschide galeria. Reîncearcă.'; return; }
+    await init();  // reverifică accesul (acum cu token) și încarcă galeria
+  }finally{ if(btn) btn.disabled = false; }
+});
 gateClose?.addEventListener('click', ()=>{ gate?.classList.remove('open'); gate?.setAttribute('aria-hidden','true'); });
 
 async function validateAccessOnServer(token){
@@ -900,19 +922,21 @@ async function validateAccessOnServer(token){
   }
 }
 
-async function ensureAccess(force=false){
+// B98: fără scurtătura din sessionStorage — la reîncărcare sărea verificarea, iar butoanele de
+// încărcare / ZIP nu mai apăreau. Verificarea e un singur POST mic.
+async function ensureAccess(){
   if(IS_PREVIEW){ showUploadControls(); return true; }  // organizatorul: butonul de upload din bară
   if(!gate) return true;
-  const sessionKey = `fioriuniti_access_${ALBUM.slug_public}`;
-  try{ if(!force && sessionStorage.getItem(sessionKey)==='ok') return true; }catch(_e){}
   GUEST_TOKEN = getToken();
   const res = await validateAccessOnServer(GUEST_TOKEN);
   ACCESS_STATE = res.status;
+  if(gateJoin) gateJoin.hidden = res.status !== ACCESS_STATES.NEEDS_NAME;
   if(res.status === ACCESS_STATES.ALLOWED){
     gate.classList.remove('open');
     gate.setAttribute('aria-hidden','true');
-    try{ sessionStorage.setItem(sessionKey,'ok'); }catch(_e){}
     CAN_UPLOAD = Boolean(res.can_upload);
+    HAS_TOKEN = Boolean(res.has_token || GUEST_TOKEN);
+    if(res.guest_name){ try{ localStorage.setItem(GUEST_NAME_LS_KEY, res.guest_name); }catch(_e){} }
     showUploadControls();
     return true;
   }
@@ -921,7 +945,8 @@ async function ensureAccess(force=false){
   if(res.error) gateMsg.textContent = res.error;
   else {
     switch(res.status){
-      case ACCESS_STATES.MISSING_TOKEN: gateMsg.textContent='Lipsește tokenul de acces. Deschide galeria din linkul din invitație.'; break;
+      case ACCESS_STATES.NEEDS_NAME: gateMsg.textContent='Bine ai venit! Scrie-ți numele, ca mirii să știe de la cine sunt pozele.'; break;
+      case ACCESS_STATES.MISSING_TOKEN: gateMsg.textContent='Lipsește accesul. Scanează codul QR de la eveniment sau deschide galeria din linkul primit la confirmare.'; break;
       case ACCESS_STATES.RSVP_NO: gateMsg.textContent='Accesul este disponibil doar invitaților care au răspuns „DA".'; break;
       case ACCESS_STATES.NOT_PRESENT: gateMsg.textContent='Accesul se activează după check-in la eveniment.'; break;
       default: gateMsg.textContent='Token sau link invalid. Verifică invitația sau cere un link nou.'; break;
@@ -940,7 +965,7 @@ function showUploadControls(){
     return;
   }
   // Guest cu token → buton download ZIP propriile poze
-  if(GUEST_TOKEN && downloadZipBtn) downloadZipBtn.hidden = false;
+  if(HAS_TOKEN && downloadZipBtn) downloadZipBtn.hidden = false;
   // Guest cu token + allow_upload → sticky bottom sheet
   if(CAN_UPLOAD && guestUploadEndpoint){
     if(stickyUploadBtn) stickyUploadBtn.hidden = false;
@@ -957,7 +982,7 @@ async function init(){
   if(stateEl){ stateEl.hidden=false; stateEl.textContent='Se încarcă fotografiile…'; }
   const ok = await ensureAccess();
   if(!ok){
-    if(stateEl){ stateEl.hidden=false; stateEl.textContent='Acces restricționat. Deschide linkul din invitație.'; }
+    if(stateEl){ stateEl.hidden=false; stateEl.textContent='Acces restricționat. Scanează codul QR de la eveniment sau deschide linkul din invitație.'; }
     return;
   }
   if(typeof MEDIA === 'string'){ try{ MEDIA=JSON.parse(MEDIA); }catch(_e){ MEDIA=[]; } }

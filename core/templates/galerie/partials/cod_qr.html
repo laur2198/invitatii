@@ -1,0 +1,25 @@
+{% comment %}B92: codul QR al galeriei — regenerare și oprirea încărcărilor (organizator). Fără handlere inline.{% endcomment %}
+<div class="sg-cod-qr" style="margin-top:1.25rem;display:flex;flex-direction:column;gap:.75rem">
+  <p style="margin:0;font-size:.875rem">
+    Încărcările invitaților:
+    <strong>{% if incarcari_oprite %}oprite{% else %}deschise{% endif %}</strong>
+  </p>
+  <form method="post" action="{% url 'galerie_incarcari' pk=invitation.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="oprite" value="{% if incarcari_oprite %}0{% else %}1{% endif %}">
+    <button type="submit" style="min-height:44px;padding:8px 18px;border:1px solid var(--outline-variant);border-radius:.5rem;background:transparent;font-size:.875rem;cursor:pointer">
+      {% if incarcari_oprite %}Repornește încărcările{% else %}Oprește încărcările{% endif %}
+    </button>
+    <span style="font-size:.8125rem;color:var(--on-surface-variant)">Galeria rămâne vizibilă pentru invitați.</span>
+  </form>
+  <details>
+    <summary style="cursor:pointer;font-size:.875rem;min-height:44px;display:flex;align-items:center">Regenerează codul QR</summary>
+    <p style="font-size:.8125rem;margin:.5rem 0">QR-ul printat acum nu va mai funcționa. Invitații care au intrat deja în galerie își păstrează accesul.</p>
+    <form method="post" action="{% url 'galerie_cod_regenereaza' pk=invitation.id %}">
+      {% csrf_token %}
+      <button type="submit" style="min-height:44px;padding:8px 18px;border:1px solid #b3261e;color:#b3261e;border-radius:.5rem;background:transparent;font-size:.875rem;cursor:pointer">
+        Da, generează un cod nou
+      </button>
+    </form>
+  </details>
+</div>

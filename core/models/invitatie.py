@@ -112,6 +112,12 @@ class Invitatie(models.Model):
         default=False,
         help_text="Dacă e True, uploadurile invitaților sunt aprobate automat.",
     )
+    # B92: codul din QR-ul galeriei (intrarea invitaților de la nuntă, fără RSVP) — services/galerie_cod.py.
+    # Diferit de parola invitației; se creează la prima generare a QR-ului și se poate regenera.
+    galerie_cod = models.CharField(max_length=64, blank=True, default="")
+    galerie_incarcari_oprite = models.BooleanField(
+        default=False, help_text="Invitații nu mai pot încărca fișiere; galeria rămâne vizibilă.",
+    )
     currency = models.CharField(
         max_length=3, choices=CURRENCY_CHOICES, default=CURRENCY_RON
     )

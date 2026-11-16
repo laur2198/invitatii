@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from django.urls import reverse
 
-from . import galerie_direct
+from . import galerie_cod, galerie_direct
 from .galerie import _get_gallery_media_page
 from .galerie_acces import _build_gallery_access_url, _gallery_session_key
 
@@ -15,10 +15,13 @@ def e_organizator(request, invitatie) -> bool:
 
 
 def galerie_deblocata(request, invitatie) -> bool:
-    """B58: galeria unei invitații cu parolă e vizibilă doar după deblocarea invitației (sau pentru organizator)."""
+    """B58: galeria unei invitații cu parolă e vizibilă doar după deblocarea invitației (sau pentru organizator).
+    B92: codul QR valid (sau tokenul primit prin el) ține loc de parolă, doar pentru galerie."""
     if not invitatie.access_password or e_organizator(request, invitatie):
         return True
-    return bool(request.session.get(f"inv_access_{invitatie.id}", False))
+    if request.session.get(f"inv_access_{invitatie.id}", False) or galerie_cod.are_cod_in_sesiune(request, invitatie):
+        return True
+    return galerie_cod.token_permis(invitatie, galerie_cod.tokenuri_din_browser(request, invitatie)) is not None
 
 
 def e_preview(request, invitatie) -> bool:
@@ -81,6 +84,7 @@ def _endpointuri(slug_public, preview) -> dict:
         "access_endpoint": url("galerie_publica_access_api"),
         "media_endpoint": url("galerie_publica_media_api"),
         "guest_upload_endpoint": url("galerie_publica_guest_upload"),
+        "join_endpoint": url("galerie_publica_intra"),
         "guestbook_endpoint": url("galerie_guestbook"),
         "cerere_stergere_endpoint": url("galerie_cerere_stergere"),
         # S8: upload direct în R2 (doar când zona privată e pe S3/R2; altfel JS-ul urcă prin server)

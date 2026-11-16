@@ -56,7 +56,8 @@ class AccesTokenTest(BazaGalerie):
         self.assertEqual(self._acces("")["status"], "MISSING_TOKEN")
         self.assertEqual(self._acces("nu-exista")["status"], "INVALID")
         token = GalleryAccessToken.objects.create(invitation=self.inv, token="t", guest_name="Ion", allow_upload=True)
-        self.assertEqual(self._acces("t"), {"status": "ALLOWED", "guest_name": "Ion", "can_upload": True})
+        self.assertEqual(self._acces("t"), {"status": "ALLOWED", "guest_name": "Ion", "can_upload": True,
+                                            "has_token": True})
         token.refresh_from_db()
         self.assertIsNotNone(token.last_used_at)
         for status, asteptat in ((GalleryAccessToken.STATUS_RSVP_NO, "RSVP_NO"),
@@ -64,13 +65,15 @@ class AccesTokenTest(BazaGalerie):
                                  (GalleryAccessToken.STATUS_REVOKED, "INVALID")):
             GalleryAccessToken.objects.filter(pk=token.pk).update(status=status)
             with self.subTest(status=status):
-                self.assertEqual(self._acces("t"), {"status": asteptat, "guest_name": "Ion", "can_upload": False})
+                self.assertEqual(self._acces("t"), {"status": asteptat, "guest_name": "Ion",
+                                                       "can_upload": False, "has_token": False})
 
     def test_corp_invalid_si_proprietar(self):
         r = self.client.post(self.url("galerie_publica_access_api"), "[1]", content_type="application/json")
         self.assertEqual(r.json()["status"], "MISSING_TOKEN")
         self.client.force_login(self.owner)
-        self.assertEqual(self._acces(""), {"status": "ALLOWED", "guest_name": "", "can_upload": True})
+        self.assertEqual(self._acces(""), {"status": "ALLOWED", "guest_name": "", "can_upload": True,
+                                            "has_token": False})
 
 
 class MediaApiTest(BazaGalerie):

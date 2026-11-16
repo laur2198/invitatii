@@ -24,6 +24,7 @@ RESETARE_IP = "5/h"
 RESETARE_EMAIL = "3/h"
 CONTACT_IP = "5/h"
 RSVP_INVITATIE_IP = "30/h"
+GALERIE_INTRARE_IP = "20/h"  # B92: intrarea prin QR (un token nou per nume); la nuntă, mulți pe același Wi-Fi
 
 
 def ip_client(request) -> str:
@@ -65,3 +66,7 @@ def contact_limitat(request) -> bool:
 
 def rsvp_limitat(request, invitatie) -> bool:
     return _depasit(request, "rsvp", f"{invitatie.pk}:{ip_client(request)}", RSVP_INVITATIE_IP)
+
+
+def galerie_intrare_limitata(request, invitatie) -> bool:
+    return _depasit(request, "galerie-intrare", f"{invitatie.pk}:{ip_client(request)}", GALERIE_INTRARE_IP)

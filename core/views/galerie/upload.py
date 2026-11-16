@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from core.notificari import notifica_foto_noua
 from core.services.acces import _resolve_invitation
+from core.services.galerie_cod import MESAJ_INCARCARI_OPRITE
 from core.services.galerie_upload import (
     curata_text,
     eroare_cerere,
@@ -72,6 +73,8 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
     if _e_organizator(request, invitation):
         return JsonResponse({"error": "Foloseste endpoint-ul de upload owner."}, status=400)
 
+    if invitation.galerie_incarcari_oprite:  # B92: oprite de organizator; galeria rămâne vizibilă
+        return JsonResponse({"error": MESAJ_INCARCARI_OPRITE}, status=403)
     token = token_invitat(request, invitation)
     if not token or not token.allow_upload:
         return JsonResponse({"error": "Nu ai permisiunea să încarci fișiere."}, status=403)

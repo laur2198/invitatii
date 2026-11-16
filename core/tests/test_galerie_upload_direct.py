@@ -13,8 +13,8 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
-from core.models import GalleryAccessToken, GalleryMedia, Notificare
-from core.services import galerie_direct, pachete
+from core.models import GalleryAccessToken, GalleryMedia, Invitatie, Notificare
+from core.services import galerie_cod, galerie_direct, pachete
 
 from .helpers import creeaza_invitatie, creeaza_user, proceseaza_upload_imediat
 from .s3_local import S3LocalMixin
@@ -201,6 +201,21 @@ class DrepturiTest(Baza):
         organizator.force_login(self.owner)
         self.assertEqual(self.confirma({"id": instr["id"]}, token="", client=organizator).status_code, 400)
         self.assertEqual(GalleryMedia.toate.get(pk=instr["id"]).stare, GalleryMedia.STARE_INCARCARE)
+
+    def test_incarcari_oprite_refuza_initierea(self):  # B92
+        Invitatie.objects.filter(pk=self.inv.pk).update(galerie_incarcari_oprite=True)
+        r = self.init(("a.png", "image/png", 10))
+        self.assertEqual(r.status_code, 403)
+        self.assertIn("oprit încărcările", r.json()["error"])
+
+    def test_invitatul_intrat_prin_qr_incarca_direct_cu_tokenul_din_cookie(self):  # B92
+        cod = galerie_cod.cod_galerie(self.inv)
+        self.client.get(reverse("galerie_publica", kwargs={"slug_or_id": self.inv.link_personalizat}), {"cod": cod})
+        self.assertEqual(self.post("galerie_publica_intra", {"nume": "Maria"}).status_code, 200)
+        instr = self.init(("a.png", "image/png", png()), token="").json()["items"][0]
+        self.urca(instr, png())
+        self.assertEqual(self.confirma({"id": instr["id"]}, token="").status_code, 200)
+        self.assertEqual(GalleryMedia.toate.get(pk=instr["id"]).access_token.guest_name, "Maria")
 
     def test_fara_galerie_in_pachet(self):
         esential = creeaza_invitatie(self.owner, slug="esential", cu_poze=False, pachet="esential")

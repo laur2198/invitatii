@@ -1,12 +1,14 @@
 """Rute: Galeria foto/video (organizator + invitați)."""
 from django.urls import path
 
+from core.views.galerie.cod import galerie_cod_regenereaza, galerie_incarcari_comuta
 from core.views.galerie.export import galerie_download_zip_guest, galerie_download_zip_owner
 from core.views.galerie.guestbook import (
     galerie_guestbook_api,
     galerie_guestbook_modereaza_api,
     galerie_guestbook_print,
 )
+from core.views.galerie.intrare_qr import galerie_publica_intra_api
 from core.views.galerie.moderare import (
     galerie_auto_approve_api,
     galerie_cerere_stergere_api,
@@ -41,6 +43,7 @@ urlpatterns = [
     path('galerie-publica/<str:slug_or_id>/', galerie_publica_viewer, name='galerie_publica'),
     path('galerie-publica/<str:slug_or_id>/mesaj/', galerie_publica_message_api, name='galerie_publica_message_api'),
     path('galerie-publica/<str:slug_or_id>/acces/', galerie_publica_access_api, name='galerie_publica_access_api'),
+    path('galerie-publica/<str:slug_or_id>/intra/', galerie_publica_intra_api, name='galerie_publica_intra'),
     path('galerie-publica/<str:slug_or_id>/media/', galerie_publica_media_api, name='galerie_publica_media_api'),
     path('galerie-publica/<str:slug_or_id>/upload/', galerie_publica_upload_api, name='galerie_publica_upload_api'),
     path('galerie-publica/<str:slug_or_id>/upload-guest/', galerie_publica_guest_upload_api,
@@ -66,6 +69,8 @@ urlpatterns = [
 
     # ── Galerie autentificată — QR, Statistici, ZIP, Print ───────────────────
     path('galerie/<uuid:pk>/qr/', galerie_qr_view, name='galerie_qr'),
+    path('galerie/<uuid:pk>/cod/regenereaza/', galerie_cod_regenereaza, name='galerie_cod_regenereaza'),
+    path('galerie/<uuid:pk>/incarcari/', galerie_incarcari_comuta, name='galerie_incarcari'),
     path('galerie/<uuid:pk>/statistici/', galerie_statistici_view, name='galerie_statistici'),
     path('galerie/<uuid:pk>/download-zip/', galerie_download_zip_owner, name='galerie_download_zip'),
     path('galerie/<uuid:pk>/guestbook/print/', galerie_guestbook_print, name='galerie_guestbook_print'),
