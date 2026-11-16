@@ -67,3 +67,31 @@ class SetariPeMediiTest(SimpleTestCase):
                                 comanda=[sys.executable, "manage.py", "check"])
         self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-800:])
         self.assertIn("no issues", rezultat.stdout)
+
+
+PROXY = (
+    "import django; django.setup(); from django.test import Client; c = Client(); "
+    "r1 = c.get('/b24-nu-exista/'); r2 = c.get('/b24-nu-exista/', HTTP_X_FORWARDED_PROTO='https'); "
+    "print(r1.status_code, r1.get('Location', ''), r2.status_code, r2.get('Location', ''))"
+)
+
+
+class ProxyHttpsTest(SimpleTestCase):
+    """B24: în spatele nginx/Cloudflare, o cerere venită pe HTTPS nu mai e redirecționată (fără buclă)."""
+
+    def test_x_forwarded_proto_https_nu_mai_e_redirectionat(self):
+        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", PROXY], SECRET_KEY="test",
+                            ALLOWED_HOSTS="testserver", DATABASE_URL="sqlite:///:memory:")
+        self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-800:])
+        cod_http, locatie, cod_https, locatie_https = (rezultat.stdout.strip().splitlines()[-1].split(" ") + [""])[:4]
+        self.assertEqual((cod_http, locatie), ("301", "https://testserver/b24-nu-exista/"))
+        self.assertNotIn(cod_https, ("301", "302"), "cererea HTTPS de la proxy e redirecționată din nou → buclă")
+        self.assertEqual(locatie_https, "")
+
+    def test_csrf_trusted_origins_implicit_din_allowed_hosts(self):
+        script = ("import django; django.setup(); from django.conf import settings as s; "
+                  "print(','.join(s.CSRF_TRUSTED_ORIGINS))")
+        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+                            ALLOWED_HOSTS="fioriuniti.ro,www.fioriuniti.ro", DATABASE_URL="sqlite:///:memory:")
+        self.assertEqual(rezultat.stdout.strip().splitlines()[-1],
+                         "https://fioriuniti.ro,https://www.fioriuniti.ro")

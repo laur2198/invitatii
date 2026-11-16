@@ -24,8 +24,16 @@ DATABASES = {
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # ── Securitate HTTPS ─────────────────────────────────────────────────────────
-# Atenție (B24, S2): în spatele nginx/Cloudflare trebuie și SECURE_PROXY_SSL_HEADER,
-# altfel SECURE_SSL_REDIRECT produce o buclă de redirect.
+# B24: Cloudflare → nginx (HTTPS) → gunicorn (HTTP local). Fără SECURE_PROXY_SSL_HEADER,
+# Django vede fiecare cerere ca HTTP și SECURE_SSL_REDIRECT o redirecționează la infinit.
+# nginx SUPRASCRIE mereu antetul (`proxy_set_header X-Forwarded-Proto $scheme`, deploy/nginx),
+# deci clientul nu îl poate falsifica; gunicorn ascultă doar pe 127.0.0.1.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = False  # Host vine de la nginx (proxy_set_header Host $host)
+CSRF_TRUSTED_ORIGINS = config(
+    'CSRF_TRUSTED_ORIGINS', cast=Csv(),
+    default=','.join(f'https://{h}' for h in ALLOWED_HOSTS if h and not h.startswith('.')),
+)
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True

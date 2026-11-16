@@ -12,6 +12,23 @@ Ultima actualizare: 2026-11-15 — S1: toate bug-urile blocante închise (B01–
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
 
+- Task: **S2 — infrastructură, doar cod** · branch `s2-infra` (din `s1-fundatie` = 77d2221; PR #1 încă nemergiat pe GitHub la 2026-11-16)
+  - [x] 1. B24 proxy SSL (`SECURE_PROXY_SSL_HEADER`) + test fără buclă de redirect
+  - [ ] 2. Redis: cache în prod, setări Celery
+  - [ ] 3. Rate limit pe IP-ul real (X-Real-IP de la nginx) — B19, B25, B33; login IP+user + global IP; RSVP invitație+IP; înregistrare; contact; resetare parolă
+  - [ ] 4. Sentry (`send_default_pii=False`, environment)
+  - [ ] 5. R2: zona PUBLICĂ (poze invitație, OG, `media.fioriuniti.ro`) + zona PRIVATĂ (galerie, chitanțe, avatare; URL semnat 1h)
+  - [ ] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
+  - [ ] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
+  - [ ] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
+  - [ ] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
+  - [ ] 10. B40 CSP report-only cu nonce + endpoint de raportare
+  - [ ] 11. `/healthz/` (DB, Redis, storage)
+  - [ ] 12. Staging: `noindex` global + Basic Auth
+  - [ ] 13. `deploy/` (VPS, SSH doar cu cheie, fail2ban, ufw doar Cloudflare, nginx real_ip, systemd, deploy.sh, backup age → R2 14 zile, restaurare)
+  - [ ] 14. `deploy/CE_FACE_LAURENTIU.md`
+  - [ ] 15. (opțional) MAPA: apelurile `modul.functie` în coloana Servicii
+
 - Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
   - [x] Q1. Șterge `core/utils.py` (logică de acces veche) — cod mort
   - [x] Q8/Q9. `.env.example` compatibil decouple; prod forțează SMTP; `test_setari` independent de `.env`
@@ -70,7 +87,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
 | B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
 | B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
-| B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (task în plan) — azi doar setările de test, vezi B16 |
 | B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
 | B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
 | B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
@@ -162,6 +178,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B24 | 2026-11-16 | _(acest commit)_ | 🔴 `SECURE_SSL_REDIRECT` fără `SECURE_PROXY_SSL_HEADER` → buclă infinită de redirect în spatele nginx/Cloudflare. Prod: `SECURE_PROXY_SSL_HEADER = X-Forwarded-Proto` (nginx îl suprascrie mereu), `CSRF_TRUSTED_ORIGINS` din `ALLOWED_HOSTS`. Test în subproces cu setările de prod: HTTP → 301, HTTPS de la proxy → fără redirect (pe codul vechi: 301 din nou) |
 | B50 | 2026-11-16 | `5c8fc11` | 🔴 Migrațiile nu rulau pe PostgreSQL (`0002`: `cannot cast type bigint to uuid`). Patch doar pentru PostgreSQL (excepție aprobată, vezi „Decizii luate”). Verificat: `migrate` complet pe Postgres 16 gol (86 de migrații, 51 din `core`), toate testele pe Postgres, `migrate` pe o copie SQLite existentă → schema și datele identice (hash), SQL-ul lui 0002 pe SQLite identic cu cel vechi |
 | B64 | 2026-11-16 | `1611342` | 🟡 CSV/formula injection în toate cele 5 exporturi CSV (RSVP, buget ×2, playlist, sondaje): celulele text care încep cu `= + - @ tab CR` primesc apostrof (`services/csv_sigur.py`). Numerele (int/Decimal/float) rămân numere, ca sumele negative din buget să se poată aduna în Excel |
 | B60 | 2026-11-16 | `f9e9d48` | 🟡 Accesul la galerie era legat de **numele** invitatului: un RSVP „nu” cu numele altcuiva îi retrăgea accesul, un RSVP „da” cu același nume îi primea tokenul. Acum tokenul se refolosește doar dacă e al răspunsului sau e în sesiunea browserului care trimite (un token revocat nu se reactivează); căutarea după nume (`_find_token_by_guest`) a fost scoasă |
