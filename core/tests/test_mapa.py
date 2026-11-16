@@ -43,3 +43,54 @@ class GenereazaMapaTest(SimpleTestCase):
             a_doua = self._genereaza(cale)
         self.assertIn("Notă de test scrisă de mână.", a_doua)
         self.assertEqual(prima.split(MARCAJ_NOTE)[0], a_doua.split(MARCAJ_NOTE)[0])
+
+
+class ReferinteSabloaneTest(SimpleTestCase):
+    """Un template e referit doar din context de randare și doar din cod la care ajunge ceva."""
+
+    COD = '''
+from django.shortcuts import render
+from core.emails import _send
+
+def mort():
+    return _send(template="emails/mort.html")
+
+def recursiv():
+    recursiv()
+    return render(None, "recursiv.html")
+
+def viu(request):
+    return render(request, "viu.html")
+
+def apelant(request):
+    return viu(request)
+
+@register.simple_tag
+def tag():
+    return render_to_string("tag.html")
+
+SIR_OARECARE = "doar_un_sir.html"
+
+class Pagina:
+    template_name = "cbv.html"
+'''
+
+    def test_reguli(self):
+        from core.services.mapa.sabloane import _referinte_python
+        with tempfile.TemporaryDirectory() as radacina:
+            (Path(radacina) / "core").mkdir()
+            (Path(radacina) / "core" / "modul.py").write_text(self.COD, encoding="utf-8")
+            toate, vii = _referinte_python(radacina)
+        self.assertEqual(set(toate), {"emails/mort.html", "recursiv.html", "viu.html", "tag.html", "cbv.html"})
+        self.assertEqual(set(vii), {"viu.html", "tag.html", "cbv.html"})
+
+    def test_sabloanele_de_email_nefolosite_apar_nereferite(self):
+        """M12: funcțiile de email înlocuite de notificări nu au apelanți → șabloanele lor sunt nereferite,
+        iar cele folosite (invitație colaborator, eCard, ștergere cont, bon dar) rămân referite."""
+        from django.conf import settings
+
+        from core.services.mapa.sabloane import construieste_harta
+        nereferite = set(construieste_harta(settings.BASE_DIR).nereferite)
+        self.assertTrue({"emails/welcome.html", "emails/rsvp_notification.html"} <= nereferite)
+        self.assertFalse({"emails/collaborator_invite.html", "emails/ecard_broadcast.html",
+                          "emails/account_deleted.html", "emails/dar_receipt.html"} & nereferite)
