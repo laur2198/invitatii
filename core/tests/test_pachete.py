@@ -65,7 +65,7 @@ class DrepturiTest(TestCase):
         cumpara_pachet(inv, "galerie")
         d = pachete.drepturi(inv)
         self.assertTrue(d.are(pachete.GALERIE))
-        self.assertEqual((d.pachet, d.max_galerie_mb), ("esential", 10 * 1024))
+        self.assertEqual((d.pachet, d.max_galerie_mb), ("esential", 51200))
         cumpara_pachet(inv, "complet")  # upgrade
         self.assertEqual(pachete.drepturi(inv).pachet, "complet")
         self.assertTrue(pachete.drepturi(inv).are(pachete.EXPORTURI))
@@ -273,7 +273,7 @@ class LimiteTest(TestCase):
         self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 3)
 
     def test_spatiul_galeriei(self):
-        """Limita reală e 10 GB; în test 1 MB (GalleryMedia.size e int pe 32 de biți — un fișier ≤ 25 MB)."""
+        """Limita reală e 50 GB; în test 1 MB (GalleryMedia.size e int pe 32 de biți — un fișier ≤ 25 MB)."""
         inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="premium")
         GalleryMedia.objects.create(invitation=inv, owner=self.owner, file="g/a.jpg", size=1024 * 1024 - 10)
         self.client.force_login(self.owner)
@@ -282,7 +282,7 @@ class LimiteTest(TestCase):
             r = self.client.post(url, {"files": SimpleUploadedFile("a.jpg", b"x" * 100, content_type="image/jpeg")})
         self.assertEqual(r.status_code, 400)
         self.assertIn("spațiul inclus", r.json()["error"])
-        self.assertEqual(pachete.drepturi(inv).max_galerie_mb, 10 * 1024)
+        self.assertEqual(pachete.drepturi(inv).max_galerie_mb, 51200)  # 50 GB
 
 
 class InvitatiiNoiTest(TestCase):

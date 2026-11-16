@@ -58,7 +58,7 @@ def eroare_cerere(fisiere, invitation, verifica_limita_galeriei: bool):
         GalleryMedia.objects.filter(invitation=invitation).count() >= GALLERY_MAX_MEDIA_PER_INVITATION
     ):
         return "Galeria a atins limita maximă de fișiere."
-    # B12: spațiul inclus în pachet (Premium / add-on Galerie: 10 GB), pentru organizator și invitați
+    # B12: spațiul inclus în pachet (Premium / add-on Galerie: 50 GB), pentru organizator și invitați
     if sum(getattr(f, "size", 0) or 0 for f in fisiere) > pachete.spatiu_galerie_ramas(invitation):
         return "Galeria a atins spațiul inclus în pachet."
     return None

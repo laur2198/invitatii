@@ -122,8 +122,8 @@ Principiul: **folosirea e gratuită, rezultatul e plătit.** Drepturile țin de 
 | Gratuit | 0 lei | Organizare: buget, checklist, desfășurător, invitați/grupuri, plan de mese (editare completă) + editor invitație cu preview. **Nu se poate publica invitația.** |
 | Esențial | 179 lei | Tot din Gratuit + invitație publicată, RSVP |
 | Complet | 299 lei | + colaboratori (nași, părinți, planner), toate exporturile (PDF plan de mese, buget CSV/PDF, RSVP CSV) — pachetul principal |
-| Premium | 449 lei | + șabloane premium, fără branding, galerie inclusă (10 GB) |
-| Galerie (add-on) | 199 lei | Pentru Esențial și Complet, 10 GB |
+| Premium | 449 lei | + șabloane premium, fără branding, galerie inclusă (50 GB) |
+| Galerie (add-on) | 199 lei | Pentru Esențial și Complet, 50 GB |
 
 - Exportul datelor contului (GDPR) e gratuit pentru toată lumea.
 - Limita de invitați e **soft**: RSVP-ul unui invitat nu se refuză niciodată; organizatorul e anunțat și primește ofertă de upgrade.

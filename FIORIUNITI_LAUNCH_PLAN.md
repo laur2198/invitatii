@@ -148,7 +148,12 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 ## S8 · 4–10 ian · Ecrane critice + teste
 
 - [ ] Redesign: invitați/răspunsuri, grupuri, buget, checklist, plan de mese, galerie (organizator), colaboratori.
-- [ ] Galerie: upload câte un fișier pe cerere (limita de 100 MB/cerere a Cloudflare, B72) + validarea tipului după conținut, nu după `content_type` (B56).
+- [ ] Galerie (decizie 2026-11-16: 50 GB pe nuntă, Premium și add-on):
+  - [ ] Originalul pozei păstrat + o variantă web generată pentru afișare: galeria afișează varianta web; ZIP-ul și download-ul dau originalul.
+  - [ ] Video până la 500 MB pe fișier.
+  - [ ] Upload direct din browser în R2 (URL-uri semnate, multipart), fără să treacă prin server — rezolvă și limita de 100 MB/cerere a Cloudflare (B72).
+  - [ ] Validarea tipului după conținut, nu după `content_type` (B56): după upload, înainte ca fișierul să apară în galerie.
+  - [ ] Păstrare 12 luni de la data nunții: email de reamintire la 11 luni („descărcați arhiva”), apoi ștergere.
 - [ ] Teste automate pe fluxurile critice: înregistrare → onboarding → editor → plată (Stripe test) → publicare → RSVP → răspunsul apare la organizator → upload galerie invitat → moderare.
 - [ ] Verificare permisiuni: un user nu poate accesa datele altui user (test pe fiecare view cu `pk`/`id`).
 
@@ -201,3 +206,4 @@ Metrici urmărite săptămânal: înscrieri, % onboarding complet, % publicare (
 - Template-uri botez/majorat/aniversare în marketing.
 - +1 șablon nou de invitație la fiecare 2 săptămâni.
 - Export PDF/JPG al invitației, generat din șabloanele noi (la lansare exportul e ascuns cu feature flag — B13).
+- Prelungirea plătită a păstrării galeriei peste 12 luni de la nuntă.

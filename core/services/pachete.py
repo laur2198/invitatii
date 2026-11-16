@@ -6,8 +6,8 @@ cumpărat pentru ea), nu de user → se aplică la fel colaboratorilor.
 - Gratuit: organizare completă (buget, checklist, desfășurător, invitați/grupuri, plan de mese) + editor.
 - Esențial: + publicare (invitație, RSVP).
 - Complet: + colaboratori, toate exporturile.
-- Premium: + șabloane premium, fără branding, galerie (10 GB).
-- Add-on Galerie (pe Esențial / Complet): galerie, 10 GB.
+- Premium: + șabloane premium, fără branding, galerie (50 GB).
+- Add-on Galerie (pe Esențial / Complet): galerie, 50 GB.
 
 Funcțiile pe pachet stau în cod (testate, versionate); prețurile și limita de invitați stau în DB (`Plan`).
 """
@@ -34,7 +34,7 @@ FUNCTII_PE_PACHET = {
     Plan.SLUG_COMPLET: frozenset({PUBLICARE, COLABORATORI, EXPORTURI}),
     Plan.SLUG_PREMIUM: frozenset({PUBLICARE, COLABORATORI, EXPORTURI, SABLOANE_PREMIUM, FARA_BRANDING, GALERIE}),
 }
-GALERIE_MB = 10 * 1024  # Premium și add-on-ul Galerie (decizie 2026-11-16)
+GALERIE_MB = 51200  # 50 GB — Premium și add-on-ul Galerie (decizie 2026-11-16, corectată de la 10 GB)
 INVITATI_IMPLICIT = 100  # dacă planul Esențial lipsește din DB
 
 PACHET_MINIM = {  # pentru mesajele „ai nevoie de…”

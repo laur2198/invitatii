@@ -4,7 +4,7 @@
 > Regulile de folosire sunt în `CLAUDE.md` → secțiunea „FIȘIERUL CREIER”.
 > Gravitate: 🔴 blochează clienții · 🟡 important · 🟢 minor
 
-Ultima actualizare: 2026-11-16 — S4/S7 backend pornit pe `s4-s7-backend` (înregistrare cu email, onboarding, publicare, paywall B12). Anterior: S2 cod complet (PR #2), S1 unit în main (PR #1)
+Ultima actualizare: 2026-11-16 — galerie corectată la 50 GB (restul în S8). S4/S7 backend pornit pe `s4-s7-backend` (înregistrare cu email, onboarding, publicare, paywall B12). Anterior: S2 cod complet (PR #2), S1 unit în main (PR #1)
 
 ---
 
@@ -130,7 +130,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
 | B77 | 🟢 | `requirements.txt` / `core/views/checklist.py:171` | `python-dateutil` nu e în `requirements.txt` (vine doar ca dependență a altor pachete); fără el sugestiile de checklist se creează fără termene, fără nicio eroare | S4/S7 backend (pasul 4) |
 | B83 | 🟡 | `core/urls/{dar_digital,ecard,playlist,sondaje,transport,wishlist}.py` + exporturile playlist/sondaje/etichete | Funcțiile ascunse la lansare (flag OFF → 404 azi) au rute publice `/inv/<x>/…` care nu verifică publicarea, parola invitației și `noindex`, iar exporturile lor nu cer pachetul Complet. Inofensiv cât timp flag-urile sunt OFF | La reactivare (După lansare): `publicare.invitatie_vizibila` + `galerie_deblocata` + `@noindex`, `lipseste(…, EXPORTURI)` |
-| B84 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_MEDIA_PER_INVITATION = 500` | Galeria e vândută cu 10 GB, dar invitații se opresc la 500 de fișiere (≈ 2,5 GB la 5 MB/poză). La o nuntă cu 150 de invitați se atinge ușor → „Galeria a atins limita maximă de fișiere” deși pachetul promite 10 GB | Decizie Laurențiu: limita de fișiere ridicată (ex. 5.000) sau scoasă (rămâne cota de MB) |
+| B84 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_MEDIA_PER_INVITATION = 500` | Galeria e vândută cu 50 GB, dar invitații se opresc la 500 de fișiere (≈ 2,5 GB la 5 MB/poză). La o nuntă cu 150 de invitați se atinge ușor → „Galeria a atins limita maximă de fișiere” deși pachetul promite 50 GB (cu varianta web și video de 500 MB din S8, mult mai repede) | Decizie Laurențiu: limita de fișiere ridicată (ex. 5.000) sau scoasă (rămâne cota de MB) |
 | B86 | 🟡 | `core/views/mese/pagina.py:62,159`, `mese/export.py:32` | Planul de mese e salvat per (user, invitație) → mirii, nașii și planner-ul au **fiecare alt plan**; exportul PDF al colaboratorului e planul lui, nu al cuplului. Contrazice „organizare împreună cu familia” | S8 (redesign plan de mese): un plan per invitație + migrație care păstrează planul owner-ului |
 | B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | S9 (pagini legale); textul trebuie gata înainte de aplicația Facebook (CE_FACE pasul 11) |
 | B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S8 (galerie) |
@@ -183,7 +183,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 |---|---|---|---|
 | B87 | 2026-11-16 | `c1b23e5` | 🔴 Găsit la verificarea onboarding-ului în Chromium: constructorul de select-uri personalizate (`.csel`, în `scripts/site.js` și inline în `base_dashboard.html`) crea butonul, dar **nu-l adăuga în pagină** → orice `<select>` era invizibil pe tot site-ul: tipul evenimentului pe `/contact/` (obligatoriu → formularul nu se putea trimite), filtrele de răspunsuri, moneda bugetului, rolul colaboratorului, comutatorul de invitație. Reparat în ambele copii; verificat în Chromium (toate select-urile vizibile, alegerea ajunge în select-ul nativ, 0 erori JS) + test de regresie. Constructorul duplicat rămâne de unificat la redesign (S3) |
 | B85 | 2026-11-16 | `24ca9e2` | 🟡 Deduplicarea notificărilor (tip + invitație, 5 minute) ascundea al doilea RSVP venit în 5 minute. Acum se deduplică doar notificarea identică (și titlul). Test care pică fără reparație |
-| B12 | 2026-11-16 | `ef33b88` | Paywall real, un singur loc: `services/pachete.py` (`drepturi(invitatie)` — drepturile țin de invitație, deci și de colaboratori). Aplicat: publicare (pachet plătit + șablon permis + email confirmat), colaboratori (Complet+), toate exporturile — buget CSV/PDF/categorie, PDF mese, PDF desfășurător, RSVP CSV (Complet+; exportul GDPR rămâne gratuit), galerie — paginile organizatorului, upload, rutele publice, cota de 10 GB (Premium / add-on), token de galerie la RSVP doar cu galerie; branding (`afiseaza_branding`, footer-ul vine în S5); limita de invitați soft la RSVP (salvat + anunț o singură dată), strictă la adăugarea manuală (gratuitul are limita Esențialului). Răspuns la funcție lipsă: pagină sau JSON, 402. `Templates.premium` (0058), niciun șablon marcat. Test-matrice pachet × rută (`test_pachete.py`) |
+| B12 | 2026-11-16 | `ef33b88` | Paywall real, un singur loc: `services/pachete.py` (`drepturi(invitatie)` — drepturile țin de invitație, deci și de colaboratori). Aplicat: publicare (pachet plătit + șablon permis + email confirmat), colaboratori (Complet+), toate exporturile — buget CSV/PDF/categorie, PDF mese, PDF desfășurător, RSVP CSV (Complet+; exportul GDPR rămâne gratuit), galerie — paginile organizatorului, upload, rutele publice, cota din pachet (Premium / add-on; 50 GB după corecția din 2026-11-16), token de galerie la RSVP doar cu galerie; branding (`afiseaza_branding`, footer-ul vine în S5); limita de invitați soft la RSVP (salvat + anunț o singură dată), strictă la adăugarea manuală (gratuitul are limita Esențialului). Răspuns la funcție lipsă: pagină sau JSON, 402. `Templates.premium` (0058), niciun șablon marcat. Test-matrice pachet × rută (`test_pachete.py`) |
 | B29 | 2026-11-16 | `ef33b88` | Limita de creare: cel mult o invitație activă **fără pachet** per cont (`poate_crea_invitatie`). Ștergerea + recrearea nu mai aduce nimic gratuit (publicarea cere pachet), deci limita nu se mai poate ocoli |
 | B76 | 2026-11-16 | `ef33b88` | 🔴 (era 🟡) Formularul de pe `/preturi/` nici nu trimitea `inv_id` → **orice plată reală rămânea fără invitație**. Acum: `/preturi/?inv=`, altfel singura invitație a userului, altfel listă de alegere; checkout-ul refuză fără invitație proprie, cu același pachet sau unul mai mic, și add-on-ul Galerie dacă galeria e deja inclusă sau invitația nu are pachet |
 | B82 | 2026-11-16 | `ef33b88` | 🟡 `/inv/<x>/timeline/` (desfășurătorul public): `get_object_or_404(id=<text>)` → **500** pentru orice link care nu e slug sau UUID; plus fără verificarea parolei invitației (vizibil fără parolă), fără publicare, fără `noindex`. Acum aceleași reguli ca invitația |
@@ -254,6 +254,14 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 ## 📌 Decizii luate (nu se rediscută fără motiv)
 
+- 2026-11-16 — **Galerie (corectează decizia S4/S7 de 10 GB), aprobată de Laurențiu:**
+  - **50 GB pe nuntă** pentru Premium și add-on-ul Galerie. Acum se schimbă doar limita (`pachete.GALERIE_MB = 51200`).
+  - **Restul în S8** (cu B72 și B56): originalul pozei păstrat + variantă web generată pentru afișare (galeria arată
+    varianta web, ZIP-ul și download-ul dau originalul); video până la 500 MB pe fișier; upload direct din browser
+    în R2 (URL-uri semnate, multipart), fără să treacă prin server (rezolvă B72); validarea tipului după conținut
+    (B56), după upload și înainte ca fișierul să apară în galerie; păstrare 12 luni de la data nunții — email la
+    11 luni („descărcați arhiva”), apoi ștergere. Prelungirea plătită: „După lansare”.
+
 - 2026-11-16 — **S4/S7 backend, aprobate de Laurențiu:**
   - **Drepturi pe pachete — „folosirea e gratuită, rezultatul e plătit”:** Gratuit și Esențial au buget, checklist,
     desfășurător, invitați/grupuri și plan de mese (editare completă). Complet și Premium: + colaboratori și toate
@@ -261,7 +269,6 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
     pachet plătit. Premium: + șabloane premium, fără branding, galerie inclusă. Drepturile țin de invitație, nu de user.
   - **`max_invitati`: limită soft** — RSVP-ul unui invitat nu se refuză niciodată; organizatorul e anunțat și primește
     ofertă de upgrade; adăugarea manuală peste limită e blocată.
-  - **Add-on Galerie: 10 GB** (ca Premium).
   - **Onboarding obligatoriu, data nu:** „Nu avem încă data” cere luna + anul estimate; checklist-ul se calculează după
     estimare și se recalculează (sarcinile generate și nebifate) când se introduce data exactă.
   - **`Templates.premium`** există, dar niciun șablon nu e marcat acum — se decide în S5, la șabloanele noi.
