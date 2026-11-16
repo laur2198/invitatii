@@ -1,6 +1,8 @@
 Django==5.2.12
 django-allauth==65.15.1
 django-csp==4.0
+django-ratelimit==4.1.0
+django-storages==1.14.6
 pillow==12.2.0
 python-decouple==3.8
 qrcode==8.2
@@ -10,4 +12,13 @@ sqlparse==0.5.5
 asgiref==3.11.1
 PyJWT==2.12.1
 requests==2.33.1
+certifi==2026.10.23
 typing_extensions==4.15.0
+cryptography==50.0.2
+reportlab==5.1.0
+psycopg[binary]==3.3.9
+dj-database-url==3.1.2
+boto3==1.44.3
+sentry-sdk==2.75.0
+redis==8.1.0
+celery==5.7.0

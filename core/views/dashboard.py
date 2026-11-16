@@ -12,13 +12,10 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from core.models import Invitatie, InvitatieView, Raspunsuri
-
-from ._base import (
-    ACTIVE_INV_SESSION_KEY,
-    _get_accessible_events,
-    _user_can_create_event,
-)
+from core.models import InvitatieView, Raspunsuri
+from core.services.acces import ACTIVE_INV_SESSION_KEY, _get_accessible_events
+from core.services.pachete import _user_can_create_event
+from core.services.parametri import uuid_valid
 
 
 @login_required
@@ -28,7 +25,7 @@ def set_active_invitation(request):
     Seteaza invitatia activa in sesiune.
     Apelat de sidebar dropdown via fetch POST.
     """
-    inv_id = (request.POST.get("inv") or "").strip()
+    inv_id = uuid_valid(request.POST.get("inv"))
     if not inv_id:
         return JsonResponse({"ok": False, "error": "Missing inv"}, status=400)
 
@@ -118,7 +115,6 @@ def dashboard_viewer(request):
 
     get_token(request)
 
-    profile = getattr(request.user, "profile", None)
     show_onboarding = (total_invites == 0)
     can_create, _ = _user_can_create_event(request.user)
 

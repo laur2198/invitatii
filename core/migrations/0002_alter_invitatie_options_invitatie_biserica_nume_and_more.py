@@ -4,6 +4,28 @@ import django.db.models.deletion
 import uuid
 from django.conf import settings
 from django.db import migrations, models
+from django.db.migrations.exceptions import IrreversibleError
+
+
+class AlterIdInvitatieInUuid(migrations.AlterField):
+    """B50 (excepție aprobată o singură dată, 2026-11-16): pe PostgreSQL, `AlterField` bigint → uuid
+    eșuează („cannot cast type bigint to uuid”). Pe PostgreSQL rulăm SQL explicit; pe orice alt
+    vendor (SQLite) comportamentul e identic cu `AlterField`. Nu există niciun FK către invitație
+    în acest punct, iar baze PostgreSQL cu date nu existau la momentul patch-ului."""
+
+    def database_forwards(self, app_label, schema_editor, from_state, to_state):
+        if schema_editor.connection.vendor != "postgresql":
+            return super().database_forwards(app_label, schema_editor, from_state, to_state)
+        tabel = schema_editor.quote_name(from_state.apps.get_model(app_label, self.model_name)._meta.db_table)
+        schema_editor.execute(f'ALTER TABLE {tabel} ALTER COLUMN "id" DROP IDENTITY IF EXISTS')
+        schema_editor.execute(f'ALTER TABLE {tabel} ALTER COLUMN "id" DROP DEFAULT')
+        schema_editor.execute(f'ALTER TABLE {tabel} ALTER COLUMN "id" TYPE uuid USING (gen_random_uuid())')
+        return None
+
+    def database_backwards(self, app_label, schema_editor, from_state, to_state):
+        if schema_editor.connection.vendor == "postgresql":
+            raise IrreversibleError("uuid → bigint nu se poate inversa pe PostgreSQL")
+        return super().database_backwards(app_label, schema_editor, from_state, to_state)
 
 
 class Migration(migrations.Migration):
@@ -233,7 +255,7 @@ class Migration(migrations.Migration):
             name='rsvp_deadline',
             field=models.DateField(blank=True, null=True),
         ),
-        migrations.AlterField(
+        AlterIdInvitatieInUuid(
             model_name='invitatie',
             name='id',
             field=models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False),

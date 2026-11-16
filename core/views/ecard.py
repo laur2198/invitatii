@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
 from core.models import GalleryMedia, Invitatie
-from ._base import _get_selected_event
+from core.services.acces import _get_selected_event
 
 
 @login_required

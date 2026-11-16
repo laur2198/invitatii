@@ -223,7 +223,7 @@
     <p class="auth-sub">Gata în 2 minute. Fără card, fără angajament.</p>
 
     {% if form.non_field_errors %}
-    <div class="auth-error">{{ form.non_field_errors }}</div>
+    <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
     {% endif %}
 
     <form method="post" novalidate>
@@ -233,25 +233,25 @@
         <div class="auth-field">
           <label class="auth-label" for="{{ form.prenume.id_for_label }}">Prenume</label>
           <div class="auth-input-wrap">{{ form.prenume }}</div>
-          {% if form.prenume.errors %}<div class="auth-field-error">{{ form.prenume.errors }}</div>{% endif %}
+          {% if form.prenume.errors %}<div class="auth-field-error" id="err_prenume" role="alert">{{ form.prenume.errors }}</div>{% endif %}
         </div>
         <div class="auth-field">
           <label class="auth-label" for="{{ form.nume.id_for_label }}">Nume</label>
           <div class="auth-input-wrap">{{ form.nume }}</div>
-          {% if form.nume.errors %}<div class="auth-field-error">{{ form.nume.errors }}</div>{% endif %}
+          {% if form.nume.errors %}<div class="auth-field-error" id="err_nume" role="alert">{{ form.nume.errors }}</div>{% endif %}
         </div>
       </div>
 
       <div class="auth-field">
         <label class="auth-label" for="{{ form.email.id_for_label }}">Adresă de e-mail</label>
         <div class="auth-input-wrap">{{ form.email }}</div>
-        {% if form.email.errors %}<div class="auth-field-error">{{ form.email.errors }}</div>{% endif %}
+        {% if form.email.errors %}<div class="auth-field-error" id="err_email" role="alert">{{ form.email.errors }}</div>{% endif %}
       </div>
 
       <div class="auth-field">
         <label class="auth-label" for="{{ form.username.id_for_label }}">Nume de utilizator</label>
         <div class="auth-input-wrap">{{ form.username }}</div>
-        {% if form.username.errors %}<div class="auth-field-error">{{ form.username.errors }}</div>{% endif %}
+        {% if form.username.errors %}<div class="auth-field-error" id="err_username" role="alert">{{ form.username.errors }}</div>{% endif %}
       </div>
 
       <div class="auth-grid2">
@@ -263,7 +263,7 @@
               <span class="material-symbols-outlined">visibility</span>
             </button>
           </div>
-          {% if form.password1.errors %}<div class="auth-field-error">{{ form.password1.errors }}</div>{% endif %}
+          {% if form.password1.errors %}<div class="auth-field-error" id="err_password1" role="alert">{{ form.password1.errors }}</div>{% endif %}
         </div>
         <div class="auth-field">
           <label class="auth-label" for="{{ form.password2.id_for_label }}">Confirmă parola</label>
@@ -273,7 +273,7 @@
               <span class="material-symbols-outlined">visibility</span>
             </button>
           </div>
-          {% if form.password2.errors %}<div class="auth-field-error">{{ form.password2.errors }}</div>{% endif %}
+          {% if form.password2.errors %}<div class="auth-field-error" id="err_password2" role="alert">{{ form.password2.errors }}</div>{% endif %}
         </div>
       </div>
 

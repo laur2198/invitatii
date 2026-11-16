@@ -2,14 +2,18 @@
 Faza 7.5 — Wishlist / Listă cadouri.
 """
 import json
+import logging
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from core.models import Invitatie, ProdusWishlist
-from ._base import _get_selected_event, _get_accessible_events
+from core.services.acces import _get_accessible_events, _get_selected_event
+from core.services.parametri import uuid_valid
+
+logger = logging.getLogger(__name__)
 
 
 def _get_invitation_public(slug_or_id):
@@ -24,7 +28,7 @@ def _get_inv_from_body(request):
         data = json.loads(request.body)
     except (json.JSONDecodeError, AttributeError):
         data = {}
-    inv_id = data.get("inv") or request.GET.get("inv") or ""
+    inv_id = uuid_valid(data.get("inv") or request.GET.get("inv"))
     if not inv_id:
         return None, data
     accessible = _get_accessible_events(request.user)
@@ -61,7 +65,8 @@ def wishlist_produs_create(request):
     if not titlu:
         return JsonResponse({"error": "Titlul este obligatoriu"}, status=400)
 
-    last_order = ProdusWishlist.objects.filter(invitation=inv).order_by("-order").values_list("order", flat=True).first() or 0
+    last_order = (ProdusWishlist.objects.filter(invitation=inv).order_by("-order")
+                  .values_list("order", flat=True).first() or 0)
     produs = ProdusWishlist.objects.create(
         invitation=inv,
         titlu=titlu,
@@ -146,9 +151,11 @@ def wishlist_fetch_url_api(request):
     if not url or not url.startswith(("http://", "https://")):
         return JsonResponse({"error": "URL invalid"}, status=400)
 
+    from html.parser import HTMLParser
+
+    import requests as req
+
     try:
-        import requests as req
-        from html.parser import HTMLParser
 
         class MetaParser(HTMLParser):
             def __init__(self):
@@ -181,7 +188,8 @@ def wishlist_fetch_url_api(request):
         parser = MetaParser()
         parser.feed(r.text[:50000])
         return JsonResponse({"titlu": parser.title, "imagine_url": parser.image})
-    except Exception as exc:
+    except (req.RequestException, ValueError) as exc:
+        logger.warning("Wishlist: preluarea URL-ului a eșuat: %s", type(exc).__name__)
         return JsonResponse({"error": f"Nu s-a putut accesa URL-ul: {exc}"}, status=400)
 
 

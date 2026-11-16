@@ -365,7 +365,7 @@
   <div class="ck-list" id="taskList">
     {% for task in tasks %}
     <div class="ck-task {% if task.completed %}done{% endif %}" data-id="{{ task.id }}">
-      <div class="ck-check {% if task.completed %}checked{% endif %}" onclick="toggleTask({{ task.id }}, this)"></div>
+      <div class="ck-check {% if task.completed %}checked{% endif %}" data-toggle="{{ task.id }}"></div>
       <div class="ck-task-body">
         <div class="ck-task-title">{{ task.titlu }}</div>
         <div class="ck-task-meta">
@@ -383,7 +383,7 @@
           {% endif %}
         </div>
       </div>
-      <button class="ck-task-del" onclick="deleteTask({{ task.id }}, this)" title="Șterge task">
+      <button class="ck-task-del" data-delete="{{ task.id }}" title="Șterge task">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
@@ -412,8 +412,8 @@
       </div>
     </div>
     <div class="ck-add-form-actions">
-      <button class="ck-btn-ghost" onclick="document.getElementById('addForm').style.display='none'">Anulează</button>
-      <button class="ck-btn-primary" onclick="addTask()">Adaugă</button>
+      <button class="ck-btn-ghost" id="cancelAdd">Anulează</button>
+      <button class="ck-btn-primary" id="btnAddTask">Adaugă</button>
     </div>
   </div>
 
@@ -521,14 +521,14 @@ function appendTask(task) {
 async function generateSuggestions() {
   const btn = document.getElementById('btnSuggestii');
   btn.disabled = true;
-  btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:.875rem;animation:spin 1s linear infinite">sync</span> Se generează…';
+  btn.textContent = ''; const sIcon = document.createElement('span'); sIcon.className='material-symbols-outlined'; sIcon.style.cssText='font-size:.875rem;animation:spin 1s linear infinite'; sIcon.textContent='sync'; btn.append(sIcon, ' Se generează…');
   const resp = await fetch(SUGGESTIONS_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
     body: JSON.stringify({ inv: INV_ID }),
   });
   btn.disabled = false;
-  btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:.875rem">auto_awesome</span> Taskuri sugerate';
+  btn.textContent = ''; const rIcon = document.createElement('span'); rIcon.className='material-symbols-outlined'; rIcon.style.fontSize='.875rem'; rIcon.textContent='auto_awesome'; btn.append(rIcon, ' Taskuri sugerate');
   if (!resp.ok) {
     const d = await resp.json().catch(() => ({}));
     alert(d.error || 'Eroare. Asigură-te că ai setată data evenimentului.');
@@ -547,6 +547,16 @@ document.getElementById('btnAdauga').onclick = () => {
   if (f.style.display !== 'none') document.getElementById('newTitlu').focus();
 };
 document.getElementById('btnSuggestii').onclick = generateSuggestions;
+
+// Event delegation for task list
+document.getElementById('taskList').addEventListener('click', function(e) {
+  const toggle = e.target.closest('[data-toggle]');
+  if (toggle) { toggleTask(parseInt(toggle.dataset.toggle), toggle); return; }
+  const del = e.target.closest('[data-delete]');
+  if (del) { deleteTask(parseInt(del.dataset.delete), del); return; }
+});
+document.getElementById('cancelAdd')?.addEventListener('click', function() { document.getElementById('addForm').style.display = 'none'; });
+document.getElementById('btnAddTask')?.addEventListener('click', addTask);
 
 function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

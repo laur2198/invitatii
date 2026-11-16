@@ -1059,7 +1059,7 @@
     </div>
   </div>
   <div class="editor-bar__actions">
-    {% if not is_create_view and inv_id %}
+    {% if features.export_invitatie and not is_create_view and inv_id %}
       <a class="bar-btn bar-btn--ghost" href="{% url 'export_jpg' inv_id %}" title="Descarcă JPG">
         <span class="material-symbols-outlined">image</span>JPG
       </a>

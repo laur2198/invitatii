@@ -8,6 +8,7 @@ Email-urile care rămân (destinatar extern, fără cont):
 from __future__ import annotations
 
 import logging
+
 from django.urls import reverse
 
 logger = logging.getLogger("core")
@@ -17,7 +18,9 @@ def _creeaza(user, tip: str, titlu: str, mesaj: str = "", link: str = "", invita
     """Creează o notificare în DB. Dacă apare o eroare, logăm și continuăm."""
     try:
         from datetime import timedelta
+
         from django.utils import timezone
+
         from core.models import Notificare
 
         # Deduplicare: skip dacă exact aceeași notificare există în ultimele 5 min
@@ -36,7 +39,7 @@ def _creeaza(user, tip: str, titlu: str, mesaj: str = "", link: str = "", invita
             invitation=invitation,
         )
     except Exception as exc:
-        logger.error("Eroare creare notificare tip=%s user=%s: %s", tip, getattr(user, "id", "?"), exc)
+        logger.exception("Eroare creare notificare tip=%s user=%s: %s", tip, getattr(user, "id", "?"), exc)
 
 
 # ---------------------------------------------------------------------------
@@ -52,7 +55,6 @@ def notifica_rsvp_nou(invitation, raspuns) -> None:
     raspuns_label = {"da": "confirmă prezența", "nu": "refuză", "poate": "poate veni"}.get(
         raspuns.raspuns, raspuns.raspuns
     )
-    slug = invitation.link_personalizat or str(invitation.id)
     link = f"{reverse('raspunsurile_mele')}?inv={invitation.id}"
     _creeaza(
         user=owner,
@@ -87,7 +89,6 @@ def notifica_prima_vizualizare(invitation) -> None:
     owner = invitation.owner
     if not owner:
         return
-    slug = invitation.link_personalizat or str(invitation.id)
     link = f"/invitatie/{invitation.id}/statistici/"
     _creeaza(
         user=owner,

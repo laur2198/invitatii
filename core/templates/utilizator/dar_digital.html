@@ -358,10 +358,8 @@
 
         <label class="dd-toggle-row">
           <input type="checkbox" class="dd-native-cb" id="toggleActiv"
-                 {% if config.activ %}checked{% endif %}
-                 onchange="toggleActivFn(this.checked)">
-          <div class="dd-switch {% if config.activ %}on{% endif %}" id="activSwitch"
-               onclick="document.getElementById('toggleActiv').click()"></div>
+                 {% if config.activ %}checked{% endif %}>
+          <div class="dd-switch {% if config.activ %}on{% endif %}" id="activSwitch"></div>
           <span class="dd-toggle-label">Modul activ (vizibil publicului)</span>
         </label>
 
@@ -384,7 +382,7 @@
           </select>
         </div>
 
-        <button class="dd-save-btn" onclick="saveConfig()">
+        <button class="dd-save-btn" id="btnSaveConfig">
           <span class="material-symbols-outlined">save</span>Salvează configurarea
         </button>
         <div id="configMsg" class="dd-config-msg" style="display:none"></div>
@@ -458,11 +456,13 @@ document.getElementById('toggleActiv').addEventListener('change', function () {
 });
 
 async function toggleActivFn(val) {
-  await fetch(API_CONFIG, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-    body: JSON.stringify({ activ: val }),
-  });
+  try {
+    await fetch(API_CONFIG, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ activ: val }),
+    });
+  } catch(_e) { toast('Eroare la salvare. Încearcă din nou.', 'error'); }
 }
 
 async function saveConfig() {
@@ -486,5 +486,9 @@ async function saveConfig() {
     msg.textContent = 'Eroare la salvare.';
   }
 }
+
+document.getElementById('toggleActiv')?.addEventListener('change', function() { toggleActivFn(this.checked); });
+document.getElementById('activSwitch')?.addEventListener('click', function() { document.getElementById('toggleActiv').click(); });
+document.getElementById('btnSaveConfig')?.addEventListener('click', saveConfig);
 </script>
 {% endblock %}

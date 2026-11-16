@@ -1,7 +1,6 @@
 """
 Faza 7.1 — Playlist colaborativ pentru DJ.
 """
-import csv
 import io
 import json
 
@@ -9,10 +8,11 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from core.models import Invitatie, MelodieSugerate, VotMelodie
-from ._base import _get_selected_event, _get_accessible_events
+from core.services import csv_sigur
+from core.services.acces import _get_accessible_events, _get_selected_event
 
 
 def _get_invitation_public(slug_or_id):
@@ -125,7 +125,7 @@ def playlist_export_csv(request):
     titlu_safe = (inv.titlu_eveniment or "playlist").replace(" ", "_")
     response["Content-Disposition"] = f'attachment; filename="playlist_{titlu_safe}.csv"'
     response.write("\ufeff")  # BOM for Excel
-    writer = csv.writer(response)
+    writer = csv_sigur.writer(response)
     writer.writerow(["Nr.", "Titlu", "Artist", "Sugerat de", "Mesaj DJ", "Voturi"])
     for i, m in enumerate(melodii, 1):
         writer.writerow([i, m.titlu, m.artist, m.sugerat_de, m.mesaj_dj, m.votes])
@@ -136,9 +136,9 @@ def playlist_export_csv(request):
 def playlist_export_pdf(request):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
     inv, accessible, found = _get_selected_event(request)
     if not found or not inv:

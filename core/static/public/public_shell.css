@@ -400,3 +400,11 @@
   .prsvp-anim-out-right,
   .prsvp-shake { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ── Print ── */
+@media print {
+  .pub-nav, .pub-rsvp-btn, .pub-rsvp-overlay, .pub-countdown,
+  .pub-map-wrap, .pub-footer { display: none !important; }
+  body { background: #fff; color: #000; }
+  section { page-break-inside: avoid; }
+}

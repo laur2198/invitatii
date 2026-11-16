@@ -318,7 +318,7 @@
           {{ m.votes }}
         </span>
       </div>
-      <button class="pl-song-del" onclick="deleteMelodie({{ m.id }}, this)" title="Șterge melodie">
+      <button class="pl-song-del" data-delete="{{ m.id }}" title="Șterge melodie">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>
@@ -341,5 +341,10 @@ async function deleteMelodie(id, btn) {
   const resp = await fetch(url, { method: 'DELETE', headers: { 'X-CSRFToken': CSRF } });
   if (resp.ok) btn.closest('.pl-song').remove();
 }
+
+document.querySelector('.pl-list')?.addEventListener('click', function(e) {
+  const del = e.target.closest('[data-delete]');
+  if (del) deleteMelodie(parseInt(del.dataset.delete), del);
+});
 </script>
 {% endblock %}

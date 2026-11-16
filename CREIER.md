@@ -1,0 +1,196 @@
+# CREIER.md — memoria proiectului fioriuniti
+
+> Citit la începutul fiecărei sesiuni Claude Code. Actualizat pe parcursul fiecărui task.
+> Regulile de folosire sunt în `CLAUDE.md` → secțiunea „FIȘIERUL CREIER”.
+> Gravitate: 🔴 blochează clienții · 🟡 important · 🟢 minor
+
+Ultima actualizare: 2026-11-15 — S1: toate bug-urile blocante închise (B01–B13, B16, B23, B32, B34, B35, B37, B39); 53/53 teste; MAPA.md; cod mort M04–M11 șters. Anterior: S1 pornit: teste de bază scrise (smoke pe 178 de rute = 152 ale aplicației + allauth/sitemap/robots), B23–B34 adăugate
+
+---
+
+## 🔨 În lucru
+
+_(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
+
+- Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
+  - [x] Q1. Șterge `core/utils.py` (logică de acces veche) — cod mort
+  - [x] Q8/Q9. `.env.example` compatibil decouple; prod forțează SMTP; `test_setari` independent de `.env`
+  - [x] Q11. CI GitHub Actions (ruff, check, makemigrations, teste pe Postgres, collectstatic)
+  - [x] Q10. ruff în `pyproject.toml`; `--fix` doar importuri (commit separat)
+  - [x] Q6/Q7. URL-urile importă direct din modulele de view; `views/__init__.py` gol; view-uri redenumite
+  - [x] Q5. `test_acces_izolare.py` — fiecare rută cu id/pk/uuid, user B pe obiectele lui A
+  - [x] Q2. `except Exception`/`pass` restrânse sau logate
+  - [x] Q3/Q4a. Teste + complexitate < C: upload invitat B(8) (aa47b77), contact A(4) (1eaa083), galerie publică D(27)→A(2) (1a5802e), RSVP D(27)→B(6) (77bf6b3); pe drum B58 + B59 (dcb6196)
+  - [x] Q3b. Acoperire: toate modulele din services ≥80%, views/galerie, views/rsvp, plăți ≥70% (teste: servicii galerie, API galerie, RSVP organizator, plăți); pe drum B60–B67
+  - [x] Q10b. `ruff check .` curat: 51 → 0 (a47ad4c)
+
+- Task: **S1 — Bug-uri care blochează clienții (B01–B11, B13 + B23, B34, B32, B16)** · branch `s1-fundatie`
+  - [x] 1. Branch `s1-fundatie` + commit `CLAUDE.md`, `CREIER.md`, plan (bb3a109)
+  - [x] 2. Mediu curat (venv nou, doar `requirements.txt`) → B01 reprodus: aplicația nu pornește (`cryptography` lipsă)
+  - [x] 3. Teste scrise și rulate (`core/tests/test_smoke.py`, `test_templates.py`, `test_auth.py`) → pică pe B01–B10 + B23 (nou)
+  - [x] 4. B01 — `requirements.txt` complet (c3b2942)
+  - [x] 5. B02 — login (`django_ratelimit`) — rezolvat de același commit (c3b2942), cod neschimbat; 6 teste de login trec
+  - [x] 6. B03 — înregistrare (`login()` cu `backend`) (eca310f)
+  - [x] 7. B04 — `collectstatic` (`hero.jpg`) (0c39a00) → a scos la iveală B35
+  - [x] 8. B23 — `STORAGES["default"]` (e4c6a56); smoke complet cu toate pozele: nicio eroare nouă → raport trimis; OK primit
+  - [x] 8a. `genereaza_mapa` (comandă + `core/services/mapa/` + `test_mapa.py`) + primul `MAPA.md`; secțiunea MAPA în `CLAUDE.md`
+  - [x] 9. B05–B08 — 02dfc51, f114f3c, 938857c, 27446a4 — sintaxă în 4 șabloane
+  - [x] 10. B09 — d2cbada (migrația 0048) — `eden_modern.html` lipsă
+  - [x] 11. B10 — 8d73ffe — export GDPR (`description` → `detail`)
+  - [x] 12. B34 — 1b35fd5 (30 de rute, nu 2) — `?inv=` invalid → 500
+  - [x] 13. B16 — e928289 — setări de test (`SECURE_SSL_REDIRECT=False`, statice fără manifest)
+  - [x] 14. B32 — fa51da2 — credențiale din `creeaza_cont_test.py` în variabile de mediu (fără rescriere de istorie)
+  - [x] 8b. B35 — `og-image.png` nou + placeholder (3c69504); test `test_static_refs.py` (5060777)
+  - [x] 8c. Decizie S5: 5 șabloane stricate scoase din DB (0049, fefd17d) + fișierele lor și `aurfiligranregal` șterse (d7b1c76); plan + decizie actualizate
+  - [x] 14a. Cod mort: M04–M09 (d8b80b4), M11 (f70dcda)
+  - [x] 15a. Branch de audit `claude/review-production-plan-oamuK`: cherry-pick (fără 5ae564a, fără partea `aurfiligranregal` din d32bd1b) + teste + verificare JS headless → B37 · 11 commit-uri (8192279…4858b7c); 12 pagini fără erori JS, checklist + desfășurător testate prin click
+  - [x] 15b. B39 — `creeaza_cont_test` refuză cu DEBUG=False (d14f042)
+  - [x] 15c. B13 — varianta B: feature flag `export_invitatie` OFF (butoane ascunse, rute 404) (2e2f2a1); M13 șters (d3d23e0)
+  - [x] 15. B11 — anonimizare cont (aprobat) (529a8f6): + sesiuni închise, SocialAccount/EmailAddress șterse, scos din colaborări, email de confirmare
+  - [x] 17. Curățenie repo: M03 (f775d34), M01–M02 (9af1e46), media/stitch/.vscode scoase din git (5972779)
+  - [x] 18. Settings pe medii `proiect/settings/{base,dev,prod}.py` (5e6d6c7)
+  - [x] 19. B17 Apple (916101e), B15 prețuri (f9a183a)
+  - [x] 20. Feature flags pentru funcțiile ascunse la lansare (64717bf)
+  - [x] 21. Spargerea fișierelor Python mari: models (939296a), urls (32b12ae), forms (86379c3), gallery → views/galerie/ (6fe2c0a), budget → views/buget/ (4b57368), invitations → views/invitatie/ (1ee763f); tests (03cc972)
+  - [x] 22. `_base.py` → `core/services/`: mese 6b283c5, buget d413dfa, pachete 91f9c76, acces 1a126f5, galerie d76c198 (+ galerie_acces 1f757cb), rsvp 6880085; `_base.py` șters (e8208cf, M10 + M15)
+  - [x] 23a. Spargere `rsvp.py` (4a0c7a4), `collaborators.py` (5163dcb), `seating.py` (794ad36)
+  - [x] 23b. Caracterizare (buget ac78556, pagina publică 58b53ab) → servicii: buget (93f8d1f; 123→37 și 128→14 linii), pagina publică (16a0ab5; 119→30); B45 reparat pe drum
+  - [x] 23c. Test RSVP public cap-coadă (8b631aa) → a găsit și reparat B48
+  - [x] 23d. MAPA faza 1 → „MAPA: GATA” (7e153ae)
+  - [x] 23e. PR `s1-fundatie` → `main`: https://github.com/laur2198/invitatii/pull/1 (fără merge, review la Laurențiu)
+  - [x] 16. B13 — decizie: varianta B (flag), vezi 15c
+---
+
+## 🐞 Probleme deschise
+
+| ID | Grav. | Unde | Problema | Plan |
+|---|---|---|---|---|
+| B12 | 🔴 | Paywall (`core/views/_base.py`) | Plata limitează doar nr. de evenimente; `max_guests`, `max_gallery_mb` nu sunt aplicate nicăieri → contul gratuit are tot | S7 |
+| B14 | 🟡 | `proiect/settings/prod.py` | ~~SQLite în producție~~ (rezolvat: PostgreSQL prin `DATABASE_URL`, 5e6d6c7), ~~email doar în consolă~~ (prod: SMTP implicit). Rămâne: media pe disc local → R2 | S2 |
+| B18 | 🟡 | Înregistrare | 6 câmpuri (username, nume, prenume, email, parolă×2) — fricțiune mare | S4 |
+| B19 | 🟡 | Rate limiting | Există doar la login; lipsește la înregistrare și resetare parolă | S2 |
+| B20 | 🟡 | Login social | Fără unire de cont la același email; neverificat dacă userii sociali primesc `Profile`/onboarding | S2 |
+| B24 | 🔴 | `proiect/settings.py:285-295` | `SECURE_SSL_REDIRECT=True` fără `SECURE_PROXY_SSL_HEADER` → în spatele nginx/Cloudflare (HTTP intern) buclă infinită de redirect. Tot de aici vin 301-urile din `test_budget.py` | S2 (task în plan) — azi doar setările de test, vezi B16 |
+| B25 | 🟡 | `core/views/auth.py:44-52` | Rate limit pe `key="ip"` = `REMOTE_ADDR`; în spatele nginx toți userii au IP-ul proxy-ului → 10 parole greșite de la oricine blochează login-ul pentru toți 5 min. Plus `LocMemCache` = contor separat per worker gunicorn. Necesită `RATELIMIT_IP_META_KEY` (CF-Connecting-IP) + Redis | S2 (task în plan) |
+| B26 | 🟡 | `core/views/billing.py:206-233` | `factura_download` folosește `xhtml2pdf` (nu e în `requirements.txt`) → în tăcere descarcă HTML în loc de PDF. Nici nu e factură fiscală validă | S9 (task în plan, la facturare) |
+| B27 | 🟡 | `core/views/invitations.py:486-494` | Parole de invitație vechi în clar: `is_password_usable()` întoarce True și pentru text simplu → `check_password` pică mereu → invitații nu pot deschide invitația. De verificat dacă există date vechi în prod | S1–S5 |
+| B28 | 🟡 | `core/views/invitations.py:612-639` | Autosave pe `link_personalizat` fără validare de format/unicitate → `IntegrityError` (constrângerea `uniq_nonempty_link_global`) → ~~500 cu textul excepției în JSON~~ (din 2026-11-16: 400 cu mesaj generic + log; rămâne validarea de format/unicitate a slug-ului) | S5 |
+| B29 | 🟡 | `core/views/_base.py:561-566` | Limita de evenimente numără doar invitațiile ne-șterse → șterge + creează din nou ocolește limita (legat de B12) | S7 |
+| B30 | 🟢 | `core/views/invitations.py:438` | `confirmare__isnull=True` pe câmp non-null → „în așteptare” e mereu 0 în hub | S5 |
+| B31 | 🟢 | `core/views/invitations.py:217-249` | `sablon_viewer` schimbă șablonul invitației pe GET (modificare de date fără POST/CSRF) | S5 |
+| B33 | 🟢 | `core/views/invitations.py:511-515` | Hash IP = SHA-256 fără sare (IPv4 se poate inversa → pseudonimizare, nu anonimizare GDPR); `X-Forwarded-For` acceptat fără verificare | S2 |
+| B38 | 🟢 | `core/views/whatsapp.py:61,82` | `?grup=` care nu e număr → `ValueError` în `filter(grupuri__pk=...)` → 500 (doar pentru userul logat, pe pagina lui) | S1–S8 |
+| B40 | 🟡 | `proiect/settings.py` (blocul CSP) | **Nu se trimite niciun header CSP**: django-csp 4.0 citește doar `CONTENT_SECURITY_POLICY`; setările `CSP_*` (format < 4.0) sunt ignorate, iar `check` nu avertizează (app-ul `csp` nu e în `INSTALLED_APPS`). Commit-ul `47d295d` („enable CSP nonces”) nu are efect. Atenție la reparare: activat corect, CSP-ul blochează cele 53 de `onclick=` inline din template-uri → întâi `addEventListener` (vezi branch-ul `claude/review-production-plan-oamuK`) | S2 report-only, S10 enforce (task-uri în plan) |
+| B41 | 🟡 | `core/templates/modele/belvedere_nocturn.html:60-179` | Poze stock hardcodate (`/media/pexels-….jpg`, `Group 59.png`) în locul pozelor cuplului, cu alt-uri „Portret mireasă”, „Nașa” etc. → un cuplu care alege șablonul vede oameni străini. După B22 fișierele nu mai sunt în repo → pe un server nou imaginile lipsesc. Șablon temporar: se înlocuiește în S5 (decizie: nu investim în el) | S5 |
+| B42 | 🟡 | `core/templates/index.html:1380-1430` | Landing-ul are prețuri hardcodate, învechite: Gratuit / „Premium 99 lei” / „Business 199 lei”, cu promisiuni inexistente („API acces”, „Branding propriu”, „Galerie 20 GB”) → contrazic prețurile oficiale (risc protecția consumatorului). Se rezolvă la landing-ul nou | S3 (staging protejat + noindex în S2) |
+| B43 | 🟢 | `core/services/buget.py` `CATEGORII_IMPLICITE` | Categoriile implicite ale bugetului sunt în engleză („Reception”, „Apparel”…) — contrar regulii de limbă. Traducere = schimbare de comportament (testele de caracterizare se actualizează) | S8 (redesign buget) |
+| B44 | 🟢 | `core/services/buget_pdf.py` (și celelalte PDF-uri reportlab) | Helvetica nu are diacritice românești → „ș/ț/ă/î/â” din numele cuplului și categorii ies greșit în PDF. Necesită un font TTF înregistrat | S8 |
+| B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
+| B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
+| B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
+| B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S2 (cu R2) |
+
+**Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
+
+---
+
+## 💀 Cod mort
+
+| ID | Ce | Dovadă | Stare |
+|---|---|---|---|
+| M01 | `setup_project.py` | Script de scaffolding inițial, nefolosit de aplicație | [x] șters (9af1e46) |
+| M02 | `code.html`, `screen.png` (rădăcină) | Mockup-uri exportate, nereferite | [x] șters (9af1e46) |
+| M03 | `typing_extensions.py`, `*.dist-info/`, `bin/`, `include/` | Pachete Python comise din greșeală | [x] șters (f775d34) |
+| M04 | `core/templates/vizionare_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M05 | `core/templates/editeaza_invitatie.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M06 | `core/templates/utilizator/catalog_dashboard.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M07 | `core/templates/utilizator/alege_sablon.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M08 | `core/templates/utilizator/setari.html` | Confirmat de `genereaza_mapa` (2026-11-15): niciun `render`/`include`/`extends`, niciun f-string care să-l potrivească, nu e sub `modele/` | [x] șters (d8b80b4) |
+| M09 | `core/views/invitations.py:6` `from uuid import UUID`, `:29` `_resolve_invitation` | Importuri nefolosite (`grep` în fișier: doar linia de import; funcția folosește `_UUID` local) | [x] șters (d8b80b4) |
+| M10 | `core/views/_base.py` — ~40 de importuri nefolosite + re-exporturi fără consumatori | `grep`: niciun import din `_base` după mutarea în `core/services/` | [x] șters (e8208cf) |
+| M11 | 13 fișiere statice: `login.css`, `register.css`, `scripts/app.js`, `styles_utilizator/{alege_sablon,budget,dashboard,galerie_foto,grupuri,info_nunta,invitatiile_mele,organizare_mese,raspunsurile_mele,whatsapp}.css` | `genereaza_mapa` → „Fișiere statice nereferite”: nici calea, nici numele (ca cuvânt întreg) nu apar în niciun template/Python/JS/CSS/JSON. Resturi de dinainte de „Consolidate CSS” (6dc9c29); paginile folosesc `base_dashboard.css` + stiluri inline | [x] șters (f70dcda) |
+| M12 | `core/emails.py`: `send_welcome_email`, `send_rsvp_notification`, `send_gallery_upload_notification`, `send_payment_receipt`, `send_first_view_notification`, `send_raport_post_eveniment`, + template-urile lor din `emails/` | 0 apeluri (`grep` în `core/`); înlocuite de notificările in-app (`core/notificari.py`) | [ ] **S2** — decizie per funcție la configurarea emailurilor; (`send_account_deletion_confirmation` e folosit acum de B11): S2 cere emailuri (bun venit, RSVP) și B11 confirmarea ștergerii → probabil se refolosesc, nu se șterg. **La refolosire:** `send_first_view_notification` trimite `stats_url` relativ, iar șablonul nu pune `SITE_URL` în față → link mort în email (B68). Din 2026-11-16 `genereaza_mapa` le semnalează corect ca nereferite (fix generator, faza 2) — **nu se șterg**, decizia rămâne pentru S2 |
+| M13 | `core/views/exports.py` `_render_page` | Niciun apel (view-urile au cod Playwright inline) | [x] șters (d3d23e0) |
+| M14 | `LINK_RE` din formularul invitației | Regex nefolosit (`grep`) | [x] șters (662d930) |
+| M15 | `_model_has_field` din `core/views/_base.py` | Dublură; `core/utils.py` are propria definiție, folosită acolo | [x] șters (e8208cf) |
+| M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (623880c) |
+
+Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
+
+---
+
+## 📏 Fișiere de spart (peste limită)
+
+Lista completă și actualizată: `MAPA.md` → „⚠️ Avertismente” → „Fișiere peste limita de linii” (51 de fișiere la 2026-11-15).
+
+Python (S1): ~~`proiect/settings.py`, `core/models.py`, `core/urls.py`, `core/forms.py`, `core/views/gallery.py`, `budget.py`, `invitations.py`~~ (sparte, vezi „Rezolvate”/pașii S1) · niciun fișier Python peste limită · funcții > 50 linii rămase: `raspunsurile_mele` (198), `organizare_mese_viewer` (125), `mese_export_pdf` (126), `activitate_log` (117), `budget_category_detail` (57) și altele — la redesign-ul ecranelor (S8)
+
+Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator/info_nunta.html` 1325 · `utilizator/organizare_mese.html` 1219 · `styles_utilizator/base_dashboard.css` 1188 · `raspunsurile_mele.html` 932 · `public/gallery_public.js` 914 · `dashboard/budget/summary.html` 818 · `utilizator/dashboard.html` 783 · `utilizator/galerie_foto.html` 717 · `utilizator/colaboratori.html` 634 · `catalog.html` 611 · `utilizator/includes/sidebar.html` 564 · `utilizator/base_dashboard.html` 560 · `utilizator/checklist.html` 558 · `utilizator/grupuri.html` 519 · `styles_utilizator/raspunsurile_mele.css` 505
+(funcțiile ascunse cu flag — transport, sondaje, wishlist — se sparg doar când sunt reactivate)
+
+---
+
+## ✅ Rezolvate
+
+| ID | Data | Commit | Ce s-a făcut |
+|---|---|---|---|
+| B01 | 2026-11-15 | `c3b2942` | `requirements.txt` complet (cryptography, reportlab, django-ratelimit + pachetele din plan); `playwright` neadăugat (depinde de B13). Verificat în venv nou |
+| B02 | 2026-11-15 | `c3b2942` | Rezolvat de B01 (pachetul lipsea); cod neschimbat. Testele de login, inclusiv rate limit, trec |
+| B03 | 2026-11-15 | `eca310f` | `login(..., backend=ModelBackend)` la înregistrare |
+| B04 | 2026-11-15 | `0c39a00` | Scos `url("hero.jpg")` (fișierul n-a existat niciodată); collectstatic trece |
+| B23 | 2026-11-15 | `e4c6a56` | `STORAGES["default"] = FileSystemStorage`; smoke cu toate pozele trece pentru cele 11 rute afectate |
+| B05 | 2026-11-15 | `02dfc51` | Ghilimele tipografice (”) folosite ca delimitatori în secțiunea de confirmare → ASCII — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B06 | 2026-11-15 | `f114f3c` | Ghilimeaua de închidere a citatului restaurată (”) — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B07 | 2026-11-15 | `938857c` | Idem B06 — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B08 | 2026-11-15 | `27446a4` | Expresie Python → `{% with %}`/`{% if %}`; `slice:"-1"` → `slice:"-1:"`; test de acord de gen — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B09 | 2026-11-15 | `d2cbada` | Migrația 0048: șterge șablonul fără fișier; invitațiile care îl aveau trec pe `nunta_minimalist.html` — **apoi anulat: șablonul vechi scos din DB (0049, fefd17d) și fișierele șterse (d7b1c76); șabloanele se înlocuiesc în S5** |
+| B10 | 2026-11-15 | `8d73ffe` | `description` → `detail`; test pe conținutul exportului |
+| B16 | 2026-11-15 | `e928289` | `TEST_RUNNER` propriu: `SECURE_SSL_REDIRECT=False`, statice fără manifest; smoke/șabloane cer explicit manifestul de producție |
+| B32 | 2026-11-15 | `fa51da2` | Credențiale din `.env` (`CONT_TEST_USERNAME`/`CONT_TEST_PAROLA`), refuză fără ele, parola nu mai e afișată. **Istoria git nu e rescrisă: parola veche rămâne în commit-urile vechi → de considerat compromisă.** Rămâne: verificarea SSL dezactivată la descărcarea pozelor (vezi B39) |
+| B34 | 2026-11-15 | `1b35fd5` | `core/services/parametri.uuid_valid` aplicat la sursă; smoke extins cu `?inv=nu-e-uuid` (30 de rute afectate) |
+| B35 | 2026-11-15 | `3c69504` | `og-image.png` nou (Pillow, temporar până în S5) + `img/placeholder-4x3.png` neutru; test nou `test_static_refs.py` (`5060777`) pentru toată categoria |
+| B21 | 2026-11-15 | `d7b1c76` | Devenit irelevant: `aurfiligranregal.html` șters ca cod mort (decizia S5) |
+| B36 | 2026-11-15 | `d7b1c76` | Idem B21 |
+| B37 | 2026-11-15 | `8f63b1a` (+ teste) | Pagini 404/500 proprii recuperate de pe branch-ul de audit (`d0664b3`). Testat: `/inv/link-gresit/`, `/galerie-publica/link-gresit/`, rută inexistentă → 404 propriu cu `noindex`; eroare neprevăzută → 500 propriu (standalone, nu depinde de request); verificat și în Chromium headless |
+| B39 | 2026-11-15 | `d14f042` | Refuză cu DEBUG=False; verificare SSL activă (certifi) |
+| B13 | 2026-11-15 | `2e2f2a1` | Varianta B: `core/features.py` + flag `export_invitatie` OFF (butoane ascunse, rute 404). Export generat din șabloanele noi → „După lansare” |
+| B11 | 2026-11-15 | `529a8f6` | `core/services/cont.py::anonimizeaza_cont`: plăți păstrate (`SET_NULL` + `client_nume/email`, migrațiile 0050–0051), invitații + fișiere șterse, user anonim, sesiuni închise, allauth curățat, scos din colaborări, email de confirmare. 9 teste |
+| B45 | 2026-11-15 | `ae99b1c` | Schimbarea monedei bugetului dădea 500 (`ModelForm.save(update_fields=…)`); găsit de testele de caracterizare |
+| B48 | 2026-11-15 | `8b631aa` | `/inv/<slug>/confirmare/` salva RSVP după termen / dezactivat / pe invitație expirată / ocolind parola; acum aceleași reguli ca pagina invitației |
+| B49 | 2026-11-16 | `3ee435b` | Regresie introdusă de mine la settings: `.env.example` avea comentarii pe aceeași linie cu valoarea → `ValueError` la pornire cu `.env` copiat. Comentarii mutate deasupra; test care copiază `.env.example` ca `.env` și rulează `check`; prod forțează SMTP; `test_setari` nu mai citește `.env`-ul local (`ENV_DIR`) |
+| B51 | 2026-11-16 | `6c0dbf6` | 🔴 Regresie introdusă de mine la spargerea `gallery.py` / `rsvp.py` în pachete: `from ._log import log_activity` din interiorul funcțiilor rămăsese neajustat → `ImportError` (500) la aprobarea/respingerea pozelor (respingerea nici nu mai ștergea poza), la ștergerea unui răspuns RSVP și la marcarea prezenței. Reparat + `test_importuri.py` (rezolvă toate importurile relative, inclusiv cele locale) + `test_jurnal_activitate.py` |
+| B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
+| B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
+| B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B50 | 2026-11-16 | `5c8fc11` | 🔴 Migrațiile nu rulau pe PostgreSQL (`0002`: `cannot cast type bigint to uuid`). Patch doar pentru PostgreSQL (excepție aprobată, vezi „Decizii luate”). Verificat: `migrate` complet pe Postgres 16 gol (86 de migrații, 51 din `core`), toate testele pe Postgres, `migrate` pe o copie SQLite existentă → schema și datele identice (hash), SQL-ul lui 0002 pe SQLite identic cu cel vechi |
+| B64 | 2026-11-16 | `1611342` | 🟡 CSV/formula injection în toate cele 5 exporturi CSV (RSVP, buget ×2, playlist, sondaje): celulele text care încep cu `= + - @ tab CR` primesc apostrof (`services/csv_sigur.py`). Numerele (int/Decimal/float) rămân numere, ca sumele negative din buget să se poată aduna în Excel |
+| B60 | 2026-11-16 | `f9e9d48` | 🟡 Accesul la galerie era legat de **numele** invitatului: un RSVP „nu” cu numele altcuiva îi retrăgea accesul, un RSVP „da” cu același nume îi primea tokenul. Acum tokenul se refolosește doar dacă e al răspunsului sau e în sesiunea browserului care trimite (un token revocat nu se reactivează); căutarea după nume (`_find_token_by_guest`) a fost scoasă |
+| B61 | 2026-11-16 | `f9e9d48` | 🟡 ZIP-ul „pozele mele” alegea fișierele după `uploader_name` (text liber). Acum `GalleryMedia.access_token` (migrația 0052) reține tokenul cu care s-a încărcat, iar ZIP-ul filtrează după el. Fișierele încărcate înainte de 0052 nu au token și nu mai apar în ZIP-ul invitatului (nu există date în producție) |
+| MAPA-1 | 2026-11-16 | `bdb6c26` | Generator MAPA, fals-negativ: orice șir din Python care arăta a template conta ca referință → șabloanele funcțiilor de email moarte (M12) apăreau ca referite. Acum contează doar render/render_to_string/get_template/select_template/TemplateResponse, `template=` / `*template_name=`, atribuirea `template_name = …`, plus lista explicită (modele/* din DB, implicite Django), și doar din funcții la care ajunge ceva. Reparație permisă în faza 2 (defecțiune) |
+| B58 | 2026-11-16 | `dcb6196` | 🔴 Galeria unei invitații **cu parolă** era vizibilă fără parolă: pagina `/galerie-publica/<slug>/` punea prima pagină de poze direct în HTML (doar API-ul de media verifica parola), iar guestbook-ul nu verifica deloc. Acum pagina redirecționează spre invitație (formularul de parolă), media și guestbook-ul dau 403 până la deblocare (`services/galerie_publica.galerie_deblocata`) |
+| B59 | 2026-11-16 | `dcb6196` | 🟢 `galerie_publica_access_api` dădea 500 la un corp JSON care nu e obiect (ex. `[1]`) |
+| B62 | 2026-11-16 | `daf2971` | 🟢 `/raspunsuri/`: `?grup=abc` și un `invitatie_id` care nu e UUID (POST) dădeau 500 (doar pentru organizatorul logat) |
+| B63 | 2026-11-16 | `daf2971` | 🟢 Open redirect în acțiunile pe răspunsuri (`next=//site-strain.ro` trecea de `startswith("/")`); acum `url_has_allowed_host_and_scheme`. Exploatare grea (POST cu CSRF al organizatorului) |
+| B65 | 2026-11-16 | `d960b97` | 🔴 Webhook Stripe cu `STRIPE_WEBHOOK_SECRET` gol (valoarea implicită; prod nu-l cere): semnătura HMAC cu cheie goală o poate calcula oricine → eveniment fals `checkout.session.completed` → orice `Purchase` (id-uri secvențiale) marcat plătit. Webhook-ul refuză acum fără secret |
+| B66 | 2026-11-16 | `d960b97` | 🔴 Webhook Stripe: cu `stripe==15.0.1` (cel din `requirements.txt`) `StripeObject` nu mai are `.get()` → **fiecare** `checkout.session.completed` dădea 500; plata se confirma doar dacă clientul revenea pe pagina de succes. Evenimentul se citește acum din JSON după verificarea semnăturii; plus verificare `payment_status == "paid"` |
+| B67 | 2026-11-16 | `d960b97` | 🟢 `stripe_create_checkout` cu `inv_id` invalid → 500 |
+| B57 | 2026-11-16 | `1eaa083` | 🟢 Formularul de contact trimis ca JSON cu un câmp numeric (ex. `"guests": 50`) dădea 500 (`AttributeError` pe `.strip()`); formularul real trimite text, deci clienții nu erau afectați |
+| B22 | 2026-11-15 | `f775d34`, `9af1e46`, `5972779` | Pachete pip, mockup-uri, `setup_project.py` șterse; `media/`, `stitch/`, `.vscode/` scoase din git (rămân pe disc). **Backup la `media/` și `stitch/` înainte de `git pull` pe alte clone** |
+| B15 | 2026-11-15 | `f9a183a` | `plans.json`: Esențial 179 / Complet 299 / Premium 449 / Galerie 199 (add-on inactiv până în S7); limitele de invitați/MB de decis în S7 |
+| B17 | 2026-11-15 | `916101e` | Provider Apple scos din `INSTALLED_APPS` și `SOCIALACCOUNT_PROVIDERS` |
+
+---
+
+## 📌 Decizii luate (nu se rediscută fără motiv)
+
+- 2026-11-16 — **B50: excepție aprobată O SINGURĂ DATĂ de la regula „nu edita migrații aplicate”** (Laurențiu). Motiv: nu există nicio bază PostgreSQL. `0002` schimbă `Invitatie.id` bigint → uuid, ceea ce pe PostgreSQL eșuează; patch-ul (`AlterIdInvitatieInUuid`) rulează SQL explicit doar pe vendor-ul `postgresql`, iar pe SQLite comportamentul e identic (SQL-ul generat e același). Regula rămâne în vigoare pentru orice altă migrație.
+- 2026-11-15 — Poziționare: organizator de nuntă B2C. Lansare 26 ian 2027.
+- 2026-11-15 — Reparăm codul existent, nu rescriem. Frontend: design system nou + redesign pe ~20–25 ecrane critice.
+- 2026-11-15 — Django SSR + Alpine.js, fără SPA. Hosting: VPS Hetzner + Cloudflare în față. Media pe R2.
+- 2026-11-15 — Prețuri: 179 / 299 / 449 lei + galerie 199 lei. Organizare gratuită, plată la publicare.
+- 2026-11-15 — Aplicație nativă: după lansare. Înainte: PWA.
+- 2026-11-15 — Dar digital scos la lansare (risc fiscal/legal). Apple login scos.
+- 2026-11-16 — **MAPA: GATA** (faza 1 încheiată, 7e153ae): acoperă rutele (182, inclusiv allauth), view-urile, template-urile, modelele și fișierele statice; 0 fals-pozitive cunoscute; deterministă (2 rulări identice, identică și cu DEBUG=False); sondaj pe 5 rute confruntat cu codul. De acum: **faza 2 — întreținere** (CLAUDE.md).
+- 2026-11-15 — Pachete: Premium `max_events=1` (preț per nuntă); add-on-ul Galerie inactiv până în S7; limitele de invitați/MB se stabilesc în S7 (B12).
+- 2026-11-15 — M12 (funcțiile de email nefolosite) rămân până în S2; la configurarea emailurilor se decide pentru fiecare: folosită sau ștearsă.
+- 2026-11-15 — **Șabloanele de invitație actuale se înlocuiesc în S5** cu o arhitectură nouă (`templates/invitatii/_base/` + partials comune + contract de date fix; 3 șabloane noi la lansare, apoi +1 la 2 săptămâni). Cele 5 stricate au fost scoase acum (0049 + ștergere fișiere); cele 14 care merg rămân **temporar**, doar pentru testarea fluxurilor — fără reparații de design sau refactorizări.

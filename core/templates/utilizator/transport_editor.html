@@ -406,7 +406,7 @@
       <label class="tr-toggle-row">
         <input type="checkbox" class="tr-native-cb" id="shuttleActiv" {% if transport.shuttle_activ %}checked{% endif %}>
         <div class="tr-switch {% if transport.shuttle_activ %}on{% endif %}" id="shuttleSwitch"
-             onclick="document.getElementById('shuttleActiv').click()"></div>
+             data-toggle-cb="shuttleActiv"></div>
         <span class="tr-toggle-label">Naveta disponibilă</span>
       </label>
       <div class="tr-sub" id="shuttleSub" style="display:{% if transport.shuttle_activ %}flex{% else %}none{% endif %}">
@@ -423,14 +423,14 @@
       <label class="tr-toggle-row">
         <input type="checkbox" class="tr-native-cb" id="parcareActiv" {% if transport.parcare_activ %}checked{% endif %}>
         <div class="tr-switch {% if transport.parcare_activ %}on{% endif %}" id="parcareSwitch"
-             onclick="document.getElementById('parcareActiv').click()"></div>
+             data-toggle-cb="parcareActiv"></div>
         <span class="tr-toggle-label">Parcare disponibilă</span>
       </label>
       <div class="tr-sub" id="parcareSub" style="display:{% if transport.parcare_activ %}flex{% else %}none{% endif %}">
         <label class="tr-toggle-row" style="margin-bottom:0">
           <input type="checkbox" class="tr-native-cb" id="parcareGratuita" {% if transport.parcare_gratuita %}checked{% endif %}>
           <div class="tr-switch {% if transport.parcare_gratuita %}on{% endif %}" id="parcareGratuitaSwitch"
-               onclick="document.getElementById('parcareGratuita').click()"></div>
+               data-toggle-cb="parcareGratuita"></div>
           <span class="tr-toggle-label">Parcare gratuită</span>
         </label>
         <div>
@@ -454,7 +454,7 @@
       <textarea id="infoGeneral" style="min-height:5rem" placeholder="Ex: Cel mai apropiat metrou este…">{{ transport.info_general }}</textarea>
     </div>
 
-    <button class="tr-save-btn" id="saveBtn" onclick="saveTransport()">
+    <button class="tr-save-btn" id="saveBtn">
       <span class="material-symbols-outlined">save</span>Salvează informații transport
     </button>
 
@@ -466,7 +466,7 @@
           /inv/{{ invitation.link_personalizat|default:invitation.id }}/transport/
         </div>
       </div>
-      <button type="button" class="tr-copy-btn" onclick="copyPublicLink(this)">
+      <button type="button" class="tr-copy-btn" id="btnCopyLink">
         <span class="material-symbols-outlined">content_copy</span>Copiază
       </button>
     </div>
@@ -492,7 +492,7 @@
             <a href="{{ h.link_rezervare }}" target="_blank" rel="noopener">Rezervă online</a>
           </div>
           {% endif %}
-          <button class="hotel-card-del" onclick="deleteHotel({{ h.id }}, this)" title="Șterge hotel">
+          <button class="hotel-card-del" data-delete-hotel="{{ h.id }}" title="Șterge hotel">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
@@ -528,8 +528,8 @@
           </div>
         </div>
         <div class="hotel-form-actions">
-          <button class="hf-btn-ghost" onclick="document.getElementById('hotelForm').style.display='none'">Anulează</button>
-          <button class="hf-btn-primary" onclick="addHotel()">Adaugă</button>
+          <button class="hf-btn-ghost" id="cancelHotel">Anulează</button>
+          <button class="hf-btn-primary" id="btnAddHotelSubmit">Adaugă</button>
         </div>
       </div>
 
@@ -583,10 +583,10 @@ async function saveTransport() {
   btn.disabled = false;
   if (resp.ok) {
     btn.classList.add('saved');
-    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Salvat';
+    btn.textContent=''; let ci=document.createElement('span'); ci.className='material-symbols-outlined'; ci.textContent='check'; btn.append(ci,'Salvat');
     setTimeout(() => {
       btn.classList.remove('saved');
-      btn.innerHTML = '<span class="material-symbols-outlined">save</span>Salvează informații transport';
+      btn.textContent=''; let si=document.createElement('span'); si.className='material-symbols-outlined'; si.textContent='save'; btn.append(si,'Salvează informații transport');
     }, 2500);
   }
 }
@@ -595,9 +595,9 @@ async function saveTransport() {
 function copyPublicLink(btn) {
   const text = document.getElementById('publicLinkText').textContent.trim();
   navigator.clipboard.writeText(window.location.origin + text).then(() => {
-    const orig = btn.innerHTML;
-    btn.innerHTML = '<span class="material-symbols-outlined">check</span>Copiat!';
-    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+    const origNodes = Array.from(btn.childNodes).map(n => n.cloneNode(true));
+    btn.textContent=''; const cci=document.createElement('span'); cci.className='material-symbols-outlined'; cci.textContent='check'; btn.append(cci,'Copiat!');
+    setTimeout(() => { btn.textContent=''; origNodes.forEach(n=>btn.appendChild(n)); }, 2000);
   }).catch(() => { alert('Nu s-a putut copia linkul.'); });
 }
 
@@ -660,5 +660,18 @@ async function deleteHotel(id, btn) {
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+
+// Toggle switches via data attribute
+document.querySelectorAll('[data-toggle-cb]').forEach(function(sw) {
+  sw.addEventListener('click', function() { document.getElementById(this.dataset.toggleCb)?.click(); });
+});
+document.getElementById('saveBtn')?.addEventListener('click', saveTransport);
+document.getElementById('btnCopyLink')?.addEventListener('click', function() { copyPublicLink(this); });
+document.getElementById('hotelList')?.addEventListener('click', function(e) {
+  var del = e.target.closest('[data-delete-hotel]');
+  if (del) deleteHotel(parseInt(del.dataset.deleteHotel), del);
+});
+document.getElementById('cancelHotel')?.addEventListener('click', function() { document.getElementById('hotelForm').style.display = 'none'; });
+document.getElementById('btnAddHotelSubmit')?.addEventListener('click', addHotel);
 </script>
 {% endblock %}

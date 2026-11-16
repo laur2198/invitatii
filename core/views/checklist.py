@@ -9,10 +9,11 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
-from core.models import ChecklistTask, Invitatie
-from ._base import _get_selected_event, _get_accessible_events
+from core.models import ChecklistTask
+from core.services.acces import _get_accessible_events, _get_selected_event
+from core.services.parametri import uuid_valid
 
 # Taskuri sugerate: (luni_inainte, titlu)
 SUGGESTED_TASKS = [
@@ -67,6 +68,7 @@ def _get_inv_from_request(request):
         data = {}
         inv_id = request.GET.get("inv") or request.POST.get("inv") or ""
 
+    inv_id = uuid_valid(inv_id)
     if not inv_id:
         return None, data
 
@@ -96,7 +98,8 @@ def checklist_task_create(request):
             pass
 
     assignee_name = (data.get("assignee_name") or "").strip()
-    last_order = ChecklistTask.objects.filter(invitation=inv).order_by("-order").values_list("order", flat=True).first() or 0
+    last_order = (ChecklistTask.objects.filter(invitation=inv).order_by("-order")
+                  .values_list("order", flat=True).first() or 0)
     task = ChecklistTask.objects.create(
         invitation=inv,
         titlu=titlu,
@@ -144,8 +147,8 @@ def checklist_task_edit(request, task_id):
         task.assignee_name = (data["assignee_name"] or "").strip()
     task.save()
     if not was_completed and task.completed:
-        from ._log import log_activity
         from core.models import ActivityLog
+        from core.services.activitate import log_activity
         log_activity(task.invitation, request.user, ActivityLog.ACTION_CHECKLIST_DONE, task.titlu)
     return JsonResponse(_serialize_task(task))
 
@@ -162,7 +165,8 @@ def checklist_generate_suggestions(request):
 
     created = []
     existing_titles = set(ChecklistTask.objects.filter(invitation=inv).values_list("titlu", flat=True))
-    last_order = ChecklistTask.objects.filter(invitation=inv).order_by("-order").values_list("order", flat=True).first() or 0
+    last_order = (ChecklistTask.objects.filter(invitation=inv).order_by("-order")
+                  .values_list("order", flat=True).first() or 0)
 
     try:
         from dateutil.relativedelta import relativedelta

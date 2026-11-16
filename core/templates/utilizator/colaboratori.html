@@ -624,11 +624,13 @@ function togglePerms(collabId, btn) {
 }
 
 async function savePerm(collabId, perm, value) {
-  await fetch(`/colaboratori/${collabId}/perms/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
-    body: JSON.stringify({ [perm]: value }),
-  });
+  try {
+    await fetch(`/colaboratori/${collabId}/perms/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+      body: JSON.stringify({ [perm]: value }),
+    });
+  } catch(_e) { toast('Eroare la salvare permisiuni.', 'error'); }
 }
 </script>
 {% endblock %}

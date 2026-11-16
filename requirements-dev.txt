@@ -1,0 +1,5 @@
+# Unelte de dezvoltare și CI (nu se instalează pe server).
+-r requirements.txt
+ruff==0.17.5
+radon==6.0.1
+coverage==7.17.3

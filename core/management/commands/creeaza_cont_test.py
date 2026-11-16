@@ -3,27 +3,41 @@ Management command: creeaza_cont_test
 Creeaza un cont de test cu o invitatie de nunta completata,
 cu poze descarcate automat de pe Unsplash.
 
+Credențialele vin din .env (fără valori implicite — comanda refuză să ruleze fără ele):
+    CONT_TEST_USERNAME=...
+    CONT_TEST_PAROLA=...
+
 Utilizare:
     python manage.py creeaza_cont_test
     python manage.py creeaza_cont_test --reset
 """
-import urllib.request
 import ssl
+import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
-from django.contrib.auth.models import User
-from django.core.management.base import BaseCommand
+import certifi
+from decouple import config
 from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.management.base import BaseCommand, CommandError
+from django.utils.text import slugify
 
 from core.models import Invitatie, Templates
 
-
 MEDIA = Path(settings.MEDIA_ROOT)
 
-USERNAME = "laurentiu"
-PASSWORD = "G@rdenal"
-SLUG     = "laurentiu-ana-mihai"
+
+def _credentiale():
+    """(username, parolă) din .env; refuză să continue dacă lipsesc."""
+    username = config("CONT_TEST_USERNAME", default="").strip()
+    parola = config("CONT_TEST_PAROLA", default="")
+    if not username or not parola:
+        raise CommandError(
+            "Lipsesc CONT_TEST_USERNAME și/sau CONT_TEST_PAROLA în .env "
+            "(vezi .env.example). Comanda nu are valori implicite."
+        )
+    return username, parola
 
 # Unsplash photo IDs per slot (format: photo-XXXXX)
 PHOTOS = {
@@ -53,10 +67,8 @@ PHOTOS = {
         "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1000&q=85&auto=format&fit=crop",
 }
 
-# SSL context fara verificare stricta (pentru Windows)
-_SSL_CTX = ssl.create_default_context()
-_SSL_CTX.check_hostname = False
-_SSL_CTX.verify_mode = ssl.CERT_NONE
+# Verificare SSL activă; certifi aduce CA-urile și pe Windows (unde lipseau).
+_SSL_CTX = ssl.create_default_context(cafile=certifi.where())
 
 
 def _download(url, dest_rel, stdout):
@@ -66,24 +78,33 @@ def _download(url, dest_rel, stdout):
         stdout.write("    cache  " + dest_rel)
         return dest_rel
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, context=_SSL_CTX, timeout=15) as r:
+        # URL-urile sunt constante din acest fișier (poze demo), nu vin de la utilizator.
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})  # noqa: S310
+        with urllib.request.urlopen(req, context=_SSL_CTX, timeout=15) as r:  # noqa: S310
             dest.write_bytes(r.read())
         stdout.write("    OK     " + dest_rel)
         return dest_rel
-    except Exception as e:
+    except (OSError, ValueError) as e:  # rețea / SSL / URL invalid — poza e sărită
         stdout.write("    EROARE " + dest_rel + " : " + str(e))
         return ""
 
 
 class Command(BaseCommand):
-    help = "Creeaza contul de test laurentiu + invitatie nunta completata cu poze Unsplash"
+    help = "Creeaza contul de test (CONT_TEST_USERNAME din .env) + invitatie nunta cu poze Unsplash"
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true",
                             help="Sterge si recreeaza contul si invitatia")
 
     def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError(
+                "creeaza_cont_test rulează doar cu DEBUG=True (dezvoltare). "
+                "În producție ar putea suprascrie sau șterge (--reset) un cont real."
+            )
+        USERNAME, PASSWORD = _credentiale()
+        SLUG = slugify(f"{USERNAME}-ana-mihai")
+
         # 1. Utilizator
         if options["reset"]:
             User.objects.filter(username=USERNAME).delete()
@@ -91,8 +112,8 @@ class Command(BaseCommand):
 
         user, created = User.objects.get_or_create(username=USERNAME)
         user.set_password(PASSWORD)
-        user.first_name = "Laurentiu"
-        user.email = "laurentiu@test.local"
+        user.first_name = USERNAME.capitalize()
+        user.email = f"{SLUG}@test.local"
         user.is_active = True
         user.save()
         self.stdout.write(
@@ -105,7 +126,7 @@ class Command(BaseCommand):
             Templates.objects.filter(categorie="nunta", alias="belvedere_nocturn").first()
             or Templates.objects.filter(categorie="nunta").first()
         )
-        sablon = template.template_url if template else "adelina_alexandru.html"
+        sablon = template.template_url if template else "nunta_minimalist.html"
 
         # 3. Descarca poze
         self.stdout.write("\n  Descarc poze de pe Unsplash...")
@@ -207,7 +228,7 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("=================================="))
         self.stdout.write("  URL login :  /login/")
         self.stdout.write("  Username  :  " + USERNAME)
-        self.stdout.write("  Parola    :  " + PASSWORD)
+        self.stdout.write("  Parola    :  (din CONT_TEST_PAROLA, .env)")
         self.stdout.write("  Template  :  " + sablon)
         self.stdout.write("  Invitatie :  /inv/" + SLUG + "/")
         self.stdout.write("  Data nunta:  " + str(inv.data_nunti))

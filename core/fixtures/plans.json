@@ -3,21 +3,19 @@
     "model": "core.plan",
     "pk": 1,
     "fields": {
-      "name": "Starter",
-      "slug": "starter",
-      "description": "Perfect pentru un singur eveniment mic.",
-      "price": "99.00",
+      "name": "Esențial",
+      "slug": "esential",
+      "description": "Invitația publicată, cu RSVP și lista de invitați.",
+      "price": "179.00",
       "currency": "RON",
       "max_events": 1,
       "max_guests": 100,
       "max_gallery_mb": 500,
       "features_json": [
-        "1 eveniment",
-        "Până la 100 invitați",
-        "Galerie foto 500 MB",
+        "Invitație publicată (mini-site)",
         "RSVP online",
-        "Link personalizat",
-        "Organizare mese"
+        "Lista de invitați și grupuri",
+        "Organizare completă: buget, checklist, desfășurător"
       ],
       "stripe_price_id": "",
       "is_active": true,
@@ -28,24 +26,19 @@
     "model": "core.plan",
     "pk": 2,
     "fields": {
-      "name": "Pro",
-      "slug": "pro",
-      "description": "Pentru nunți și evenimente mari cu mai mulți organizatori.",
-      "price": "199.00",
+      "name": "Complet",
+      "slug": "complet",
+      "description": "Pachetul principal: tot din Esențial, plus planul de mese, colaboratorii și exporturile.",
+      "price": "299.00",
       "currency": "RON",
       "max_events": 1,
       "max_guests": 500,
       "max_gallery_mb": 2048,
       "features_json": [
-        "1 eveniment",
-        "Până la 500 invitați",
-        "Galerie foto 2 GB",
-        "RSVP online",
-        "Link personalizat",
-        "Organizare mese",
-        "Colaboratori cu roluri",
-        "Export CSV/PDF",
-        "Buget detaliat"
+        "Tot din Esențial",
+        "Plan de mese",
+        "Colaboratori (nași, părinți, planner)",
+        "Exporturi (PDF, CSV)"
       ],
       "stripe_price_id": "",
       "is_active": true,
@@ -58,27 +51,43 @@
     "fields": {
       "name": "Premium",
       "slug": "premium",
-      "description": "Fără limite, pentru organizatorii profesioniști.",
-      "price": "349.00",
+      "description": "Tot din Complet, cu toate șabloanele premium, fără branding și cu galerie inclusă.",
+      "price": "449.00",
       "currency": "RON",
-      "max_events": 5,
+      "max_events": 1,
       "max_guests": 9999,
       "max_gallery_mb": 10240,
       "features_json": [
-        "Până la 5 evenimente",
-        "Invitați nelimitați",
-        "Galerie foto 10 GB",
-        "RSVP online",
-        "Link personalizat",
-        "Organizare mese",
-        "Colaboratori cu roluri",
-        "Export CSV/PDF",
-        "Buget detaliat",
-        "Suport prioritar"
+        "Tot din Complet",
+        "Toate șabloanele premium",
+        "Fără branding Fiori Uniti",
+        "Galerie foto/video inclusă"
       ],
       "stripe_price_id": "",
       "is_active": true,
       "order": 3
+    }
+  },
+  {
+    "model": "core.plan",
+    "pk": 4,
+    "fields": {
+      "currency": "RON",
+      "max_events": 0,
+      "max_guests": 0,
+      "max_gallery_mb": 0,
+      "stripe_price_id": "",
+      "name": "Galerie",
+      "slug": "galerie",
+      "description": "Add-on pentru Esențial și Complet: galerie foto/video cu upload de la invitați.",
+      "price": "199.00",
+      "features_json": [
+        "Galerie foto/video",
+        "Upload de la invitați",
+        "Guestbook"
+      ],
+      "is_active": false,
+      "order": 4
     }
   }
 ]

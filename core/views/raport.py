@@ -1,7 +1,6 @@
 """
 8.2 Raport post-eveniment — agregare completă a datelor evenimentului.
 """
-from datetime import date
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
@@ -21,7 +20,7 @@ from core.models import (
     ProdusWishlist,
     Raspunsuri,
 )
-from core.views._base import _get_selected_event
+from core.services.acces import _get_selected_event
 
 
 @login_required

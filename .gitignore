@@ -41,3 +41,16 @@ schema.svg
 # Static collected
 staticfiles/
 static_root/
+
+# Pachete Python instalate din greșeală în rădăcina repo-ului (pip install --target .)
+/*.dist-info/
+/bin/
+/include/
+/typing_extensions.py
+
+# Exporturi de design (mockup-uri) — păstrate în afara repo-ului
+/stitch/
+
+# Coverage
+.coverage
+htmlcov/

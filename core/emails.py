@@ -3,6 +3,7 @@ Fiori Uniti — email helpers centralizate
 Toate email-urile trimise din aplicație trec prin funcțiile de aici.
 """
 import logging
+
 from django.conf import settings
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
@@ -26,10 +27,10 @@ def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
             html_message=html_body,
             fail_silently=False,
         )
-        logger.info("Email trimis: %s → %s", subject, recipient)
+        logger.info("Email trimis: %s", subject)  # fără destinatar în log (GDPR)
         return True
-    except Exception as exc:
-        logger.error("Eroare trimitere email '%s' → %s: %s", subject, recipient, exc)
+    except Exception:  # SMTP / template — emailul nu trebuie să blocheze fluxul care l-a declanșat
+        logger.exception("Eroare trimitere email '%s'", subject)
         return False
 
 
@@ -51,7 +52,7 @@ def send_rsvp_notification(invitation, raspuns) -> bool:
     if not owner.email:
         return False
     return _send(
-        subject="Răspuns nou la invitația «{}»".format(invitation.titlu_eveniment or str(invitation)),
+        subject=f"Răspuns nou la invitația «{invitation.titlu_eveniment or str(invitation)}»",
         template="emails/rsvp_notification.html",
         context={"invitation": invitation, "raspuns": raspuns, "owner": owner},
         recipient=owner.email,
@@ -64,7 +65,7 @@ def send_gallery_upload_notification(invitation, uploader_name: str) -> bool:
     if not owner.email:
         return False
     return _send(
-        subject="Fotografie nouă în galeria evenimentului «{}»".format(invitation.titlu_eveniment or str(invitation)),
+        subject=f"Fotografie nouă în galeria evenimentului «{invitation.titlu_eveniment or str(invitation)}»",
         template="emails/gallery_upload.html",
         context={"invitation": invitation, "uploader_name": uploader_name, "owner": owner},
         recipient=owner.email,
@@ -112,11 +113,15 @@ def send_first_view_notification(invitation) -> bool:
 
 def send_raport_post_eveniment(invitation, user) -> bool:
     """Email cu raportul post-eveniment, trimis la 24h după data evenimentului."""
-    from core.models import (
-        Raspunsuri, GalleryMedia, BudgetCategory,
-        MelodieSugerate, ChecklistTask,
-    )
     from decimal import Decimal
+
+    from core.models import (
+        BudgetCategory,
+        ChecklistTask,
+        GalleryMedia,
+        MelodieSugerate,
+        Raspunsuri,
+    )
 
     rsvp_qs = Raspunsuri.objects.filter(invitatie=invitation)
     confirmed = rsvp_qs.filter(confirmare=True).count()
@@ -134,7 +139,6 @@ def send_raport_post_eveniment(invitation, user) -> bool:
     tasks_total = ChecklistTask.objects.filter(invitation=invitation).count()
     tasks_done  = ChecklistTask.objects.filter(invitation=invitation, completed=True).count()
 
-    slug = invitation.link_personalizat or str(invitation.id)
     return _send(
         subject=f"Raport eveniment — {invitation.titlu_eveniment or 'evenimentul tău'}",
         template="emails/raport_post_eveniment.html",

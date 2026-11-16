@@ -1,0 +1,23 @@
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+extend-exclude = ["core/migrations", "stitch", "media", "staticfiles"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "BLE", "S", "UP", "SIM"]
+# RUF012 (atribute mutabile de clasă): fals-pozitive pe Meta și pe clasele de admin Django.
+ignore = ["RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+# În teste: assert e normal (S101), parolele/token-urile sunt date de test (S105/S106/S107),
+# subprocess rulează doar sys.executable cu argumente fixe (S603).
+"core/tests/**" = ["S101", "S105", "S106", "S107", "S603"]
+# Textul explicativ din MAPA.md (un paragraf markdown pe un rând, într-un șir multi-linie).
+"core/services/mapa/randare.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "proiect"]
+
+[tool.coverage.run]
+source = ["core"]
+omit = ["core/migrations/*", "core/tests/*"]

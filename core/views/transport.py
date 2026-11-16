@@ -1,11 +1,13 @@
 import json
+
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
 from core.models import HotelRecomandat, Invitatie, TransportInfo
-from core.views._base import _get_accessible_events, _get_selected_event
+from core.services.acces import _get_accessible_events, _get_selected_event
 
 
 def _get_inv_from_body(request):
@@ -18,7 +20,7 @@ def _get_inv_from_body(request):
         if not inv:
             return None, None, JsonResponse({"error": "not found"}, status=404)
         return inv, data, None
-    except Exception:
+    except (ValueError, ValidationError):  # JSON invalid sau inv care nu e UUID
         return None, None, JsonResponse({"error": "bad request"}, status=400)
 
 
