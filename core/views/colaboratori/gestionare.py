@@ -12,11 +12,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from core.emails import send_collaborator_invite
 from core.models import ActivityLog, EventCollaborator
 from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
 from core.services.activitate import log_activity
 from core.services.parametri import uuid_valid
+from core.tasks import email_colaborator, programeaza
 
 logger = logging.getLogger(__name__)
 
@@ -117,7 +117,7 @@ def colaborator_invita(request):
         reverse("colaborator_accepta", kwargs={"token": collab.token})
     )
     inviter_name = request.user.get_full_name() or request.user.username
-    send_collaborator_invite(collab, accept_url, inviter_name)
+    programeaza(email_colaborator, collab.pk, accept_url, inviter_name)
 
     log_activity(
         current_invitation, request.user,

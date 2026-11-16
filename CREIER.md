@@ -19,7 +19,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 4. Sentry (`send_default_pii=False`, environment)
   - [x] 5. R2: zona PUBLICĂ (poze invitație, OG, `media.fioriuniti.ro`) + zona PRIVATĂ (galerie, chitanțe, avatare; URL semnat 1h)
   - [x] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
-  - [ ] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
+  - [x] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
   - [ ] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
   - [ ] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
   - [ ] 10. B40 CSP report-only cu nonce + endpoint de raportare

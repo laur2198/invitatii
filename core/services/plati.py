@@ -11,12 +11,12 @@ logger = logging.getLogger("stripe")
 def trimite_bon(purchase) -> None:
     """Notificarea in-app + emailul de confirmare a plății. Emailul pleacă după commit-ul tranzacției
     (dacă plata e anulată de un rollback, nu se trimite nimic)."""
-    from core.emails import send_payment_receipt
     from core.notificari import notifica_plata_confirmata
+    from core.tasks import email_bon_plata, programeaza
     if not purchase.user_id:
         return
     notifica_plata_confirmata(purchase, purchase.user)
-    transaction.on_commit(lambda: send_payment_receipt(purchase, purchase.user))
+    programeaza(email_bon_plata, purchase.pk)
 
 
 def confirma_plata(purchase_id, payment_intent: str) -> None:

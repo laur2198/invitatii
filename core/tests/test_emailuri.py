@@ -95,14 +95,19 @@ class FluxuriTest(TestCase):
         self.inv = creeaza_invitatie(self.owner, cu_poze=False)
 
     def test_inregistrarea_trimite_bun_venit(self):
-        self.client.post(reverse("register"), {"username": "nou", "email": "nou@exemplu.ro", "prenume": "N",
-                                               "nume": "N", "password1": PAROLA_TEST, "password2": PAROLA_TEST})
+        with self.captureOnCommitCallbacks(execute=True):
+            self._inregistreaza()
         self.assertEqual([m.to for m in mail.outbox], [["nou@exemplu.ro"]])
         self.assertIn("Bun venit", mail.outbox[0].subject)
 
+    def _inregistreaza(self):
+        self.client.post(reverse("register"), {"username": "nou", "email": "nou@exemplu.ro", "prenume": "N",
+                                               "nume": "N", "password1": PAROLA_TEST, "password2": PAROLA_TEST})
+
     def test_rsvp_public_anunta_organizatorul_pe_email(self):
-        self.client.post(reverse("inv_publica", kwargs={"slug_or_id": self.inv.link_personalizat}),
-                         {"raspuns": "da", "prenume": "Ion", "nume": "Pop"})
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("inv_publica", kwargs={"slug_or_id": self.inv.link_personalizat}),
+                             {"raspuns": "da", "prenume": "Ion", "nume": "Pop"})
         self.assertEqual([m.to for m in mail.outbox], [[self.owner.email]])
 
     def test_confirmarea_platii_trimite_emailul_o_singura_data(self):

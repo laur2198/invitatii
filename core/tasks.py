@@ -1,0 +1,67 @@
+"""Task-uri Celery: emailuri în fundal (cu reîncercare) și programările de pe beat (proiect/settings/cozi.py).
+
+Task-urile primesc id-uri, nu obiecte (serializare JSON) și se programează după commit-ul tranzacției
+(`programeaza`), ca worker-ul să găsească rândul salvat. Fără broker (dev/teste) rulează sincron.
+"""
+from smtplib import SMTPException
+from types import SimpleNamespace
+
+from celery import shared_task
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.db import transaction
+
+from core import emails
+
+REINCERCARE = {"autoretry_for": (SMTPException, OSError), "retry_backoff": 60, "retry_backoff_max": 1800,
+               "retry_jitter": True, "max_retries": 5}
+
+
+def programeaza(task, *args) -> None:
+    transaction.on_commit(lambda: task.delay(*args))
+
+
+@shared_task(**REINCERCARE)
+def email_bun_venit(user_id: int) -> bool:
+    user = get_user_model().objects.filter(pk=user_id).first()
+    return bool(user) and emails.send_welcome_email(user, ridica=True)
+
+
+@shared_task(**REINCERCARE)
+def email_rsvp_nou(raspuns_id: int) -> bool:
+    from core.models import Raspunsuri
+    raspuns = Raspunsuri.objects.select_related("invitatie__owner").filter(pk=raspuns_id).first()
+    return bool(raspuns) and emails.send_rsvp_notification(raspuns.invitatie, raspuns, ridica=True)
+
+
+@shared_task(**REINCERCARE)
+def email_bon_plata(purchase_id: int) -> bool:
+    from core.models import Purchase
+    purchase = Purchase.objects.select_related("plan", "user").filter(pk=purchase_id).first()
+    if not purchase or not purchase.user:
+        return False
+    return emails.send_payment_receipt(purchase, purchase.user, ridica=True)
+
+
+@shared_task(**REINCERCARE)
+def email_colaborator(collab_id: int, accept_url: str, inviter_name: str) -> bool:
+    from core.models import EventCollaborator
+    collab = EventCollaborator.objects.select_related("invitation").filter(pk=collab_id).first()
+    return bool(collab) and emails.send_collaborator_invite(collab, accept_url, inviter_name, ridica=True)
+
+
+@shared_task(**REINCERCARE)
+def email_cont_sters(email: str) -> bool:
+    """Primește adresa, nu userul: după anonimizare contul nu mai are email."""
+    return emails.send_account_deletion_confirmation(SimpleNamespace(email=email), ridica=True)
+
+
+@shared_task
+def rapoarte_post_eveniment(days_ago: int = 1) -> dict:
+    from core.services.rapoarte import trimite_rapoarte
+    return trimite_rapoarte(days_ago=days_ago)
+
+
+@shared_task
+def curata_sesiuni() -> None:
+    call_command("clearsessions")

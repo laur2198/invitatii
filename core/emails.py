@@ -4,6 +4,7 @@ Toate email-urile trimise din aplicație trec prin funcțiile de aici.
 """
 import logging
 import re
+from smtplib import SMTPException
 
 from django.conf import settings
 from django.core.mail import send_mail
@@ -29,8 +30,10 @@ def _context_comun() -> dict:
     }
 
 
-def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
-    """Trimite un email HTML + text plain. Returnează True dacă a reușit."""
+def _send(subject: str, template: str, context: dict, recipient: str, ridica: bool = False) -> bool:
+    """Trimite un email HTML + text plain. Returnează True dacă a reușit.
+    `ridica=True` (task-urile Celery): erorile de transport (SMTP, rețea) sunt ridicate, ca task-ul să
+    reîncerce; erorile de șablon nu se reîncearcă (ar pica la fel)."""
     if not recipient:
         return False
     try:
@@ -47,24 +50,30 @@ def _send(subject: str, template: str, context: dict, recipient: str) -> bool:
         )
         logger.info("Email trimis: %s", subject)  # fără destinatar în log (GDPR)
         return True
-    except Exception:  # SMTP / template — emailul nu trebuie să blocheze fluxul care l-a declanșat
+    except (SMTPException, OSError):
+        logger.exception("Eroare de transport la emailul '%s'", subject)
+        if ridica:
+            raise
+        return False
+    except Exception:  # template / date — emailul nu trebuie să blocheze fluxul care l-a declanșat
         logger.exception("Eroare trimitere email '%s'", subject)
         return False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 
-def send_welcome_email(user) -> bool:
+def send_welcome_email(user, ridica: bool = False) -> bool:
     """Email de bun venit după înregistrare."""
     return _send(
         subject="Bun venit la Fiori Uniti!",
         template="emails/welcome.html",
         context={"user": user, "dashboard_url": url_site("dashboard")},
         recipient=user.email,
+        ridica=ridica,
     )
 
 
-def send_rsvp_notification(invitation, raspuns) -> bool:
+def send_rsvp_notification(invitation, raspuns, ridica: bool = False) -> bool:
     """Notificare organizator: a venit un nou RSVP."""
     owner = invitation.owner
     if not owner or not owner.email:
@@ -75,26 +84,29 @@ def send_rsvp_notification(invitation, raspuns) -> bool:
         context={"invitation": invitation, "raspuns": raspuns, "owner": owner,
                  "raspunsuri_url": url_site("raspunsurile_mele", query=f"?inv={invitation.id}")},
         recipient=owner.email,
+        ridica=ridica,
     )
 
 
-def send_collaborator_invite(collab, accept_url: str, inviter_name: str) -> bool:
+def send_collaborator_invite(collab, accept_url: str, inviter_name: str, ridica: bool = False) -> bool:
     """Invitație colaborare eveniment."""
     return _send(
         subject=f"Invitație colaborare — {collab.invitation.titlu_eveniment or 'eveniment'}",
         template="emails/collaborator_invite.html",
         context={"collab": collab, "accept_url": accept_url, "inviter_name": inviter_name},
         recipient=collab.email,
+        ridica=ridica,
     )
 
 
-def send_payment_receipt(purchase, user) -> bool:
+def send_payment_receipt(purchase, user, ridica: bool = False) -> bool:
     """Confirmare plată + receipt."""
     return _send(
         subject=f"Confirmare plată — {purchase.plan.name}",
         template="emails/payment_receipt.html",
         context={"purchase": purchase, "user": user, "plan": purchase.plan, "plati_url": url_site("plati")},
         recipient=user.email,
+        ridica=ridica,
     )
 
 
@@ -174,7 +186,7 @@ def send_ecard_broadcast(invitation, config: dict) -> int:
     return sent
 
 
-def send_account_deletion_confirmation(user) -> bool:
+def send_account_deletion_confirmation(user, ridica: bool = False) -> bool:
     """Confirmare că datele au fost șterse."""
     if not user.email:
         return False
@@ -183,4 +195,5 @@ def send_account_deletion_confirmation(user) -> bool:
         template="emails/account_deleted.html",
         context={"user": user},
         recipient=user.email,
+        ridica=ridica,
     )

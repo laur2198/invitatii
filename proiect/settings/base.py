@@ -113,19 +113,8 @@ STORAGES = {
 REDIS_URL = config('REDIS_URL', default='')
 CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
 
-# Celery: broker pe Redis (altă bază decât cache-ul). Fără broker (dev/teste) task-urile rulează sincron.
-CELERY_BROKER_URL = config('CELERY_BROKER_URL', default='')
-CELERY_TASK_ALWAYS_EAGER = not CELERY_BROKER_URL
-CELERY_TASK_EAGER_PROPAGATES = True
-CELERY_TASK_ACKS_LATE = True
-CELERY_TASK_REJECT_ON_WORKER_LOST = True
-CELERY_WORKER_PREFETCH_MULTIPLIER = 1
-CELERY_TASK_TIME_LIMIT = 300
-CELERY_TASK_SOFT_TIME_LIMIT = 240
-CELERY_TIMEZONE = 'Europe/Bucharest'
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_BACKEND = None  # nu folosim rezultatele task-urilor
+# Celery (task-uri în fundal, beat): proiect/settings/cozi.py.
+from .cozi import *  # noqa: E402,F401,F403
 
 # ── Media ─────────────────────────────────────────────────────────────────────
 MEDIA_URL = '/media/'
