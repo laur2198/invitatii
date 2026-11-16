@@ -15,7 +15,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 - Task: **S7 + S8 — backend fără design** · branch `s7-s8-backend` (din `main` = 49ab9ca, după PR #4)
   - [x] 0. Documente: pașii, deciziile (upgrade, add-on doar pe Esențial, păstrarea galeriei), CLAUDE.md
   - [x] 1. `creeaza_cont_demo` (DEBUG=True): cont confirmat, invitație publicată cu Premium, 30 de RSVP, buget, checklist, plan de mese, poze
-  - [ ] 1b. Cod mort: `creeaza_cont_test` (înlocuit de demo)
+  - [x] 1b. Cod mort: `creeaza_cont_test` (înlocuit de demo) — M18
   - [ ] 2. B86 — un plan de mese pe invitație (migrație, versiune anti-suprascriere), teste de izolare
   - [ ] 3. Stripe: upgrade cu diferența (credit = tot ce s-a plătit), add-on Galerie doar pentru Esențial, „Upgrade la Premium” pentru Complet, webhook idempotent
   - [ ] 4. Emailul de după nuntă pe Celery beat (1–2 zile după, o singură dată, oferta potrivită pachetului)
@@ -169,6 +169,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M15 | `_model_has_field` din `core/views/_base.py` | Dublură; `core/utils.py` are propria definiție, folosită acolo | [x] șters (e8208cf) |
 | M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (623880c) |
 | M17 | Turul vechi de pornire din `utilizator/base_dashboard.html` (5 ecrane „Bun venit pe Fiori Uniti Events Planner”, ~100 linii JS inline) + `.onboard-*` din `base_dashboard.css` + ruta `cont/onboarding/gata/` (`onboarding_done`) | Înlocuit de onboarding-ul real (S4). După el, turul mai apărea doar colaboratorilor (cu text greșit: „Creează prima ta invitație”), iar ruta lui marca onboarding-ul ca terminat fără invitație | [x] șters (`c9d279c`) |
+| M18 | `core/management/commands/creeaza_cont_test.py` + `core/tests/test_comenzi.py` + `CONT_TEST_*` din `.env.example` | Înlocuit de `creeaza_cont_demo` (decizie Laurențiu, 2026-11-16): descărca poze de pe internet, cerea credențiale în `.env` | [x] șters (_(acest commit)_) |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
