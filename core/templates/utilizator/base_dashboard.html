@@ -337,6 +337,7 @@
 
       sel.classList.add('csel-native');
       sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(trigger);  // B87: butonul nu era adăugat → orice <select> era invizibil
       wrap.appendChild(sel);
       wrap.appendChild(list);
     }

@@ -212,11 +212,11 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/checklist/` | `checklist` | core/views/checklist.py:40 | `utilizator/checklist.html` | `ChecklistTask`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
-| `/checklist/api/` | `checklist_task_create` | core/views/checklist.py:82 | — | `ChecklistTask` | — | — | — |
-| `/checklist/api/<int:task_id>/` | `checklist_task_edit` | core/views/checklist.py:115 | — | `ActivityLog`<br>`ChecklistTask`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.activitate.log_activity` | — |
-| `/checklist/reorder/` | `checklist_reorder` | core/views/checklist.py:196 | — | `ChecklistTask` | — | — | — |
-| `/checklist/suggestii/` | `checklist_suggestions` | core/views/checklist.py:158 | — | `ChecklistTask` | — | — | — |
+| `/checklist/` | `checklist` | core/views/checklist.py:21 | `utilizator/checklist.html` | `ChecklistTask`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event` | — |
+| `/checklist/api/` | `checklist_task_create` | core/views/checklist.py:63 | — | `ChecklistTask` | — | — | — |
+| `/checklist/api/<int:task_id>/` | `checklist_task_edit` | core/views/checklist.py:96 | — | `ActivityLog`<br>`ChecklistTask`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.activitate.log_activity` | — |
+| `/checklist/reorder/` | `checklist_reorder` | core/views/checklist.py:154 | — | `ChecklistTask` | — | — | — |
+| `/checklist/suggestii/` | `checklist_suggestions` | core/views/checklist.py:139 | — | — | — | `services.checklist.genereaza` | — |
 
 <a id="f-desfasurator"></a>
 ### Desfășurător
@@ -508,7 +508,7 @@
 | `suport/articol.html` | 397 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `suport/index.html` | 314 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/activitate.html` | 123 | `utilizator/base_dashboard.html` | — | — | — |
-| `utilizator/base_dashboard.html` | 463 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
+| `utilizator/base_dashboard.html` | 464 | — | `utilizator/includes/sidebar.html` | `styles_utilizator/base_dashboard.css` | ⚠️ peste 250 linii |
 | `utilizator/checklist.html` | 568 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/colaboratori.html` | 637 | `utilizator/base_dashboard.html` | — | — | ⚠️ peste 250 linii |
 | `utilizator/cont_setari.html` | 419 | `utilizator/base_dashboard.html` | `utilizator/partials/confirmare_email.html` | — | ⚠️ peste 250 linii |
@@ -576,7 +576,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `public/gallery_public.js` | 37.8 | `core/templates/public/gallery_public.html` |
 | `public/public_shell.css` | 11.5 | `core/templates/modele/_public_nav.html` |
 | `scripts/preview.js` | 2.4 | `core/templates/modele/belvedere_nocturn.html` |
-| `scripts/site.js` | 5.2 | `core/templates/base.html` |
+| `scripts/site.js` | 5.3 | `core/templates/base.html` |
 | `styles_utilizator/base_dashboard.css` | 35.6 | `core/templates/utilizator/base_dashboard.html` |
 | `styles_utilizator/statistici_invitatie.css` | 4.4 | `core/templates/utilizator/statistici_invitatie.html` |
 
@@ -672,7 +672,7 @@ _nimic_
 - core/templates/utilizator/timeline.html — 487 linii (limită 250)
 - core/templates/utilizator/invitatiile_mele.html — 475 linii (limită 250)
 - core/templates/contact.html — 464 linii (limită 250)
-- core/templates/utilizator/base_dashboard.html — 463 linii (limită 250)
+- core/templates/utilizator/base_dashboard.html — 464 linii (limită 250)
 - core/templates/utilizator/ecard_editor.html — 437 linii (limită 250)
 - core/templates/utilizator/whatsapp.html — 424 linii (limită 250)
 - core/templates/base.html — 420 linii (limită 250)
