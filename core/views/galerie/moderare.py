@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from core.models import CerereStergere, GalleryMedia
 from core.services.acces import _resolve_invitation
-from core.services.galerie import _serialize_gallery_media
+from core.services.galerie import _serialize_gallery_media, sterge_media
 from core.services.publicare import galerie_vizibila
 
 # ---------------------------------------------------------------------------
@@ -56,7 +56,7 @@ def galerie_moderare_api(request, slug_or_id: str):
         from core.services.activitate import log_activity
         log_activity(invitation, request.user, ActivityLog.ACTION_PHOTO_REJECTED,
                      f"Respins: {media.original_name or str(media_id)}")
-        media.delete()
+        sterge_media(media)  # B95: și fișierul din stocare, nu doar rândul
         return JsonResponse({"ok": True, "status": "deleted", "id": str(media_id)})
 
 
@@ -175,7 +175,7 @@ def galerie_cerere_stergere_procesa_api(request, slug_or_id: str, cerere_pk: int
     if action == "approve":
         cerere.status = CerereStergere.STATUS_APPROVED
         cerere.save(update_fields=["status", "data_decizie", "mesaj_organizator"])
-        cerere.item_galerie.delete()
+        sterge_media(cerere.item_galerie)  # B95: poza pentru care s-a cerut ștergerea dispare și din stocare
         return JsonResponse({"ok": True, "status": "approved", "item_sters": True})
     else:
         cerere.status = CerereStergere.STATUS_REJECTED

@@ -89,7 +89,7 @@ def _scoate_din_colaborari(user):
 
 def _anonimizeaza_urmele_ramase(user):
     """Ce rămâne la alții (galerie, jurnal de activitate) nu mai poartă datele userului."""
-    GalleryMedia.objects.filter(owner=user).update(uploader_name="", uploader_email="")
+    GalleryMedia.toate.filter(owner=user).update(uploader_name="", uploader_email="")  # și cele în procesare
     ActivityLog.objects.filter(user=user).update(user=None, user_name=NUME_ANONIM)
 
 

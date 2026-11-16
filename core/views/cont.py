@@ -109,7 +109,7 @@ def cont_export_date(request):
         user=user
     ).values("id", "invitation_id", "role", "accepted", "created_at")
 
-    uploaduri_galerie = GalleryMedia.objects.filter(
+    uploaduri_galerie = GalleryMedia.toate.filter(  # exportul GDPR: toate, nu doar cele vizibile în galerie
         owner=user
     ).values("id", "invitation_id", "original_name", "media_type", "caption", "created_at")
 

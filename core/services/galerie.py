@@ -3,6 +3,7 @@ import logging
 
 from django.conf import settings as _dj_settings
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.utils import timezone
 
 from core.models import GalleryMedia, Invitatie
@@ -93,6 +94,18 @@ GALLERY_ALLOWED_VIDEO_EXTENSIONS = {
 
 
 GALLERY_ALLOWED_EXTENSIONS = GALLERY_ALLOWED_IMAGE_EXTENSIONS | GALLERY_ALLOWED_VIDEO_EXTENSIONS
+
+
+def sterge_media(media) -> None:
+    """Șterge un fișier din galerie cu tot cu stocarea: originalul și varianta web (B95). Fișierele dispar după
+    commit — dacă tranzacția pică, rândul rămâne și are încă fișierele. Eroarea de stocare e logată, nu ridicată."""
+    fisiere = [(f.storage, f.name) for f in (media.file, media.fisier_web) if f]
+    media.delete()
+
+    def din_stocare():
+        for stocare, nume in fisiere:
+            stocare.delete(nume)
+    transaction.on_commit(din_stocare, robust=True)
 
 
 def _serialize_gallery_media(media: GalleryMedia, invitation: Invitatie):

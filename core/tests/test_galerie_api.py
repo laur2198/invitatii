@@ -240,3 +240,40 @@ class ZipTest(BazaGalerie):
         r = self.client.get(url, {"token": "t"})
         self.assertEqual((r.status_code, len(self._nume_din_zip(r))), (200, 1))
         self.assertIn("pozele-mele-ana-si-mihai-ion-pop.zip", r["Content-Disposition"])
+
+
+@override_settings(MEDIA_ROOT=MEDIA_TEMP)
+class StergereFisiereTest(BazaGalerie):
+    """B95: respingerea și cererea de ștergere aprobată ștergeau doar rândul — fișierul rămânea în stocare."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.addClassCleanup(shutil.rmtree, MEDIA_TEMP, ignore_errors=True)
+
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.owner)
+
+    def _cu_fisiere(self, **campuri):
+        media = GalleryMedia(invitation=self.inv, owner=self.owner, **campuri)
+        media.file.save("p.jpg", ContentFile(b"jpeg"), save=False)
+        media.fisier_web.save("p-web.jpg", ContentFile(b"web"), save=False)
+        media.save()
+        return media, [media.file.name, media.fisier_web.name]
+
+    def _exista(self, nume):
+        return GalleryMedia.file.field.storage.exists(nume)
+
+    def test_respingerea_sterge_si_fisierele(self):
+        media, nume = self._cu_fisiere(approved=False)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.post_json("galerie_moderare", {"media_id": str(media.id), "action": "reject"})
+        self.assertFalse(any(self._exista(n) for n in nume))
+
+    def test_cererea_de_stergere_aprobata_sterge_si_fisierele(self):
+        media, nume = self._cu_fisiere(approved=True)
+        cerere = CerereStergere.objects.create(item_galerie=media, solicitat_de_nume="Ion")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.post_json("galerie_cerere_stergere_procesa", {"action": "approve"}, cerere_pk=cerere.pk)
+        self.assertFalse(GalleryMedia.toate.filter(pk=media.pk).exists())
+        self.assertFalse(any(self._exista(n) for n in nume))
