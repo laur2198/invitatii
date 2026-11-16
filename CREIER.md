@@ -14,7 +14,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 
 - Task: **S7 + S8 — backend fără design** · branch `s7-s8-backend` (din `main` = 49ab9ca, după PR #4)
   - [x] 0. Documente: pașii, deciziile (upgrade, add-on doar pe Esențial, păstrarea galeriei), CLAUDE.md
-  - [ ] 1. `creeaza_cont_demo` (DEBUG=True): cont confirmat, invitație publicată cu Premium, 30 de RSVP, buget, checklist, plan de mese, poze
+  - [x] 1. `creeaza_cont_demo` (DEBUG=True): cont confirmat, invitație publicată cu Premium, 30 de RSVP, buget, checklist, plan de mese, poze
   - [ ] 1b. Cod mort: `creeaza_cont_test` (înlocuit de demo)
   - [ ] 2. B86 — un plan de mese pe invitație (migrație, versiune anti-suprascriere), teste de izolare
   - [ ] 3. Stripe: upgrade cu diferența (credit = tot ce s-a plătit), add-on Galerie doar pentru Esențial, „Upgrade la Premium” pentru Complet, webhook idempotent
