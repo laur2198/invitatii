@@ -198,6 +198,11 @@ STRIPE_PUBLIC_KEY = config('STRIPE_PUBLIC_KEY', default='')
 STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY', default='')
 STRIPE_WEBHOOK_SECRET = config('STRIPE_WEBHOOK_SECRET', default='')
 
+# ── Cloudflare Turnstile (anti-robot) ─────────────────────────────────────────
+# Fără chei (dev) verificarea e sărită; în prod `check --deploy` le cere (core/checks.py).
+TURNSTILE_SITE_KEY = config('TURNSTILE_SITE_KEY', default='')
+TURNSTILE_SECRET_KEY = config('TURNSTILE_SECRET_KEY', default='')
+
 # ── Support ───────────────────────────────────────────────────────────────────
 SUPPORT_WHATSAPP_NUMBER = config('SUPPORT_WHATSAPP_NUMBER', default='')
 SITE_URL = config('SITE_URL', default='http://localhost:8000')

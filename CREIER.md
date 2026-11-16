@@ -21,7 +21,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 6. Emailuri: Brevo; păstrate welcome, RSVP organizator, confirmare plată, raport post-eveniment (S7); șterse gallery_upload, first_view; linkuri absolute
   - [x] 7. Celery + beat (send_raport_emails, clearsessions), emailuri prin task-uri
   - [x] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
-  - [ ] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
+  - [x] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
   - [ ] 10. B40 CSP report-only cu nonce + endpoint de raportare
   - [ ] 11. `/healthz/` (DB, Redis, storage)
   - [ ] 12. Staging: `noindex` global + Basic Auth
@@ -173,6 +173,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B52 | 2026-11-16 | `69ddccc` | 🟢 `notificare_citita` răspundea 200 `{"ok": true}` pentru notificarea altui user (fără să o modifice — filtrul pe user era corect). Acum 404. Găsit de `test_acces_izolare.py` (44 de rute × GET/POST: singura abatere) |
 | B54 | 2026-11-16 | `ff10040` | `core/emails.py` loga adresa destinatarului în clar la fiecare email (contrar regulii GDPR din CLAUDE.md); acum doar subiectul |
 | B55 | 2026-11-16 | `aa47b77` | Upload-ul invitatului cu `multipart` fără fișiere dădea 500 (`RawPostDataException`: `request.body` citit după `request.FILES`). Corpul e citit ca JSON doar la `application/json` |
+| B70 | 2026-11-16 | _(acest commit)_ | 🔴 **Formularul de pe `/contact/` nu trimitea nimic la server**: JS-ul avea `// TODO: înlocuiește cu endpoint-ul real` + `setTimeout(600)` și afișa „Mulțumim! Mesajul a fost trimis” → toate cererile de contact se pierdeau. Acum `fetch` JSON (cu CSRF) spre `/contact/submit/`, erorile serverului sunt afișate. Verificat în Chromium: POST 200, cererea în DB |
 | B20 | 2026-11-16 | `febc797` | 🟡 Conturi sociale: Google se unește automat cu contul existent la același email (verificat de Google); Facebook nu (nu garantează verificarea → risc de preluare a contului) — conectare manuală din „Conturi conectate”. Contul social nou primește `Profile` (onboarding nebifat) și bun venit. Verificarea emailului: trimisă la înregistrare, nu blochează contul, obligatorie la plată (la publicare din S7: `poate_publica`, test pregătit); linkul de confirmare din `SITE_URL`, trimis prin Celery |
 | B69 | 2026-11-16 | `bb8fe17` | 🔴 **Resetarea parolei trimitea linkul spre `https://example.com/...`**: domeniul venea din `django.contrib.sites` (Site implicit „example.com”, niciodată setat). Acum: linkul de resetare ia domeniul și protocolul din `SITE_URL`; Site-ul e sincronizat din `SITE_URL` la fiecare `migrate` (allauth); prefixul subiectelor allauth „Fiori Uniti — ” |
 | B14 | 2026-11-16 | `8177c5f` | 🟡 Media pe disc local în prod → Cloudflare R2, două bucket-uri (`core/stocare.py`, zonă aleasă pe câmp): PUBLIC (poze invitație, blog, șabloane; `media.fioriuniti.ro`, fără semnătură, cache 1 an) și PRIVAT (galerie, chitanțe, avatare; URL semnat 1h; și `default`). `og:image` reparat (`url_absolut`: `{{ site_url }}{{ url }}` ar fi dat „https://fioriuniti.rohttps://media…”). Migrația 0053 doar pe stare |

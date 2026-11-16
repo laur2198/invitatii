@@ -9,6 +9,8 @@ from django.views.decorators.http import require_POST
 from core.models import ArticolBlog, GalleryMedia, Invitatie
 from core.services.contact import date_din_cerere, salveaza_si_anunta, valideaza
 from core.services.limite import MESAJ_LIMITA, contact_limitat
+from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
+from core.services.turnstile import turnstile_valid
 
 
 def galerie_landing(request):
@@ -69,6 +71,8 @@ def contact_viewer(request):
 def contact_submit_api(request):
     if contact_limitat(request):  # 5/oră/IP
         return JsonResponse({"errors": {"__all__": MESAJ_LIMITA}}, status=429)
+    if not turnstile_valid(request):
+        return JsonResponse({"errors": {"__all__": MESAJ_TURNSTILE}}, status=400)
     date = date_din_cerere(request)
     if date is None:
         return JsonResponse({"errors": {"__all__": "Datele trimise nu sunt valide."}}, status=400)

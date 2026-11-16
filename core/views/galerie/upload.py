@@ -13,6 +13,8 @@ from core.services.galerie_upload import (
     salveaza_fisiere,
     token_invitat,
 )
+from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
+from core.services.turnstile import turnstile_valid
 
 
 def _e_organizator(request, invitation) -> bool:
@@ -66,6 +68,8 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
     token = token_invitat(request, invitation)
     if not token or not token.allow_upload:
         return JsonResponse({"error": "Nu ai permisiunea să încarci fișiere."}, status=403)
+    if not turnstile_valid(request):
+        return JsonResponse({"error": MESAJ_TURNSTILE}, status=400)
 
     fisiere = fisiere_din_cerere(request)
     eroare = eroare_cerere(fisiere, invitation, verifica_limita_galeriei=True)

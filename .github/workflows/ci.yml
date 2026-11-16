@@ -45,6 +45,8 @@ jobs:
       DATABASE_URL: postgres://fiori:fiori@localhost:5432/fiori
       # Doar pentru testele care verifică Redis real (rate limit comun, /healthz/); dev rămâne pe cache local.
       REDIS_URL: redis://localhost:6379/5
+      # Testul Turnstile cu endpoint-ul real Cloudflare și cheile oficiale de test (fără chei reale).
+      TURNSTILE_RETEA: "1"
 
     steps:
       - uses: actions/checkout@v4

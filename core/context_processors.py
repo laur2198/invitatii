@@ -87,6 +87,7 @@ def global_settings(request):
     wa_link = f"https://wa.me/{wa.replace('+', '').replace(' ', '')}" if wa else ''
     return {
         "STRIPE_PUBLIC_KEY": getattr(settings, 'STRIPE_PUBLIC_KEY', ''),
+        "TURNSTILE_SITE_KEY": getattr(settings, 'TURNSTILE_SITE_KEY', ''),
         "SITE_URL": getattr(settings, 'SITE_URL', ''),
         "SUPPORT_WHATSAPP_NUMBER": wa,
         "SUPPORT_WHATSAPP_LINK": wa_link,

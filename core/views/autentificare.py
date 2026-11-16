@@ -16,6 +16,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from core.forms import SignupForm
 from core.services.cont_nou import la_cont_nou
 from core.services.limite import MESAJ_LIMITA, inregistrare_limitata, login_limitat, resetare_limitata
+from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
+from core.services.turnstile import turnstile_valid
 from core.services.verificare_email import trimite_verificare
 
 logger = logging.getLogger(__name__)
@@ -30,6 +32,10 @@ def register_viewer(request):
     if request.method == "POST" and inregistrare_limitata(request):  # B19: 5/oră/IP
         messages.error(request, MESAJ_LIMITA)
         return render(request, "register.html", {"form": SignupForm(), "next": next_url}, status=429)
+
+    if request.method == "POST" and not turnstile_valid(request):
+        messages.error(request, MESAJ_TURNSTILE)
+        return render(request, "register.html", {"form": SignupForm(request.POST), "next": next_url}, status=400)
 
     if request.method == "POST":
         form = SignupForm(request.POST)
@@ -104,4 +110,8 @@ class ResetareParolaView(PasswordResetView):
         if resetare_limitata(request, request.POST.get("email")):
             messages.error(request, MESAJ_LIMITA)
             return self.render_to_response(self.get_context_data(form=self.get_form_class()()), status=429)
+        if not turnstile_valid(request):
+            messages.error(request, MESAJ_TURNSTILE)
+            return self.render_to_response(self.get_context_data(form=self.get_form_class()(request.POST)),
+                                           status=400)
         return super().post(request, *args, **kwargs)

@@ -12,6 +12,8 @@ from core.services.galerie_acces import (
     _mark_token_status,
 )
 from core.services.limite import MESAJ_LIMITA, rsvp_limitat
+from core.services.turnstile import MESAJ as MESAJ_TURNSTILE
+from core.services.turnstile import turnstile_valid
 from core.tasks import email_rsvp_nou, programeaza
 
 logger = logging.getLogger(__name__)
@@ -119,6 +121,9 @@ def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=
         return None
     if rsvp_limitat(request, invitatie):  # 30/oră pe invitație + IP (generos: o familie pe același Wi-Fi)
         messages.error(request, MESAJ_LIMITA)
+        return None
+    if not turnstile_valid(request):
+        messages.error(request, MESAJ_TURNSTILE)
         return None
     raspuns_ales = _raspuns_din_cerere(request.POST)
     date = _date_din_cerere(request.POST)
