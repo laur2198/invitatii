@@ -172,3 +172,23 @@ class HealthzInProdTest(SimpleTestCase):
                             REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
         self.assertEqual(rezultat.stdout.split()[-2:], ["True", "False"])
+
+
+class StagingSetariTest(SimpleTestCase):
+    def test_staging_mosteneste_prod_cu_protectie_si_sentry_staging(self):
+        script = ("import django; django.setup(); from django.conf import settings as s; import sentry_sdk; "
+                  "print(s.STAGING, s.MIDDLEWARE[1], s.SECURE_SSL_REDIRECT, s.SENTRY_ENVIRONMENT, "
+                  "sentry_sdk.get_client().options['environment'])")
+        rezultat = _ruleaza("proiect.settings.staging", **R2_TEST, comanda=[sys.executable, "-c", script],
+                            SECRET_KEY="t", ALLOWED_HOSTS="staging.fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
+                            REDIS_URL="redis://127.0.0.1:6379/0", STAGING_UTILIZATOR="u", STAGING_PAROLA="p",
+                            SENTRY_DSN="https://k@o1.ingest.sentry.io/1")
+        self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
+        self.assertEqual(rezultat.stdout.split()[-5:],
+                         ["True", "core.middleware_staging.ProtectieStaging", "True", "staging", "staging"])
+
+    def test_staging_refuza_fara_parola(self):
+        rezultat = _ruleaza("proiect.settings.staging", **R2_TEST, SECRET_KEY="t", ALLOWED_HOSTS="x",
+                            DATABASE_URL="sqlite:///:memory:", REDIS_URL="redis://127.0.0.1:6379/0")
+        self.assertNotEqual(rezultat.returncode, 0)
+        self.assertIn("STAGING_UTILIZATOR", rezultat.stderr)

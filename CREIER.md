@@ -24,7 +24,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
   - [x] 10. B40 CSP report-only cu nonce + endpoint de raportare
   - [x] 11. `/healthz/` (DB, Redis, storage)
-  - [ ] 12. Staging: `noindex` global + Basic Auth
+  - [x] 12. Staging: `noindex` global + Basic Auth
   - [ ] 13. `deploy/` (VPS, SSH doar cu cheie, fail2ban, ufw doar Cloudflare, nginx real_ip, systemd, deploy.sh, backup age → R2 14 zile, restaurare)
   - [ ] 14. `deploy/CE_FACE_LAURENTIU.md`
   - [ ] 15. (opțional) MAPA: apelurile `modul.functie` în coloana Servicii

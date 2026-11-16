@@ -18,6 +18,7 @@ config = AutoConfig(search_path=os.environ.get("ENV_DIR", str(BASE_DIR)))
 # ── Securitate ────────────────────────────────────────────────────────────────
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = False  # dev.py îl pornește; prod.py îl ține oprit
+STAGING = False  # staging.py: noindex global + parolă (core/middleware_staging.py)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
 
 # ── Aplicații ─────────────────────────────────────────────────────────────────

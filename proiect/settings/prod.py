@@ -2,6 +2,8 @@
 Setări de producție (implicite pentru wsgi/asgi).
 Obligatorii în .env: SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL (PostgreSQL), REDIS_URL.
 """
+import os
+
 import dj_database_url
 from botocore.config import Config as BotoConfig
 
@@ -100,8 +102,10 @@ X_FRAME_OPTIONS = 'DENY'
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 # ── Sentry (erori) ───────────────────────────────────────────────────────────
-# SENTRY_ENVIRONMENT: prod | staging (staging.py îl setează pe staging). Fără DSN, Sentry e oprit.
-SENTRY_ENVIRONMENT = config('SENTRY_ENVIRONMENT', default='prod')
+# SENTRY_ENVIRONMENT: implicit după modulul de setări (proiect.settings.staging → staging, altfel prod).
+# Inițializarea se face aici, deci staging.py (care importă prod) nu o poate suprascrie după.
+_MEDIU = 'staging' if os.environ.get('DJANGO_SETTINGS_MODULE', '').endswith('.staging') else 'prod'
+SENTRY_ENVIRONMENT = config('SENTRY_ENVIRONMENT', default=_MEDIU)
 init_sentry(
     config('SENTRY_DSN', default=''),
     environment=SENTRY_ENVIRONMENT,
