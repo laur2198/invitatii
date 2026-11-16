@@ -21,8 +21,8 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 4. Emailul de după nuntă pe Celery beat (1–2 zile după, o singură dată, oferta potrivită pachetului)
   - [x] 6. PWA: manifest, iconițe, service worker doar pentru `/static/`
   - [ ] 5. Galerie S8 backend: original + variantă web, video 500 MB, upload direct în R2, validare după conținut (B56), păstrare 12 luni cu remindere și perioadă de grație
-    - [x] 5a. Original + variantă web (fără EXIF), stări, validare după conținut (B56), HEIC (`pillow-heif`) _(acest commit)_
-    - [ ] 5a'. Cod mort: `_compress_gallery_image` (înlocuit de procesare)
+    - [x] 5a. Original + variantă web (fără EXIF), stări, validare după conținut (B56), HEIC (`pillow-heif`) (a75e639)
+    - [x] 5a'. Cod mort: `_compress_gallery_image` (înlocuit de procesare) — M19
     - [ ] 5b. Upload direct în R2 (URL semnat / multipart), confirmare, teste pe MinIO, CI
     - [ ] 5c. Păstrare 12 luni: remindere, marcare, grație 7 zile, limită pe rulare + Sentry
     - [ ] 5d. CORS + lifecycle în `deploy/CE_FACE_LAURENTIU.md`
@@ -174,6 +174,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | M16 | `core/utils.py` | Niciun import (`grep` în `core/`, `proiect/`, template-uri); conținea o versiune veche a logicii de acces (`_get_accessible_events` doar după `owner`, fără colaboratori), dublură a `core/services/acces.py` | [x] șters (623880c) |
 | M17 | Turul vechi de pornire din `utilizator/base_dashboard.html` (5 ecrane „Bun venit pe Fiori Uniti Events Planner”, ~100 linii JS inline) + `.onboard-*` din `base_dashboard.css` + ruta `cont/onboarding/gata/` (`onboarding_done`) | Înlocuit de onboarding-ul real (S4). După el, turul mai apărea doar colaboratorilor (cu text greșit: „Creează prima ta invitație”), iar ruta lui marca onboarding-ul ca terminat fără invitație | [x] șters (`c9d279c`) |
 | M18 | `core/management/commands/creeaza_cont_test.py` + `core/tests/test_comenzi.py` + `CONT_TEST_*` din `.env.example` | Înlocuit de `creeaza_cont_demo` (decizie Laurențiu, 2026-11-16): descărca poze de pe internet, cerea credențiale în `.env` | [x] șters (aace52f) |
+| M19 | `core/services/galerie.py`: `_compress_gallery_image` + `GALLERY_MAX_MP` (+ `CompresieTest` din `core/tests/test_servicii_galerie.py`) | Înlocuite de `services/galerie_procesare.py` (5a); `grep -rn _compress_gallery_image` → doar testele proprii, niciun apel din cod | [x] șters _(acest commit)_ |
 
 Notă: template-urile din `core/templates/modele/` sunt referite dinamic prin `Templates.template_url` din DB — **nu sunt cod mort**.
 
@@ -194,7 +195,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
-| B56 | 2026-11-16 | _(acest commit)_ | Tipul fișierelor din galerie se stabilește după conținut (semnătura din primii octeți: JPEG/PNG/WEBP/HEIC, MP4/MOV), în procesarea din fundal, înainte ca fișierul să apară în galerie. Nepotrivire (ex. HTML/SVG declarat `image/jpeg`, video declarat poză) → `respins` și fișierul șters din stocare. Pozele mai trec și prin Pillow (o semnătură bună cu conținut corupt e respinsă). Pe drum: procesarea veche ÎNLOCUIA originalul cu un JPEG de 2 MP (și lăsa fișierul vechi orfan) — acum originalul rămâne, iar varianta web (2048 px, fără EXIF/GPS) e separată |
+| B56 | 2026-11-16 | `a75e639` | Tipul fișierelor din galerie se stabilește după conținut (semnătura din primii octeți: JPEG/PNG/WEBP/HEIC, MP4/MOV), în procesarea din fundal, înainte ca fișierul să apară în galerie. Nepotrivire (ex. HTML/SVG declarat `image/jpeg`, video declarat poză) → `respins` și fișierul șters din stocare. Pozele mai trec și prin Pillow (o semnătură bună cu conținut corupt e respinsă). Pe drum: procesarea veche ÎNLOCUIA originalul cu un JPEG de 2 MP (și lăsa fișierul vechi orfan) — acum originalul rămâne, iar varianta web (2048 px, fără EXIF/GPS) e separată |
 | B86 | 2026-11-16 | `9a13f95` | Un singur plan de mese per invitație (`SeatingPlan.invitatie` OneToOne; `owner` → `actualizat_de`), comun mirilor și colaboratorilor. Migrații 0061 (câmpuri) → 0062 (date: rămâne planul owner-ului, altfel cel mai recent; copiile colaboratorilor și planurile fără invitație se șterg) → 0063 (schema), separate pentru că PostgreSQL refuză CREATE INDEX / ALTER TABLE după modificări de rânduri în aceeași tranzacție (prins de testul de migrare rulat pe Postgres). `versiune`: salvarea peste o versiune veche dă 409 („modificat între timp”), nu suprascrie. Logica în `services/mese.py`; view-ul de 125 de linii a scăzut la ~25. Exportul PDF și etichetele folosesc planul comun |
 | B91 | 2026-11-16 | `9a13f95` | 🟡 Găsit la B86: API-ul planului verifica doar accesul la invitație, nu permisiunea → cu planul comun, fotograful/vizualizatorul l-ar fi putut modifica. Editarea cere acum `manage_guests` (403 altfel; pagina arată planul doar în citire). Fără `?inv=`, API-ul crea un plan „orfan” fără invitație → acum 404 |
 | B89 | 2026-11-16 | `ad350e6` | 🔴 Găsit de testul în browser: pagina publică a galeriei nu seta cookie-ul CSRF → un invitat venit direct pe link (ex. QR-ul de la nuntă) primea 403 HTML la verificarea accesului, afișat ca „Unexpected token '<'…”: nu putea intra în galerie, încărca poze sau scrie în guestbook. `@ensure_csrf_cookie` pe pagină; răspunsurile care nu sunt JSON dau un mesaj prietenos |

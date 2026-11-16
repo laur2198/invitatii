@@ -1,5 +1,4 @@
-"""Servicii: galeria foto/video — media invitației, limite și tipuri acceptate, compresie, serializare, paginare."""
-import io
+"""Servicii: galeria foto/video — media invitației, limite și tipuri acceptate, serializare, paginare."""
 import logging
 
 from django.conf import settings as _dj_settings
@@ -94,54 +93,6 @@ GALLERY_ALLOWED_VIDEO_EXTENSIONS = {
 
 
 GALLERY_ALLOWED_EXTENSIONS = GALLERY_ALLOWED_IMAGE_EXTENSIONS | GALLERY_ALLOWED_VIDEO_EXTENSIONS
-
-
-GALLERY_MAX_MP = 2_000_000  # 2 megapixeli pentru galerie web
-
-
-def _compress_gallery_image(media: "GalleryMedia") -> None:
-    """Comprimă in-place o fotografie la max 2MP (JPEG 85%). Nu face nimic la video/erori."""
-    if media.media_type != "photo":
-        return
-    try:
-        from django.core.files.base import ContentFile
-        from PIL import Image
-
-        with media.file.open("rb") as f:
-            img = Image.open(f)
-            img.load()
-
-        w, h = img.size
-        if w * h <= GALLERY_MAX_MP:
-            # Actualizăm doar dimensiunile dacă nu știm
-            if not media.width or not media.height:
-                media.width = w
-                media.height = h
-                media.save(update_fields=["width", "height"])
-            return
-
-        ratio = (GALLERY_MAX_MP / (w * h)) ** 0.5
-        new_w, new_h = int(w * ratio), int(h * ratio)
-        img = img.resize((new_w, new_h), Image.LANCZOS)
-
-        if img.mode in ("RGBA", "P"):
-            img = img.convert("RGB")
-
-        buf = io.BytesIO()
-        img.save(buf, format="JPEG", quality=85, optimize=True)
-        new_size = buf.tell()
-        buf.seek(0)
-
-        original_name = media.file.name.split("/")[-1]
-        # Forțăm extensia .jpg după compresie
-        stem = original_name.rsplit(".", 1)[0]
-        media.file.save(f"{stem}.jpg", ContentFile(buf.read()), save=False)
-        media.size = new_size
-        media.width = new_w
-        media.height = new_h
-        media.save(update_fields=["file", "size", "width", "height"])
-    except Exception:  # PIL poate ridica multe tipuri; upload-ul merge și fără compresie
-        logger.exception("Compresia imaginii a eșuat (media %s)", media.pk)
 
 
 def _serialize_gallery_media(media: GalleryMedia, invitation: Invitatie):

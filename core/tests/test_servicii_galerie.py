@@ -1,71 +1,13 @@
-"""Servicii de galerie: compresia imaginilor, paginarea (cu fallback pe pozele invitației), token-urile de acces."""
-import io
-import shutil
-import tempfile
+"""Servicii de galerie: paginarea (cu fallback pe pozele invitației), token-urile de acces."""
 from unittest import mock
 
-from django.core.files.base import ContentFile
-from django.test import RequestFactory, TestCase, override_settings
-from PIL import Image
+from django.test import RequestFactory, TestCase
 
 from core.models import ActivityLog, GalleryAccessToken, GalleryMedia, Raspunsuri
 from core.services import galerie, galerie_acces
 from core.services.activitate import log_activity
 
 from .helpers import creeaza_invitatie, creeaza_user
-
-MEDIA_TEMP = tempfile.mkdtemp(prefix="fioriuniti-test-servicii-galerie-")
-
-
-def _imagine(latime, inaltime, mod="RGB", fmt="PNG"):
-    buf = io.BytesIO()
-    Image.new(mod, (latime, inaltime)).save(buf, format=fmt)
-    return ContentFile(buf.getvalue())
-
-
-@override_settings(MEDIA_ROOT=MEDIA_TEMP)
-class CompresieTest(TestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.addClassCleanup(shutil.rmtree, MEDIA_TEMP, ignore_errors=True)
-
-    def setUp(self):
-        self.owner = creeaza_user("ana")
-        self.inv = creeaza_invitatie(self.owner, cu_poze=False)
-
-    def _media(self, continut, nume="poza.png", tip=GalleryMedia.TYPE_PHOTO):
-        media = GalleryMedia(invitation=self.inv, owner=self.owner, media_type=tip)
-        media.file.save(nume, continut, save=False)
-        media.save()
-        return media
-
-    def test_imagine_mica_primeste_doar_dimensiunile(self):
-        media = self._media(_imagine(40, 30))
-        galerie._compress_gallery_image(media)
-        media.refresh_from_db()
-        self.assertEqual((media.width, media.height), (40, 30))
-        self.assertTrue(media.file.name.endswith(".png"))
-
-    def test_imagine_mare_e_redusa_la_jpeg(self):
-        media = self._media(_imagine(40, 30, mod="RGBA"))
-        with mock.patch.object(galerie, "GALLERY_MAX_MP", 300):
-            galerie._compress_gallery_image(media)
-        media.refresh_from_db()
-        self.assertTrue(media.file.name.endswith(".jpg"))
-        self.assertLessEqual(media.width * media.height, 300)
-        self.assertEqual(media.size, media.file.size)
-
-    def test_video_e_ignorat(self):
-        media = self._media(ContentFile(b"x"), nume="clip.mp4", tip=GalleryMedia.TYPE_VIDEO)
-        galerie._compress_gallery_image(media)
-        media.refresh_from_db()
-        self.assertIsNone(media.width)
-
-    def test_fisier_corupt_e_logat_si_nu_ridica(self):
-        media = self._media(ContentFile(b"nu e imagine"))
-        with self.assertLogs("core.services.galerie", "ERROR"):
-            galerie._compress_gallery_image(media)
 
 
 class PaginareTest(TestCase):
