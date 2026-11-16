@@ -39,6 +39,37 @@ CELERY_TASK_ALWAYS_EAGER = False
 # venite de la IP-urile Cloudflare (deploy/nginx). REMOTE_ADDR e mereu 127.0.0.1 (nginx → gunicorn).
 RATELIMIT_IP_META_KEY = 'HTTP_X_REAL_IP'
 
+# ── Fișiere încărcate: Cloudflare R2 (S3), două bucket-uri (core/stocare.py) ──
+# Obligatorii: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_PUBLIC, R2_BUCKET_PRIVAT.
+_R2 = {
+    'endpoint_url': f"https://{config('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com",
+    'access_key': config('R2_ACCESS_KEY_ID'),
+    'secret_key': config('R2_SECRET_ACCESS_KEY'),
+    'region_name': 'auto',
+    'signature_version': 's3v4',
+    'default_acl': None,       # R2 nu are ACL-uri; accesul public e dat de domeniul legat de bucket
+    'file_overwrite': False,   # nume unic la coliziune, ca pe disc
+}
+R2_URL_EXPIRA = config('R2_URL_EXPIRA', default=3600, cast=int)
+STORAGES = {
+    **STORAGES,  # noqa: F405 — staticfiles rămâne (WhiteNoise)
+    'public': {'BACKEND': 'storages.backends.s3.S3Storage', 'OPTIONS': {
+        **_R2,
+        'bucket_name': config('R2_BUCKET_PUBLIC'),
+        'custom_domain': config('R2_DOMENIU_PUBLIC', default='media.fioriuniti.ro'),
+        'querystring_auth': False,
+        'object_parameters': {'CacheControl': 'public, max-age=31536000, immutable'},
+    }},
+    'privat': {'BACKEND': 'storages.backends.s3.S3Storage', 'OPTIONS': {
+        **_R2,
+        'bucket_name': config('R2_BUCKET_PRIVAT'),
+        'querystring_auth': True,
+        'querystring_expire': R2_URL_EXPIRA,
+        'object_parameters': {'CacheControl': 'private, max-age=3600'},
+    }},
+}
+STORAGES['default'] = STORAGES['privat']  # orice câmp fără zonă explicită ajunge în privat
+
 # Forțat pe SMTP: un EMAIL_BACKEND=console rămas în .env nu trebuie să „înghită” emailurile în prod.
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 

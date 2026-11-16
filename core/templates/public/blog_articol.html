@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static url_absolut %}
 
 {% block page_title %}{{ articol.titlu }} — Blog Fiori Uniti{% endblock %}
 
@@ -8,7 +8,7 @@
 <meta property="og:title" content="{{ articol.titlu }} — Fiori Uniti">
 <meta property="og:description" content="{{ articol.excerpt|truncatechars:160 }}">
 <meta property="og:type" content="article">
-{% if articol.imagine %}<meta property="og:image" content="{{ articol.imagine.url }}">{% endif %}
+{% if articol.imagine %}<meta property="og:image" content="{{ articol.imagine.url|url_absolut }}">{% endif %}
 <link rel="canonical" href="https://fioriuniti.ro/blog/{{ articol.slug }}/">
 <script type="application/ld+json">
 {

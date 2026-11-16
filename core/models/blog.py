@@ -1,6 +1,8 @@
 """Modele: Blog."""
 from django.db import models
 
+from core.stocare import ZONA_PUBLICA
+
 
 class ArticolBlog(models.Model):
     CAT_NUNTA = "nunta"
@@ -20,7 +22,7 @@ class ArticolBlog(models.Model):
     slug = models.SlugField(max_length=255, unique=True)
     excerpt = models.TextField(max_length=400, blank=True)
     continut_html = models.TextField(blank=True)
-    imagine = models.ImageField(upload_to="blog/", blank=True, null=True)
+    imagine = models.ImageField(storage=ZONA_PUBLICA, upload_to="blog/", blank=True, null=True)
     categorie = models.CharField(max_length=30, choices=CATEGORII, default=CAT_INVITATII)
     publicat = models.BooleanField(default=False)
     featured = models.BooleanField(default=False)

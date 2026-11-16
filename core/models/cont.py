@@ -2,13 +2,15 @@
 from django.contrib.auth.models import User
 from django.db import models
 
+from core.stocare import ZONA_PRIVATA
+
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, blank=True, null=True)
     nume = models.CharField(max_length=255, blank=True)
     prenume = models.CharField(max_length=255, blank=True)
     email = models.EmailField(blank=True)
-    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+    avatar = models.ImageField(storage=ZONA_PRIVATA, upload_to='avatars/', blank=True, null=True)
     phone = models.CharField(max_length=30, blank=True)
     currency = models.CharField(max_length=10, blank=True, default='RON')
     onboarding_done = models.BooleanField(default=False)

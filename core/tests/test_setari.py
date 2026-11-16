@@ -32,9 +32,14 @@ def _ruleaza(modul, comanda=None, env_dir=None, **env):
                               env=mediu, capture_output=True, text=True, timeout=120)
 
 
+# Variabile R2 obligatorii în prod (valori false; nu se face nicio conexiune).
+R2_TEST = {"R2_ACCOUNT_ID": "contfals", "R2_ACCESS_KEY_ID": "k", "R2_SECRET_ACCESS_KEY": "s",
+           "R2_BUCKET_PUBLIC": "fiori-public", "R2_BUCKET_PRIVAT": "fiori-privat"}
+
+
 class SetariPeMediiTest(SimpleTestCase):
     def test_prod_foloseste_postgres_din_database_url(self):
-        rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
                             DATABASE_URL="postgres://u:p@db.local:5432/fioriuniti", DEBUG="True",
                             REDIS_URL="redis://cache.local:6379/0",
                             EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend")
@@ -49,13 +54,13 @@ class SetariPeMediiTest(SimpleTestCase):
                          "prod trebuie să ignore EMAIL_BACKEND din mediu")
 
     def test_prod_refuza_sa_porneasca_fara_database_url(self):
-        rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
                             REDIS_URL="redis://cache.local:6379/0")
         self.assertNotEqual(rezultat.returncode, 0)
         self.assertIn("DATABASE_URL", rezultat.stderr)
 
     def test_prod_refuza_sa_porneasca_fara_redis(self):
-        rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, SECRET_KEY="test", ALLOWED_HOSTS="fioriuniti.ro",
                             DATABASE_URL="sqlite:///:memory:")
         self.assertNotEqual(rezultat.returncode, 0)
         self.assertIn("REDIS_URL", rezultat.stderr)
@@ -64,7 +69,7 @@ class SetariPeMediiTest(SimpleTestCase):
         script = ("import django; django.setup(); from django.conf import settings as s; "
                   "print(s.CACHES['default']['BACKEND'], s.CACHES['default']['LOCATION'], s.CELERY_BROKER_URL, "
                   "s.CELERY_TASK_ALWAYS_EAGER)")
-        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, comanda=[sys.executable, "-c", script], SECRET_KEY="t",
                             ALLOWED_HOSTS="fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
                             REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
@@ -99,7 +104,8 @@ class ProxyHttpsTest(SimpleTestCase):
     """B24: în spatele nginx/Cloudflare, o cerere venită pe HTTPS nu mai e redirecționată (fără buclă)."""
 
     def test_x_forwarded_proto_https_nu_mai_e_redirectionat(self):
-        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", PROXY], SECRET_KEY="test",
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, comanda=[sys.executable, "-c", PROXY],
+                            SECRET_KEY="test",
                             ALLOWED_HOSTS="testserver", DATABASE_URL="sqlite:///:memory:",
                             REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-800:])
@@ -111,7 +117,7 @@ class ProxyHttpsTest(SimpleTestCase):
     def test_csrf_trusted_origins_implicit_din_allowed_hosts(self):
         script = ("import django; django.setup(); from django.conf import settings as s; "
                   "print(','.join(s.CSRF_TRUSTED_ORIGINS))")
-        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, comanda=[sys.executable, "-c", script], SECRET_KEY="t",
                             ALLOWED_HOSTS="fioriuniti.ro,www.fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
                             REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertEqual(rezultat.stdout.strip().splitlines()[-1],
@@ -122,8 +128,29 @@ class SentryInProdTest(SimpleTestCase):
     def test_prod_cu_dsn_porneste_sentry_fara_pii(self):
         script = ("import django; django.setup(); import sentry_sdk; o = sentry_sdk.get_client().options; "
                   "print(o['environment'], o['send_default_pii'], o['max_request_body_size'])")
-        rezultat = _ruleaza("proiect.settings.prod", comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, comanda=[sys.executable, "-c", script], SECRET_KEY="t",
                             ALLOWED_HOSTS="fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
                             REDIS_URL="redis://127.0.0.1:6379/0", SENTRY_DSN="https://k@o1.ingest.sentry.io/1")
         self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
         self.assertEqual(rezultat.stdout.split()[-3:], ["prod", "False", "never"])
+
+
+class R2InProdTest(SimpleTestCase):
+    def test_prod_zone_r2_si_default_privat(self):
+        script = ("import django; django.setup(); from django.conf import settings as s; S = s.STORAGES; "
+                  "print(S['public']['BACKEND'], S['public']['OPTIONS']['querystring_auth'], "
+                  "S['public']['OPTIONS']['custom_domain'], S['privat']['OPTIONS']['querystring_auth'], "
+                  "S['privat']['OPTIONS']['querystring_expire'], S['default'] == S['privat'], "
+                  "S['staticfiles']['BACKEND'].rsplit('.', 1)[-1])")
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+                            ALLOWED_HOSTS="fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
+                            REDIS_URL="redis://127.0.0.1:6379/0")
+        self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
+        self.assertEqual(rezultat.stdout.split(), ["storages.backends.s3.S3Storage", "False", "media.fioriuniti.ro",
+                                                   "True", "3600", "True", "CompressedManifestStaticFilesStorage"])
+
+    def test_prod_refuza_sa_porneasca_fara_r2(self):
+        rezultat = _ruleaza("proiect.settings.prod", SECRET_KEY="t", ALLOWED_HOSTS="fioriuniti.ro",
+                            DATABASE_URL="sqlite:///:memory:", REDIS_URL="redis://127.0.0.1:6379/0")
+        self.assertNotEqual(rezultat.returncode, 0)
+        self.assertIn("R2_", rezultat.stderr)

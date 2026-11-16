@@ -562,29 +562,29 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | Model | Definit în | Relații (câmp → țintă, tip, on_delete, related_name) |
 |---|---|---|
 | `ActivityLog` | core/models/colaboratori.py:135 | `invitation` → `Invitatie` (FK, CASCADE, `activity_logs`)<br>`user` → `User` (FK, SET_NULL, `activity_logs`) |
-| `ArticolBlog` | core/models/blog.py:5 | — |
-| `BudgetCategory` | core/models/buget.py:12 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
-| `BudgetItem` | core/models/buget.py:58 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
-| `CerereStergere` | core/models/galerie.py:101 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
+| `ArticolBlog` | core/models/blog.py:7 | — |
+| `BudgetCategory` | core/models/buget.py:14 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
+| `BudgetItem` | core/models/buget.py:60 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
+| `CerereStergere` | core/models/galerie.py:103 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
 | `ChecklistTask` | core/models/checklist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
 | `ContactRequest` | core/models/suport.py:5 | — |
 | `DarDigital` | core/models/dar_digital.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
 | `DaruriPrimite` | core/models/dar_digital.py:32 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
 | `EventCollaborator` | core/models/colaboratori.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
-| `GalleryAccessToken` | core/models/galerie.py:47 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
-| `GalleryMedia` | core/models/galerie.py:12 | `access_token` → `GalleryAccessToken` (FK, SET_NULL, `media`)<br>`invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
+| `GalleryAccessToken` | core/models/galerie.py:49 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
+| `GalleryMedia` | core/models/galerie.py:14 | `access_token` → `GalleryAccessToken` (FK, SET_NULL, `media`)<br>`invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
 | `GrupInvitati` | core/models/invitati.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
-| `GuestbookMessage` | core/models/galerie.py:84 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
+| `GuestbookMessage` | core/models/galerie.py:86 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
 | `HotelRecomandat` | core/models/transport.py:27 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
-| `Invitatie` | core/models/invitatie.py:19 | `owner` → `User` (FK, CASCADE, `invitatii`) |
-| `InvitatieView` | core/models/invitatie.py:194 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
+| `Invitatie` | core/models/invitatie.py:21 | `owner` → `User` (FK, CASCADE, `invitatii`) |
+| `InvitatieView` | core/models/invitatie.py:202 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
 | `MelodieSugerate` | core/models/playlist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
 | `MomentEveniment` | core/models/desfasurator.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
 | `Notificare` | core/models/notificari.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |
 | `OptiuneSondaj` | core/models/sondaje.py:29 | `sondaj` → `Sondaj` (FK, CASCADE, `optiuni`) |
 | `Plan` | core/models/plati.py:9 | — |
 | `ProdusWishlist` | core/models/wishlist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
-| `Profile` | core/models/cont.py:6 | `user` → `User` (O2O, CASCADE) |
+| `Profile` | core/models/cont.py:8 | `user` → `User` (O2O, CASCADE) |
 | `Purchase` | core/models/plati.py:37 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
 | `RaspunsSondaj` | core/models/sondaje.py:38 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
 | `Raspunsuri` | core/models/invitati.py:22 | `gallery_access_token` → `GalleryAccessToken` (FK, SET_NULL, `responses`)<br>`grupuri` → `GrupInvitati` (M2M, —, `membri`)<br>`invitatie` → `Invitatie` (FK, CASCADE, `raspunsuri`) |
@@ -592,9 +592,9 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `Sondaj` | core/models/sondaje.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `sondaje`) |
 | `SupportArticle` | core/models/suport.py:48 | `category` → `SupportCategory` (FK, CASCADE, `articles`) |
 | `SupportCategory` | core/models/suport.py:33 | — |
-| `Templates` | core/models/sabloane.py:6 | — |
+| `Templates` | core/models/sabloane.py:8 | — |
 | `TransportInfo` | core/models/transport.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `transport_info`) |
-| `Vendor` | core/models/buget.py:42 | `event` → `Invitatie` (FK, CASCADE, `vendors`) |
+| `Vendor` | core/models/buget.py:44 | `event` → `Invitatie` (FK, CASCADE, `vendors`) |
 | `VotMelodie` | core/models/playlist.py:25 | `melodie` → `MelodieSugerate` (FK, CASCADE, `voturi`) |
 
 <a id="sectiune-avertismente"></a>

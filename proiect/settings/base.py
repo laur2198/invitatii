@@ -97,11 +97,11 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'core' / 'static']
 STORAGES = {
-    # Fișierele încărcate (poze invitație, galerie, avatar). Fără cheia asta, orice
-    # acces la un FileField dă InvalidStorageError. În S2 se mută pe R2 (django-storages).
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
+    # Fișierele încărcate — două zone (core/stocare.py), alese pe câmp. Dev: ambele pe disc local
+    # (MEDIA_ROOT). Prod (prod.py): R2, zona publică pe media.fioriuniti.ro, cea privată cu URL semnat.
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "public": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "privat": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
