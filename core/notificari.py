@@ -25,10 +25,11 @@ def _creeaza(user, tip: str, titlu: str, mesaj: str = "", link: str = "", invita
 
         from core.models import Notificare
 
-        # Deduplicare: skip dacă exact aceeași notificare există în ultimele 5 min
+        # Deduplicare: skip dacă EXACT aceeași notificare (și titlul) există în ultimele 5 min. B85: fără titlu,
+        # al doilea RSVP venit în 5 minute (alt invitat) se pierdea.
         cutoff = timezone.now() - timedelta(minutes=5)
         if Notificare.objects.filter(
-            user=user, tip=tip, invitation=invitation, created_at__gte=cutoff
+            user=user, tip=tip, invitation=invitation, titlu=titlu, created_at__gte=cutoff
         ).exists():
             return
 
