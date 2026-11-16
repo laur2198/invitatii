@@ -23,7 +23,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 8. Verificare email (checkout acum, publicare în S7 — test pregătit); B20 Google auto, Facebook manual; Profile + onboarding social
   - [x] 9. Turnstile (înregistrare, resetare parolă, contact, RSVP, upload invitat)
   - [x] 10. B40 CSP report-only cu nonce + endpoint de raportare
-  - [ ] 11. `/healthz/` (DB, Redis, storage)
+  - [x] 11. `/healthz/` (DB, Redis, storage)
   - [ ] 12. Staging: `noindex` global + Basic Auth
   - [ ] 13. `deploy/` (VPS, SSH doar cu cheie, fail2ban, ufw doar Cloudflare, nginx real_ip, systemd, deploy.sh, backup age → R2 14 zile, restaurare)
   - [ ] 14. `deploy/CE_FACE_LAURENTIU.md`

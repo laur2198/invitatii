@@ -3,6 +3,7 @@ Setări de producție (implicite pentru wsgi/asgi).
 Obligatorii în .env: SECRET_KEY, ALLOWED_HOSTS, DATABASE_URL (PostgreSQL), REDIS_URL.
 """
 import dj_database_url
+from botocore.config import Config as BotoConfig
 
 from proiect.sentry import init_sentry
 
@@ -49,6 +50,8 @@ _R2 = {
     'signature_version': 's3v4',
     'default_acl': None,       # R2 nu are ACL-uri; accesul public e dat de domeniul legat de bucket
     'file_overwrite': False,   # nume unic la coliziune, ca pe disc
+    # Timeout-uri scurte: o cerere care așteaptă R2 nu trebuie să blocheze un worker gunicorn (și /healthz/).
+    'client_config': BotoConfig(connect_timeout=3, read_timeout=10, retries={'max_attempts': 2}),
 }
 R2_URL_EXPIRA = config('R2_URL_EXPIRA', default=3600, cast=int)
 STORAGES = {
@@ -88,6 +91,8 @@ SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_SSL_REDIRECT = True
+# /healthz/ e verificat și local de deploy.sh (curl http://127.0.0.1:8000, fără X-Forwarded-Proto).
+SECURE_REDIRECT_EXEMPT = [r'^healthz/$']
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_CONTENT_TYPE_NOSNIFF = True

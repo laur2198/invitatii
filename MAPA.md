@@ -32,7 +32,7 @@
 - [Plăți](#f-plati) — 8 rute
 - [Suport](#f-suport) — 3 rute
 - [Admin intern](#f-admin-intern) — 1 rute
-- [Monitorizare (CSP, healthz)](#f-monitorizare) — 1 rute
+- [Monitorizare (CSP, healthz)](#f-monitorizare) — 2 rute
 - [Playlist (ascuns la lansare)](#f-playlist) — 7 rute
 - [Sondaje (ascuns la lansare)](#f-sondaje) — 7 rute
 - [eCard (ascuns la lansare)](#f-ecard) — 4 rute
@@ -282,7 +282,8 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/csp-report/` | `csp_raport` | core/views/monitorizare.py:27 | — | — | — | — | — |
+| `/csp-report/` | `csp_raport` | core/views/monitorizare.py:28 | — | — | — | — | — |
+| `/healthz/` | `healthz` | core/views/monitorizare.py:91 | — | — | — | — | — |
 
 <a id="f-playlist"></a>
 ### Playlist (ascuns la lansare)

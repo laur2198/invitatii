@@ -159,3 +159,16 @@ class R2InProdTest(SimpleTestCase):
                             DATABASE_URL="sqlite:///:memory:", REDIS_URL="redis://127.0.0.1:6379/0")
         self.assertNotEqual(rezultat.returncode, 0)
         self.assertIn("R2_", rezultat.stderr)
+
+
+class HealthzInProdTest(SimpleTestCase):
+    def test_healthz_exceptat_de_la_redirect_ssl(self):
+        """deploy.sh verifică http://127.0.0.1:8000/healthz/ (fără X-Forwarded-Proto)."""
+        script = ("import django; django.setup(); from django.conf import settings as s; import re; "
+                  "print(any(re.match(p, 'healthz/') for p in s.SECURE_REDIRECT_EXEMPT), "
+                  "any(re.match(p, 'login/') for p in s.SECURE_REDIRECT_EXEMPT))")
+        rezultat = _ruleaza("proiect.settings.prod", **R2_TEST, comanda=[sys.executable, "-c", script], SECRET_KEY="t",
+                            ALLOWED_HOSTS="fioriuniti.ro", DATABASE_URL="sqlite:///:memory:",
+                            REDIS_URL="redis://127.0.0.1:6379/0")
+        self.assertEqual(rezultat.returncode, 0, rezultat.stderr[-500:])
+        self.assertEqual(rezultat.stdout.split()[-2:], ["True", "False"])

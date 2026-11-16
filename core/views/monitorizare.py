@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from django_ratelimit.core import is_ratelimited
 
 logger = logging.getLogger("core.csp")
+logger_healthz = logging.getLogger("core.healthz")
 
 MARIME_MAXIMA = 16 * 1024
 RATA_RAPOARTE = "120/m"  # o pagină cu multe încălcări trimite câte un raport pe fiecare
@@ -45,3 +46,58 @@ def csp_raport(request):
         raport.get("line-number", ""),
     )
     return HttpResponse(status=204)
+
+
+# ── /healthz/ ────────────────────────────────────────────────────────────────
+INTERVAL_SONDA = 5  # secunde: rezultatul e refolosit, ca endpoint-ul public să nu poată bombarda DB/Redis/R2
+_ultima = {"cand": 0.0, "rezultat": None}
+
+
+def _sonda_db() -> None:
+    from django.db import connection
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1")
+        cursor.fetchone()
+
+
+def _sonda_cache() -> None:
+    from django.core.cache import cache
+    cache.set("healthz:sonda", "ok", timeout=30)
+    if cache.get("healthz:sonda") != "ok":
+        raise RuntimeError("cache-ul nu întoarce valoarea scrisă")
+
+
+def _sonda_storage() -> None:
+    from django.core.files.storage import storages
+    storages["privat"].exists("healthz/sonda")  # HEAD pe R2: verifică rețeaua și cheile
+
+
+SONDE = ("db", "cache", "storage")  # → _sonda_<nume>, rezolvate la apel
+
+
+def stare_servicii() -> dict:
+    stare = {}
+    for nume in SONDE:
+        try:
+            globals()[f"_sonda_{nume}"]()
+            stare[nume] = "ok"
+        except Exception:  # orice eroare a unei dependențe = „fail”; detaliile doar în log, nu în răspuns
+            logger_healthz.exception("healthz: %s indisponibil", nume)
+            stare[nume] = "fail"
+    return stare
+
+
+
+def healthz(request):
+    """Monitorizare (UptimeRobot / deploy.sh): 200 dacă DB, Redis și storage răspund, altfel 503."""
+    import time
+
+    from django.http import JsonResponse
+    acum = time.monotonic()
+    if _ultima["rezultat"] is None or acum - _ultima["cand"] > INTERVAL_SONDA:
+        _ultima.update(cand=acum, rezultat=stare_servicii())
+    stare = _ultima["rezultat"]
+    ok = all(v == "ok" for v in stare.values())
+    raspuns = JsonResponse({"status": "ok" if ok else "fail", **stare}, status=200 if ok else 503)
+    raspuns["Cache-Control"] = "no-store"
+    return raspuns
