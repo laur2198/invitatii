@@ -82,6 +82,15 @@ def rapoarte_post_eveniment() -> dict:
     return trimite_rapoarte()
 
 
+@shared_task(autoretry_for=(OSError,), retry_backoff=30, max_retries=3)
+def proceseaza_media(media_id: int) -> str:
+    """S8: validează fișierul după conținut și generează varianta web; abia apoi apare în galerie."""
+    from core.models import GalleryMedia
+    from core.services.galerie_procesare import proceseaza
+    media = GalleryMedia.toate.filter(pk=media_id).first()
+    return proceseaza(media) if media else "lipsa"
+
+
 @shared_task
 def curata_sesiuni() -> None:
     call_command("clearsessions")

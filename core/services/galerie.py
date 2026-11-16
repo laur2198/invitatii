@@ -145,21 +145,23 @@ def _compress_gallery_image(media: "GalleryMedia") -> None:
 
 
 def _serialize_gallery_media(media: GalleryMedia, invitation: Invitatie):
-    base_url = media.file.url if media.file else ""
+    original = media.file.url if media.file else ""
+    web = media.fisier_web.url if media.fisier_web else original  # galeria afișează varianta web (S8)
     is_host = media.owner_id == (invitation.owner_id or 0)
     uploader = media.uploader_name or (media.owner.get_full_name() if is_host else "") or ""
     return {
         "id": str(media.id),
         "album_id": str(invitation.id),
-        "url_web": base_url,
-        "url_retina": base_url,
-        "url_original_private": base_url,
+        "url_web": web,
+        "url_retina": web,
+        "url_original_private": original,  # descărcarea dă originalul
         "caption": media.caption or "",
         "tags": media.media_type or "",
         "likes_count": 0,
         "uploaded_by_role": "host" if is_host else "guest",
         "uploader_name": uploader,
         "status": "approved" if media.approved else "pending",
+        "stare": media.stare,
         "created_at": media.created_at.isoformat(),
         "media_type": media.media_type,
         "width": media.width,

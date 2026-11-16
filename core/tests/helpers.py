@@ -276,3 +276,12 @@ def argumente_ruta(nume, parametri, ids):
         else:
             return None
     return kwargs
+
+
+def proceseaza_upload_imediat(testcase):
+    """Uploadurile din galerie se procesează în fundal, după commit (S8). În testele care verifică rezultatul
+    imediat după upload, procesarea (validare + variantă web) rulează pe loc, cu task-ul real."""
+    from unittest import mock
+    patch = mock.patch("core.services.galerie_upload.programeaza", side_effect=lambda task, *args: task(*args))
+    patch.start()
+    testcase.addCleanup(patch.stop)

@@ -6,6 +6,7 @@ from django.utils.html import strip_tags
 
 from core.models import GalleryAccessToken, GalleryMedia
 from core.services import pachete
+from core.tasks import proceseaza_media, programeaza
 
 from .galerie import (
     GALLERY_ALLOWED_TYPES,
@@ -13,7 +14,6 @@ from .galerie import (
     GALLERY_MAX_FILE_SIZE,
     GALLERY_MAX_FILES_PER_REQUEST,
     GALLERY_MAX_MEDIA_PER_INVITATION,
-    _compress_gallery_image,
     _serialize_gallery_media,
 )
 from .galerie_acces import _gallery_session_key
@@ -55,7 +55,8 @@ def eroare_cerere(fisiere, invitation, verifica_limita_galeriei: bool):
     if len(fisiere) > GALLERY_MAX_FILES_PER_REQUEST:
         return f"Se pot incarca cel mult {GALLERY_MAX_FILES_PER_REQUEST} fisiere simultan."
     if verifica_limita_galeriei and (
-        GalleryMedia.objects.filter(invitation=invitation).count() >= GALLERY_MAX_MEDIA_PER_INVITATION
+        GalleryMedia.toate.filter(invitation=invitation).exclude(stare=GalleryMedia.STARE_RESPINS).count()
+        >= GALLERY_MAX_MEDIA_PER_INVITATION
     ):
         return "Galeria a atins limita maximă de fișiere."
     # B12: spațiul inclus în pachet (Premium / add-on Galerie: 50 GB), pentru organizator și invitați
@@ -84,12 +85,13 @@ def salveaza_fisiere(fisiere, invitation, *, owner, uploader_name="", caption=""
             continue
         tip = (fisier.content_type or "").lower()
         extra = {} if approved is None else {"approved": approved}
-        media = GalleryMedia.objects.create(
+        media = GalleryMedia.toate.create(
             invitation=invitation, owner=owner, file=fisier, original_name=(fisier.name or "")[:255],
             media_type=GalleryMedia.TYPE_VIDEO if tip in GALLERY_ALLOWED_VIDEO_TYPES else GalleryMedia.TYPE_PHOTO,
             caption=caption, size=getattr(fisier, "size", 0) or 0, uploader_name=uploader_name,
-            access_token=token, **extra,
+            access_token=token, stare=GalleryMedia.STARE_PROCESARE, **extra,
         )
-        _compress_gallery_image(media)
+        # S8: originalul rămâne neatins; validarea după conținut (B56) și varianta web, în fundal (după commit)
+        programeaza(proceseaza_media, media.pk)
         elemente.append(_serialize_gallery_media(media, invitation))
     return elemente, erori

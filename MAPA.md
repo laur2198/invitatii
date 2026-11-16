@@ -605,17 +605,17 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `ArticolBlog` | core/models/blog.py:7 | — |
 | `BudgetCategory` | core/models/buget.py:14 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
 | `BudgetItem` | core/models/buget.py:60 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
-| `CerereStergere` | core/models/galerie.py:103 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
+| `CerereStergere` | core/models/galerie.py:130 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
 | `ChecklistTask` | core/models/checklist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
 | `ContactRequest` | core/models/suport.py:5 | — |
 | `DarDigital` | core/models/dar_digital.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
 | `DaruriPrimite` | core/models/dar_digital.py:32 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
 | `EvenimentStripe` | core/models/plati.py:89 | — |
 | `EventCollaborator` | core/models/colaboratori.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
-| `GalleryAccessToken` | core/models/galerie.py:49 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
-| `GalleryMedia` | core/models/galerie.py:14 | `access_token` → `GalleryAccessToken` (FK, SET_NULL, `media`)<br>`invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
+| `GalleryAccessToken` | core/models/galerie.py:76 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
+| `GalleryMedia` | core/models/galerie.py:24 | `access_token` → `GalleryAccessToken` (FK, SET_NULL, `media`)<br>`invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
 | `GrupInvitati` | core/models/invitati.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
-| `GuestbookMessage` | core/models/galerie.py:86 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
+| `GuestbookMessage` | core/models/galerie.py:113 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
 | `HotelRecomandat` | core/models/transport.py:27 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
 | `Invitatie` | core/models/invitatie.py:21 | `owner` → `User` (FK, CASCADE, `invitatii`) |
 | `InvitatieView` | core/models/invitatie.py:219 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |

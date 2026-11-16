@@ -45,7 +45,8 @@ def _fisiere_invitatie(inv):
         getattr(inv, camp.name) for camp in Invitatie._meta.fields
         if isinstance(camp, models.FileField)
     ]
-    fisiere += [m.file for m in GalleryMedia.objects.filter(invitation=inv)]
+    for m in GalleryMedia.toate.filter(invitation=inv):  # inclusiv cele în procesare și variantele web
+        fisiere += [f for f in (m.file, m.fisier_web) if f]
     fisiere += [b.attachment for b in BudgetItem.objects.filter(category__event=inv)]
     return [(f.storage, f.name) for f in fisiere if f]
 

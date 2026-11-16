@@ -16,7 +16,7 @@ from PIL import Image
 from core.models import GalleryAccessToken, GalleryMedia, Invitatie
 from core.services.galerie_acces import _gallery_session_key
 
-from .helpers import creeaza_invitatie, creeaza_user
+from .helpers import creeaza_invitatie, creeaza_user, proceseaza_upload_imediat
 
 MEDIA_TEMP = tempfile.mkdtemp(prefix="fioriuniti-test-token-invitat-")
 
@@ -29,6 +29,7 @@ def _png(nume):
 
 class BazaInvitati(TestCase):
     def setUp(self):
+        proceseaza_upload_imediat(self)
         self.inv = creeaza_invitatie(creeaza_user("ana"), cu_poze=False)
         self.url_rsvp = reverse("inv_publica", kwargs={"slug_or_id": self.inv.link_personalizat})
         self.ion = Client()      # invitatul real
@@ -74,6 +75,7 @@ class PozeleMeleTest(BazaInvitati):
         cls.addClassCleanup(shutil.rmtree, MEDIA_TEMP, ignore_errors=True)
 
     def setUp(self):
+        proceseaza_upload_imediat(self)
         super().setUp()
         Invitatie.objects.filter(pk=self.inv.pk).update(gallery_auto_approve=True)
         self.url_upload = reverse("galerie_publica_guest_upload", kwargs={"slug_or_id": self.inv.link_personalizat})

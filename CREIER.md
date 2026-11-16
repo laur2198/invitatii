@@ -21,6 +21,11 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 4. Emailul de după nuntă pe Celery beat (1–2 zile după, o singură dată, oferta potrivită pachetului)
   - [x] 6. PWA: manifest, iconițe, service worker doar pentru `/static/`
   - [ ] 5. Galerie S8 backend: original + variantă web, video 500 MB, upload direct în R2, validare după conținut (B56), păstrare 12 luni cu remindere și perioadă de grație
+    - [x] 5a. Original + variantă web (fără EXIF), stări, validare după conținut (B56), HEIC (`pillow-heif`) _(acest commit)_
+    - [ ] 5a'. Cod mort: `_compress_gallery_image` (înlocuit de procesare)
+    - [ ] 5b. Upload direct în R2 (URL semnat / multipart), confirmare, teste pe MinIO, CI
+    - [ ] 5c. Păstrare 12 luni: remindere, marcare, grație 7 zile, limită pe rulare + Sentry
+    - [ ] 5d. CORS + lifecycle în `deploy/CE_FACE_LAURENTIU.md`
 
 - Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)
   - [x] 0. Documente: B76–B78, B56/B72 → S8, B74 → S9, decizii, tabelul de prețuri din CLAUDE.md (9851244)
@@ -142,7 +147,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B83 | 🟡 | `core/urls/{dar_digital,ecard,playlist,sondaje,transport,wishlist}.py` + exporturile playlist/sondaje/etichete | Funcțiile ascunse la lansare (flag OFF → 404 azi) au rute publice `/inv/<x>/…` care nu verifică publicarea, parola invitației și `noindex`, iar exporturile lor nu cer pachetul Complet. Inofensiv cât timp flag-urile sunt OFF | La reactivare (După lansare): `publicare.invitatie_vizibila` + `galerie_deblocata` + `@noindex`, `lipseste(…, EXPORTURI)` |
 | B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | S9 (pagini legale); textul trebuie gata înainte de aplicația Facebook (CE_FACE pasul 11) |
 | B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S8 (galerie) |
-| B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S8 (galerie, cu B72) — rămas din S2 |
 
 **Neverificat încă** (necesită staging, S2): plată Stripe reală + webhook, upload galerie de la invitat cap-coadă (a dat 403 fără token de acces — de confirmat că e comportamentul corect), emailuri, login Google/Facebook, UX pe mobil.
 
@@ -190,6 +194,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
+| B56 | 2026-11-16 | _(acest commit)_ | Tipul fișierelor din galerie se stabilește după conținut (semnătura din primii octeți: JPEG/PNG/WEBP/HEIC, MP4/MOV), în procesarea din fundal, înainte ca fișierul să apară în galerie. Nepotrivire (ex. HTML/SVG declarat `image/jpeg`, video declarat poză) → `respins` și fișierul șters din stocare. Pozele mai trec și prin Pillow (o semnătură bună cu conținut corupt e respinsă). Pe drum: procesarea veche ÎNLOCUIA originalul cu un JPEG de 2 MP (și lăsa fișierul vechi orfan) — acum originalul rămâne, iar varianta web (2048 px, fără EXIF/GPS) e separată |
 | B86 | 2026-11-16 | `9a13f95` | Un singur plan de mese per invitație (`SeatingPlan.invitatie` OneToOne; `owner` → `actualizat_de`), comun mirilor și colaboratorilor. Migrații 0061 (câmpuri) → 0062 (date: rămâne planul owner-ului, altfel cel mai recent; copiile colaboratorilor și planurile fără invitație se șterg) → 0063 (schema), separate pentru că PostgreSQL refuză CREATE INDEX / ALTER TABLE după modificări de rânduri în aceeași tranzacție (prins de testul de migrare rulat pe Postgres). `versiune`: salvarea peste o versiune veche dă 409 („modificat între timp”), nu suprascrie. Logica în `services/mese.py`; view-ul de 125 de linii a scăzut la ~25. Exportul PDF și etichetele folosesc planul comun |
 | B91 | 2026-11-16 | `9a13f95` | 🟡 Găsit la B86: API-ul planului verifica doar accesul la invitație, nu permisiunea → cu planul comun, fotograful/vizualizatorul l-ar fi putut modifica. Editarea cere acum `manage_guests` (403 altfel; pagina arată planul doar în citire). Fără `?inv=`, API-ul crea un plan „orfan” fără invitație → acum 404 |
 | B89 | 2026-11-16 | `ad350e6` | 🔴 Găsit de testul în browser: pagina publică a galeriei nu seta cookie-ul CSRF → un invitat venit direct pe link (ex. QR-ul de la nuntă) primea 403 HTML la verificarea accesului, afișat ca „Unexpected token '<'…”: nu putea intra în galerie, încărca poze sau scrie în guestbook. `@ensure_csrf_cookie` pe pagină; răspunsurile care nu sunt JSON dau un mesaj prietenos |

@@ -28,7 +28,8 @@ PUBLICE = {("Invitatie", c) for c in (
     "imagine_coperta", "mireasa_poza", "mire_poza", "nas_poza", "nasa_poza", "parinti_mireasa_mama_poza",
     "parinti_mireasa_tata_poza", "parinti_mire_mama_poza", "parinti_mire_tata_poza", "civila_poza_locatie",
     "religioasa_poza_locatie", "petrecere_poza_locatie")} | {("ArticolBlog", "imagine"), ("Templates", "imagine")}
-PRIVATE = {("GalleryMedia", "file"), ("BudgetItem", "attachment"), ("Profile", "avatar")}
+PRIVATE = {("GalleryMedia", "file"), ("GalleryMedia", "fisier_web"), ("BudgetItem", "attachment"),
+           ("Profile", "avatar")}
 
 
 def _semnat(url: str) -> bool:

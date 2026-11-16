@@ -105,7 +105,9 @@ def peste_plafon_invitati(invitatie, in_plus: int = 0) -> bool:
 def spatiu_galerie_ramas(invitatie) -> int:
     """Octeți disponibili în galerie (0 = fără galerie sau plină)."""
     limita = drepturi(invitatie).max_galerie_mb * 1024 * 1024
-    folositi = invitatie.gallery_media.aggregate(n=Sum("size"))["n"] or 0
+    from core.models import GalleryMedia  # toate fișierele care ocupă loc, inclusiv cele încă în procesare
+    folositi = (GalleryMedia.toate.filter(invitation=invitatie).exclude(stare=GalleryMedia.STARE_RESPINS)
+                .aggregate(n=Sum("size"))["n"] or 0)
     return max(0, limita - folositi)
 
 

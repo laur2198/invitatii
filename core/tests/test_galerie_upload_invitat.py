@@ -15,7 +15,7 @@ from PIL import Image
 from core.models import GalleryAccessToken, GalleryMedia, Notificare
 from core.services.galerie_acces import _gallery_session_key
 
-from .helpers import creeaza_invitatie, creeaza_user
+from .helpers import creeaza_invitatie, creeaza_user, proceseaza_upload_imediat
 
 MEDIA_TEMP = tempfile.mkdtemp(prefix="fioriuniti-test-upload-")
 VIEW = "core.services.galerie_upload"  # constantele de limită sunt citite aici
@@ -35,6 +35,7 @@ class UploadInvitatTest(TestCase):
         cls.addClassCleanup(shutil.rmtree, MEDIA_TEMP, ignore_errors=True)
 
     def setUp(self):
+        proceseaza_upload_imediat(self)
         self.owner = creeaza_user("ana")
         self.inv = creeaza_invitatie(self.owner, cu_poze=False)
         self.url = reverse("galerie_publica_guest_upload", kwargs={"slug_or_id": self.inv.link_personalizat})
@@ -122,6 +123,7 @@ class UploadInvitatTest(TestCase):
 @override_settings(MEDIA_ROOT=MEDIA_TEMP)
 class UploadOrganizatorTest(TestCase):
     def setUp(self):
+        proceseaza_upload_imediat(self)
         self.owner = creeaza_user("ana")
         self.inv = creeaza_invitatie(self.owner, cu_poze=False)
         self.url = reverse("galerie_publica_upload_api", kwargs={"slug_or_id": self.inv.link_personalizat})

@@ -11,10 +11,28 @@ def upload_to_gallery(instance, filename):
     return f"gallery/{instance.invitation_id}/{filename}"
 
 
+def upload_to_gallery_web(instance, filename):
+    return f"gallery/{instance.invitation_id}/web/{filename}"
+
+
+class _MediaVizibile(models.Manager):
+    """Implicit: doar fișierele procesate și valide (S8). Upload-ul, procesarea, cota și ștergerea folosesc `toate`."""
+    def get_queryset(self):
+        return super().get_queryset().filter(stare=GalleryMedia.STARE_GATA)
+
+
 class GalleryMedia(models.Model):
     TYPE_PHOTO = "photo"
     TYPE_VIDEO = "video"
     MEDIA_TYPES = [(TYPE_PHOTO, "Foto"), (TYPE_VIDEO, "Video")]
+
+    # S8: un fișier apare în galerie doar după ce e validat după conținut (B56) și are varianta web.
+    STARE_INCARCARE = "incarcare"  # upload direct în R2 început, neconfirmat
+    STARE_PROCESARE = "procesare"  # în R2; se validează și se generează varianta web
+    STARE_GATA = "gata"
+    STARE_RESPINS = "respins"      # conținutul nu corespunde tipului declarat → fișierul e șters din stocare
+    STARI = [(STARE_INCARCARE, "Se încarcă"), (STARE_PROCESARE, "Se procesează"), (STARE_GATA, "Gata"),
+             (STARE_RESPINS, "Respins")]
 
     invitation = models.ForeignKey(
         Invitatie, on_delete=models.CASCADE, related_name="gallery_media"
@@ -22,7 +40,12 @@ class GalleryMedia(models.Model):
     owner = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="uploaded_gallery_media"
     )
-    file = models.FileField(storage=ZONA_PRIVATA, upload_to=upload_to_gallery)
+    file = models.FileField(storage=ZONA_PRIVATA, upload_to=upload_to_gallery)  # originalul, neatins
+    # Varianta web (poze: JPEG de max. 2048 px, fără EXIF/GPS). Video: fără variantă, se servește originalul.
+    fisier_web = models.FileField(storage=ZONA_PRIVATA, upload_to=upload_to_gallery_web, blank=True)
+    # Implicit „gata” (fișiere create direct: admin, contul demo); upload-urile reale pornesc explicit din
+    # „procesare” / „incarcare” (services/galerie_upload.py) și ajung „gata” doar după validare.
+    stare = models.CharField(max_length=12, choices=STARI, default=STARE_GATA, db_index=True)
     original_name = models.CharField(max_length=255, blank=True, default="")
     media_type = models.CharField(max_length=16, choices=MEDIA_TYPES, default=TYPE_PHOTO)
     caption = models.CharField(max_length=255, blank=True, default="")
@@ -39,8 +62,12 @@ class GalleryMedia(models.Model):
     approved = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    objects = _MediaVizibile()
+    toate = models.Manager()
+
     class Meta:
         ordering = ["-created_at"]
+        base_manager_name = "toate"  # relațiile (ex. CerereStergere.media) văd și fișierele în procesare
 
     def __str__(self):
         return f"GalleryMedia({self.invitation_id}, {self.media_type}, {self.original_name})"
