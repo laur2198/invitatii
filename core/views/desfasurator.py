@@ -6,12 +6,17 @@ import json
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from core.models import Invitatie, MomentEveniment
+from core.models import MomentEveniment
 from core.services.acces import _get_accessible_events, _get_selected_event
+from core.services.galerie_publica import galerie_deblocata
+from core.services.pachete import EXPORTURI
 from core.services.parametri import uuid_valid
+from core.services.publicare import invitatie_vizibila
+from core.views.decoratori import noindex
+from core.views.pachet_necesar import lipseste
 
 
 @login_required
@@ -123,6 +128,9 @@ def timeline_export_pdf(request):
     inv, accessible, found = _get_selected_event(request)
     if not found or not inv:
         raise Http404
+    blocat = lipseste(request, inv, EXPORTURI)  # B12
+    if blocat:
+        return blocat
 
     momente = MomentEveniment.objects.filter(invitation=inv)
 
@@ -223,11 +231,15 @@ def timeline_export_pdf(request):
     return resp
 
 
+@noindex
 def timeline_public(request, slug_or_id):
-    """Pagină publică read-only pentru desfășuratorul evenimentului."""
-    inv = Invitatie.objects.filter(link_personalizat=slug_or_id).first()
-    if not inv:
-        inv = get_object_or_404(Invitatie, id=slug_or_id)
+    """Pagină publică read-only pentru desfășuratorul evenimentului — aceleași reguli ca invitația:
+    nepublicată = 404 pentru public (S7), cu parolă = după deblocare (B82), fără indexare (B80)."""
+    inv = invitatie_vizibila(request, slug_or_id)  # B82: și un id care nu e UUID → 404, nu 500
+    if inv is None:
+        raise Http404
+    if not galerie_deblocata(request, inv):  # invitația cu parolă trebuie deblocată întâi
+        return redirect("inv_publica", slug_or_id=slug_or_id)
 
     momente = MomentEveniment.objects.filter(invitation=inv)
     return render(request, "utilizator/timeline_public.html", {

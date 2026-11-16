@@ -2,7 +2,7 @@
 {% block subject %}Confirmare plată — {{ plan.name }}{% endblock %}
 {% block body %}
 <h2>Plată confirmată!</h2>
-<p>Salut, {{ user.first_name|default:user.username }},</p>
+<p>Salut{% if user.first_name %}, {{ user.first_name }}{% endif %},</p>
 <p>Plata ta a fost procesată cu succes. Iată detaliile comenzii:</p>
 
 <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">

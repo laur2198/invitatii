@@ -233,10 +233,11 @@
         </h1>
       </div>
       <div class="hub-header-meta">
-        {% if inv.rsvp_activ %}
+        <span class="hub-badge">{{ drepturi.nume_pachet }}</span>
+        {% if inv.e_publicata %}
           <span class="hub-badge hub-badge--live">Publicată</span>
         {% else %}
-          <span class="hub-badge hub-badge--draft">Draft</span>
+          <span class="hub-badge hub-badge--draft">Nepublicată</span>
         {% endif %}
         {% if inv.data_nunti %}
           <span class="hub-header-meta__item">
@@ -259,8 +260,24 @@
       </a>
       <a class="hub-action-btn" href="{{ public_url }}" target="_blank" rel="noopener">
         <span class="material-symbols-outlined" style="font-size:.875rem;">open_in_new</span>
-        Preview public
+        {% if inv.e_publicata %}Pagina publică{% else %}Previzualizare{% endif %}
       </a>
+      {% if inv.owner_id == request.user.id %}
+        {% if inv.e_publicata %}
+        <form method="post" action="{% url 'invitatie_retragere' inv.pk %}">
+          {% csrf_token %}
+          <button class="hub-action-btn" type="submit">Retrage publicarea</button>
+        </form>
+        {% else %}
+        {% if not drepturi.functii %}
+        <a class="hub-action-btn" href="{% url 'preturi' %}?inv={{ inv.pk }}">Alege pachetul</a>
+        {% endif %}
+        <form method="post" action="{% url 'invitatie_publicare' inv.pk %}">
+          {% csrf_token %}
+          <button class="hub-action-btn hub-action-btn--primary" type="submit">Publică invitația</button>
+        </form>
+        {% endif %}
+      {% endif %}
     </div>
   </div>
 </div>

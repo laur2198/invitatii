@@ -17,7 +17,7 @@ from django.views.generic import CreateView, DeleteView, UpdateView
 from core.forms import InvitatieForm
 from core.models import Invitatie, Templates
 from core.services.acces import _get_accessible_events, user_has_perm
-from core.services.pachete import _user_can_create_event
+from core.services.pachete import poate_crea_invitatie
 from core.services.parametri import uuid_valid
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ class InvitatieCreateView(LoginRequiredMixin, CreateView):
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            can, msg = _user_can_create_event(request.user)
+            can, msg = poate_crea_invitatie(request.user)
             if not can:
                 messages.warning(request, msg)
                 return redirect("preturi")

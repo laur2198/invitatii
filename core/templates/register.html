@@ -96,6 +96,7 @@
   margin-top: .25rem;
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
+.auth-help { font-size: .75rem; color: #5c5f5b; margin-top: .25rem; }
 .auth-pw-toggle {
   position: absolute;
   right: 0;
@@ -229,19 +230,6 @@
     <form method="post" novalidate>
       {% csrf_token %}
 
-      <div class="auth-grid2">
-        <div class="auth-field">
-          <label class="auth-label" for="{{ form.prenume.id_for_label }}">Prenume</label>
-          <div class="auth-input-wrap">{{ form.prenume }}</div>
-          {% if form.prenume.errors %}<div class="auth-field-error" id="err_prenume" role="alert">{{ form.prenume.errors }}</div>{% endif %}
-        </div>
-        <div class="auth-field">
-          <label class="auth-label" for="{{ form.nume.id_for_label }}">Nume</label>
-          <div class="auth-input-wrap">{{ form.nume }}</div>
-          {% if form.nume.errors %}<div class="auth-field-error" id="err_nume" role="alert">{{ form.nume.errors }}</div>{% endif %}
-        </div>
-      </div>
-
       <div class="auth-field">
         <label class="auth-label" for="{{ form.email.id_for_label }}">Adresă de e-mail</label>
         <div class="auth-input-wrap">{{ form.email }}</div>
@@ -249,38 +237,22 @@
       </div>
 
       <div class="auth-field">
-        <label class="auth-label" for="{{ form.username.id_for_label }}">Nume de utilizator</label>
-        <div class="auth-input-wrap">{{ form.username }}</div>
-        {% if form.username.errors %}<div class="auth-field-error" id="err_username" role="alert">{{ form.username.errors }}</div>{% endif %}
-      </div>
-
-      <div class="auth-grid2">
-        <div class="auth-field">
-          <label class="auth-label" for="{{ form.password1.id_for_label }}">Parolă</label>
-          <div class="auth-input-wrap">
-            {{ form.password1 }}
-            <button class="auth-pw-toggle" type="button" id="togglePw1" aria-label="Arată parola">
-              <span class="material-symbols-outlined">visibility</span>
-            </button>
-          </div>
-          {% if form.password1.errors %}<div class="auth-field-error" id="err_password1" role="alert">{{ form.password1.errors }}</div>{% endif %}
+        <label class="auth-label" for="{{ form.password1.id_for_label }}">Parolă</label>
+        <div class="auth-input-wrap">
+          {{ form.password1 }}
+          <button class="auth-pw-toggle" type="button" id="togglePw1" aria-label="Arată parola">
+            <span class="material-symbols-outlined">visibility</span>
+          </button>
         </div>
-        <div class="auth-field">
-          <label class="auth-label" for="{{ form.password2.id_for_label }}">Confirmă parola</label>
-          <div class="auth-input-wrap">
-            {{ form.password2 }}
-            <button class="auth-pw-toggle" type="button" id="togglePw2" aria-label="Arată parola">
-              <span class="material-symbols-outlined">visibility</span>
-            </button>
-          </div>
-          {% if form.password2.errors %}<div class="auth-field-error" id="err_password2" role="alert">{{ form.password2.errors }}</div>{% endif %}
-        </div>
+        <div class="auth-help">{{ form.password1.help_text }}</div>
+        {% if form.password1.errors %}<div class="auth-field-error" id="err_password1" role="alert">{{ form.password1.errors }}</div>{% endif %}
       </div>
 
       <div class="auth-checkbox-field">
-        <input type="checkbox" id="reg_terms" required>
-        <label for="reg_terms">Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</label>
+        <input type="checkbox" name="termeni" id="id_termeni" required{% if form.termeni.value %} checked{% endif %}>
+        <label for="id_termeni">Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</label>
       </div>
+      {% if form.termeni.errors %}<div class="auth-field-error" id="err_termeni" role="alert">{{ form.termeni.errors }}</div>{% endif %}
 
       {% include "partials/turnstile.html" %}
       <button class="auth-submit" type="submit">
@@ -319,7 +291,6 @@
     });
   }
   mkToggle('id_password1', 'togglePw1');
-  mkToggle('id_password2', 'togglePw2');
 })();
 </script>
 {% endblock %}

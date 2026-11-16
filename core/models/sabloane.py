@@ -29,6 +29,9 @@ class Templates(models.Model):
     pret = models.DecimalField(max_digits=7, decimal_places=2, blank=True, null=True)
     imagine = models.ImageField(storage=ZONA_PUBLICA, blank=True, null=True)
     template_url = models.CharField(max_length=255, blank=True, null=True)
+    # B12: un șablon premium se poate alege și previzualiza de oricine, dar se publică doar cu Premium.
+    # Niciun șablon nu e marcat acum — se decide în S5, la șabloanele noi (decizie 2026-11-16).
+    premium = models.BooleanField(default=False)
 
     def __str__(self):
         return self.titlu or "Template fara titlu"

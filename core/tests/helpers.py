@@ -17,6 +17,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.management import call_command
 from django.test import override_settings
 from django.urls import URLPattern, URLResolver, get_resolver
+from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
@@ -100,7 +101,27 @@ def creeaza_user(username="mireasa", **extra):
     return user
 
 
-def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html", cu_poze=True):
+def plan_test(slug):
+    """Planul cu prețurile și limitele din fixture-ul real `plans.json` (fără pk-urile lui: unele teste
+    își creează propriile planuri)."""
+    import json
+    from pathlib import Path
+    fixture = Path(__file__).resolve().parents[1] / "fixtures" / "plans.json"
+    campuri = next(o["fields"] for o in json.loads(fixture.read_text(encoding="utf-8")) if o["fields"]["slug"] == slug)
+    return Plan.objects.get_or_create(slug=slug, defaults={k: v for k, v in campuri.items() if k != "slug"})[0]
+
+
+def cumpara_pachet(invitatie, slug="premium"):
+    """O plată confirmată pentru invitație (B12: drepturile țin de pachetul invitației)."""
+    plan = plan_test(slug)
+    return Purchase.objects.create(user=invitatie.owner, plan=plan, invitation=invitatie, amount=plan.price,
+                                   status=Purchase.STATUS_PAID)
+
+
+def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html", cu_poze=True, publicata=True,
+                      pachet="premium"):
+    """Implicit publicată, cu pachetul Premium (acces la tot) — testele scrise înainte de B12 verifică
+    funcțiile, nu pachetele. `pachet=None` = gratuit; `publicata=False` = nepublicată."""
     inv = Invitatie.objects.create(
         owner=owner,
         prenume_mireasa="Ana", nume_mireasa="Popescu",
@@ -111,6 +132,7 @@ def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html"
         link_personalizat=slug,
         sablon=sablon,
         rsvp_activ=True,
+        publicata_la=timezone.now() if publicata else None,
     )
     if cu_poze:
         # O invitație reală are poze încărcate; template-urile accesează `.url`.
@@ -118,6 +140,8 @@ def creeaza_invitatie(owner, slug="ana-si-mihai", sablon="nunta_minimalist.html"
             **{camp: f"test/{camp}.jpg" for camp, _ in INVITATION_MEDIA_FIELDS}
         )
         inv.refresh_from_db()
+    if pachet:
+        cumpara_pachet(inv, pachet)
     return inv
 
 

@@ -60,21 +60,21 @@ class LoginTest(BazaLimite):
 
     def test_pe_cont_si_ip(self):
         for _ in range(10):
-            self.post(self.url, {"username": "ana", "password": "gresita"})
-        r = self.post(self.url, {"username": "ana", "password": PAROLA_TEST})
+            self.post(self.url, {"email": "ana@exemplu.ro", "password": "gresita"})
+        r = self.post(self.url, {"email": "ana@exemplu.ro", "password": PAROLA_TEST})
         self.assertEqual(r.status_code, 429)
         # CGNAT: alt user de pe același IP nu e blocat; același user de pe alt IP nici el.
         creeaza_user("ion")
-        self.assertEqual(self.post(self.url, {"username": "ion", "password": PAROLA_TEST}).status_code, 302)
+        self.assertEqual(self.post(self.url, {"email": "ion@exemplu.ro", "password": PAROLA_TEST}).status_code, 302)
         self.client.logout()
-        r = self.post(self.url, {"username": "ana", "password": PAROLA_TEST}, ip=IP_B)
+        r = self.post(self.url, {"email": "ana@exemplu.ro", "password": PAROLA_TEST}, ip=IP_B)
         self.assertEqual(r.status_code, 302)
 
     def test_limita_globala_pe_ip(self):
         for i in range(100):
-            self.post(self.url, {"username": f"u{i}", "password": "x"})
-        self.assertEqual(self.post(self.url, {"username": "ana", "password": PAROLA_TEST}).status_code, 429)
-        self.assertEqual(self.post(self.url, {"username": "ana", "password": PAROLA_TEST}, ip=IP_B).status_code,
+            self.post(self.url, {"email": f"u{i}@exemplu.ro", "password": "x"})
+        self.assertEqual(self.post(self.url, {"email": "ana@exemplu.ro", "password": PAROLA_TEST}).status_code, 429)
+        self.assertEqual(self.post(self.url, {"email": "ana@exemplu.ro", "password": PAROLA_TEST}, ip=IP_B).status_code,
                          302)
 
 
@@ -82,11 +82,10 @@ class InregistrareTest(BazaLimite):
     def test_5_pe_ora_pe_ip(self):
         url = reverse("register")
         for i in range(5):
-            self.post(url, {"username": f"x{i}"})  # formular invalid: tot contează
-        r = self.post(url, {"username": "nou", "email": "nou@exemplu.ro", "prenume": "N", "nume": "N",
-                            "password1": PAROLA_TEST, "password2": PAROLA_TEST})
+            self.post(url, {"email": f"x{i}"})  # formular invalid: tot contează
+        r = self.post(url, {"email": "nou@exemplu.ro", "password1": PAROLA_TEST, "termeni": "on"})
         self.assertEqual(r.status_code, 429)
-        self.assertFalse(User.objects.filter(username="nou").exists())
+        self.assertFalse(User.objects.filter(email="nou@exemplu.ro").exists())
 
 
 class ResetareParolaTest(BazaLimite):

@@ -1,0 +1,23 @@
+/* Onboarding — minimal și funcțional (se reface la redesign, S4). Text ≥16px, butoane ≥44px. */
+.ob-page { display: flex; justify-content: center; padding: 3rem 1.25rem; background: #FBF9F4; min-height: calc(100vh - 3.5rem); }
+.ob-card { width: 100%; max-width: 560px; background: #F5F3EE; border-radius: 1rem; padding: 2rem 1.5rem; }
+.ob-eyebrow { font-size: .8125rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: #566342; margin: 0 0 .5rem; }
+.ob-h1 { font-size: 1.75rem; line-height: 1.2; color: #172A1E; margin: 0 0 .5rem; }
+.ob-sub, .ob-help { font-size: 1rem; color: #43483f; margin: 0 0 1.25rem; }
+.ob-group { border: 0; padding: 0; margin: 0 0 1.5rem; }
+.ob-group legend { font-size: 1.0625rem; font-weight: 700; color: #172A1E; margin-bottom: .75rem; }
+.ob-optional { font-weight: 400; color: #5c5f5b; }
+.ob-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 480px) { .ob-row { grid-template-columns: 1fr; } }
+.ob-field { display: flex; flex-direction: column; gap: .375rem; margin-bottom: .75rem; }
+.ob-label { font-size: 1rem; color: #172A1E; }
+.ob-field input, .ob-field select { font-size: 1rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid #c4c8bd; border-radius: .5rem; background: #fff; box-sizing: border-box; width: 100%; }
+.ob-field input:focus, .ob-field select:focus { outline: 2px solid #172A1E; outline-offset: 1px; }
+.ob-radio { display: flex; align-items: center; gap: .5rem; font-size: 1rem; min-height: 44px; }
+.ob-radio input { width: 1.25rem; height: 1.25rem; }
+.ob-mod[hidden] { display: none; }
+.ob-checkbox { display: flex; gap: .625rem; align-items: flex-start; font-size: 1rem; margin-bottom: 1rem; }
+.ob-checkbox input { width: 1.25rem; height: 1.25rem; margin-top: .125rem; }
+.ob-error { color: #ba1a1a; font-size: .9375rem; }
+.ob-submit { width: 100%; min-height: 48px; font-size: 1.0625rem; font-weight: 700; color: #fff; background: #172A1E; border: 0; border-radius: .5rem; cursor: pointer; }
+.ob-submit:focus-visible { outline: 3px solid #A3B18A; outline-offset: 2px; }

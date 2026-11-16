@@ -6,7 +6,7 @@ IP-ul real: Cloudflare → nginx. nginx acceptă `CF-Connecting-IP` doar de la I
 în prod); în dev, `REMOTE_ADDR`.
 
 CGNAT: la operatorii mobili mulți oameni ies pe același IP, deci limitele stricte nu sunt doar pe IP:
-login = IP + username (strict) și IP global (larg); RSVP = invitație + IP (generos).
+login = IP + email (strict) și IP global (larg); RSVP = invitație + IP (generos).
 Contoarele stau în cache — Redis în prod, comun tuturor worker-ilor (B25).
 """
 import hashlib
@@ -42,9 +42,9 @@ def _depasit(request, grup, cheie, rata) -> bool:
     return is_ratelimited(request, group=grup, key=lambda _g, _r: cheie, rate=rata, increment=True)
 
 
-def login_limitat(request, username: str) -> bool:
+def login_limitat(request, email: str) -> bool:
     ip = ip_client(request)
-    pe_cont = _depasit(request, "login-cont", f"{ip}:{(username or '').strip().lower()}", LOGIN_PE_CONT)
+    pe_cont = _depasit(request, "login-cont", f"{ip}:{(email or '').strip().lower()}", LOGIN_PE_CONT)
     global_ip = _depasit(request, "login-ip", ip, LOGIN_GLOBAL_IP)
     return pe_cont or global_ip
 

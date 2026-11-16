@@ -8,7 +8,9 @@ from django.shortcuts import redirect, render
 
 from core.models import Invitatie, Raspunsuri
 from core.services.invitatie_publica import e_expirata, rsvp_inchis, verifica_parola
+from core.services.publicare import e_previzualizare, vizibila
 from core.services.rsvp import _process_rsvp_submission
+from core.views.decoratori import noindex
 
 
 def _get_inv_by_slug_or_id(slug_or_id: str):
@@ -22,16 +24,19 @@ def _get_inv_by_slug_or_id(slug_or_id: str):
     return inv
 
 
+@noindex
 def rsvp_confirmare(request, slug_or_id: str):
     """
     POST: Process RSVP submission, then redirect to GET confirmation page.
     GET:  Show the confirmation/thank-you page (rsvp_confirmare.html).
     """
     inv = _get_inv_by_slug_or_id(slug_or_id)
-    if not inv:
+    if not inv or not vizibila(request, inv):  # nepublicată = inexistentă pentru public
         raise Http404("Invitatia nu a fost gasita.")
 
     if request.method == "POST":
+        if e_previzualizare(request, inv):  # echipa nu creează răspunsuri înainte de publicare
+            return redirect("inv_publica", slug_or_id=slug_or_id)
         # B48: aceleași reguli ca pagina invitației — expirată, cu parolă nedeblocată
         # sau RSVP închis → nu se salvează nimic.
         deblocata, _ = verifica_parola(request, inv)

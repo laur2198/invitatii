@@ -11,6 +11,7 @@ from core.views.invitatie.editor import (
 from core.views.invitatie.export import export_jpg, export_pdf
 from core.views.invitatie.lista import invitatie_hub, invitatiile_mele
 from core.views.invitatie.publica import invitatie_publica_by_slug
+from core.views.invitatie.publicare import invitatie_publicare, invitatie_retragere
 from core.views.rsvp.public import rsvp_confirmare
 from core.views.statistici.invitatie import invitatie_statistici
 
@@ -27,6 +28,8 @@ urlpatterns = [
     path('invitatie/sterge/<uuid:pk>/', InvitatieDeleteView.as_view(), name='sterge_invitatie'),
     path('invitatie/lista/', invitatiile_mele, name='invitatiile_mele'),
     path('invitatie/<uuid:pk>/hub/', invitatie_hub, name='invitatie_hub'),
+    path('invitatie/<uuid:pk>/publica/', invitatie_publicare, name='invitatie_publicare'),
+    path('invitatie/<uuid:pk>/retrage/', invitatie_retragere, name='invitatie_retragere'),
 
     # ── Statistici invitație ─────────────────────────────────────────────────
     path('invitatie/<uuid:pk>/statistici/', invitatie_statistici, name='invitatie_statistici'),

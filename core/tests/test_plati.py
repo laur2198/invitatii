@@ -59,7 +59,7 @@ class CheckoutTest(BazaPlati):
         self.assertFalse(Purchase.objects.exists())
 
     def test_sesiune_creata_cu_pret_inline(self):
-        inv = creeaza_invitatie(self.user, cu_poze=False)
+        inv = creeaza_invitatie(self.user, cu_poze=False, pachet=None)
         sesiune = SimpleNamespace(id="cs_1", url="https://checkout.stripe.test/x")
         sm = _stripe_simulat(**{"create.return_value": sesiune})
         r = self._checkout(sm, inv_id=str(inv.pk))
@@ -71,26 +71,60 @@ class CheckoutTest(BazaPlati):
         self.assertEqual(kwargs["line_items"][0]["price_data"]["unit_amount"], 29900)
         self.assertEqual(kwargs["metadata"]["purchase_id"], str(p.id))
 
-    def test_price_id_si_invitatia_altuia_ignorata(self):
+    def test_price_id_configurat(self):
         Plan.objects.filter(pk=self.plan.pk).update(stripe_price_id="price_123")
-        strain = creeaza_invitatie(creeaza_user("altul"), slug="alta", cu_poze=False)
+        inv = creeaza_invitatie(self.user, cu_poze=False, pachet=None)
         sm = _stripe_simulat(**{"create.return_value": SimpleNamespace(id="cs_2", url="https://x.test/")})
-        self._checkout(sm, inv_id=str(strain.pk))
-        self.assertIsNone(Purchase.objects.get().invitation)
+        self._checkout(sm, inv_id=str(inv.pk))
         self.assertEqual(sm.checkout.Session.create.call_args.kwargs["line_items"],
                          [{"price": "price_123", "quantity": 1}])
 
-    def test_inv_id_invalid_nu_da_500(self):
-        sm = _stripe_simulat(**{"create.return_value": SimpleNamespace(id="cs_3", url="https://x.test/")})
-        self.assertEqual(self._checkout(sm, inv_id="nu-e-uuid").status_code, 302)
-        self.assertIsNone(Purchase.objects.get().invitation)
+    def test_b76_fara_invitatie_sau_cu_invitatia_altuia_nu_se_plateste(self):
+        strain = creeaza_invitatie(creeaza_user("altul"), slug="alta", cu_poze=False, pachet=None)
+        sm = _stripe_simulat()
+        for date in ({}, {"inv_id": str(strain.pk)}, {"inv_id": "nu-e-uuid"}):
+            with self.subTest(date=date):
+                r = self._checkout(sm, **date)
+                self.assertRedirects(r, reverse("preturi"), fetch_redirect_response=False)
+                self.assertIn("Alegeți invitația pentru care cumpărați pachetul.", self.mesaje(r))
+        sm.checkout.Session.create.assert_not_called()
+        self.assertFalse(Purchase.objects.exists())
+
+    def test_acelasi_pachet_sau_unul_mai_mic_e_refuzat(self):
+        inv = creeaza_invitatie(self.user, cu_poze=False, pachet="premium")
+        sm = _stripe_simulat()
+        r = self._checkout(sm, inv_id=str(inv.pk))
+        self.assertRedirects(r, f"{reverse('preturi')}?inv={inv.pk}", fetch_redirect_response=False)
+        self.assertIn("Invitația are deja pachetul Premium.", self.mesaje(r))
+        sm.checkout.Session.create.assert_not_called()
 
     def test_eroare_stripe(self):
+        inv = creeaza_invitatie(self.user, cu_poze=False, pachet=None)
         sm = _stripe_simulat(**{"create.side_effect": stripe.error.APIConnectionError("jos")})
         with self.assertLogs("stripe", "ERROR"):
-            r = self._checkout(sm)
+            r = self._checkout(sm, inv_id=str(inv.pk))
         self.assertRedirects(r, reverse("preturi"), fetch_redirect_response=False)
         self.assertEqual(Purchase.objects.get().status, Purchase.STATUS_FAILED)
+
+
+class PreturiTest(BazaPlati):
+    def test_singura_invitatie_e_aleasa_automat(self):
+        inv = creeaza_invitatie(self.user, cu_poze=False, pachet=None)
+        r = self.client.get(reverse("preturi"))
+        self.assertEqual(r.context["invitatie_aleasa"], inv)
+        self.assertContains(r, f'name="inv_id" value="{inv.id}"')
+
+    def test_mai_multe_invitatii_alegere_sau_inv_din_url(self):
+        a = creeaza_invitatie(self.user, slug="a", cu_poze=False, pachet=None)
+        b = creeaza_invitatie(self.user, slug="b", cu_poze=False, pachet=None)
+        r = self.client.get(reverse("preturi"))
+        self.assertIsNone(r.context["invitatie_aleasa"])
+        self.assertContains(r, '<select')
+        self.assertContains(r, str(a.id))
+        self.assertEqual(self.client.get(reverse("preturi") + f"?inv={b.pk}").context["invitatie_aleasa"], b)
+        strain = creeaza_invitatie(creeaza_user("x"), slug="x", cu_poze=False, pachet=None)
+        r = self.client.get(reverse("preturi") + f"?inv={strain.pk}")  # a altuia → ignorată
+        self.assertIsNone(r.context["invitatie_aleasa"])
 
 
 class SuccessTest(BazaPlati):

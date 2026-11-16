@@ -101,8 +101,7 @@ class FluxuriTest(TestCase):
         self.assertEqual([m.to for m in bun_venit], [["nou@exemplu.ro"]])
 
     def _inregistreaza(self):
-        self.client.post(reverse("register"), {"username": "nou", "email": "nou@exemplu.ro", "prenume": "N",
-                                               "nume": "N", "password1": PAROLA_TEST, "password2": PAROLA_TEST})
+        self.client.post(reverse("register"), {"email": "nou@exemplu.ro", "password1": PAROLA_TEST, "termeni": "on"})
 
     def test_rsvp_public_anunta_organizatorul_pe_email(self):
         with self.captureOnCommitCallbacks(execute=True):

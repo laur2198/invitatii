@@ -14,6 +14,9 @@ class BudgetViewsTests(TestCase):
             username="other", password="pass12345"
         )
         self.invitation = Invitatie.objects.create(owner=self.user)
+        # Celălalt user are propria invitație: fără ea, ar fi trimis la onboarding (S4) înainte de verificarea
+        # de acces, iar testul n-ar mai verifica izolarea.
+        Invitatie.objects.create(owner=self.other_user)
 
     def test_owner_can_access(self):
         self.client.login(username="owner", password="pass12345")

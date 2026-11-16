@@ -47,7 +47,7 @@ class StergereContTest(TestCase):
     def _sterge(self, confirmare=None):
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(reverse("cont_sterge"), {
-                "confirm_delete": confirmare or self.user.username,
+                "confirm_delete": confirmare or self.user.email,  # B78: confirmare cu emailul
             })
 
     def test_plata_ramane_cu_datele_clientului(self):
@@ -71,6 +71,7 @@ class StergereContTest(TestCase):
         self.assertFalse(user.is_active)
         self.assertFalse(user.has_usable_password())
         self.assertFalse(Client().login(username="ana", password=PAROLA_TEST))
+        self.assertFalse(Client().login(email="ana@exemplu.ro", password=PAROLA_TEST))
 
     def test_invitatiile_proprii_si_fisierele_sunt_sterse(self):
         cale_poza = default_storage.save("cover/test.jpg", ContentFile(b"jpg"))

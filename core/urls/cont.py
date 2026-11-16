@@ -6,13 +6,11 @@ from core.views.cont import (
     cont_retrimite_verificare,
     cont_setari,
     cont_sterge,
-    onboarding_done,
 )
 from core.views.plati import factura_download, plati_retrimite_bon, plati_viewer
 
 urlpatterns = [
     # ── Setări cont ───────────────────────────────────────────────────────────
-    path('cont/onboarding/gata/', onboarding_done, name='onboarding_done'),
     path('cont/setari/', cont_setari, name='cont_setari'),
     path('cont/verificare-email/', cont_retrimite_verificare, name='cont_retrimite_verificare'),
     path('cont/sterge/', cont_sterge, name='cont_sterge'),

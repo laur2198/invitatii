@@ -337,6 +337,7 @@
 
       sel.classList.add('csel-native');
       sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(trigger);  // B87: butonul nu era adăugat → orice <select> era invizibil
       wrap.appendChild(sel);
       wrap.appendChild(list);
     }
@@ -425,106 +426,6 @@
     }
   })();
   </script>
-  {% endif %}
-
-  <!-- ── Onboarding wizard ──────────────────────────────────────────────── -->
-  {% if request.user.is_authenticated %}
-  {% with profile=request.user.profile %}
-  {% if not profile.onboarding_done %}
-  <div class="onboard-backdrop" id="onboardBackdrop" role="dialog" aria-modal="true" aria-label="Ghid de pornire">
-    <div class="onboard-card">
-      <div class="onboard-progress">
-        <div class="onboard-progress__fill" id="onboardFill" style="width:20%"></div>
-      </div>
-      <div class="onboard-body" id="onboardBody">
-        <!-- populated by JS -->
-      </div>
-      <div class="onboard-foot">
-        <button class="onboard-skip" id="onboardSkip" type="button">Sari peste</button>
-        <div class="onboard-nav">
-          <button class="btn ghost btn-xs" id="onboardPrev" type="button" hidden>Înapoi</button>
-          <button class="btn primary btn-xs" id="onboardNext" type="button">Continuă →</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <script nonce="{{ request.csp_nonce }}">
-  (function () {
-    const STEPS = [
-      {
-        icon: '👋',
-        title: 'Bun venit pe Fiori Uniti Events Planner!',
-        desc: 'Platforma ta pentru invitații digitale elegante. Îți arătăm în câteva secunde cum funcționează totul.'
-      },
-      {
-        icon: '✉️',
-        title: 'Creează prima ta invitație',
-        desc: 'Alege un template, personalizează-l cu datele evenimentului tău și trimite linkul invitaților.'
-      },
-      {
-        icon: '✅',
-        title: 'Gestionează răspunsurile RSVP',
-        desc: 'Urmărește în timp real cine confirmă, câte persoane vin și exportă lista oricând ai nevoie.'
-      },
-      {
-        icon: '📸',
-        title: 'Galeria foto a evenimentului',
-        desc: 'Invitații uploadează amintiri direct din browser. Tu le moderezi și le păstrezi la loc sigur.'
-      },
-      {
-        icon: '🎉',
-        title: 'Ești gata de lansare!',
-        desc: 'Dashboard-ul tău e pregătit. Creează primul eveniment și bucură-te de fiecare moment.'
-      }
-    ];
-    const total = STEPS.length;
-    let current = 0;
-
-    const backdrop = document.getElementById('onboardBackdrop');
-    const body    = document.getElementById('onboardBody');
-    const fill    = document.getElementById('onboardFill');
-    const prev    = document.getElementById('onboardPrev');
-    const next    = document.getElementById('onboardNext');
-    const skip    = document.getElementById('onboardSkip');
-
-    function render() {
-      const s = STEPS[current];
-      body.textContent = '';
-      var oIcon = document.createElement('div'); oIcon.className='onboard-icon'; oIcon.textContent = s.icon;
-      var oStep = document.createElement('span'); oStep.className='onboard-step'; oStep.textContent = 'Pasul ' + (current + 1) + ' din ' + total;
-      var oTitle = document.createElement('h2'); oTitle.className='onboard-title'; oTitle.textContent = s.title;
-      var oDesc = document.createElement('p'); oDesc.className='onboard-desc'; oDesc.textContent = s.desc;
-      body.append(oIcon, oStep, oTitle, oDesc);
-      fill.style.width = ((current + 1) / total * 100) + '%';
-      prev.hidden = current === 0;
-      next.textContent = current === total - 1 ? 'Începe acum →' : 'Continuă →';
-    }
-
-    function finish() {
-      backdrop.hidden = true;
-      fetch('{% url "onboarding_done" %}', {
-        method: 'POST',
-        headers: { 'X-CSRFToken': '{{ csrf_token }}' }
-      }).catch(function() {});
-    }
-
-    next.addEventListener('click', function () {
-      if (current < total - 1) { current++; render(); }
-      else finish();
-    });
-    prev.addEventListener('click', function () {
-      if (current > 0) { current--; render(); }
-    });
-    skip.addEventListener('click', finish);
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') finish();
-    });
-
-    render();
-  })();
-  </script>
-  {% endif %}
-  {% endwith %}
   {% endif %}
 
   <!-- ── Cookie consent ─────────────────────────────────────────────────── -->

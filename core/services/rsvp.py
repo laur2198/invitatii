@@ -5,7 +5,8 @@ from django.contrib import messages
 from django.shortcuts import redirect
 
 from core.models import GalleryAccessToken, Raspunsuri
-from core.notificari import notifica_rsvp_nou
+from core.notificari import notifica_limita_invitati, notifica_rsvp_nou
+from core.services import pachete
 from core.services.galerie_acces import (
     _ensure_gallery_token,
     _gallery_session_key,
@@ -115,6 +116,15 @@ def _notifica(invitatie, raspuns):
     programeaza(email_rsvp_nou, raspuns.pk)  # email către organizator, în fundal
 
 
+def _verifica_limita_invitati(invitatie):
+    """Plafonul anti-abuz (MAX_INVITATI): răspunsul invitatului se salvează oricum; organizatorul e anunțat o dată."""
+    try:
+        if pachete.peste_plafon_invitati(invitatie):
+            notifica_limita_invitati(invitatie, pachete.MAX_INVITATI)
+    except Exception:  # anunțul nu trebuie să blocheze RSVP-ul
+        logger.exception("Verificarea limitei de invitați a eșuat (invitație %s)", invitatie.pk)
+
+
 def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
     """Salvează RSVP-ul din POST; None dacă nu e POST sau datele sunt invalide (erorile în messages)."""
     if request.method != "POST":
@@ -136,7 +146,9 @@ def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=
     confirmare = raspuns_ales == Raspunsuri.RASPUNS_DA
     raspuns = Raspunsuri.objects.create(invitatie=invitatie, confirmare=confirmare, raspuns=raspuns_ales, **date)
     if confirmare:
-        _acorda_acces_galerie(request, invitatie, raspuns)
+        if pachete.are_functie(invitatie, pachete.GALERIE):  # B12: fără galerie în pachet, fără link de galerie
+            _acorda_acces_galerie(request, invitatie, raspuns)
+        _verifica_limita_invitati(invitatie)
     else:
         _retrage_acces_galerie(request, invitatie, raspuns)
     messages.success(request, "Multumim! Ti-am inregistrat raspunsul.")

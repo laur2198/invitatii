@@ -5,6 +5,7 @@ Apeluri: log_activity(invitation, user, action, detail="")
 import logging
 
 from core.models import ActivityLog
+from core.services.utilizator import nume_afisat
 
 logger = logging.getLogger(__name__)
 
@@ -16,12 +17,7 @@ def log_activity(invitation, user, action, detail=""):
     try:
         user_name = ""
         if user:
-            user_name = (
-                user.get_full_name()
-                or user.username
-                or user.email
-                or ""
-            )
+            user_name = nume_afisat(user)
         ActivityLog.objects.create(
             invitation=invitation,
             user=user,

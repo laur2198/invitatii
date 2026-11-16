@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Să începem — Fiori Uniti{% endblock %}
+
+{% block extra_css %}
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{% static 'onboarding/onboarding.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ob-page">
+  <div class="ob-card">
+    <p class="ob-eyebrow">Pasul de pornire</p>
+    <h1 class="ob-h1">Spuneți-ne despre nunta voastră</h1>
+    <p class="ob-sub">Pregătim evenimentul și checklist-ul pe luni. Totul se poate schimba oricând.</p>
+
+    {% if form.non_field_errors %}<div class="ob-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <fieldset class="ob-group">
+        <legend>Cine se căsătorește?</legend>
+        <div class="ob-row">
+          {% include "onboarding/partials/camp.html" with camp=form.prenume_mireasa %}
+          {% include "onboarding/partials/camp.html" with camp=form.prenume_mire %}
+        </div>
+      </fieldset>
+
+      <fieldset class="ob-group" id="ob-data">
+        <legend>Când?</legend>
+        {% for optiune in form.mod_data %}
+          <label class="ob-radio">{{ optiune.tag }} {{ optiune.choice_label }}</label>
+        {% endfor %}
+        <div class="ob-mod" data-mod="exacta">
+          {% include "onboarding/partials/camp.html" with camp=form.data_nunti %}
+        </div>
+        <div class="ob-mod" data-mod="estimata">
+          <p class="ob-help">Alegeți luna și anul estimate; checklist-ul se recalculează când aveți data exactă.</p>
+          <div class="ob-row">
+            {% include "onboarding/partials/camp.html" with camp=form.luna_estimata %}
+            {% include "onboarding/partials/camp.html" with camp=form.an_estimat %}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="ob-group">
+        <legend>Unde și cu câți invitați? <span class="ob-optional">(opțional)</span></legend>
+        <div class="ob-row">
+          {% include "onboarding/partials/camp.html" with camp=form.oras %}
+          {% include "onboarding/partials/camp.html" with camp=form.total_guests_expected %}
+        </div>
+      </fieldset>
+
+      {% if form.termeni %}
+      <div class="ob-checkbox">
+        <input type="checkbox" name="termeni" id="id_termeni" required{% if form.termeni.value %} checked{% endif %}>
+        <label for="id_termeni">Sunt de acord cu <a href="{% url 'terms' %}">Termenii și Condițiile</a> și <a href="{% url 'privacy' %}">Politica de confidențialitate</a>.</label>
+      </div>
+      {% if form.termeni.errors %}<div class="ob-error" role="alert">{{ form.termeni.errors }}</div>{% endif %}
+      {% endif %}
+
+      <button class="ob-submit" type="submit">Începem organizarea</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'onboarding/onboarding.js' %}" defer></script>
+{% endblock %}

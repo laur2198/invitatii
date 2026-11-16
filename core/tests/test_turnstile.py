@@ -84,11 +84,10 @@ class FluxuriBlocateTest(TestCase):
         self.inv = creeaza_invitatie(self.owner, cu_poze=False)
 
     def test_inregistrare(self):
-        r = self.client.post(reverse("register"), {"username": "nou", "email": "nou@exemplu.ro", "prenume": "N",
-                                                   "nume": "N", "password1": PAROLA_TEST, "password2": PAROLA_TEST,
-                                                   turnstile.CAMP: TOKEN})
+        r = self.client.post(reverse("register"), {"email": "nou@exemplu.ro", "password1": PAROLA_TEST,
+                                                   "termeni": "on", turnstile.CAMP: TOKEN})
         self.assertEqual(r.status_code, 400)
-        self.assertFalse(User.objects.filter(username="nou").exists())
+        self.assertFalse(User.objects.filter(email="nou@exemplu.ro").exists())
 
     def test_resetare_parola(self):
         r = self.client.post(reverse("password_reset"), {"email": "ana@exemplu.ro", turnstile.CAMP: TOKEN})

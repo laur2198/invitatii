@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.utils.timezone import localtime
 
 from core.models import GrupInvitati, Raspunsuri
+from core.services import pachete
 
 from . import csv_sigur
 from .rsvp import RASPUNSURI_VALIDE, _parse_positive_int
@@ -23,17 +24,22 @@ SORTARI = {"-created_at", "nume", "-numar_persoane"}
 CAP_CSV = ["Nume", "Prenume", "Răspuns", "Email", "Persoane", "Meniu", "Alergii", "Mesaj", "Data", "Invitație"]
 
 
-def adauga_manual(inv, post) -> None:
-    """Răspuns adăugat de organizator; fără nume și prenume nu se salvează nimic."""
+def adauga_manual(inv, post) -> str | None:
+    """Răspuns adăugat de organizator; fără nume și prenume nu se salvează nimic.
+    Întoarce mesajul de eroare (peste plafonul anti-abuz de invitați — strict aici, soft la RSVP) sau None."""
     date = {camp: (post.get(camp) or "").strip() for camp in CAMPURI_MANUALE}
     if not (date["nume"] and date["prenume"]):
-        return
+        return None
     raspuns = (post.get("raspuns") or "da").strip().lower()
     if raspuns not in RASPUNSURI_VALIDE:
         raspuns = Raspunsuri.RASPUNS_DA
     numar = _parse_positive_int((post.get("numar_persoane") or "").strip(), default=1)
-    Raspunsuri.objects.create(invitatie=inv, confirmare=raspuns == Raspunsuri.RASPUNS_DA, raspuns=raspuns,
-                              numar_persoane=numar, **date)
+    confirmare = raspuns == Raspunsuri.RASPUNS_DA
+    if confirmare and pachete.peste_plafon_invitati(inv, in_plus=numar):
+        return (f"O invitație poate avea cel mult {pachete.MAX_INVITATI} de invitați confirmați. "
+                "Dacă aveți nevoie de mai mult, scrieți-ne.")
+    Raspunsuri.objects.create(invitatie=inv, confirmare=confirmare, raspuns=raspuns, numar_persoane=numar, **date)
+    return None
 
 
 def _cautare(qs, text):

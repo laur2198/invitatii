@@ -4,5 +4,5 @@ Totul e re-exportat aici: `from core.forms import InvitatieForm` funcționează 
 """
 
 from .buget import BudgetCategoryForm, BudgetCurrencyForm, BudgetItemForm  # noqa: F401
-from .cont import AccountPasswordChangeForm, ProfileInfoForm, SignupForm  # noqa: F401
+from .cont import AccountPasswordChangeForm, LoginEmailForm, ProfileInfoForm, SignupForm  # noqa: F401
 from .invitatie import TIME_RE, InvitatieForm  # noqa: F401

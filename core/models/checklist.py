@@ -15,6 +15,11 @@ class ChecklistTask(models.Model):
     order        = models.PositiveIntegerField(default=0)
     created_at   = models.DateTimeField(auto_now_add=True)
     assignee_name = models.CharField(max_length=200, blank=True, default="")
+    # Sarcinile generate (onboarding / sugestii): termenul relativ la data nunții, ca să se recalculeze când
+    # se schimbă data (estimată → exactă). Gol = sarcină adăugată manual, termenul nu se atinge.
+    luni_inainte = models.SmallIntegerField(null=True, blank=True)
+    zile_inainte = models.SmallIntegerField(default=0)  # negativ = după nuntă
+    detalii = models.TextField(blank=True, default="")  # explicația sarcinii (ex. termenele de la Starea Civilă)
 
     class Meta:
         ordering = ["order", "created_at"]

@@ -346,11 +346,23 @@
       </ul>
       <div>
         {% if request.user.is_authenticated %}
+          {% if plan.slug == pachet_curent %}
+            <p class="pr-period">Pachetul actual al invitației</p>
+          {% else %}
           <form method="post" action="{% url 'stripe_create_checkout' %}">
             {% csrf_token %}
             <input type="hidden" name="plan_slug" value="{{ plan.slug }}">
+            {% if invitatie_aleasa %}
+              <input type="hidden" name="inv_id" value="{{ invitatie_aleasa.id }}">
+            {% elif invitatii_proprii %}
+              <label class="pr-period" for="inv_{{ plan.slug }}">Pentru invitația</label>
+              <select id="inv_{{ plan.slug }}" name="inv_id" required style="min-height:44px;font-size:1rem;width:100%;margin-bottom:.75rem;">
+                {% for inv in invitatii_proprii %}<option value="{{ inv.id }}">{{ inv }}</option>{% endfor %}
+              </select>
+            {% endif %}
             <button type="submit" class="pr-cta">Cumpără {{ plan.name }}</button>
           </form>
+          {% endif %}
         {% else %}
           <a href="{% url 'register' %}?next={% url 'preturi' %}" class="pr-cta">Încearcă {{ plan.name }}</a>
         {% endif %}

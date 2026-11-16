@@ -79,7 +79,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 - [ ] Proxy HTTPS (B24): `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')` + nginx trimite `X-Forwarded-Proto`; verificat că nu apare buclă de redirect pe staging. — **cod gata + test** (S2); rămâne: verificarea pe staging
 - [ ] Rate limit pe IP-ul real (B25): `RATELIMIT_IP_META_KEY` pe `CF-Connecting-IP` (doar de la IP-urile Cloudflare) + cache Redis comun pentru toți workerii gunicorn. — **cod gata** (X-Real-IP setat de nginx din CF-Connecting-IP, Redis); rămâne: verificarea pe staging
 - [ ] Google OAuth + Facebook Login (aplicații create, chei în `.env`, testate pe domeniu). Unire automată de cont la același email. Utilizatorii sociali primesc `Profile` și intră în onboarding. — **cod gata** (Google unire automată, Facebook manual — decizie S2); rămâne: aplicațiile (CE_FACE §10–11)
-- [ ] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată. — **plată: gata** (S2); publicare: S7 (`poate_publica`, test pregătit)
+- [x] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată. — plată (S2), publicare (`s4-s7-backend`, testul pregătit e activ)
 - [x] Mutat cron-urile (`send_raport_emails`, remindere) pe Celery beat. — beat: raport post-eveniment + clearsessions (remindere nu există încă)
 - [ ] Staging live pe `staging.fioriuniti.ro`, **protejat cu parolă (sau Cloudflare Access) și `noindex` (header `X-Robots-Tag` + robots.txt) până la lansare** — landing-ul are încă prețuri vechi (B42, se reface în S3) și nu trebuie să apară public sau în Google. — **cod gata** (`proiect/settings/staging.py`); rămâne: serverul
 - [ ] Test manual pe staging: upload galerie de la invitat cap-coadă, emailuri (bun venit, reset, RSVP, colaborator), login Google/Facebook. — lista completă: CE_FACE §15
@@ -102,8 +102,8 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 ## S4 · 7–13 dec · Onboarding + dashboard
 
-- [ ] Înregistrare simplificată: email + parolă (fără username, login cu email). Checkbox acceptare termeni.
-- [ ] Onboarding de 2 minute: prenume miri → data nunții → oraș → număr estimat invitați → generează automat checklist-ul pe luni.
+- [x] Înregistrare simplificată: email + parolă (fără username, login cu email). Checkbox acceptare termeni. — backend `s4-s7-backend` (B18); designul paginii la redesign
+- [x] Onboarding de 2 minute: prenume miri → data nunții → oraș → număr estimat invitați → generează automat checklist-ul pe luni. — backend `s4-s7-backend` (data poate fi estimată: lună + an); designul paginii la redesign
 - [ ] Dashboard nou: „ce aveți de făcut luna asta”, progres checklist, RSVP-uri, buget pe scurt, CTA publicare invitație.
 - [ ] Sidebar curat (doar funcțiile active).
 - [ ] Empty states utile pe fiecare modul.
@@ -137,7 +137,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 ## S7 · 28 dec – 3 ian · Plăți + PWA (Revelion, ~6 ore)
 
-- [ ] **Paywall real:** invitația nu se poate publica fără pachet plătit; limitele pachetelor aplicate în cod (template-uri, colaboratori, exporturi, galerie, branding).
+- [x] **Paywall real:** invitația nu se poate publica fără pachet plătit; limitele pachetelor aplicate în cod (template-uri, colaboratori, exporturi, galerie, branding). — backend `s4-s7-backend`: `services/pachete.py` (B12, B29, B76)
 - [ ] Stripe Checkout live: Esențial, Complet, Premium, add-on Galerie. Webhook idempotent.
 - [ ] Upgrade de pachet (diferența de preț).
 - [ ] Oferta de galerie la publicare + email după eveniment.
@@ -148,6 +148,12 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 ## S8 · 4–10 ian · Ecrane critice + teste
 
 - [ ] Redesign: invitați/răspunsuri, grupuri, buget, checklist, plan de mese, galerie (organizator), colaboratori.
+- [ ] Galerie (decizie 2026-11-16: 50 GB pe nuntă, Premium și add-on):
+  - [ ] Originalul pozei păstrat + o variantă web generată pentru afișare: galeria afișează varianta web; ZIP-ul și download-ul dau originalul.
+  - [ ] Video până la 500 MB pe fișier.
+  - [ ] Upload direct din browser în R2 (URL-uri semnate, multipart), fără să treacă prin server — rezolvă și limita de 100 MB/cerere a Cloudflare (B72).
+  - [ ] Validarea tipului după conținut, nu după `content_type` (B56): după upload, înainte ca fișierul să apară în galerie.
+  - [ ] Păstrare 12 luni de la data nunții: email de reamintire la 11 luni („descărcați arhiva”), apoi ștergere.
 - [ ] Teste automate pe fluxurile critice: înregistrare → onboarding → editor → plată (Stripe test) → publicare → RSVP → răspunsul apare la organizator → upload galerie invitat → moderare.
 - [ ] Verificare permisiuni: un user nu poate accesa datele altui user (test pe fiecare view cu `pk`/`id`).
 
@@ -157,7 +163,7 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 - [ ] 3–5 cupluri reale în beta (cont gratuit Complet în schimbul feedback-ului).
 - [ ] Reparare bug-uri din beta.
-- [ ] Pagini legale actualizate: termeni, confidențialitate (GDPR), cookie-uri, link ANPC + SOL în footer.
+- [ ] Pagini legale actualizate: termeni, confidențialitate (GDPR), cookie-uri, link ANPC + SOL în footer. Confidențialitate: pașii concreți de ștergere a contului (B74 — cerut de Meta pentru aplicația Facebook; textul trebuie gata înainte de CE_FACE pasul 11).
 - [ ] Banner cookie-uri cu **Consent Mode v2** (necesar pentru Google Ads și Meta Pixel în UE).
 - [ ] Facturare: factură pentru fiecare plată (serviciu de facturare sau manual la început). Green Pheonix e neplătitoare de TVA.
 - [ ] Descărcarea facturii (B26): azi `factura_download` cade în tăcere pe HTML (`xhtml2pdf` lipsă) — înlocuit cu factura reală din serviciul de facturare.
@@ -200,3 +206,4 @@ Metrici urmărite săptămânal: înscrieri, % onboarding complet, % publicare (
 - Template-uri botez/majorat/aniversare în marketing.
 - +1 șablon nou de invitație la fiecare 2 săptămâni.
 - Export PDF/JPG al invitației, generat din șabloanele noi (la lansare exportul e ascuns cu feature flag — B13).
+- Prelungirea plătită a păstrării galeriei peste 12 luni de la nuntă.

@@ -7,6 +7,7 @@ FUNCTIONALITATI = [
     ("public", "Pagini publice și blog", ["core.views.public"]),
     ("autentificare", "Autentificare", ["core.views.autentificare", "django.contrib.auth.views"]),
     ("cont", "Cont", ["core.views.cont"]),
+    ("onboarding", "Onboarding", ["core.views.onboarding"]),
     ("dashboard", "Dashboard", ["core.views.dashboard"]),
     ("notificari", "Notificări", ["core.views.notificari"]),
     ("invitatie", "Invitație, catalog și export", ["core.views.invitatie"]),

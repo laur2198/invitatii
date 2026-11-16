@@ -52,6 +52,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'core.middleware_onboarding.OnboardingMiddleware',  # după auth + sesiune
     'csp.middleware.CSPMiddleware',
 ]
 
@@ -97,7 +98,6 @@ USE_TZ = True
 # ── Fișiere statice ───────────────────────────────────────────────────────────
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [BASE_DIR / 'core' / 'static']
 STORAGES = {
     # Fișierele încărcate — două zone (core/stocare.py), alese pe câmp. Dev: ambele pe disc local
     # (MEDIA_ROOT). Prod (prod.py): R2, zona publică pe media.fioriuniti.ro, cea privată cu URL semnat.
@@ -142,8 +142,10 @@ AUTHENTICATION_BACKENDS = [
 SITE_ID = config('SITE_ID', default=1, cast=int)
 
 # ── django-allauth ────────────────────────────────────────────────────────────
-ACCOUNT_LOGIN_METHODS = {'email', 'username'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
+# B18: doar email + parolă. Username-ul rămâne în model (Django îl cere), generat aleator (AdaptorCont,
+# SignupForm); adminul Django se loghează tot cu username (ModelBackend).
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*']
 ACCOUNT_EMAIL_VERIFICATION = 'optional'   # nu blochează accesul; e cerută la plată (și la publicare, S7)
 ACCOUNT_LOGIN_REDIRECT_URL = 'dashboard'
 ACCOUNT_LOGOUT_REDIRECT_URL = 'home'
@@ -151,6 +153,7 @@ ACCOUNT_EMAIL_SUBJECT_PREFIX = 'Fiori Uniti — '  # implicit „[<Site.name>] �
 ACCOUNT_ADAPTER = 'core.adaptoare.AdaptorCont'   # link de confirmare din SITE_URL, trimitere prin Celery
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = 'dashboard'
+ACCOUNT_SIGNUP_REDIRECT_URL = 'onboarding'   # conturile noi Google/Facebook (S4); formularul: _dupa_inregistrare
 # B20: unire automată la același email DOAR pentru Google (emailul e verificat de Google). Facebook nu
 # garantează verificarea → fără unire automată (risc de preluare a contului); userul se loghează și
 # conectează Facebook din „Conturi conectate”. EMAIL_AUTHENTICATION global rămâne False (altfel s-ar
@@ -221,5 +224,6 @@ from .jurnal import LOGGING, LOGS_DIR  # noqa: E402,F401
 FREE_EVENTS_ALLOWED = config('FREE_EVENTS_ALLOWED', default=1, cast=int)
 GALLERY_MAX_FILE_SIZE = config('GALLERY_MAX_FILE_SIZE', default=25 * 1024 * 1024, cast=int)  # 25 MB
 GALLERY_MAX_FILES_PER_REQUEST = config('GALLERY_MAX_FILES_PER_REQUEST', default=10, cast=int)
-GALLERY_MAX_MEDIA_PER_INVITATION = config('GALLERY_MAX_MEDIA_PER_INVITATION', default=500, cast=int)
+# B84: protecție anti-abuz, nu limită comercială (aceea e spațiul: 50 GB pe nuntă, services/pachete.py)
+GALLERY_MAX_MEDIA_PER_INVITATION = config('GALLERY_MAX_MEDIA_PER_INVITATION', default=10000, cast=int)
 GALLERY_MEDIA_PAGE_SIZE = config('GALLERY_MEDIA_PAGE_SIZE', default=16, cast=int)

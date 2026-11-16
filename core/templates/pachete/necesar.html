@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block page_title %}Pachet necesar — Fiori Uniti{% endblock %}
+
+{% block extra_css %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<main class="pachet-necesar" style="max-width:560px;margin:4rem auto;padding:0 1.25rem;font-size:1rem;">
+  <h1 style="font-size:1.75rem;color:#172A1E;">Funcție disponibilă cu pachetul {{ pachet_minim }}</h1>
+  <p>{{ mesaj }}</p>
+  <p>Organizarea rămâne gratuită: buget, checklist, desfășurător, invitați și plan de mese.</p>
+  <p style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem;">
+    <a href="{{ url_preturi }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 1.25rem;background:#172A1E;color:#fff;border-radius:.5rem;text-decoration:none;font-weight:700;">Vezi pachetele</a>
+    <a href="{% url 'invitatie_hub' invitation.pk %}" style="display:inline-flex;align-items:center;min-height:44px;color:#172A1E;">Înapoi la invitație</a>
+  </p>
+</main>
+{% endblock %}

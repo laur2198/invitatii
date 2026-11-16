@@ -7,7 +7,9 @@ from django.http import HttpResponse
 from core.models import SeatingPlan
 from core.services.acces import _get_accessible_events
 from core.services.mese import _compute_seating_summary
+from core.services.pachete import EXPORTURI
 from core.services.parametri import uuid_valid
+from core.views.pachet_necesar import lipseste
 
 
 @login_required
@@ -23,6 +25,9 @@ def mese_export_pdf(request):
     if not current_invitation:
         from django.http import Http404
         raise Http404
+    blocat = lipseste(request, current_invitation, EXPORTURI)  # B12
+    if blocat:
+        return blocat
 
     plan = SeatingPlan.objects.filter(owner=request.user, invitatie=current_invitation).first()
     plan_data = (plan.data or {}) if plan else {}

@@ -2,7 +2,7 @@
 {% block subject %}Raport eveniment — {{ invitation.titlu_eveniment }}{% endblock %}
 {% block body %}
   <h2>Evenimentul tău a avut loc! 🎉</h2>
-  <p>Dragă {{ user.get_full_name|default:user.username }},</p>
+  <p>{% if user.first_name %}Dragă {{ user.first_name }},{% else %}Bună,{% endif %}</p>
   <p>Iată un rezumat al evenimentului <strong>{{ invitation.titlu_eveniment }}</strong>:</p>
 
   <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px">

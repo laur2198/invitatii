@@ -1,7 +1,7 @@
 """Verificarea emailului (nu blochează contul; obligatorie la plată, la publicare din S7) și conturile sociale
 (B20: Google se unește automat cu contul existent la același email verificat, Facebook nu)."""
 import re
-import unittest
+from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest import mock
@@ -21,7 +21,7 @@ from django.urls import reverse
 from core.models import Plan, Profile, Purchase
 from core.services.verificare_email import email_verificat, poate_publica
 
-from .helpers import PAROLA_TEST, creeaza_user
+from .helpers import PAROLA_TEST, creeaza_invitatie, creeaza_user
 
 SITE = "https://fioriuniti.ro"
 
@@ -35,12 +35,11 @@ class VerificareLaInregistrareTest(TestCase):
     def _inregistreaza(self):
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(reverse("register"), {
-                "username": "maria", "email": "maria@exemplu.ro", "prenume": "Maria", "nume": "Ionescu",
-                "password1": PAROLA_TEST, "password2": PAROLA_TEST})
+                "email": "maria@exemplu.ro", "password1": PAROLA_TEST, "termeni": "on"})
 
     def test_linkul_de_confirmare_e_absolut_si_confirma_adresa(self):
         self._inregistreaza()
-        user = User.objects.get(username="maria")
+        user = User.objects.get(email="maria@exemplu.ro")
         self.assertFalse(email_verificat(user))
         confirmare = next(m for m in mail.outbox if "confirm" in m.body.lower())
         link = re.search(rf"{re.escape(SITE)}/social/confirm-email/[^\s]+/", confirmare.body).group(0)
@@ -49,7 +48,12 @@ class VerificareLaInregistrareTest(TestCase):
         self.assertTrue(email_verificat(user))
 
     def test_contul_neconfirmat_nu_e_blocat(self):
-        self._inregistreaza()
+        r = self._inregistreaza()
+        self.assertRedirects(r, reverse("onboarding"), fetch_redirect_response=False)  # S4
+        r = self.client.post(reverse("onboarding"), {
+            "prenume_mireasa": "Maria", "prenume_mire": "Ion", "mod_data": "estimata",
+            "luna_estimata": "6", "an_estimat": str(date.today().year + 1)})
+        self.assertEqual(r.status_code, 302)
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
 
 
@@ -69,10 +73,11 @@ class PlataCereEmailConfirmatTest(TestCase):
 
     def test_cu_confirmare_merge_mai_departe(self):
         _verifica(self.user)
+        inv = creeaza_invitatie(self.user, cu_poze=False, pachet=None)
         sesiune = SimpleNamespace(id="cs_1", url="https://checkout.stripe.test/x")
         stripe = SimpleNamespace(checkout=SimpleNamespace(Session=mock.Mock(**{"create.return_value": sesiune})))
         with mock.patch("core.views.plati._get_stripe", return_value=stripe):
-            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet-t"})
+            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet-t", "inv_id": str(inv.pk)})
         self.assertRedirects(r, "https://checkout.stripe.test/x", fetch_redirect_response=False)
 
 
@@ -97,12 +102,19 @@ class PublicareS7Test(TestCase):
         _verifica(user)
         self.assertTrue(poate_publica(user))
 
-    @unittest.skip("S7: publicarea invitației apare cu paywall-ul (B12); view-ul trebuie să cheme poate_publica")
     def test_view_de_publicare_refuza_fara_email_confirmat(self):
+        """Pregătit în S2, activ din S7: publicarea cere emailul confirmat."""
         user = creeaza_user("ana")
+        inv = creeaza_invitatie(user, cu_poze=False, publicata=False)
         self.client.force_login(user)
-        r = self.client.post(reverse("invitatie_publica_publicare"))  # numele rutei se fixează în S7
-        self.assertNotEqual(r.status_code, 200)
+        r = self.client.post(reverse("invitatie_publicare", kwargs={"pk": inv.pk}))
+        self.assertRedirects(r, reverse("invitatie_hub", kwargs={"pk": inv.pk}), fetch_redirect_response=False)
+        inv.refresh_from_db()
+        self.assertFalse(inv.e_publicata)
+        _verifica(user)
+        self.client.post(reverse("invitatie_publicare", kwargs={"pk": inv.pk}))
+        inv.refresh_from_db()
+        self.assertTrue(inv.e_publicata)
 
 
 def _furnizori_cu_aplicatie():
@@ -130,7 +142,7 @@ class ConturiSocialeTest(TestCase):
                             provider=provider,
                             email_addresses=[EmailAddress(email=email, verified=verificat, primary=True)])
         with allauth_context.request_context(request), self.captureOnCommitCallbacks(execute=True):
-            complete_social_login(request, login)
+            self.raspuns = complete_social_login(request, login)
         return SocialAccount.objects.filter(provider=furnizor, uid=uid).first()
 
     def test_google_se_uneste_cu_contul_existent(self):
@@ -155,3 +167,6 @@ class ConturiSocialeTest(TestCase):
         self.assertEqual((profil.prenume, profil.nume, profil.onboarding_done), ("Ana", "Pop", False))
         self.assertTrue(email_verificat(user))  # Google: email verificat de furnizor
         self.assertTrue(any("Bun venit" in m.subject for m in mail.outbox))
+        # S4: contul social nou ajunge în onboarding; B18: username aleator, nu derivat din nume/email
+        self.assertEqual(self.raspuns.url, reverse("onboarding"))
+        self.assertRegex(user.username, r"^u_[0-9a-f]{16}$")

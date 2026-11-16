@@ -165,10 +165,10 @@
       {% csrf_token %}
       <div class="cs-field">
         <label for="confirm_delete">
-          Scrie <strong style="color:#172A1E;">{{ request.user.username }}</strong> pentru a confirma
+          Scrie <strong style="color:#172A1E;">{{ text_confirmare }}</strong> pentru a confirma
         </label>
         <input type="text" id="confirm_delete" name="confirm_delete"
-               placeholder="{{ request.user.username }}"
+               placeholder="{{ text_confirmare }}"
                autocomplete="off" required>
       </div>
       <div class="cs-actions">

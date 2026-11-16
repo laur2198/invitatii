@@ -12,12 +12,18 @@ from django.views.decorators.http import require_GET
 from core.models import CerereStergere, GalleryMedia, GuestbookMessage, Invitatie
 from core.services.acces import _get_selected_event
 from core.services.galerie import _gather_invitation_media
+from core.services.pachete import GALERIE
+from core.views.pachet_necesar import lipseste
 
 
 @login_required
 def galerie_foto_viewer(request):
     current_invitation, invitatii, _ = _get_selected_event(request)
     invitatii = invitatii.select_related("owner").order_by("-created_at")
+    if current_invitation:
+        blocat = lipseste(request, current_invitation, GALERIE)  # B12: galeria e în Premium / add-on
+        if blocat:
+            return blocat
 
     # Daca e selectata o invitatie specifica, afisam doar albumul ei
     invitations_to_show = (
@@ -84,6 +90,10 @@ def galerie_qr_view(request, pk):
         from django.http import Http404
         raise Http404
 
+    blocat = lipseste(request, invitation, GALERIE)  # B12
+    if blocat:
+        return blocat
+
     slug_public = invitation.link_personalizat or str(invitation.id)
     gallery_url = request.build_absolute_uri(
         reverse("galerie_publica", kwargs={"slug_or_id": slug_public})
@@ -126,6 +136,10 @@ def galerie_statistici_view(request, pk):
     if not (request.user.is_staff or invitation.owner_id == request.user.id):
         from django.http import Http404
         raise Http404
+
+    blocat = lipseste(request, invitation, GALERIE)  # B12
+    if blocat:
+        return blocat
 
     media_qs = GalleryMedia.objects.filter(invitation=invitation)
     total_media = media_qs.count()

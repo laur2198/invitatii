@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 
 from core.services.acces import _get_accessible_events
+from core.services.pachete import drepturi
 
 
 @login_required
@@ -43,10 +44,10 @@ def invitatiile_mele(request):
         )
 
     status = (request.GET.get("status") or "").strip()
-    if status == "live":
-        qs = qs.filter(rsvp_activ=True)
+    if status == "live":  # publicată (S7), nu „RSVP activ”
+        qs = qs.filter(publicata_la__isnull=False)
     elif status == "draft":
-        qs = qs.filter(rsvp_activ=False)
+        qs = qs.filter(publicata_la__isnull=True)
 
     sort = (request.GET.get("sort") or "").strip() or "-created_at"
     if sort not in {"-created_at", "data_nunti", "-confirmed_people"}:
@@ -102,5 +103,6 @@ def invitatie_hub(request, pk):
         "pending": pending,
         "public_url": public_url,
         "inv_id": str(inv.id),
+        "drepturi": drepturi(inv),
         "sidebar_active": "invitatiile_mele",
     })

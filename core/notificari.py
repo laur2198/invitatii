@@ -11,6 +11,8 @@ import logging
 
 from django.urls import reverse
 
+from core.services.utilizator import prenume_salut
+
 logger = logging.getLogger("core")
 
 
@@ -23,10 +25,11 @@ def _creeaza(user, tip: str, titlu: str, mesaj: str = "", link: str = "", invita
 
         from core.models import Notificare
 
-        # Deduplicare: skip dacă exact aceeași notificare există în ultimele 5 min
+        # Deduplicare: skip dacă EXACT aceeași notificare (și titlul) există în ultimele 5 min. B85: fără titlu,
+        # al doilea RSVP venit în 5 minute (alt invitat) se pierdea.
         cutoff = timezone.now() - timedelta(minutes=5)
         if Notificare.objects.filter(
-            user=user, tip=tip, invitation=invitation, created_at__gte=cutoff
+            user=user, tip=tip, invitation=invitation, titlu=titlu, created_at__gte=cutoff
         ).exists():
             return
 
@@ -63,6 +66,29 @@ def notifica_rsvp_nou(invitation, raspuns) -> None:
         mesaj=f"Răspuns primit pentru «{invitation}»."
               + (f" Persoane: {raspuns.numar_persoane}." if raspuns.numar_persoane else ""),
         link=link,
+        invitation=invitation,
+    )
+
+
+TITLU_LIMITA_INVITATI = "Invitația a trecut de plafonul de invitați confirmați"
+
+
+def notifica_limita_invitati(invitation, max_invitati: int) -> None:
+    """Plafonul anti-abuz: RSVP-ul a fost salvat, organizatorul e anunțat o singură dată per invitație."""
+    from core.models import Notificare
+
+    owner = invitation.owner
+    if not owner or Notificare.objects.filter(
+        invitation=invitation, tip=Notificare.TIP_SISTEM, titlu=TITLU_LIMITA_INVITATI,
+    ).exists():
+        return
+    _creeaza(
+        user=owner,
+        tip=Notificare.TIP_SISTEM,
+        titlu=TITLU_LIMITA_INVITATI,
+        mesaj=f"Confirmările pentru «{invitation}» au trecut de {max_invitati} de persoane. Toate răspunsurile "
+              "sunt păstrate. Verificați lista (confirmări duble sau false); dacă e corectă, scrieți-ne.",
+        link=f"{reverse('raspunsurile_mele')}?inv={invitation.id}",
         invitation=invitation,
     )
 
@@ -131,7 +157,7 @@ def notifica_bun_venit(user) -> None:
     _creeaza(
         user=user,
         tip="bun_venit",
-        titlu=f"Bun venit, {user.first_name or user.username}!",
+        titlu=f"Bun venit, {prenume_salut(user)}!" if prenume_salut(user) else "Bun venit!",
         mesaj="Contul tău Fiori Uniti a fost creat. Începe prin a crea prima ta invitație.",
         link=link,
     )

@@ -22,4 +22,5 @@ boto3==1.44.3
 sentry-sdk==2.75.0
 redis==8.1.0
 celery==5.7.0
+python-dateutil==2.9.0.post0
 gunicorn==27.0.1

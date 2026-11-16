@@ -15,7 +15,9 @@ from django.views.decorators.http import require_POST
 from core.models import ActivityLog, EventCollaborator
 from core.services.acces import _get_accessible_events, _get_selected_event, user_has_perm
 from core.services.activitate import log_activity
+from core.services.pachete import COLABORATORI, are_functie, mesaj_pachet_necesar
 from core.services.parametri import uuid_valid
+from core.services.utilizator import nume_afisat
 from core.tasks import email_colaborator, programeaza
 
 logger = logging.getLogger(__name__)
@@ -75,6 +77,9 @@ def colaborator_invita(request):
     if not user_has_perm(request.user, current_invitation, "manage_collaborators"):
         messages.error(request, "Nu ai permisiunea necesara.")
         return redirect(f"{reverse('colaboratori')}?inv={current_invitation.id}")
+    if not are_functie(current_invitation, COLABORATORI):  # B12: colaboratorii sunt în Complet / Premium
+        messages.error(request, mesaj_pachet_necesar(COLABORATORI))
+        return redirect(f"{reverse('colaboratori')}?inv={current_invitation.id}")
 
     email = request.POST.get("email", "").strip().lower()
     role = request.POST.get("role", EventCollaborator.ROLE_ORGANIZER)
@@ -116,7 +121,7 @@ def colaborator_invita(request):
     accept_url = request.build_absolute_uri(
         reverse("colaborator_accepta", kwargs={"token": collab.token})
     )
-    inviter_name = request.user.get_full_name() or request.user.username
+    inviter_name = nume_afisat(request.user)
     programeaza(email_colaborator, collab.pk, accept_url, inviter_name)
 
     log_activity(

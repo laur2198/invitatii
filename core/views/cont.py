@@ -6,7 +6,7 @@ import json
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
@@ -59,21 +59,17 @@ def cont_setari(request):
     })
 
 
-@login_required
-@require_POST
-def onboarding_done(request):
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-    profile.onboarding_done = True
-    profile.save(update_fields=["onboarding_done"])
-    return JsonResponse({"ok": True})
+def _text_confirmare_stergere(user) -> str:
+    """B78: ștergerea se confirmă cu emailul (username-ul e generat); cont fără email → „ȘTERGE”."""
+    return user.email or "ȘTERGE"
 
 
 @login_required
 def cont_sterge(request):
     if request.method == "POST":
         confirm = request.POST.get("confirm_delete", "").strip()
-        if confirm != request.user.username:
-            messages.error(request, "Numele de utilizator introdus nu corespunde. Contul nu a fost șters.")
+        if confirm.lower() != _text_confirmare_stergere(request.user).lower():
+            messages.error(request, "Textul introdus nu corespunde. Contul nu a fost șters.")
             return redirect("cont_setari")
 
         anonimizeaza_cont(request.user)
@@ -87,6 +83,7 @@ def cont_sterge(request):
 
     return render(request, "utilizator/cont_sterge.html", {
         "sidebar_active": "cont_setari",
+        "text_confirmare": _text_confirmare_stergere(request.user),
     })
 
 

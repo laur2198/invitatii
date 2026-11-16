@@ -32,6 +32,7 @@ from core.models import (
     Purchase,
     SeatingPlan,
 )
+from core.services.utilizator import nume_afisat
 from core.tasks import email_cont_sters, programeaza
 
 logger = logging.getLogger(__name__)
@@ -62,7 +63,7 @@ def _sterge_fisierele_dupa_commit(fisiere):
 
 
 def _pastreaza_platile(user):
-    nume = user.get_full_name() or user.username
+    nume = nume_afisat(user)
     for purchase in Purchase.objects.filter(user=user):
         purchase.client_nume = purchase.client_nume or nume
         purchase.client_email = purchase.client_email or user.email

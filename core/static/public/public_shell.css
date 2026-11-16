@@ -408,3 +408,11 @@
   body { background: #fff; color: #000; }
   section { page-break-inside: avoid; }
 }
+
+/* Previzualizarea unei invitații nepublicate (doar pentru owner/colaboratori) */
+.pub-preview-banner {
+  position: sticky; top: 0; z-index: 1000;
+  padding: .75rem 1rem; text-align: center;
+  font: 600 1rem/1.4 system-ui, sans-serif;
+  color: #fff; background: #172A1E;
+}
