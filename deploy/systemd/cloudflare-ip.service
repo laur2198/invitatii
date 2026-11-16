@@ -1,0 +1,9 @@
+# Reîmprospătează lista de IP-uri Cloudflare (nginx real_ip + ufw pe portul 443).
+[Unit]
+Description=Lista de IP-uri Cloudflare pentru nginx și ufw
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/srv/fioriuniti/prod/app/deploy/scripts/cloudflare-ip.sh

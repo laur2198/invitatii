@@ -1,0 +1,32 @@
+# Gunicorn pentru o instanță (%i = prod | staging). Instalare: deploy/VPS-SETUP.md, pasul 9.
+[Unit]
+Description=Fiori Uniti (%i) — gunicorn
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+User=fiori
+Group=fiori
+WorkingDirectory=/srv/fioriuniti/%i/app
+EnvironmentFile=/srv/fioriuniti/%i/.env
+EnvironmentFile=-/srv/fioriuniti/%i/release.env
+# Ascultă doar local; nginx e singurul client. GUNICORN_PORT vine din .env (prod 8000, staging 8001).
+ExecStart=/srv/fioriuniti/%i/venv/bin/gunicorn proiect.wsgi:application \
+    --bind 127.0.0.1:${GUNICORN_PORT} \
+    --workers ${GUNICORN_WORKERS} \
+    --timeout 60 --graceful-timeout 30 \
+    --max-requests 1000 --max-requests-jitter 100 \
+    --error-logfile - --log-level info
+# Fără access log în gunicorn: nginx îl are deja (IP real, rotație 14 zile).
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/fioriuniti/%i/app/logs
+
+[Install]
+WantedBy=multi-user.target
