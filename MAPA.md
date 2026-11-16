@@ -74,13 +74,13 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/login/` | `login` | core/views/autentificare.py:58 | `login.html` | — | `AuthenticationForm` | `services.limite.login_limitat` | — |
+| `/login/` | `login` | core/views/autentificare.py:63 | `login.html` | — | `AuthenticationForm` | `services.limite.login_limitat` | — |
 | `/logout/` | `logout` | pachet: `django.contrib.auth.views.LogoutView` | `registration/logged_out.html (implicit pachet)` | — | — | — | — |
-| `/parola/resetare/` | `password_reset` | core/views/autentificare.py:92 | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | `PasswordResetForm` | `services.limite.resetare_limitata`<br>`services.turnstile.turnstile_valid` | — |
+| `/parola/resetare/` | `password_reset` | core/views/autentificare.py:97 | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | `PasswordResetForm` | `services.limite.resetare_limitata`<br>`services.turnstile.turnstile_valid` | — |
 | `/parola/resetare/<uidb64>/<token>/` | `password_reset_confirm` | pachet: `django.contrib.auth.views.PasswordResetConfirmView` | `auth/password_reset_confirm.html` | — | — | — | — |
 | `/parola/resetare/gata/` | `password_reset_complete` | pachet: `django.contrib.auth.views.PasswordResetCompleteView` | `auth/password_reset_complete.html` | — | — | — | — |
 | `/parola/resetare/trimis/` | `password_reset_done` | pachet: `django.contrib.auth.views.PasswordResetDoneView` | `auth/password_reset_done.html` | — | — | — | — |
-| `/register/` | `register` | core/views/autentificare.py:26 | `register.html` | `EmailAddress`<br>`Notificare` | `SignupForm` | `services.cont_nou.la_cont_nou`<br>`services.limite.inregistrare_limitata`<br>`services.turnstile.turnstile_valid`<br>`services.verificare_email.trimite_verificare` | — |
+| `/register/` | `register` | core/views/autentificare.py:48 | `register.html` | — | `SignupForm` | — | — |
 
 <a id="f-cont"></a>
 ### Cont

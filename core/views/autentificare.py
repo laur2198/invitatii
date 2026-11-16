@@ -23,35 +23,40 @@ from core.services.verificare_email import trimite_verificare
 logger = logging.getLogger(__name__)
 
 
+def _refuz_inregistrare(request, next_url):
+    """Înainte de formular: limita de înregistrări (B19) și Turnstile. Răspunsul de refuz sau None."""
+    if inregistrare_limitata(request):  # 5/oră/IP
+        messages.error(request, MESAJ_LIMITA)
+        return render(request, "register.html", {"form": SignupForm(), "next": next_url}, status=429)
+    if not turnstile_valid(request):
+        messages.error(request, MESAJ_TURNSTILE)
+        return render(request, "register.html", {"form": SignupForm(request.POST), "next": next_url}, status=400)
+    return None
+
+
+def _dupa_inregistrare(request, user, next_url):
+    # Cu 2 backend-uri configurate, login() fără authenticate() cere backend explicit.
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    la_cont_nou(user)
+    if trimite_verificare(request, user):
+        messages.info(request, "Ți-am trimis un email de confirmare. Confirmarea e necesară înainte de plată.")
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect(next_url)
+    return redirect("dashboard")
+
+
 def register_viewer(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-
     next_url = request.GET.get("next") or request.POST.get("next") or ""
-
-    if request.method == "POST" and inregistrare_limitata(request):  # B19: 5/oră/IP
-        messages.error(request, MESAJ_LIMITA)
-        return render(request, "register.html", {"form": SignupForm(), "next": next_url}, status=429)
-
-    if request.method == "POST" and not turnstile_valid(request):
-        messages.error(request, MESAJ_TURNSTILE)
-        return render(request, "register.html", {"form": SignupForm(request.POST), "next": next_url}, status=400)
-
-    if request.method == "POST":
-        form = SignupForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            # Cu 2 backend-uri configurate, login() fără authenticate() cere backend explicit.
-            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-            la_cont_nou(user)
-            if trimite_verificare(request, user):
-                messages.info(request, "Ți-am trimis un email de confirmare. Confirmarea e necesară înainte de plată.")
-            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
-                return redirect(next_url)
-            return redirect("dashboard")
-    else:
-        form = SignupForm()
-
+    if request.method != "POST":
+        return render(request, "register.html", {"form": SignupForm(), "next": next_url})
+    refuz = _refuz_inregistrare(request, next_url)
+    if refuz:
+        return refuz
+    form = SignupForm(request.POST)
+    if form.is_valid():
+        return _dupa_inregistrare(request, form.save(), next_url)
     return render(request, "register.html", {"form": form, "next": next_url})
 
 
