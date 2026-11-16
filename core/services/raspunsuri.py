@@ -26,7 +26,7 @@ CAP_CSV = ["Nume", "Prenume", "Răspuns", "Email", "Persoane", "Meniu", "Alergii
 
 def adauga_manual(inv, post) -> str | None:
     """Răspuns adăugat de organizator; fără nume și prenume nu se salvează nimic.
-    Întoarce mesajul de eroare (B12: peste limita de invitați a pachetului — strictă aici, soft la RSVP) sau None."""
+    Întoarce mesajul de eroare (peste plafonul anti-abuz de invitați — strict aici, soft la RSVP) sau None."""
     date = {camp: (post.get(camp) or "").strip() for camp in CAMPURI_MANUALE}
     if not (date["nume"] and date["prenume"]):
         return None
@@ -35,9 +35,9 @@ def adauga_manual(inv, post) -> str | None:
         raspuns = Raspunsuri.RASPUNS_DA
     numar = _parse_positive_int((post.get("numar_persoane") or "").strip(), default=1)
     confirmare = raspuns == Raspunsuri.RASPUNS_DA
-    if confirmare and pachete.peste_limita_invitati(inv, in_plus=numar):
-        limita = pachete.drepturi(inv).max_invitati
-        return f"Pachetul invitației include {limita} de invitați confirmați. Alegeți un pachet superior."
+    if confirmare and pachete.peste_plafon_invitati(inv, in_plus=numar):
+        return (f"O invitație poate avea cel mult {pachete.MAX_INVITATI} de invitați confirmați. "
+                "Dacă aveți nevoie de mai mult, scrieți-ne.")
     Raspunsuri.objects.create(invitatie=inv, confirmare=confirmare, raspuns=raspuns, numar_persoane=numar, **date)
     return None
 

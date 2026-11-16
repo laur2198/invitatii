@@ -609,7 +609,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `Plan` | core/models/plati.py:9 | — |
 | `ProdusWishlist` | core/models/wishlist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `wishlist`) |
 | `Profile` | core/models/cont.py:8 | `user` → `User` (O2O, CASCADE) |
-| `Purchase` | core/models/plati.py:37 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
+| `Purchase` | core/models/plati.py:36 | `invitation` → `Invitatie` (FK, SET_NULL, `purchases`)<br>`plan` → `Plan` (FK, PROTECT, `purchases`)<br>`user` → `User` (FK, SET_NULL, `purchases`) |
 | `RaspunsSondaj` | core/models/sondaje.py:38 | `optiune` → `OptiuneSondaj` (FK, CASCADE, `raspunsuri`)<br>`sondaj` → `Sondaj` (FK, CASCADE, `raspunsuri_sondaj`) |
 | `Raspunsuri` | core/models/invitati.py:22 | `gallery_access_token` → `GalleryAccessToken` (FK, SET_NULL, `responses`)<br>`grupuri` → `GrupInvitati` (M2M, —, `membri`)<br>`invitatie` → `Invitatie` (FK, CASCADE, `raspunsuri`) |
 | `SeatingPlan` | core/models/mese.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `seating_plans`)<br>`owner` → `User` (FK, CASCADE, `seating_plans`) |
@@ -680,7 +680,7 @@ _nimic_
 - core/templates/suport/articol.html — 397 linii (limită 250)
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
-- core/tests/test_pachete.py — 318 linii (limită 300)
+- core/tests/test_pachete.py — 331 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
 - core/templates/register.html — 296 linii (limită 250)

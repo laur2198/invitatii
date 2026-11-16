@@ -117,10 +117,10 @@ def _notifica(invitatie, raspuns):
 
 
 def _verifica_limita_invitati(invitatie):
-    """Limită SOFT (decizie 2026-11-16): răspunsul invitatului se salvează oricum; organizatorul e anunțat."""
+    """Plafonul anti-abuz (MAX_INVITATI): răspunsul invitatului se salvează oricum; organizatorul e anunțat o dată."""
     try:
-        if pachete.peste_limita_invitati(invitatie):
-            notifica_limita_invitati(invitatie, pachete.drepturi(invitatie).max_invitati)
+        if pachete.peste_plafon_invitati(invitatie):
+            notifica_limita_invitati(invitatie, pachete.MAX_INVITATI)
     except Exception:  # anunțul nu trebuie să blocheze RSVP-ul
         logger.exception("Verificarea limitei de invitați a eșuat (invitație %s)", invitatie.pk)
 

@@ -9,7 +9,6 @@
       "price": "179.00",
       "currency": "RON",
       "max_events": 1,
-      "max_guests": 100,
       "max_gallery_mb": 500,
       "features_json": [
         "Invitație publicată (mini-site)",
@@ -32,7 +31,6 @@
       "price": "299.00",
       "currency": "RON",
       "max_events": 1,
-      "max_guests": 500,
       "max_gallery_mb": 2048,
       "features_json": [
         "Tot din Esențial",
@@ -55,7 +53,6 @@
       "price": "449.00",
       "currency": "RON",
       "max_events": 1,
-      "max_guests": 9999,
       "max_gallery_mb": 10240,
       "features_json": [
         "Tot din Complet",
@@ -74,7 +71,6 @@
     "fields": {
       "currency": "RON",
       "max_events": 0,
-      "max_guests": 0,
       "max_gallery_mb": 0,
       "stripe_price_id": "",
       "name": "Galerie",

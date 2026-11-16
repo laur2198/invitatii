@@ -13,7 +13,7 @@ from core.notificari import TITLU_LIMITA_INVITATI
 from core.services import pachete
 from core.services.rsvp import _process_rsvp_submission
 
-from .helpers import creeaza_invitatie, creeaza_user, cumpara_pachet, fara_loguri, plan_test
+from .helpers import creeaza_invitatie, creeaza_user, cumpara_pachet, fara_loguri
 from .test_verificare_email import _verifica
 
 PACHETE = (None, "esential", "complet", "premium")
@@ -78,11 +78,17 @@ class DrepturiTest(TestCase):
             p.save()
         self.assertEqual(pachete.drepturi(inv).pachet, pachete.GRATUIT)
 
-    def test_limita_de_invitati(self):
-        self.assertEqual(pachete.drepturi(self._inv("esential", "e")).max_invitati, 100)
-        self.assertEqual(pachete.drepturi(self._inv("complet", "c")).max_invitati, 500)
-        plan_test("esential")
-        self.assertEqual(pachete.drepturi(self._inv(None, "g")).max_invitati, 100)  # gratuit = Esențial
+    def test_acelasi_plafon_de_invitati_pentru_toate_pachetele(self):
+        """Decizie 2026-11-16: pachetele diferă prin funcții, nu prin numărul de invitați."""
+        self.assertEqual(pachete.MAX_INVITATI, 1000)
+        self.assertFalse(hasattr(pachete.drepturi(self._inv("premium")), "max_invitati"))
+        for i, pachet in enumerate(PACHETE):
+            inv = self._inv(pachet, slug=f"p{i}")
+            Raspunsuri.objects.create(invitatie=inv, confirmare=True, raspuns="da", nume="A", prenume="B",
+                                      numar_persoane=1000)
+            with self.subTest(pachet=pachet):
+                self.assertFalse(pachete.peste_plafon_invitati(inv))
+                self.assertTrue(pachete.peste_plafon_invitati(inv, in_plus=1))
 
 
 class RutePeStatutTest(TestCase):
@@ -242,13 +248,13 @@ class LimiteTest(TestCase):
         request.user = AnonymousUser()
         return _process_rsvp_submission(request, inv, "inv_publica", {"slug_or_id": inv.link_personalizat})
 
-    def test_rsvp_peste_limita_e_salvat_si_organizatorul_anuntat_o_data(self):
-        inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="esential")  # 100 de invitați
+    def test_rsvp_peste_plafon_e_salvat_si_organizatorul_anuntat_o_data(self):
+        inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="esential")
         Raspunsuri.objects.create(invitatie=inv, confirmare=True, raspuns="da", nume="A", prenume="B",
-                                  numar_persoane=99)
-        self._rsvp(inv, 2)  # 101 → peste limită
+                                  numar_persoane=999)
+        self._rsvp(inv, 2)  # 1001 → peste plafon
         self._rsvp(inv, 3)
-        self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 3)  # limită SOFT
+        self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 3)  # invitatul nu e refuzat
         self.assertEqual(Notificare.objects.filter(invitation=inv, titlu=TITLU_LIMITA_INVITATI).count(), 1)
 
     def test_rsvp_fara_galerie_nu_da_token_de_galerie(self):
@@ -260,15 +266,22 @@ class LimiteTest(TestCase):
         self._rsvp(premium, 1)
         self.assertTrue(GalleryAccessToken.objects.filter(invitation=premium).exists())
 
-    def test_adaugarea_manuala_peste_limita_e_refuzata(self):
+    def test_esentialul_nu_mai_are_limita_de_100(self):
         inv = creeaza_invitatie(self.owner, cu_poze=False, pachet="esential")
         Raspunsuri.objects.create(invitatie=inv, confirmare=True, raspuns="da", nume="A", prenume="B",
-                                  numar_persoane=99)
+                                  numar_persoane=500)
+        self._rsvp(inv, 2)
+        self.assertFalse(Notificare.objects.filter(invitation=inv, titlu=TITLU_LIMITA_INVITATI).exists())
+
+    def test_adaugarea_manuala_peste_plafon_e_refuzata(self):
+        inv = creeaza_invitatie(self.owner, cu_poze=False, pachet=None)  # și pe gratuit, același plafon
+        Raspunsuri.objects.create(invitatie=inv, confirmare=True, raspuns="da", nume="A", prenume="B",
+                                  numar_persoane=999)
         self.client.force_login(self.owner)
         date = {"invitatie_id": str(inv.pk), "nume": "Pop", "prenume": "Ion", "raspuns": "da"}
         self.client.post(reverse("raspunsurile_mele"), {**date, "numar_persoane": "2"})
         self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 1)
-        self.client.post(reverse("raspunsurile_mele"), {**date, "numar_persoane": "1"})  # exact 100: ok
+        self.client.post(reverse("raspunsurile_mele"), {**date, "numar_persoane": "1"})  # exact 1000: ok
         self.client.post(reverse("raspunsurile_mele"), {**date, "raspuns": "nu"})  # refuzurile nu contează
         self.assertEqual(Raspunsuri.objects.filter(invitatie=inv).count(), 3)
 

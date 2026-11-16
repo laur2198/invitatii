@@ -19,7 +19,6 @@ class Plan(models.Model):
     price          = models.DecimalField(max_digits=8, decimal_places=2)
     currency       = models.CharField(max_length=10, default='RON')
     max_events     = models.PositiveIntegerField(default=1, help_text="Număr maxim de evenimente permise")
-    max_guests     = models.PositiveIntegerField(default=100, help_text="Număr maxim de invitați per eveniment")
     max_gallery_mb = models.PositiveIntegerField(default=500, help_text="Spațiu galerie în MB")
     features_json  = models.JSONField(default=list, blank=True,
                                       help_text="Listă de features afișate pe pagina de prețuri")

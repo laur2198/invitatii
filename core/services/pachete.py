@@ -9,7 +9,8 @@ cumpărat pentru ea), nu de user → se aplică la fel colaboratorilor.
 - Premium: + șabloane premium, fără branding, galerie (50 GB).
 - Add-on Galerie (pe Esențial / Complet): galerie, 50 GB.
 
-Funcțiile pe pachet stau în cod (testate, versionate); prețurile și limita de invitați stau în DB (`Plan`).
+Pachetele se diferențiază prin funcții, nu prin numărul de invitați (decizie 2026-11-16): toate au același
+plafon anti-abuz, `MAX_INVITATI`. Funcțiile pe pachet stau în cod (testate, versionate); prețurile, în DB (`Plan`).
 """
 from dataclasses import dataclass
 
@@ -35,7 +36,7 @@ FUNCTII_PE_PACHET = {
     Plan.SLUG_PREMIUM: frozenset({PUBLICARE, COLABORATORI, EXPORTURI, SABLOANE_PREMIUM, FARA_BRANDING, GALERIE}),
 }
 GALERIE_MB = 51200  # 50 GB — Premium și add-on-ul Galerie (decizie 2026-11-16, corectată de la 10 GB)
-INVITATI_IMPLICIT = 100  # dacă planul Esențial lipsește din DB
+MAX_INVITATI = 1000  # plafon anti-abuz per invitație, același pentru toate pachetele (persoane confirmate)
 
 PACHET_MINIM = {  # pentru mesajele „ai nevoie de…”
     PUBLICARE: "Esențial", COLABORATORI: "Complet", EXPORTURI: "Complet",
@@ -52,7 +53,6 @@ class Drepturi:
     pachet: str               # slug-ul planului sau GRATUIT
     nume_pachet: str
     functii: frozenset
-    max_invitati: int         # limită SOFT la RSVP (nu se refuză niciun invitat), strictă la adăugarea manuală
     max_galerie_mb: int       # 0 = fără galerie
 
     def are(self, functie: str) -> bool:
@@ -69,12 +69,6 @@ def _plan_principal(platite):
     return max(planuri, key=lambda plan: (plan.order, plan.price), default=None)
 
 
-def _invitati_gratuit() -> int:
-    """Gratuitul are aceeași limită ca Esențialul — altfel primul pachet plătit ar avea mai puțin decât gratuitul."""
-    esential = Plan.objects.filter(slug=Plan.SLUG_ESENTIAL).only("max_guests").first()
-    return esential.max_guests if esential else INVITATI_IMPLICIT
-
-
 def drepturi(invitatie) -> Drepturi:
     platite = list(_platite(invitatie))
     plan = _plan_principal(platite)
@@ -85,7 +79,6 @@ def drepturi(invitatie) -> Drepturi:
         pachet=plan.slug if plan else GRATUIT,
         nume_pachet=plan.name if plan else "Gratuit",
         functii=frozenset(functii),
-        max_invitati=plan.max_guests if plan else _invitati_gratuit(),
         max_galerie_mb=GALERIE_MB if GALERIE in functii else 0,
     )
 
@@ -104,8 +97,9 @@ def persoane_confirmate(invitatie) -> int:
     return invitatie.raspunsuri.filter(confirmare=True).aggregate(n=Sum("numar_persoane"))["n"] or 0
 
 
-def peste_limita_invitati(invitatie, in_plus: int = 0) -> bool:
-    return persoane_confirmate(invitatie) + in_plus > drepturi(invitatie).max_invitati
+def peste_plafon_invitati(invitatie, in_plus: int = 0) -> bool:
+    """Plafonul anti-abuz: strict la adăugarea manuală; la RSVP invitatul nu e refuzat, organizatorul e anunțat."""
+    return persoane_confirmate(invitatie) + in_plus > MAX_INVITATI
 
 
 def spatiu_galerie_ramas(invitatie) -> int:

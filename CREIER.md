@@ -183,7 +183,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 | B77 | 2026-11-16 | _(acest commit)_ | `python-dateutil==2.9.0.post0` în `requirements.txt`; sugestiile și onboarding-ul folosesc același serviciu (`services/checklist.py`), fără ramura care lăsa sarcinile fără termen. Checklist pe luni generat la onboarding (35 de sarcini, termen relativ la data exactă sau estimată, termen în trecut → azi), recalculat la schimbarea datei pentru sarcinile generate și nebifate (semnal pe `Invitatie`, toate căile de salvare). Sarcinile de Starea Civilă au explicația în `detalii` |
 | B87 | 2026-11-16 | `c1b23e5` | 🔴 Găsit la verificarea onboarding-ului în Chromium: constructorul de select-uri personalizate (`.csel`, în `scripts/site.js` și inline în `base_dashboard.html`) crea butonul, dar **nu-l adăuga în pagină** → orice `<select>` era invizibil pe tot site-ul: tipul evenimentului pe `/contact/` (obligatoriu → formularul nu se putea trimite), filtrele de răspunsuri, moneda bugetului, rolul colaboratorului, comutatorul de invitație. Reparat în ambele copii; verificat în Chromium (toate select-urile vizibile, alegerea ajunge în select-ul nativ, 0 erori JS) + test de regresie. Constructorul duplicat rămâne de unificat la redesign (S3) |
 | B85 | 2026-11-16 | `24ca9e2` | 🟡 Deduplicarea notificărilor (tip + invitație, 5 minute) ascundea al doilea RSVP venit în 5 minute. Acum se deduplică doar notificarea identică (și titlul). Test care pică fără reparație |
-| B12 | 2026-11-16 | `ef33b88` | Paywall real, un singur loc: `services/pachete.py` (`drepturi(invitatie)` — drepturile țin de invitație, deci și de colaboratori). Aplicat: publicare (pachet plătit + șablon permis + email confirmat), colaboratori (Complet+), toate exporturile — buget CSV/PDF/categorie, PDF mese, PDF desfășurător, RSVP CSV (Complet+; exportul GDPR rămâne gratuit), galerie — paginile organizatorului, upload, rutele publice, cota din pachet (Premium / add-on; 50 GB după corecția din 2026-11-16), token de galerie la RSVP doar cu galerie; branding (`afiseaza_branding`, footer-ul vine în S5); limita de invitați soft la RSVP (salvat + anunț o singură dată), strictă la adăugarea manuală (gratuitul are limita Esențialului). Răspuns la funcție lipsă: pagină sau JSON, 402. `Templates.premium` (0058), niciun șablon marcat. Test-matrice pachet × rută (`test_pachete.py`) |
+| B12 | 2026-11-16 | `ef33b88` | Paywall real, un singur loc: `services/pachete.py` (`drepturi(invitatie)` — drepturile țin de invitație, deci și de colaboratori). Aplicat: publicare (pachet plătit + șablon permis + email confirmat), colaboratori (Complet+), toate exporturile — buget CSV/PDF/categorie, PDF mese, PDF desfășurător, RSVP CSV (Complet+; exportul GDPR rămâne gratuit), galerie — paginile organizatorului, upload, rutele publice, cota din pachet (Premium / add-on; 50 GB după corecția din 2026-11-16), token de galerie la RSVP doar cu galerie; branding (`afiseaza_branding`, footer-ul vine în S5); limita de invitați soft la RSVP (salvat + anunț o singură dată), strictă la adăugarea manuală — înlocuită apoi de plafonul comun de 1000 (vezi „Decizii luate”). Răspuns la funcție lipsă: pagină sau JSON, 402. `Templates.premium` (0058), niciun șablon marcat. Test-matrice pachet × rută (`test_pachete.py`) |
 | B29 | 2026-11-16 | `ef33b88` | Limita de creare: cel mult o invitație activă **fără pachet** per cont (`poate_crea_invitatie`). Ștergerea + recrearea nu mai aduce nimic gratuit (publicarea cere pachet), deci limita nu se mai poate ocoli |
 | B76 | 2026-11-16 | `ef33b88` | 🔴 (era 🟡) Formularul de pe `/preturi/` nici nu trimitea `inv_id` → **orice plată reală rămânea fără invitație**. Acum: `/preturi/?inv=`, altfel singura invitație a userului, altfel listă de alegere; checkout-ul refuză fără invitație proprie, cu același pachet sau unul mai mic, și add-on-ul Galerie dacă galeria e deja inclusă sau invitația nu are pachet |
 | B82 | 2026-11-16 | `ef33b88` | 🟡 `/inv/<x>/timeline/` (desfășurătorul public): `get_object_or_404(id=<text>)` → **500** pentru orice link care nu e slug sau UUID; plus fără verificarea parolei invitației (vizibil fără parolă), fără publicare, fără `noindex`. Acum aceleași reguli ca invitația |
@@ -254,6 +254,12 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 ## 📌 Decizii luate (nu se rediscută fără motiv)
 
+- 2026-11-16 — **Invitați: fără limite pe pachete** (corectează limita soft pe pachet din S4/S7), aprobată de Laurențiu.
+  Pachetele se diferențiază prin funcții. Un singur plafon anti-abuz, același pentru toți: 1000 de invitați
+  confirmați per invitație (`pachete.MAX_INVITATI`) — strict la adăugarea manuală; la RSVP invitatul nu e refuzat,
+  organizatorul e anunțat o dată. `Plan.max_guests` scos din model (0060) și din `plans.json`.
+- 2026-11-16 — **Galerie: limita de 10.000 de fișiere pe invitație** (B84), doar anti-abuz.
+
 - 2026-11-16 — **Galerie (corectează decizia S4/S7 de 10 GB), aprobată de Laurențiu:**
   - **50 GB pe nuntă** pentru Premium și add-on-ul Galerie. Acum se schimbă doar limita (`pachete.GALERIE_MB = 51200`).
   - **Restul în S8** (cu B72 și B56): originalul pozei păstrat + variantă web generată pentru afișare (galeria arată
@@ -267,8 +273,6 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
     desfășurător, invitați/grupuri și plan de mese (editare completă). Complet și Premium: + colaboratori și toate
     exporturile (PDF plan de mese, buget CSV/PDF, RSVP CSV). Exportul GDPR e gratuit pentru toți. Publicarea cere
     pachet plătit. Premium: + șabloane premium, fără branding, galerie inclusă. Drepturile țin de invitație, nu de user.
-  - **`max_invitati`: limită soft** — RSVP-ul unui invitat nu se refuză niciodată; organizatorul e anunțat și primește
-    ofertă de upgrade; adăugarea manuală peste limită e blocată.
   - **Onboarding obligatoriu, data nu:** „Nu avem încă data” cere luna + anul estimate; checklist-ul se calculează după
     estimare și se recalculează (sarcinile generate și nebifate) când se introduce data exactă.
   - **`Templates.premium`** există, dar niciun șablon nu e marcat acum — se decide în S5, la șabloanele noi.
@@ -298,6 +302,6 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 - 2026-11-15 — Aplicație nativă: după lansare. Înainte: PWA.
 - 2026-11-15 — Dar digital scos la lansare (risc fiscal/legal). Apple login scos.
 - 2026-11-16 — **MAPA: GATA** (faza 1 încheiată, 7e153ae): acoperă rutele (182, inclusiv allauth), view-urile, template-urile, modelele și fișierele statice; 0 fals-pozitive cunoscute; deterministă (2 rulări identice, identică și cu DEBUG=False); sondaj pe 5 rute confruntat cu codul. De acum: **faza 2 — întreținere** (CLAUDE.md).
-- 2026-11-15 — Pachete: Premium `max_events=1` (preț per nuntă); add-on-ul Galerie inactiv până în S7; limitele de invitați/MB se stabilesc în S7 (B12).
+- 2026-11-15 — Pachete: Premium `max_events=1` (preț per nuntă); add-on-ul Galerie inactiv până în S7; ~~limitele de invitați/MB se stabilesc în S7 (B12)~~ → stabilite 2026-11-16: galerie 50 GB, invitați fără limită pe pachet (plafon anti-abuz 1000).
 - 2026-11-15 — M12 (funcțiile de email nefolosite) rămân până în S2; la configurarea emailurilor se decide pentru fiecare: folosită sau ștearsă.
 - 2026-11-15 — **Șabloanele de invitație actuale se înlocuiesc în S5** cu o arhitectură nouă (`templates/invitatii/_base/` + partials comune + contract de date fix; 3 șabloane noi la lansare, apoi +1 la 2 săptămâni). Cele 5 stricate au fost scoase acum (0049 + ștergere fișiere); cele 14 care merg rămân **temporar**, doar pentru testarea fluxurilor — fără reparații de design sau refactorizări.

@@ -70,11 +70,11 @@ def notifica_rsvp_nou(invitation, raspuns) -> None:
     )
 
 
-TITLU_LIMITA_INVITATI = "Ați trecut de numărul de invitați inclus în pachet"
+TITLU_LIMITA_INVITATI = "Invitația a trecut de plafonul de invitați confirmați"
 
 
 def notifica_limita_invitati(invitation, max_invitati: int) -> None:
-    """B12, limită soft: RSVP-ul a fost salvat, organizatorul e anunțat o singură dată per invitație."""
+    """Plafonul anti-abuz: RSVP-ul a fost salvat, organizatorul e anunțat o singură dată per invitație."""
     from core.models import Notificare
 
     owner = invitation.owner
@@ -87,8 +87,8 @@ def notifica_limita_invitati(invitation, max_invitati: int) -> None:
         tip=Notificare.TIP_SISTEM,
         titlu=TITLU_LIMITA_INVITATI,
         mesaj=f"Confirmările pentru «{invitation}» au trecut de {max_invitati} de persoane. Toate răspunsurile "
-              "sunt păstrate; un pachet superior include mai mulți invitați.",
-        link=f"{reverse('preturi')}?inv={invitation.id}",
+              "sunt păstrate. Verificați lista (confirmări duble sau false); dacă e corectă, scrieți-ne.",
+        link=f"{reverse('raspunsurile_mele')}?inv={invitation.id}",
         invitation=invitation,
     )
 
