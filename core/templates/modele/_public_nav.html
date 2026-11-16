@@ -5,6 +5,9 @@
 {% if previzualizare_nepublicata %}
 <div class="pub-preview-banner" role="status">Previzualizare — invitația nu e publicată încă. Doar voi și colaboratorii o vedeți; răspunsurile se pot trimite după publicare.</div>
 {% endif %}
+{# B88: mesajele RSVP pe toate șabloanele — aici copia de sus; cea principală e lângă formular (rsvp_form) #}
+{% include "modele/partials/mesaje.html" with copie=True %}
+<script src="{% static 'public/mesaje.js' %}" defer></script>
 {% if obj.data_nunti %}
 <div class="pub-countdown" id="pubCountdown" aria-live="polite"></div>
 <script nonce="{{ request.csp_nonce }}">

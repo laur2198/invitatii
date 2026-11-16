@@ -102,6 +102,7 @@ proiect/settings/base.py, dev.py, prod.py
 ## Reguli de lucru
 
 - **Un task = un commit** cu mesaj clar în română. Nu face push pe `main` fără aprobare; lucrează pe branch-ul săptămânii (`s1-fundatie`, `s2-infra` etc.).
+- **Nu rescrie niciodată istoria deja împinsă** (fără amend/rebase/force push pe commit-uri publicate). Corecțiile se fac în commit-uri noi.
 - **Nu adăuga funcționalități în afara planului.** Dacă îți vine o idee, scrie-o în secțiunea „După lansare” din plan și continuă.
 - **Nu șterge funcționalități existente.** Cele scoase din MVP se ascund cu feature flags (`core/features.py`), codul rămâne. (Excepție: codul mort — vezi `CREIER.md` — se șterge.)
 - **Funcții ascunse la lansare (flag OFF):** playlist, sondaje, wishlist, eCard, etichete, transport & cazare, statistici extinse, dar digital, template-urile de botez/majorat/aniversare.
@@ -126,7 +127,7 @@ Principiul: **folosirea e gratuită, rezultatul e plătit.** Drepturile țin de 
 | Galerie (add-on) | 199 lei | Pentru Esențial și Complet, 50 GB |
 
 - Exportul datelor contului (GDPR) e gratuit pentru toată lumea.
-- **Pachetele se diferențiază prin funcții, nu prin numărul de invitați.** Toate (inclusiv Gratuit) au același plafon anti-abuz: 1000 de invitați confirmați per invitație — strict la adăugarea manuală; la RSVP invitatul nu e refuzat niciodată, organizatorul e anunțat.
+- **Pachetele se diferențiază prin funcții, nu prin numărul de invitați.** Toate (inclusiv Gratuit) au același plafon anti-abuz: 1000 de invitați confirmați per invitație — strict și la adăugarea manuală, și la RSVP (invitatul vede „Lista de confirmări a acestei invitații e completă. Contactați direct mirii.”, organizatorul e anunțat). Refuzurile și „poate” nu sunt afectate.
 
 Limitele pachetelor trebuie **aplicate în cod**, nu doar declarate în model.
 

@@ -6,6 +6,7 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
 from core.models import GalleryAccessToken
@@ -25,6 +26,7 @@ from core.views.decoratori import noindex
 
 
 @noindex
+@ensure_csrf_cookie  # B89: JS-ul galeriei trimite POST-uri (acces, guestbook, upload) cu X-CSRFToken din cookie
 def galerie_publica_viewer(request, slug_or_id: str):
     invitatie = galerie_vizibila(request, slug_or_id)
     if not invitatie:

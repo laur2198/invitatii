@@ -98,7 +98,7 @@ def persoane_confirmate(invitatie) -> int:
 
 
 def peste_plafon_invitati(invitatie, in_plus: int = 0) -> bool:
-    """Plafonul anti-abuz: strict la adăugarea manuală; la RSVP invitatul nu e refuzat, organizatorul e anunțat."""
+    """Plafonul anti-abuz, strict peste tot: adăugarea manuală și confirmarea RSVP care l-ar depăși sunt refuzate."""
     return persoane_confirmate(invitatie) + in_plus > MAX_INVITATI
 
 

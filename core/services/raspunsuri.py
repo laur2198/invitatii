@@ -26,7 +26,7 @@ CAP_CSV = ["Nume", "Prenume", "Răspuns", "Email", "Persoane", "Meniu", "Alergii
 
 def adauga_manual(inv, post) -> str | None:
     """Răspuns adăugat de organizator; fără nume și prenume nu se salvează nimic.
-    Întoarce mesajul de eroare (peste plafonul anti-abuz de invitați — strict aici, soft la RSVP) sau None."""
+    Întoarce mesajul de eroare (peste plafonul anti-abuz de invitați — strict, ca la RSVP) sau None."""
     date = {camp: (post.get(camp) or "").strip() for camp in CAMPURI_MANUALE}
     if not (date["nume"] and date["prenume"]):
         return None
