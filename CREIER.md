@@ -14,7 +14,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 
 - Task: **S4 + S7 — backend fără design** · branch `s4-s7-backend` (din `s2-infra` = 0018989; PR #2 încă neunit pe GitHub la pornire, 2026-11-16)
   - [x] 0. Documente: B76–B78, B56/B72 → S8, B74 → S9, decizii, tabelul de prețuri din CLAUDE.md
-  - [ ] 1. B75 — `STATICFILES_DIRS` scos
+  - [x] 1. B75 — `STATICFILES_DIRS` scos
   - [ ] 2. B18 + B78 — înregistrare și login doar cu email; username aleator; termeni acceptați; email unic
   - [ ] 3. Onboarding (prenume miri, data exactă sau lună+an estimate, oraș, nr. invitați) → creează invitația
   - [ ] 4. B77 — checklist pe luni generat automat (`services/checklist.py`), recalculat la data exactă (lista aprobată înainte de commit)
@@ -135,7 +135,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B76 | 🟡 | `core/views/plati.py:58` `stripe_create_checkout` | `inv_id` e opțional, iar o invitație care nu e a userului e ignorată în tăcere → plata se poate face fără invitație. Cu plata per invitație (S7) clientul ar plăti și n-ar putea publica | S4/S7 backend (pasul 7) |
 | B77 | 🟢 | `requirements.txt` / `core/views/checklist.py:171` | `python-dateutil` nu e în `requirements.txt` (vine doar ca dependență a altor pachete); fără el sugestiile de checklist se creează fără termene, fără nicio eroare | S4/S7 backend (pasul 4) |
 | B78 | 🟢 | `utilizator/cont_sterge.html:168`, `views/cont.py:75`, `views/plati.py` `client_nume`, 4 emailuri, `plata/factura.html` | Ștergerea contului se confirmă cu username-ul; username-ul e și rezerva pentru numele afișat. Cu username generat (B18) userul nu-l știe | S4/S7 backend (pasul 2) |
-| B75 | 🟢 | `proiect/settings/base.py` `STATICFILES_DIRS` | `STATICFILES_DIRS = [core/static]` dublează finder-ul de aplicații (`core` e app) → `collectstatic` găsește fiecare fișier de două ori („Found another file with the destination path…”, ~150 de avertismente în CI). Inofensiv azi; de scos `STATICFILES_DIRS` (+ verificat MAPA statice) | S3 |
 | B74 | 🟢 | `core/templates/legal/privacy.html` | Pagina de confidențialitate pomenește dreptul la ștergere, dar nu dă pașii concreți („Cont → Setări → Șterge contul”) — Meta îi cere pentru „Data deletion instructions URL” al aplicației Facebook. Text juridic: decizia de conținut e a lui Laurențiu | S9 (pagini legale); textul trebuie gata înainte de aplicația Facebook (CE_FACE pasul 11) |
 | B72 | 🟡 | `proiect/settings/base.py` `GALLERY_MAX_*` + `static/public/gallery_public.js` | Galeria permite 10 fișiere × 25 MB într-o singură cerere (250 MB), dar Cloudflare Free/Pro acceptă max **100 MB pe cerere** → un invitat care încarcă multe clipuri primește 413 de la Cloudflare (nginx e setat tot la 100 MB). Soluție: upload câte un fișier pe cerere în JS (progres per fișier) sau limită totală ≤ 95 MB pe cerere | S8 (galerie) |
 | B56 | 🟡 | `core/services/galerie_upload.py` `_eroare_fisier` | Tipul fișierului e validat doar după `content_type` trimis de client, nu după conținut (magic bytes) → un fișier HTML/SVG declarat `image/jpeg` e acceptat. De validat cu PIL/`filetype` înainte de R2 | S8 (galerie, cu B72) — rămas din S2 |
@@ -184,6 +183,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
+| B75 | 2026-11-16 | _(acest commit)_ | `STATICFILES_DIRS` scos (dubla finder-ul de aplicații). Verificat: același set de fișiere colectate (diff gol), 0 avertismente „Found another file”, MAPA neschimbată |
 | B01 | 2026-11-15 | `c3b2942` | `requirements.txt` complet (cryptography, reportlab, django-ratelimit + pachetele din plan); `playwright` neadăugat (depinde de B13). Verificat în venv nou |
 | B02 | 2026-11-15 | `c3b2942` | Rezolvat de B01 (pachetul lipsea); cod neschimbat. Testele de login, inclusiv rate limit, trec |
 | B03 | 2026-11-15 | `eca310f` | `login(..., backend=ModelBackend)` la înregistrare |

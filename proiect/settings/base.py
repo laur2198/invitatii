@@ -97,7 +97,6 @@ USE_TZ = True
 # ── Fișiere statice ───────────────────────────────────────────────────────────
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_DIRS = [BASE_DIR / 'core' / 'static']
 STORAGES = {
     # Fișierele încărcate — două zone (core/stocare.py), alese pe câmp. Dev: ambele pe disc local
     # (MEDIA_ROOT). Prod (prod.py): R2, zona publică pe media.fioriuniti.ro, cea privată cu URL semnat.
