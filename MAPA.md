@@ -187,12 +187,12 @@
 | `/buget/` | `budget_summary` | core/views/buget/sumar.py:16 | `dashboard/budget/summary.html` | `BudgetCategory`<br>`BudgetItem`<br>`EventCollaborator`<br>`Invitatie`<br>`Raspunsuri` | `BudgetCurrencyForm` | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code`<br>`services.buget.seed_categorii_implicite`<br>`services.buget.sumar_buget` | — |
 | `/buget/categorie/<int:category_id>/` | `budget_category_detail` | core/views/buget/categorii.py:20 | `dashboard/budget/category_detail.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
 | `/buget/categorie/<int:category_id>/editare/` | `budget_category_edit` | core/views/buget/categorii.py:126 | `dashboard/budget/category_form.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | `BudgetCategoryForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
-| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:51 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/categorie/<int:category_id>/export/` | `budget_export_category` | core/views/buget/export.py:51 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm`<br>`services.buget._resolve_currency_code`<br>`services.csv_sigur.writer` | — |
 | `/buget/categorie/<int:category_id>/jos/` | `budget_category_move_down` | core/views/buget/categorii.py:202 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
 | `/buget/categorie/<int:category_id>/sterge/` | `budget_category_delete` | core/views/buget/categorii.py:157 | `dashboard/budget/category_confirm_delete.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
 | `/buget/categorie/<int:category_id>/sus/` | `budget_category_move_up` | core/views/buget/categorii.py:186 | — | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces.user_has_perm` | — |
 | `/buget/categorie/noua/` | `budget_category_create` | core/views/buget/categorii.py:81 | `dashboard/budget/category_form.html` | `BudgetCategory`<br>`EventCollaborator`<br>`Invitatie` | `BudgetCategoryForm` | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
-| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:14 | — | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code` | — |
+| `/buget/export/` | `budget_export_summary` | core/views/buget/export.py:14 | — | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code`<br>`services.csv_sigur.writer` | — |
 | `/buget/export/pdf/` | `budget_export_pdf` | core/views/buget/export.py:85 | — | `BudgetCategory`<br>`BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.acces.user_has_perm`<br>`services.buget._resolve_currency_code`<br>`services.buget_pdf.pdf_buget` | — |
 | `/buget/item/<int:item_id>/editare/` | `budget_item_edit` | core/views/buget/articole.py:52 | `dashboard/budget/item_form.html` | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | `BudgetItemForm` | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
 | `/buget/item/<int:item_id>/sterge/` | `budget_item_delete` | core/views/buget/articole.py:89 | `dashboard/budget/confirm_delete.html` | `BudgetItem`<br>`EventCollaborator`<br>`Invitatie` | — | `services.acces._get_accessible_events`<br>`services.acces.user_has_perm` | — |
@@ -295,7 +295,7 @@
 | `/inv/<str:slug_or_id>/playlist/sugestie/` | `playlist_sugestie` | core/views/playlist.py:42 | — | `MelodieSugerate` | — | — | — |
 | `/playlist/` | `playlist_dashboard` | core/views/playlist.py:91 | `utilizator/playlist.html` | `EventCollaborator`<br>`Invitatie`<br>`MelodieSugerate` | — | `services.acces._get_selected_event` | — |
 | `/playlist/<int:melodie_id>/sterge/` | `playlist_sterge` | core/views/playlist.py:108 | — | `EventCollaborator`<br>`Invitatie`<br>`MelodieSugerate` | — | `services.acces._get_accessible_events` | — |
-| `/playlist/export/csv/` | `playlist_export_csv` | core/views/playlist.py:118 | — | `EventCollaborator`<br>`Invitatie`<br>`MelodieSugerate` | — | `services.acces._get_selected_event` | — |
+| `/playlist/export/csv/` | `playlist_export_csv` | core/views/playlist.py:118 | — | `EventCollaborator`<br>`Invitatie`<br>`MelodieSugerate` | — | `services.acces._get_selected_event`<br>`services.csv_sigur.writer` | — |
 | `/playlist/export/pdf/` | `playlist_export_pdf` | core/views/playlist.py:136 | — | `EventCollaborator`<br>`Invitatie`<br>`MelodieSugerate` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-sondaje"></a>
@@ -308,7 +308,7 @@
 | `/sondaje/` | `sondaje_dashboard` | core/views/sondaje.py:41 | `utilizator/sondaje.html` | `EventCollaborator`<br>`Invitatie`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
 | `/sondaje/api/` | `sondaj_create` | core/views/sondaje.py:58 | — | `OptiuneSondaj`<br>`Sondaj` | — | — | — |
 | `/sondaje/api/<int:sondaj_id>/` | `sondaj_edit` | core/views/sondaje.py:80 | — | `EventCollaborator`<br>`Invitatie`<br>`Sondaj` | — | `services.acces._get_accessible_events` | — |
-| `/sondaje/export/csv/` | `sondaje_export_csv` | core/views/sondaje.py:170 | — | `EventCollaborator`<br>`Invitatie`<br>`RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
+| `/sondaje/export/csv/` | `sondaje_export_csv` | core/views/sondaje.py:170 | — | `EventCollaborator`<br>`Invitatie`<br>`RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event`<br>`services.csv_sigur.writer` | — |
 | `/sondaje/export/pdf/` | `sondaje_export_pdf` | core/views/sondaje.py:204 | — | `EventCollaborator`<br>`Invitatie`<br>`RaspunsSondaj`<br>`Sondaj` | — | `services.acces._get_selected_event` | — |
 
 <a id="f-ecard"></a>

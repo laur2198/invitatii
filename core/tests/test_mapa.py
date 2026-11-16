@@ -95,3 +95,17 @@ class Pagina:
         self.assertFalse({"emails/welcome.html", "emails/rsvp_notification.html", "emails/payment_receipt.html",
                           "emails/collaborator_invite.html", "emails/ecard_broadcast.html",
                           "emails/account_deleted.html", "emails/dar_receipt.html"} & nereferite)
+
+
+class ServiciiPrinModulTest(SimpleTestCase):
+    """Apelurile `modul.functie` (ex. `from core.services import csv_sigur` + `csv_sigur.writer(...)`) apar
+    în coloana Servicii, ca cele importate direct."""
+
+    def test_csv_sigur_writer_in_coloana_servicii(self):
+        from django.conf import settings
+
+        from core.services.mapa.analiza_cod import analizeaza_view
+        from core.views.buget.export import budget_export_summary
+        info = analizeaza_view(budget_export_summary, settings.BASE_DIR)
+        self.assertIn("services.csv_sigur.writer", info.servicii)
+        self.assertIn("services.acces._get_selected_event", info.servicii)  # importurile directe rămân

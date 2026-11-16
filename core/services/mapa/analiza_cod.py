@@ -52,6 +52,7 @@ class Colector(ast.NodeVisitor):
         self.sabloane = {}      # nume → prima linie unde apare
         self.nume = set()
         self.importuri = {}     # alias → (modul, nume, nivel)
+        self.atribute = set()   # (nume, atribut) pentru `modul.functie` (ex. csv_sigur.writer)
 
     def _adauga_sablon(self, text, linie):
         if e_nume_sablon(text):
@@ -76,6 +77,11 @@ class Colector(ast.NodeVisitor):
 
     def visit_Name(self, node):
         self.nume.add(node.id)
+
+    def visit_Attribute(self, node):
+        if isinstance(node.value, ast.Name):
+            self.atribute.add((node.value.id, node.attr))
+        self.generic_visit(node)
 
     def visit_ImportFrom(self, node):
         for alias in node.names:
@@ -106,12 +112,22 @@ def _rezolva(nume, spatiu_global, importuri, pachet):
 ADANCIME_SERVICII = 4  # cât de adânc urmărim apelurile între servicii
 
 
+def _obiecte_folosite(colector, spatiu_global, pachet):
+    """Obiectele la care se referă codul: nume simple și `modul.functie` când `modul` e un modul de servicii
+    (ex. `from core.services import csv_sigur` + `csv_sigur.writer(...)`)."""
+    for nume in colector.nume | set(colector.importuri):
+        yield _rezolva(nume, spatiu_global, colector.importuri, pachet)
+    for nume, atribut in sorted(colector.atribute):
+        modul = _rezolva(nume, spatiu_global, colector.importuri, pachet)
+        if inspect.ismodule(modul) and modul.__name__.startswith(MODULE_SERVICII):
+            yield getattr(modul, atribut, None)
+
+
 def _clasifica(info, colector, spatiu_global, pachet, *, directe=True, vizitate=None, adancime=0):
     """Modele, formulare și servicii folosite. Serviciile apelate sunt urmărite recursiv:
     template-urile și modelele lor se adaugă la view; coloana „Servicii” = doar apelurile directe."""
     vizitate = vizitate if vizitate is not None else set()
-    for nume in colector.nume | set(colector.importuri):
-        obj = _rezolva(nume, spatiu_global, colector.importuri, pachet)
+    for obj in _obiecte_folosite(colector, spatiu_global, pachet):
         if inspect.isclass(obj) and issubclass(obj, models.Model) and not obj._meta.abstract:
             info.modele.add(obj.__name__)
         elif inspect.isclass(obj) and issubclass(obj, BaseForm) and directe:

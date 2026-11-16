@@ -27,7 +27,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 12. Staging: `noindex` global + Basic Auth
   - [x] 13. `deploy/` (VPS, SSH doar cu cheie, fail2ban, ufw doar Cloudflare, nginx real_ip, systemd, deploy.sh, backup age → R2 14 zile, restaurare)
   - [x] 14. `deploy/CE_FACE_LAURENTIU.md`
-  - [ ] 15. (opțional) MAPA: apelurile `modul.functie` în coloana Servicii
+  - [x] 15. (opțional) MAPA: apelurile `modul.functie` în coloana Servicii
 
 - Task: **S1 — calitate (Q1–Q11)** · branch `s1-fundatie` (după PR #1)
   - [x] Q1. Șterge `core/utils.py` (logică de acces veche) — cod mort
