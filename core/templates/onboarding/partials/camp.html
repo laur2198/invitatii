@@ -1,0 +1,5 @@
+<div class="ob-field">
+  <label class="ob-label" for="{{ camp.id_for_label }}">{{ camp.label }}</label>
+  {{ camp }}
+  {% if camp.errors %}<div class="ob-error" role="alert">{{ camp.errors }}</div>{% endif %}
+</div>

@@ -17,6 +17,7 @@
 - [Pagini publice și blog](#f-public) — 9 rute
 - [Autentificare](#f-autentificare) — 7 rute
 - [Cont](#f-cont) — 5 rute
+- [Onboarding](#f-onboarding) — 1 rute
 - [Dashboard](#f-dashboard) — 2 rute
 - [Notificări](#f-notificari) — 4 rute
 - [Invitație, catalog și export](#f-invitatie) — 12 rute
@@ -92,6 +93,13 @@
 | `/cont/setari/` | `cont_setari` | core/views/cont.py:28 | `utilizator/cont_setari.html` | `EmailAddress`<br>`Profile` | `AccountPasswordChangeForm`<br>`ProfileInfoForm` | `services.verificare_email.email_verificat` | — |
 | `/cont/sterge/` | `cont_sterge` | core/views/cont.py:77 | `utilizator/cont_sterge.html` | `ActivityLog`<br>`BudgetItem`<br>`EmailAddress`<br>`EventCollaborator`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare`<br>`Profile`<br>`Purchase`<br>`SeatingPlan`<br>`Session`<br>`SocialAccount` | — | `services.cont.anonimizeaza_cont` | — |
 | `/cont/verificare-email/` | `cont_retrimite_verificare` | core/views/cont.py:164 | — | `EmailAddress` | — | `services.verificare_email.email_verificat`<br>`services.verificare_email.trimite_verificare` | — |
+
+<a id="f-onboarding"></a>
+### Onboarding
+
+| URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
+|---|---|---|---|---|---|---|---|
+| `/cont/onboarding/` | `onboarding` | core/views/onboarding.py:11 | `onboarding/onboarding.html` | `EventCollaborator`<br>`Invitatie`<br>`Profile` | `OnboardingForm` | `services.onboarding.are_nevoie_de_onboarding`<br>`services.onboarding.cere_termeni`<br>`services.onboarding.finalizeaza`<br>`services.onboarding.marcheaza_terminat` | `onboarding/onboarding.css`<br>`onboarding/onboarding.js` |
 
 <a id="f-dashboard"></a>
 ### Dashboard
@@ -476,6 +484,8 @@
 | `modele/riviera_blush.html` | 206 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/riviera_blush.css` | ales dinamic (DB) |
 | `modele/sage_botanical.html` | 240 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/sage_botanical.css` | ales dinamic (DB) |
 | `modele/velvet_ivory.html` | 261 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/velvet_ivory.css` | ales dinamic (DB)<br>⚠️ peste 250 linii |
+| `onboarding/onboarding.html` | 72 | `base.html` | `onboarding/partials/camp.html` | `onboarding/onboarding.css`<br>`onboarding/onboarding.js` | — |
+| `onboarding/partials/camp.html` | 5 | — | — | — | — |
 | `partials/turnstile.html` | 5 | — | — | — | — |
 | `plata/cancel.html` | 113 | `base.html` | — | — | — |
 | `plata/factura.html` | 86 | — | — | — | — |
@@ -543,6 +553,8 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `img/placeholder-4x3.png` | 4.4 | `core/templates/public/blog.html` |
 | `manifest.json` | 0.4 | `core/templates/base.html`<br>`core/templates/utilizator/base_dashboard.html` |
 | `og-image.png` | 15.7 | `core/templates/catalog.html`<br>`core/templates/contact.html`<br>`core/templates/index.html`<br>`core/templates/preturi.html` |
+| `onboarding/onboarding.css` | 2.0 | `core/templates/onboarding/onboarding.html` |
+| `onboarding/onboarding.js` | 0.7 | `core/templates/onboarding/onboarding.html` |
 | `preview_templates_css/aniversare_bloom.css` | 7.1 | `core/templates/modele/aniversare_bloom.html` |
 | `preview_templates_css/aniversare_garden.css` | 8.7 | `core/templates/modele/aniversare_garden.html` |
 | `preview_templates_css/aniversare_noir.css` | 7.7 | `core/templates/modele/aniversare_noir.html` |
@@ -587,7 +599,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `GuestbookMessage` | core/models/galerie.py:86 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
 | `HotelRecomandat` | core/models/transport.py:27 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
 | `Invitatie` | core/models/invitatie.py:21 | `owner` → `User` (FK, CASCADE, `invitatii`) |
-| `InvitatieView` | core/models/invitatie.py:202 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
+| `InvitatieView` | core/models/invitatie.py:210 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |
 | `MelodieSugerate` | core/models/playlist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `melodii_sugerate`) |
 | `MomentEveniment` | core/models/desfasurator.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `momente`) |
 | `Notificare` | core/models/notificari.py:9 | `invitation` → `Invitatie` (FK, CASCADE, `notificari`)<br>`user` → `User` (FK, CASCADE, `notificari`) |

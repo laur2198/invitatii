@@ -39,6 +39,9 @@ class Invitatie(models.Model):
     intro_miri = models.CharField(max_length=255, blank=True, default="")
     gand_miri = models.CharField(max_length=255, blank=True, default="")
     data_nunti = models.DateField(blank=True, null=True)
+    # Onboarding, „Nu avem încă data”: luna + anul estimate, salvate ca prima zi a lunii. Data exactă
+    # (`data_nunti`) are prioritate oriunde e completată — vezi `data_referinta`.
+    data_estimata = models.DateField(blank=True, null=True)
     oras = models.CharField(max_length=255, blank=True, default="")
 
     link_personalizat = models.SlugField(
@@ -159,6 +162,11 @@ class Invitatie(models.Model):
     def titlu_eveniment(self) -> str:
         """Titlul scurt al evenimentului, generat din prenumele cuplului."""
         return str(self)
+
+    @property
+    def data_referinta(self):
+        """Data după care se calculează termenele: cea exactă, altfel cea estimată (lună + an)."""
+        return self.data_nunti or self.data_estimata
 
     @property
     def public_path(self) -> str:

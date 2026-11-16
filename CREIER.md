@@ -16,7 +16,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 0. Documente: B76–B78, B56/B72 → S8, B74 → S9, decizii, tabelul de prețuri din CLAUDE.md
   - [x] 1. B75 — `STATICFILES_DIRS` scos
   - [x] 2. B18 + B78 (+ B79 găsit pe drum) — înregistrare și login doar cu email; username aleator; termeni acceptați; email unic
-  - [ ] 3. Onboarding (prenume miri, data exactă sau lună+an estimate, oraș, nr. invitați) → creează invitația
+  - [x] 3. Onboarding (prenume miri, data exactă sau lună+an estimate, oraș, nr. invitați) → creează invitația (`Invitatie.data_estimata`, 0056)
   - [ ] 4. B77 — checklist pe luni generat automat (`services/checklist.py`), recalculat la data exactă (lista aprobată înainte de commit)
   - [ ] 5. B46 — redirect în onboarding (clasic, social, plasă de siguranță); `next` sigur are prioritate
   - [ ] 6. Starea „publicată” (`publicata_la`): public 404 pentru nepublicate, preview pentru owner/colaboratori
