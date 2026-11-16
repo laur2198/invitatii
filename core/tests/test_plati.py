@@ -166,8 +166,11 @@ class SuccessTest(BazaPlati):
 
 @override_settings(STRIPE_WEBHOOK_SECRET=SECRET_WEBHOOK)
 class WebhookTest(BazaPlati):
-    def _eveniment(self, purchase_id, tip="checkout.session.completed", payment_status="paid"):
-        return json.dumps({"id": "evt_1", "object": "event", "type": tip, "data": {"object": {
+    def _eveniment(self, purchase_id, tip="checkout.session.completed", payment_status="paid", eveniment_id=None):
+        # Stripe dă fiecărui eveniment un id unic; același id de două ori = retrimitere (idempotență).
+        self._nr_eveniment = getattr(self, "_nr_eveniment", 0) + 1
+        eveniment_id = eveniment_id or f"evt_test_{self._nr_eveniment}"
+        return json.dumps({"id": eveniment_id, "object": "event", "type": tip, "data": {"object": {
             "object": "checkout.session", "payment_intent": "pi_9", "payment_status": payment_status,
             "metadata": {"purchase_id": str(purchase_id)}}}})
 

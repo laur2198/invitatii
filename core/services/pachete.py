@@ -40,7 +40,7 @@ MAX_INVITATI = 1000  # plafon anti-abuz per invitație, același pentru toate pa
 
 PACHET_MINIM = {  # pentru mesajele „ai nevoie de…”
     PUBLICARE: "Esențial", COLABORATORI: "Complet", EXPORTURI: "Complet",
-    SABLOANE_PREMIUM: "Premium", FARA_BRANDING: "Premium", GALERIE: "Premium sau add-on-ul Galerie",
+    SABLOANE_PREMIUM: "Premium", FARA_BRANDING: "Premium", GALERIE: "Premium (sau add-on-ul Galerie, pentru Esențial)",
 }
 DESCRIERE = {
     PUBLICARE: "Publicarea invitației", COLABORATORI: "Colaboratorii", EXPORTURI: "Exporturile",

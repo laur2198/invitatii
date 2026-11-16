@@ -9,6 +9,16 @@
   <h1 style="font-size:1.75rem;color:#172A1E;">Funcție disponibilă cu pachetul {{ pachet_minim }}</h1>
   <p>{{ mesaj }}</p>
   <p>Organizarea rămâne gratuită: buget, checklist, desfășurător, invitați și plan de mese.</p>
+  {% if oferta and poate_plati %}
+  <form method="post" action="{% url 'stripe_create_checkout' %}" style="margin-top:1.5rem;">
+    {% csrf_token %}
+    <input type="hidden" name="plan_slug" value="{{ oferta.plan.slug }}">
+    <input type="hidden" name="inv_id" value="{{ invitation.pk }}">
+    <button type="submit" style="min-height:44px;padding:0 1.25rem;background:#172A1E;color:#fff;border:0;border-radius:.5rem;font-weight:700;font-size:1rem;cursor:pointer;">{{ oferta.eticheta }}</button>
+  </form>
+  {% elif oferta %}
+  <p><strong>{{ oferta.eticheta }}</strong> — proprietarul invitației poate face upgrade-ul.</p>
+  {% endif %}
   <p style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem;">
     <a href="{{ url_preturi }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 1.25rem;background:#172A1E;color:#fff;border-radius:.5rem;text-decoration:none;font-weight:700;">Vezi pachetele</a>
     <a href="{% url 'invitatie_hub' invitation.pk %}" style="display:inline-flex;align-items:center;min-height:44px;color:#172A1E;">Înapoi la invitație</a>

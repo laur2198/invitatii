@@ -19,10 +19,11 @@ class PreturiTest(TestCase):
         self.assertEqual(preturi, {s: Decimal(v) for s, v in PRETURI_OFICIALE.items()})
         self.assertTrue(all(p.currency == "RON" for p in Plan.objects.all()))
 
-    def test_galeria_e_add_on_inactiv_pana_in_s7(self):
+    def test_galeria_e_add_on_activ_din_s7_doar_pentru_esential(self):
         galerie = Plan.objects.get(slug="galerie")
-        self.assertFalse(galerie.is_active)
+        self.assertTrue(galerie.is_active)  # S7: se cumpără (doar pe Esențial — services/oferte.py)
         self.assertEqual(galerie.max_events, 0)
+        self.assertIn("Esențial", galerie.description)
 
     def test_pagina_de_preturi_arata_cele_3_pachete(self):
         response = self.client.get(reverse("preturi"))

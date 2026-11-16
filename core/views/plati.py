@@ -13,9 +13,9 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from core.models import Invitatie, Plan, Purchase
-from core.services import pachete
+from core.services import oferte, pachete
 from core.services.parametri import uuid_valid
-from core.services.plati import confirma_plata, trimite_bon
+from core.services.plati import confirma_plata, linii_checkout, proceseaza_eveniment, trimite_bon
 from core.services.utilizator import nume_afisat
 from core.services.verificare_email import poate_plati, trimite_verificare
 
@@ -44,6 +44,10 @@ def preturi_viewer(request):
     invitatie = proprii.filter(id=inv_id).first() if inv_id else None
     if invitatie is None and proprii.count() == 1:
         invitatie = proprii.first()
+    if invitatie:
+        for plan in plans:  # oferta pentru invitația aleasă: preț, upgrade cu diferența sau motivul refuzului
+            plan.oferta = (oferte.oferta_galerie(invitatie) if plan.slug == Plan.SLUG_GALERIE else None) \
+                or oferte.oferta_sau_motiv(invitatie, plan)
     return render(request, "preturi.html", {
         "plans": plans,
         "invitatie_aleasa": invitatie,
@@ -51,23 +55,6 @@ def preturi_viewer(request):
         "pachet_curent": pachete.drepturi(invitatie).pachet if invitatie else "",
         "sidebar_active": "",
     })
-
-
-def _refuz_checkout(plan, invitatie):
-    """B76 + B12: motivul pentru care nu se poate cumpăra planul pentru invitație, sau None."""
-    if invitatie is None:
-        return "Alegeți invitația pentru care cumpărați pachetul."
-    d = pachete.drepturi(invitatie)
-    if plan.slug == Plan.SLUG_GALERIE:
-        if d.are(pachete.GALERIE):
-            return "Invitația are deja galeria inclusă."
-        if not d.are(pachete.PUBLICARE):
-            return "Add-on-ul Galerie se adaugă la pachetul Esențial sau Complet."
-        return None
-    curent = Plan.objects.filter(slug=d.pachet).first()
-    if curent and (curent.order, curent.price) >= (plan.order, plan.price):
-        return f"Invitația are deja pachetul {curent.name}."
-    return None
 
 
 @login_required
@@ -89,38 +76,24 @@ def stripe_create_checkout(request):
         return redirect("preturi")
 
     invitation = Invitatie.objects.filter(id=inv_id, owner=request.user).first() if inv_id else None
-    refuz = _refuz_checkout(plan, invitation)
-    if refuz:
-        messages.error(request, refuz)
+    try:
+        oferta = oferte.oferta(invitation, plan)
+    except oferte.Refuz as refuz:
+        messages.error(request, str(refuz))
         return redirect(f"{reverse('preturi')}?inv={invitation.id}" if invitation else "preturi")
 
-    # Crează Purchase pending
     purchase = Purchase.objects.create(
-        user=request.user,
-        client_nume=nume_afisat(request.user),
-        client_email=request.user.email,
-        plan=plan,
-        invitation=invitation,
-        status=Purchase.STATUS_PENDING,
-        amount=plan.price,
-        currency=plan.currency,
+        user=request.user, client_nume=nume_afisat(request.user), client_email=request.user.email,
+        plan=plan, invitation=invitation, status=Purchase.STATUS_PENDING, tip=oferta.tip,
+        amount=oferta.pret, currency=plan.currency,
     )
+    if oferta.gratuita:  # suma plătită acoperă deja pachetul țintă: upgrade gratuit, fără Stripe
+        confirma_plata(purchase.pk, "")
+        messages.success(request, f"Upgrade la {plan.name} aplicat gratuit: ați plătit deja cât costă.")
+        return redirect("invitatie_hub", pk=invitation.pk)
 
     stripe = _get_stripe()
-
-    # Dacă planul are stripe_price_id configurat folosim acel price,
-    # altfel creăm un price inline (util în dev înainte de a configura Stripe)
-    if plan.stripe_price_id:
-        line_items = [{"price": plan.stripe_price_id, "quantity": 1}]
-    else:
-        line_items = [{
-            "price_data": {
-                "currency": plan.currency.lower(),
-                "unit_amount": int(plan.price * 100),
-                "product_data": {"name": f"Fiori Uniti — {plan.name}"},
-            },
-            "quantity": 1,
-        }]
+    line_items = linii_checkout(oferta)
 
     try:
         session = stripe.checkout.Session.create(
@@ -135,6 +108,7 @@ def stripe_create_checkout(request):
                 "purchase_id": str(purchase.id),
                 "user_id": str(request.user.id),
                 "plan_slug": plan.slug,
+                "tip": oferta.tip,
             },
             customer_email=request.user.email or None,
         )
@@ -198,13 +172,8 @@ def stripe_webhook(request):
         return HttpResponse(status=400)
 
     # B66: obiectele stripe>=14 nu mai au .get(); după verificarea semnăturii citim JSON-ul simplu.
-    event = json.loads(request.body)
-    if event.get("type") == "checkout.session.completed":
-        session = event.get("data", {}).get("object", {})
-        purchase_id = (session.get("metadata") or {}).get("purchase_id")
-        if purchase_id and session.get("payment_status") == "paid":
-            confirma_plata(purchase_id, session.get("payment_intent") or "")
-
+    # Idempotent: același eveniment de două ori = o singură procesare (services/plati.proceseaza_eveniment).
+    proceseaza_eveniment(json.loads(request.body))
     return HttpResponse(status=200)
 
 

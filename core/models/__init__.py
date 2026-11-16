@@ -15,7 +15,7 @@ from .invitati import GrupInvitati, Raspunsuri  # noqa: F401
 from .invitatie import HHMM_HELP, Invitatie, InvitatieView, _ActiveInvitatieManager  # noqa: F401
 from .mese import SeatingPlan  # noqa: F401
 from .notificari import Notificare  # noqa: F401
-from .plati import Plan, Purchase  # noqa: F401
+from .plati import EvenimentStripe, Plan, Purchase  # noqa: F401
 from .playlist import MelodieSugerate, VotMelodie  # noqa: F401
 from .sabloane import Templates  # noqa: F401
 from .sondaje import OptiuneSondaj, RaspunsSondaj, Sondaj  # noqa: F401

@@ -261,14 +261,14 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/cont/plati/` | `plati` | core/views/plati.py:212 | `utilizator/plati.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:237 | `plata/factura.html` | `Purchase` | — | — | — |
-| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:222 | — | `Notificare`<br>`Purchase` | — | `services.plati.trimite_bon` | — |
-| `/preturi/` | `preturi` | core/views/plati.py:38 | `preturi.html` | `Plan`<br>`Purchase` | — | `services.pachete.drepturi`<br>`services.parametri.uuid_valid` | — |
-| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:177 | `plata/cancel.html` | — | — | — | — |
-| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:75 | — | `EmailAddress`<br>`Invitatie`<br>`Plan`<br>`Purchase` | — | `services.parametri.uuid_valid`<br>`services.utilizator.nume_afisat`<br>`services.verificare_email.poate_plati`<br>`services.verificare_email.trimite_verificare` | — |
-| `/stripe/success/` | `stripe_success` | core/views/plati.py:153 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
-| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:183 | — | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
+| `/cont/plati/` | `plati` | core/views/plati.py:181 | `utilizator/plati.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/factura/` | `factura_download` | core/views/plati.py:206 | `plata/factura.html` | `Purchase` | — | — | — |
+| `/cont/plati/<int:purchase_id>/retrimite-bon/` | `plati_retrimite_bon` | core/views/plati.py:191 | — | `Notificare`<br>`Purchase` | — | `services.plati.trimite_bon` | — |
+| `/preturi/` | `preturi` | core/views/plati.py:38 | `preturi.html` | `Plan`<br>`Purchase` | — | `services.oferte.oferta_galerie`<br>`services.oferte.oferta_sau_motiv`<br>`services.pachete.drepturi`<br>`services.parametri.uuid_valid` | — |
+| `/stripe/cancel/` | `stripe_cancel` | core/views/plati.py:151 | `plata/cancel.html` | — | — | — | — |
+| `/stripe/checkout/` | `stripe_create_checkout` | core/views/plati.py:62 | — | `EmailAddress`<br>`Invitatie`<br>`Notificare`<br>`Plan`<br>`Purchase` | — | `services.oferte.oferta`<br>`services.parametri.uuid_valid`<br>`services.plati.confirma_plata`<br>`services.plati.linii_checkout`<br>`services.utilizator.nume_afisat`<br>`services.verificare_email.poate_plati`<br>`services.verificare_email.trimite_verificare` | — |
+| `/stripe/success/` | `stripe_success` | core/views/plati.py:127 | `plata/success.html` | `Notificare`<br>`Purchase` | — | `services.plati.confirma_plata` | — |
+| `/stripe/webhook/` | `stripe_webhook` | core/views/plati.py:157 | — | `EvenimentStripe` | — | `services.plati.proceseaza_eveniment` | — |
 
 <a id="f-suport"></a>
 ### Suport
@@ -488,12 +488,12 @@
 | `modele/velvet_ivory.html` | 261 | — | `modele/_public_head.html`<br>`modele/_public_nav.html`<br>`modele/partials/gallery_strip.html`<br>`modele/partials/rsvp_form.html` | `preview_templates_css/velvet_ivory.css` | ales dinamic (DB)<br>⚠️ peste 250 linii |
 | `onboarding/onboarding.html` | 72 | `base.html` | `onboarding/partials/camp.html` | `onboarding/onboarding.css`<br>`onboarding/onboarding.js` | — |
 | `onboarding/partials/camp.html` | 5 | — | — | — | — |
-| `pachete/necesar.html` | 17 | `base.html` | — | — | — |
+| `pachete/necesar.html` | 27 | `base.html` | — | — | — |
 | `partials/turnstile.html` | 5 | — | — | — | — |
 | `plata/cancel.html` | 113 | `base.html` | — | — | — |
 | `plata/factura.html` | 86 | — | — | — | — |
 | `plata/success.html` | 132 | `base.html` | — | — | — |
-| `preturi.html` | 494 | `base.html` | — | — | ⚠️ peste 250 linii |
+| `preturi.html` | 496 | `base.html` | — | — | ⚠️ peste 250 linii |
 | `public/blog.html` | 162 | `base.html` | — | — | — |
 | `public/blog_articol.html` | 128 | `base.html` | — | — | — |
 | `public/dar_digital_public.html` | 188 | — | — | — | — |
@@ -596,6 +596,7 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `ContactRequest` | core/models/suport.py:5 | — |
 | `DarDigital` | core/models/dar_digital.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
 | `DaruriPrimite` | core/models/dar_digital.py:32 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
+| `EvenimentStripe` | core/models/plati.py:89 | — |
 | `EventCollaborator` | core/models/colaboratori.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
 | `GalleryAccessToken` | core/models/galerie.py:49 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
 | `GalleryMedia` | core/models/galerie.py:14 | `access_token` → `GalleryAccessToken` (FK, SET_NULL, `media`)<br>`invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
@@ -640,8 +641,8 @@ _nimic_
 
 ### View-uri fără rută (candidați de cod mort → CREIER.md) (2)
 
-- `lipseste` — core/views/pachet_necesar.py:30
-- `pachet_necesar` — core/views/pachet_necesar.py:18
+- `lipseste` — core/views/pachet_necesar.py:36
+- `pachet_necesar` — core/views/pachet_necesar.py:19
 
 ### Template-uri nereferite (candidați de cod mort → CREIER.md) (1)
 
@@ -669,7 +670,7 @@ _nimic_
 - core/templates/utilizator/checklist.html — 572 linii (limită 250)
 - core/templates/utilizator/grupuri.html — 519 linii (limită 250)
 - core/templates/utilizator/invitatie_hub.html — 515 linii (limită 250)
-- core/templates/preturi.html — 494 linii (limită 250)
+- core/templates/preturi.html — 496 linii (limită 250)
 - core/templates/utilizator/dar_digital.html — 494 linii (limită 250)
 - core/templates/utilizator/timeline.html — 487 linii (limită 250)
 - core/templates/utilizator/invitatiile_mele.html — 475 linii (limită 250)

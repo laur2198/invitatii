@@ -2,7 +2,6 @@
 (B20: Google se unește automat cu contul existent la același email verificat, Facebook nu)."""
 import re
 from datetime import date
-from decimal import Decimal
 from types import SimpleNamespace
 from unittest import mock
 
@@ -18,10 +17,10 @@ from django.core import mail
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
-from core.models import Plan, Profile, Purchase
+from core.models import Profile, Purchase
 from core.services.verificare_email import email_verificat, poate_publica
 
-from .helpers import PAROLA_TEST, creeaza_invitatie, creeaza_user
+from .helpers import PAROLA_TEST, creeaza_invitatie, creeaza_user, plan_test
 
 SITE = "https://fioriuniti.ro"
 
@@ -60,12 +59,12 @@ class VerificareLaInregistrareTest(TestCase):
 class PlataCereEmailConfirmatTest(TestCase):
     def setUp(self):
         self.user = creeaza_user("ana")
-        self.plan = Plan.objects.create(name="Complet", slug="complet-t", price=Decimal("299"))
+        self.plan = plan_test("complet")
         self.client.force_login(self.user)
 
     def test_fara_confirmare_nu_ajunge_la_stripe(self):
         with mock.patch("core.views.plati._get_stripe") as stripe, self.captureOnCommitCallbacks(execute=True):
-            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet-t"})
+            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet"})
         self.assertRedirects(r, reverse("preturi"), fetch_redirect_response=False)
         stripe.assert_not_called()
         self.assertFalse(Purchase.objects.exists())
@@ -77,7 +76,7 @@ class PlataCereEmailConfirmatTest(TestCase):
         sesiune = SimpleNamespace(id="cs_1", url="https://checkout.stripe.test/x")
         stripe = SimpleNamespace(checkout=SimpleNamespace(Session=mock.Mock(**{"create.return_value": sesiune})))
         with mock.patch("core.views.plati._get_stripe", return_value=stripe):
-            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet-t", "inv_id": str(inv.pk)})
+            r = self.client.post(reverse("stripe_create_checkout"), {"plan_slug": "complet", "inv_id": str(inv.pk)})
         self.assertRedirects(r, "https://checkout.stripe.test/x", fetch_redirect_response=False)
 
 

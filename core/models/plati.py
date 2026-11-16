@@ -45,6 +45,10 @@ class Purchase(models.Model):
         (STATUS_FAILED,   'Eșuat'),
         (STATUS_REFUNDED, 'Rambursat'),
     ]
+    TIP_PACHET  = 'pachet'    # primul pachet al invitației, preț întreg
+    TIP_UPGRADE = 'upgrade'   # pachet superior: prețul țintă minus tot ce s-a plătit pentru invitație
+    TIP_ADDON   = 'addon'     # add-on-ul Galerie (doar pe Esențial)
+    TIP_CHOICES = [(TIP_PACHET, 'Pachet'), (TIP_UPGRADE, 'Upgrade'), (TIP_ADDON, 'Add-on')]
 
     # SET_NULL: plata rămâne și după ștergerea contului (obligație fiscală, B11).
     user                      = models.ForeignKey(
@@ -58,6 +62,7 @@ class Purchase(models.Model):
         Invitatie, on_delete=models.SET_NULL, null=True, blank=True, related_name='purchases'
     )
     status                    = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    tip                       = models.CharField(max_length=10, choices=TIP_CHOICES, default=TIP_PACHET)
     amount                    = models.DecimalField(max_digits=8, decimal_places=2)
     currency                  = models.CharField(max_length=10, default='RON')
     stripe_session_id         = models.CharField(max_length=300, blank=True)
@@ -79,3 +84,16 @@ class Purchase(models.Model):
         if payment_intent_id:
             self.stripe_payment_intent_id = payment_intent_id
         self.save(update_fields=['status', 'paid_at', 'stripe_payment_intent_id'])
+
+
+class EvenimentStripe(models.Model):
+    """Evenimentele de webhook deja procesate: Stripe poate retrimite același eveniment (idempotență)."""
+    id = models.CharField(primary_key=True, max_length=255)  # evt_...
+    tip = models.CharField(max_length=100)
+    primit_la = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-primit_la']
+
+    def __str__(self):
+        return f"{self.tip} {self.id}"

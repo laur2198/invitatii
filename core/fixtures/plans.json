@@ -75,14 +75,14 @@
       "stripe_price_id": "",
       "name": "Galerie",
       "slug": "galerie",
-      "description": "Add-on pentru Esențial și Complet: galerie foto/video cu upload de la invitați.",
+      "description": "Add-on pentru Esențial: galerie foto/video cu upload de la invitați (50 GB). Pentru Complet, galeria vine cu upgrade-ul la Premium.",
       "price": "199.00",
       "features_json": [
         "Galerie foto/video",
         "Upload de la invitați",
         "Guestbook"
       ],
-      "is_active": false,
+      "is_active": true,
       "order": 4
     }
   }

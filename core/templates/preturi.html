@@ -348,10 +348,12 @@
         {% if request.user.is_authenticated %}
           {% if plan.slug == pachet_curent %}
             <p class="pr-period">Pachetul actual al invitației</p>
+          {% elif invitatie_aleasa and not plan.oferta.eticheta %}
+            <p class="pr-period">{{ plan.oferta }}</p>
           {% else %}
           <form method="post" action="{% url 'stripe_create_checkout' %}">
             {% csrf_token %}
-            <input type="hidden" name="plan_slug" value="{{ plan.slug }}">
+            <input type="hidden" name="plan_slug" value="{{ plan.oferta.plan.slug|default:plan.slug }}">
             {% if invitatie_aleasa %}
               <input type="hidden" name="inv_id" value="{{ invitatie_aleasa.id }}">
             {% elif invitatii_proprii %}
@@ -360,7 +362,7 @@
                 {% for inv in invitatii_proprii %}<option value="{{ inv.id }}">{{ inv }}</option>{% endfor %}
               </select>
             {% endif %}
-            <button type="submit" class="pr-cta">Cumpără {{ plan.name }}</button>
+            <button type="submit" class="pr-cta">{% if plan.oferta.eticheta %}{{ plan.oferta.eticheta }}{% else %}Cumpără {{ plan.name }}{% endif %}</button>
           </form>
           {% endif %}
         {% else %}
