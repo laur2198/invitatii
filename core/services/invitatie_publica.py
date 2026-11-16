@@ -1,5 +1,4 @@
 """Servicii: pagina publică a invitației — găsire, expirare, parolă, vizualizări, starea RSVP."""
-import hashlib
 import logging
 from datetime import date
 from uuid import UUID
@@ -11,6 +10,7 @@ from django.http import Http404
 from core.models import Invitatie, InvitatieView
 
 from .galerie_acces import _build_gallery_access_url, _gallery_session_key
+from .limite import hash_ip
 
 logger = logging.getLogger(__name__)
 
@@ -71,11 +71,9 @@ def inregistreaza_vizualizare(request, inv) -> None:
     e_proprietar = request.user.is_authenticated and inv.owner_id == request.user.id
     if e_bot or e_proprietar:
         return
-    ip = (request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
-          or request.META.get("REMOTE_ADDR", ""))
     dispozitiv = "mobile" if "mobile" in ua.lower() else ("tablet" if "tablet" in ua.lower() else "desktop")
     prima = not InvitatieView.objects.filter(invitatie=inv).exists()
-    InvitatieView.objects.create(invitatie=inv, ip_hash=hashlib.sha256(ip.encode()).hexdigest(),
+    InvitatieView.objects.create(invitatie=inv, ip_hash=hash_ip(request, sare=str(inv.pk)),
                                  device=dispozitiv)
     if prima:
         from core.notificari import notifica_prima_vizualizare

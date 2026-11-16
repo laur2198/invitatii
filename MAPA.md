@@ -41,7 +41,7 @@
 - [Etichete (ascuns la lansare)](#f-etichete) — 2 rute
 - [Statistici extinse (ascuns la lansare)](#f-statistici-extinse) — 1 rute
 - [SEO (sitemap, robots)](#f-seo) — 2 rute
-- [Login social (django-allauth)](#f-social) — 29 rute
+- [Login social (django-allauth)](#f-social) — 32 rute
 
 **Restul hărții**
 
@@ -58,28 +58,28 @@
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/` | `home` | core/views/public.py:46 | `index.html` | `GalleryMedia`<br>`Invitatie` | — | — | — |
-| `/blog/` | `blog` | core/views/public.py:22 | `public/blog.html` | `ArticolBlog` | — | — | — |
-| `/blog/<slug:slug>/` | `blog_articol` | core/views/public.py:36 | `public/blog_articol.html` | `ArticolBlog` | — | — | — |
-| `/confidentialitate/` | `privacy` | core/views/public.py:59 | `legal/privacy.html` | — | — | — | — |
-| `/contact/` | `contact` | core/views/public.py:63 | `contact.html` | — | — | — | — |
-| `/contact/submit/` | `contact_submit` | core/views/public.py:68 | — | `ContactRequest` | — | `services.contact.date_din_cerere`<br>`services.contact.salveaza_si_anunta`<br>`services.contact.valideaza` | — |
-| `/despre/` | `despre` | core/views/public.py:18 | `public/despre.html` | — | — | — | — |
-| `/galerie-foto/` | `galerie_landing` | core/views/public.py:13 | `public/galerie_landing.html` | `GalleryMedia` | — | — | — |
-| `/termeni/` | `terms` | core/views/public.py:55 | `legal/terms.html` | — | — | — | — |
+| `/` | `home` | core/views/public.py:47 | `index.html` | `GalleryMedia`<br>`Invitatie` | — | — | — |
+| `/blog/` | `blog` | core/views/public.py:23 | `public/blog.html` | `ArticolBlog` | — | — | — |
+| `/blog/<slug:slug>/` | `blog_articol` | core/views/public.py:37 | `public/blog_articol.html` | `ArticolBlog` | — | — | — |
+| `/confidentialitate/` | `privacy` | core/views/public.py:60 | `legal/privacy.html` | — | — | — | — |
+| `/contact/` | `contact` | core/views/public.py:64 | `contact.html` | — | — | — | — |
+| `/contact/submit/` | `contact_submit` | core/views/public.py:69 | — | `ContactRequest` | — | `services.contact.date_din_cerere`<br>`services.contact.salveaza_si_anunta`<br>`services.contact.valideaza`<br>`services.limite.contact_limitat` | — |
+| `/despre/` | `despre` | core/views/public.py:19 | `public/despre.html` | — | — | — | — |
+| `/galerie-foto/` | `galerie_landing` | core/views/public.py:14 | `public/galerie_landing.html` | `GalleryMedia` | — | — | — |
+| `/termeni/` | `terms` | core/views/public.py:56 | `legal/terms.html` | — | — | — | — |
 
 <a id="f-autentificare"></a>
 ### Autentificare
 
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
-| `/login/` | `login` | core/views/autentificare.py:43 | `login.html` | — | `AuthenticationForm` | — | — |
+| `/login/` | `login` | core/views/autentificare.py:49 | `login.html` | — | `AuthenticationForm` | `services.limite.login_limitat` | — |
 | `/logout/` | `logout` | pachet: `django.contrib.auth.views.LogoutView` | `registration/logged_out.html (implicit pachet)` | — | — | — | — |
-| `/parola/resetare/` | `password_reset` | pachet: `django.contrib.auth.views.PasswordResetView` | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | — | — | — |
+| `/parola/resetare/` | `password_reset` | core/views/autentificare.py:83 | `auth/password_reset.html`<br>`auth/password_reset_email.txt`<br>`auth/password_reset_subject.txt` | — | `PasswordResetForm` | `services.limite.resetare_limitata` | — |
 | `/parola/resetare/<uidb64>/<token>/` | `password_reset_confirm` | pachet: `django.contrib.auth.views.PasswordResetConfirmView` | `auth/password_reset_confirm.html` | — | — | — | — |
 | `/parola/resetare/gata/` | `password_reset_complete` | pachet: `django.contrib.auth.views.PasswordResetCompleteView` | `auth/password_reset_complete.html` | — | — | — | — |
 | `/parola/resetare/trimis/` | `password_reset_done` | pachet: `django.contrib.auth.views.PasswordResetDoneView` | `auth/password_reset_done.html` | — | — | — | — |
-| `/register/` | `register` | core/views/autentificare.py:18 | `register.html` | `Notificare` | `SignupForm` | `notificari.notifica_bun_venit` | — |
+| `/register/` | `register` | core/views/autentificare.py:20 | `register.html` | `Notificare` | `SignupForm` | `notificari.notifica_bun_venit`<br>`services.limite.inregistrare_limitata` | — |
 
 <a id="f-cont"></a>
 ### Cont
@@ -371,7 +371,7 @@
 <a id="f-social"></a>
 ### Login social (django-allauth)
 
-29 rute din pachet extern, sub `/social/`. Doar URL și nume (view-urile nu sunt codul nostru).
+32 rute din pachet extern, sub `/social/`. Doar URL și nume (view-urile nu sunt codul nostru).
 
 | URL | Nume |
 |---|---|
@@ -389,16 +389,19 @@
 | `/social/google/login/callback/` | `google_callback` |
 | `/social/google/login/token/` | `google_login_by_token` |
 | `/social/inactive/` | `account_inactive` |
+| `/social/login/` | — |
 | `/social/login/` | `account_login` |
 | `/social/login/code/confirm/` | `account_confirm_login_code` |
 | `/social/logout/` | `account_logout` |
 | `/social/password/change/` | `account_change_password` |
+| `/social/password/reset/` | — |
 | `/social/password/reset/` | `account_reset_password` |
 | `/social/password/reset/done/` | `account_reset_password_done` |
 | `/social/password/reset/key/(?P<uidb36>[0-9A-Za-z]+)-(?P<key>.+)/` | `account_reset_password_from_key` |
 | `/social/password/reset/key/done/` | `account_reset_password_from_key_done` |
 | `/social/password/set/` | `account_set_password` |
 | `/social/reauthenticate/` | `account_reauthenticate` |
+| `/social/signup/` | — |
 | `/social/signup/` | `account_signup` |
 | `/social/social/connections/` | — |
 | `/social/social/login/cancelled/` | — |
@@ -626,7 +629,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (39)
+### Fișiere peste limita de linii (40)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -660,6 +663,7 @@ _nimic_
 - core/templates/register.html — 324 linii (limită 250)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
+- proiect/settings/base.py — 303 linii (limită 300)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 286 linii (limită 250)
 - core/templates/legal/terms.html — 283 linii (limită 250)

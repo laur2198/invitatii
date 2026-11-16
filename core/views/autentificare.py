@@ -6,11 +6,13 @@ import logging
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.views import PasswordResetView
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from core.forms import SignupForm
 from core.notificari import notifica_bun_venit
+from core.services.limite import MESAJ_LIMITA, inregistrare_limitata, login_limitat, resetare_limitata
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +22,10 @@ def register_viewer(request):
         return redirect("dashboard")
 
     next_url = request.GET.get("next") or request.POST.get("next") or ""
+
+    if request.method == "POST" and inregistrare_limitata(request):  # B19: 5/oră/IP
+        messages.error(request, MESAJ_LIMITA)
+        return render(request, "register.html", {"form": SignupForm(), "next": next_url}, status=429)
 
     if request.method == "POST":
         form = SignupForm(request.POST)
@@ -44,20 +50,10 @@ def login_viewer(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
 
-    # Rate limit: max 10 încercări per IP în 5 minute
-    if request.method == "POST":
-        from django_ratelimit.core import is_ratelimited
-        limited = is_ratelimited(
-            request,
-            group="login",
-            key="ip",
-            rate="10/5m",
-            method="POST",
-            increment=True,
-        )
-        if limited:
-            messages.error(request, "Prea multe încercări. Încearcă din nou în câteva minute.")
-            return render(request, "login.html", {"form": AuthenticationForm(), "next": ""})
+    # Rate limit (B25): 10/5 min pe IP + cont, 100/5 min pe IP (CGNAT: mulți useri pe același IP).
+    if request.method == "POST" and login_limitat(request, request.POST.get("username")):
+        messages.error(request, MESAJ_LIMITA)
+        return render(request, "login.html", {"form": AuthenticationForm(), "next": ""}, status=429)
 
     next_url = request.GET.get("next") or request.POST.get("next") or ""
 
@@ -82,3 +78,18 @@ def login_viewer(request):
         form = AuthenticationForm()
 
     return render(request, "login.html", {"form": form, "next": next_url})
+
+
+class ResetareParolaView(PasswordResetView):
+    """Resetarea parolei cu limită (B19): 5/oră pe IP și 3/oră pe adresa de email."""
+
+    template_name = "auth/password_reset.html"
+    email_template_name = "auth/password_reset_email.txt"
+    subject_template_name = "auth/password_reset_subject.txt"
+    success_url = "/parola/resetare/trimis/"
+
+    def post(self, request, *args, **kwargs):
+        if resetare_limitata(request, request.POST.get("email")):
+            messages.error(request, MESAJ_LIMITA)
+            return self.render_to_response(self.get_context_data(form=self.get_form_class()()), status=429)
+        return super().post(request, *args, **kwargs)

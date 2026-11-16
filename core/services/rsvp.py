@@ -11,6 +11,7 @@ from core.services.galerie_acces import (
     _gallery_session_key,
     _mark_token_status,
 )
+from core.services.limite import MESAJ_LIMITA, rsvp_limitat
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +114,9 @@ def _notifica(invitatie, raspuns):
 def _process_rsvp_submission(request, invitatie, redirect_name, redirect_kwargs=None):
     """Salvează RSVP-ul din POST; None dacă nu e POST sau datele sunt invalide (erorile în messages)."""
     if request.method != "POST":
+        return None
+    if rsvp_limitat(request, invitatie):  # 30/oră pe invitație + IP (generos: o familie pe același Wi-Fi)
+        messages.error(request, MESAJ_LIMITA)
         return None
     raspuns_ales = _raspuns_din_cerere(request.POST)
     date = _date_din_cerere(request.POST)

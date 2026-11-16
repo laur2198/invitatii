@@ -33,6 +33,10 @@ CACHES = {
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default=REDIS_URL.rsplit('/', 1)[0] + '/1')
 CELERY_TASK_ALWAYS_EAGER = False
 
+# IP-ul real al clientului (B25): nginx îl pune în X-Real-IP, din CF-Connecting-IP, doar pentru cererile
+# venite de la IP-urile Cloudflare (deploy/nginx). REMOTE_ADDR e mereu 127.0.0.1 (nginx → gunicorn).
+RATELIMIT_IP_META_KEY = 'HTTP_X_REAL_IP'
+
 # Forțat pe SMTP: un EMAIL_BACKEND=console rămas în .env nu trebuie să „înghită” emailurile în prod.
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 

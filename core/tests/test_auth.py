@@ -6,7 +6,7 @@ from unittest import mock
 from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from core.models import Profile
@@ -80,6 +80,7 @@ class LoginTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(SESSION_KEY, self.client.session)
 
+    @override_settings(RATELIMIT_ENABLE=True)
     def test_rate_limit_dupa_10_incercari(self):
         # Ceas înghețat: django-ratelimit folosește ferestre fixe de 5 minute; dacă cele 11 cereri treceau
         # peste capătul unei ferestre, contorul se reseta și testul pica la întâmplare.
@@ -87,7 +88,7 @@ class LoginTest(TestCase):
             for _ in range(10):
                 self._login(parola="gresita")
             response = self._login()  # a 11-a, chiar cu parola corectă
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 429)  # S2: limita răspunde cu 429 Too Many Requests
         self.assertNotIn(SESSION_KEY, self.client.session)
 
     def test_logout(self):

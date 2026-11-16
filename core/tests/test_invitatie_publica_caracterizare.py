@@ -93,12 +93,14 @@ class ParolaTest(_InvitatiePublica):
 
 class VizualizariTest(_InvitatiePublica):
     def test_vizitator_inregistreaza_vizualizare_si_notifica_o_data(self):
+        # B33 (S2): X-Forwarded-For nu mai e crezut (îl poate scrie oricine); hash-ul e HMAC cu sare, din IP-ul real.
         self.client.get(self.url, HTTP_USER_AGENT=MOBIL, HTTP_X_FORWARDED_FOR="1.2.3.4, 10.0.0.1")
         self.client.get(self.url, HTTP_USER_AGENT="Mozilla/5.0 (Windows)")
         vizualizari = list(InvitatieView.objects.filter(invitatie=self.inv).order_by("id"))
         self.assertEqual([v.device for v in vizualizari], ["mobile", "desktop"])
         import hashlib
-        self.assertEqual(vizualizari[0].ip_hash, hashlib.sha256(b"1.2.3.4").hexdigest())
+        self.assertNotEqual(vizualizari[0].ip_hash, hashlib.sha256(b"1.2.3.4").hexdigest())
+        self.assertEqual(vizualizari[0].ip_hash, vizualizari[1].ip_hash)  # același client (127.0.0.1)
         self.assertEqual(Notificare.objects.filter(user=self.owner, tip=Notificare.TIP_PRIMA_VIZITA).count(), 1)
 
     def test_boti_si_proprietarul_nu_sunt_numarati(self):
