@@ -102,6 +102,7 @@ proiect/settings/base.py, dev.py, prod.py
 ## Reguli de lucru
 
 - **Un task = un commit** cu mesaj clar în română. Nu face push pe `main` fără aprobare; lucrează pe branch-ul săptămânii (`s1-fundatie`, `s2-infra` etc.).
+- **Nu rescrie niciodată istoria deja împinsă** (fără amend/rebase/force push pe commit-uri publicate). Corecțiile se fac în commit-uri noi.
 - **Nu adăuga funcționalități în afara planului.** Dacă îți vine o idee, scrie-o în secțiunea „După lansare” din plan și continuă.
 - **Nu șterge funcționalități existente.** Cele scoase din MVP se ascund cu feature flags (`core/features.py`), codul rămâne. (Excepție: codul mort — vezi `CREIER.md` — se șterge.)
 - **Funcții ascunse la lansare (flag OFF):** playlist, sondaje, wishlist, eCard, etichete, transport & cazare, statistici extinse, dar digital, template-urile de botez/majorat/aniversare.
