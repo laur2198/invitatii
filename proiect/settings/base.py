@@ -194,6 +194,9 @@ EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='Fiori Uniti <noreply@fioriuniti.ro>')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Cine primește cererile de contact (mail_admins). B73: gol → nimeni nu era anunțat.
+# Format .env: ADMINS=Laurențiu:adresa@exemplu.ro,Altcineva:alta@exemplu.ro
+ADMINS = [tuple(x.split(':', 1)) for x in config('ADMINS', default='', cast=Csv()) if ':' in x]
 
 # ── Stripe ────────────────────────────────────────────────────────────────────
 STRIPE_PUBLIC_KEY = config('STRIPE_PUBLIC_KEY', default='')
