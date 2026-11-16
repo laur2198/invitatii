@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'django.contrib.sitemaps',
 
     'core',
+    'csp',  # verificările de sistem django-csp (avertizează la setări CSP_* în formatul vechi)
 
     'allauth',
     'allauth.account',
@@ -207,100 +208,10 @@ TURNSTILE_SECRET_KEY = config('TURNSTILE_SECRET_KEY', default='')
 SUPPORT_WHATSAPP_NUMBER = config('SUPPORT_WHATSAPP_NUMBER', default='')
 SITE_URL = config('SITE_URL', default='http://localhost:8000')
 
-# ── Logging ───────────────────────────────────────────────────────────────────
-LOGS_DIR = BASE_DIR / 'logs'
-LOGS_DIR.mkdir(exist_ok=True)
-
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
-        },
-        'simple': {
-            'format': '{levelname} {asctime} {message}',
-            'style': '{',
-        },
-    },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'simple',
-            'stream': 'ext://sys.stdout',
-        },
-        'file_general': {
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOGS_DIR / 'general.log',
-            'maxBytes': 5 * 1024 * 1024,  # 5 MB
-            'backupCount': 5,
-            'formatter': 'verbose',
-        },
-        'file_errors': {
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': LOGS_DIR / 'errors.log',
-            'maxBytes': 5 * 1024 * 1024,
-            'backupCount': 5,
-            'level': 'ERROR',
-            'formatter': 'verbose',
-        },
-    },
-    'root': {
-        'handlers': ['console', 'file_general'],
-        'level': 'INFO',
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['console', 'file_general', 'file_errors'],
-            'level': 'INFO',
-            'propagate': False,
-        },
-        'core': {
-            'handlers': ['console', 'file_general', 'file_errors'],
-            'level': 'DEBUG' if DEBUG else 'INFO',
-            'propagate': False,
-        },
-        'stripe': {
-            'handlers': ['console', 'file_general'],
-            'level': 'INFO',
-            'propagate': False,
-        },
-    },
-}
-
-# ── Content Security Policy (django-csp) ──────────────────────────────────────
-CSP_INCLUDE_NONCE_IN = ['script-src', 'style-src']
-CSP_DEFAULT_SRC = ("'self'",)
-CSP_SCRIPT_SRC = (
-    "'self'",
-    "https://js.stripe.com",
-    "https://cdn.jsdelivr.net",
-)
-CSP_STYLE_SRC = (
-    "'self'",
-    "'unsafe-inline'",   # inline styles în template-uri (style attr + <style> blocks)
-    "https://fonts.googleapis.com",
-)
-CSP_FONT_SRC = (
-    "'self'",
-    "https://fonts.gstatic.com",
-)
-CSP_IMG_SRC = (
-    "'self'",
-    "data:",
-    "https:",
-)
-CSP_FRAME_SRC = (
-    "'self'",
-    "https://js.stripe.com",
-)
-CSP_CONNECT_SRC = (
-    "'self'",
-    "https://api.stripe.com",
-)
-CSP_OBJECT_SRC = ("'none'",)
-CSP_BASE_URI = ("'self'",)
+# ── Logging: proiect/settings/jurnal.py ───────────────────────────────────────
+# ── Content Security Policy (B40): proiect/settings/csp.py ────────────────────
+from .csp import *  # noqa: E402,F401,F403
+from .jurnal import LOGGING, LOGS_DIR  # noqa: E402,F401
 
 # ── Constante aplicație (pot fi suprascrise prin .env) ───────────────────────
 FREE_EVENTS_ALLOWED = config('FREE_EVENTS_ALLOWED', default=1, cast=int)

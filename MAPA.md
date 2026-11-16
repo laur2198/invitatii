@@ -32,6 +32,7 @@
 - [Plăți](#f-plati) — 8 rute
 - [Suport](#f-suport) — 3 rute
 - [Admin intern](#f-admin-intern) — 1 rute
+- [Monitorizare (CSP, healthz)](#f-monitorizare) — 1 rute
 - [Playlist (ascuns la lansare)](#f-playlist) — 7 rute
 - [Sondaje (ascuns la lansare)](#f-sondaje) — 7 rute
 - [eCard (ascuns la lansare)](#f-ecard) — 4 rute
@@ -275,6 +276,13 @@
 | URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
 |---|---|---|---|---|---|---|---|
 | `/fioriuniti-admin/` | `saas_admin` | core/views/admin_intern.py:17 | `admin_saas/dashboard.html` | `Invitatie`<br>`Plan`<br>`Purchase`<br>`Raspunsuri` | — | — | — |
+
+<a id="f-monitorizare"></a>
+### Monitorizare (CSP, healthz)
+
+| URL | Nume | View | Template-uri | Modele | Formulare | Servicii | CSS/JS |
+|---|---|---|---|---|---|---|---|
+| `/csp-report/` | `csp_raport` | core/views/monitorizare.py:27 | — | — | — | — | — |
 
 <a id="f-playlist"></a>
 ### Playlist (ascuns la lansare)
@@ -625,7 +633,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (40)
+### Fișiere peste limita de linii (39)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -659,7 +667,6 @@ _nimic_
 - core/templates/register.html — 325 linii (limită 250)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
-- proiect/settings/base.py — 310 linii (limită 300)
 - core/templates/modele/belvedere_nocturn.html — 293 linii (limită 250)
 - core/templates/legal/privacy.html — 286 linii (limită 250)
 - core/templates/legal/terms.html — 283 linii (limită 250)

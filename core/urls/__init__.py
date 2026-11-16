@@ -18,6 +18,7 @@ from . import (
     invitati,
     invitatie,
     mese,
+    monitorizare,
     notificari,
     plati,
     playlist,
@@ -56,4 +57,5 @@ urlpatterns = [
     *etichete.urlpatterns,
     *statistici_extinse.urlpatterns,
     *raport.urlpatterns,
+    *monitorizare.urlpatterns,
 ]
