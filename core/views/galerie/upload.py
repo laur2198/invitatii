@@ -75,7 +75,7 @@ def galerie_publica_guest_upload_api(request, slug_or_id: str):
     uploader, descriere = _texte_invitat(request, token)
     elemente, erori = salveaza_fisiere(
         fisiere, invitation, owner=invitation.owner, uploader_name=uploader,
-        caption=descriere, approved=invitation.gallery_auto_approve,
+        caption=descriere, approved=invitation.gallery_auto_approve, token=token,
     )
     if elemente:
         notifica_foto_noua(invitation, uploader or "Invitat")

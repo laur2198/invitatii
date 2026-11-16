@@ -114,28 +114,36 @@ class TokenuriTest(TestCase):
         self.assertEqual((acelasi.pk, acelasi.status, acelasi.allow_upload),
                          (token.pk, GalleryAccessToken.STATUS_ALLOWED, True))
 
-    def test_tokenul_existent_e_gasit_dupa_nume(self):
-        vechi = GalleryAccessToken.objects.create(invitation=self.inv, token="t1", guest_name="pop ion",
-                                                  status=GalleryAccessToken.STATUS_RSVP_NO)
-        raspuns = self._raspuns()
-        self.assertEqual(galerie_acces._ensure_gallery_token(self.inv, raspuns).pk, vechi.pk)
-        raspuns.refresh_from_db()
-        self.assertEqual(raspuns.gallery_access_token_id, vechi.pk)
+    def test_tokenul_altcuiva_cu_acelasi_nume_nu_e_refolosit(self):
+        """B60: identitatea e tokenul, nu numele."""
+        strain = GalleryAccessToken.objects.create(invitation=self.inv, token="t1", guest_name="Pop Ion")
+        token = galerie_acces._ensure_gallery_token(self.inv, self._raspuns())
+        self.assertNotEqual(token.pk, strain.pk)
 
-    def test_marcare_gaseste_tokenul_dupa_nume(self):
-        vechi = GalleryAccessToken.objects.create(invitation=self.inv, token="t1", guest_name="Pop Ion",
-                                                  allow_upload=True)
+    def test_tokenul_din_sesiune_e_refolosit(self):
+        din_sesiune = GalleryAccessToken.objects.create(invitation=self.inv, token="t1",
+                                                        status=GalleryAccessToken.STATUS_RSVP_NO)
         raspuns = self._raspuns()
-        galerie_acces._mark_token_status(self.inv, raspuns, GalleryAccessToken.STATUS_NOT_PRESENT)
-        vechi.refresh_from_db()
+        self.assertEqual(galerie_acces._ensure_gallery_token(self.inv, raspuns, din_sesiune=din_sesiune).pk,
+                         din_sesiune.pk)
         raspuns.refresh_from_db()
-        self.assertEqual((vechi.status, vechi.allow_upload, raspuns.gallery_access_token_id),
-                         (GalleryAccessToken.STATUS_NOT_PRESENT, False, vechi.pk))
+        self.assertEqual(raspuns.gallery_access_token_id, din_sesiune.pk)
 
-    def test_fara_nume_nu_cauta_si_fara_token_nu_marcheaza(self):
-        self.assertIsNone(galerie_acces._find_token_by_guest(self.inv, " ", ""))
-        raspuns = self._raspuns(prenume="Necunoscut", nume="X")
+    def test_tokenul_revocat_din_sesiune_nu_e_reactivat(self):
+        revocat = GalleryAccessToken.objects.create(invitation=self.inv, token="t1",
+                                                    status=GalleryAccessToken.STATUS_REVOKED)
+        token = galerie_acces._ensure_gallery_token(self.inv, self._raspuns(), din_sesiune=revocat)
+        self.assertNotEqual(token.pk, revocat.pk)
+        revocat.refresh_from_db()
+        self.assertEqual(revocat.status, GalleryAccessToken.STATUS_REVOKED)
+
+    def test_marcarea_nu_atinge_tokenul_altcuiva_cu_acelasi_nume(self):
+        strain = GalleryAccessToken.objects.create(invitation=self.inv, token="t1", guest_name="Pop Ion",
+                                                   allow_upload=True)
+        raspuns = self._raspuns()
         self.assertIsNone(galerie_acces._mark_token_status(self.inv, raspuns, GalleryAccessToken.STATUS_RSVP_NO))
+        strain.refresh_from_db()
+        self.assertEqual((strain.status, strain.allow_upload), (GalleryAccessToken.STATUS_ALLOWED, True))
 
     def test_link_de_acces(self):
         request = RequestFactory().get("/")

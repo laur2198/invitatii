@@ -69,8 +69,9 @@ def _eroare_fisier(fisier):
     return None
 
 
-def salveaza_fisiere(fisiere, invitation, *, owner, uploader_name="", caption="", approved=None):
-    """Salvează fișierele valide; întoarce (elemente serializate, erori pe fișier)."""
+def salveaza_fisiere(fisiere, invitation, *, owner, uploader_name="", caption="", approved=None, token=None):
+    """Salvează fișierele valide; întoarce (elemente serializate, erori pe fișier).
+    `token` = tokenul invitatului care încarcă (B61: „pozele mele” se aleg după el)."""
     elemente, erori = [], []
     for fisier in fisiere:
         eroare = _eroare_fisier(fisier)
@@ -82,7 +83,8 @@ def salveaza_fisiere(fisiere, invitation, *, owner, uploader_name="", caption=""
         media = GalleryMedia.objects.create(
             invitation=invitation, owner=owner, file=fisier, original_name=(fisier.name or "")[:255],
             media_type=GalleryMedia.TYPE_VIDEO if tip in GALLERY_ALLOWED_VIDEO_TYPES else GalleryMedia.TYPE_PHOTO,
-            caption=caption, size=getattr(fisier, "size", 0) or 0, uploader_name=uploader_name, **extra,
+            caption=caption, size=getattr(fisier, "size", 0) or 0, uploader_name=uploader_name,
+            access_token=token, **extra,
         )
         _compress_gallery_image(media)
         elemente.append(_serialize_gallery_media(media, invitation))

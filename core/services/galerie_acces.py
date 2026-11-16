@@ -39,22 +39,17 @@ def _generate_gallery_token() -> str:
     return secrets.token_urlsafe(16)
 
 
-def _find_token_by_guest(invitation: Invitatie, nume: str, prenume: str):
-    guest_name = _guest_display_name(nume, prenume)
-    if not guest_name:
-        return None
-    return (
-        GalleryAccessToken.objects.filter(
-            invitation=invitation, guest_name__iexact=guest_name
-        )
-        .order_by("-updated_at")
-        .first()
-    )
-
-
-def _ensure_gallery_token(invitation: Invitatie, response: Raspunsuri, *, allow_upload=False):
+def _ensure_gallery_token(invitation: Invitatie, response: Raspunsuri, *, allow_upload=False, din_sesiune=None):
+    """Tokenul de galerie al răspunsului. B60: identitatea e tokenul, nu numele scris în formular —
+    se refolosește doar tokenul răspunsului sau cel din sesiunea browserului care trimite (`din_sesiune`,
+    dovada că e aceeași persoană); altfel se creează unul nou."""
     guest_name = _guest_display_name(response.nume, response.prenume)
     token_obj = response.gallery_access_token
+    if not token_obj and din_sesiune and din_sesiune.invitation_id == invitation.id \
+            and din_sesiune.status != GalleryAccessToken.STATUS_REVOKED:
+        token_obj = din_sesiune
+        response.gallery_access_token = token_obj
+        response.save(update_fields=["gallery_access_token"])
     if token_obj:
         token_obj.status = GalleryAccessToken.STATUS_ALLOWED
         token_obj.allow_upload = allow_upload
@@ -62,17 +57,6 @@ def _ensure_gallery_token(invitation: Invitatie, response: Raspunsuri, *, allow_
             token_obj.guest_name = guest_name
         token_obj.save(update_fields=["status", "allow_upload", "guest_name", "updated_at"])
         return token_obj
-
-    existing = _find_token_by_guest(invitation, response.nume, response.prenume)
-    if existing:
-        existing.status = GalleryAccessToken.STATUS_ALLOWED
-        existing.allow_upload = allow_upload
-        if guest_name:
-            existing.guest_name = guest_name
-        existing.save(update_fields=["status", "allow_upload", "guest_name", "updated_at"])
-        response.gallery_access_token = existing
-        response.save(update_fields=["gallery_access_token"])
-        return existing
 
     token_obj = GalleryAccessToken.objects.create(
         invitation=invitation,
@@ -87,12 +71,9 @@ def _ensure_gallery_token(invitation: Invitatie, response: Raspunsuri, *, allow_
 
 
 def _mark_token_status(invitation: Invitatie, response: Raspunsuri, status: str):
+    """Schimbă starea tokenului legat de acest răspuns. B60: nu se mai caută după nume — un RSVP
+    trimis cu numele altcuiva nu-i poate atinge tokenul."""
     token_obj = response.gallery_access_token
-    if not token_obj:
-        token_obj = _find_token_by_guest(invitation, response.nume, response.prenume)
-        if token_obj:
-            response.gallery_access_token = token_obj
-            response.save(update_fields=["gallery_access_token"])
     if token_obj:
         token_obj.status = status
         token_obj.allow_upload = False

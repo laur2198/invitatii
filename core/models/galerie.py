@@ -30,6 +30,10 @@ class GalleryMedia(models.Model):
     duration_seconds = models.FloatField(blank=True, null=True)
     uploader_name = models.CharField(max_length=255, blank=True, default="")
     uploader_email = models.EmailField(blank=True, default="")
+    # B61: invitatul care a încărcat fișierul (identitatea = tokenul, nu `uploader_name`, care e text liber).
+    access_token = models.ForeignKey(
+        "GalleryAccessToken", on_delete=models.SET_NULL, null=True, blank=True, related_name="media",
+    )
     approved = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -153,7 +153,7 @@
 | `/galerie-publica/<str:slug_or_id>/cerere-stergere/` | `galerie_cerere_stergere` | core/views/galerie/moderare.py:108 | — | `CerereStergere`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/cerere-stergere/<int:cerere_pk>/` | `galerie_cerere_stergere_procesa` | core/views/galerie/moderare.py:145 | — | `CerereStergere`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/cereri/` | `galerie_cereri_list` | core/views/galerie/moderare.py:187 | — | `CerereStergere`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
-| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/galerie/export.py:66 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
+| `/galerie-publica/<str:slug_or_id>/download-zip/` | `galerie_download_zip_guest` | core/views/galerie/export.py:67 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/guestbook/` | `galerie_guestbook` | core/views/galerie/guestbook.py:19 | — | `GuestbookMessage`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie_publica.galerie_deblocata` | — |
 | `/galerie-publica/<str:slug_or_id>/guestbook/<int:mesaj_pk>/` | `galerie_guestbook_modereaza` | core/views/galerie/guestbook.py:77 | — | `GuestbookMessage`<br>`Invitatie` | — | `services.acces._resolve_invitation` | — |
 | `/galerie-publica/<str:slug_or_id>/media/` | `galerie_publica_media_api` | core/views/galerie/public.py:106 | — | `GalleryMedia`<br>`Invitatie` | — | `services.acces._resolve_invitation`<br>`services.galerie._get_gallery_media_page`<br>`services.galerie_publica.galerie_deblocata`<br>`services.rsvp._parse_positive_int` | — |
@@ -163,7 +163,7 @@
 | `/galerie-publica/<str:slug_or_id>/upload-guest/` | `galerie_publica_guest_upload` | core/views/galerie/upload.py:58 | — | `GalleryAccessToken`<br>`GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere`<br>`services.galerie_upload.token_invitat` | — |
 | `/galerie-publica/<str:slug_or_id>/upload/` | `galerie_publica_upload_api` | core/views/galerie/upload.py:38 | — | `GalleryMedia`<br>`Invitatie`<br>`Notificare` | — | `notificari.notifica_foto_noua`<br>`services.acces._resolve_invitation`<br>`services.galerie_upload.eroare_cerere`<br>`services.galerie_upload.fisiere_din_cerere`<br>`services.galerie_upload.salveaza_fisiere` | — |
 | `/galerie/` | `galerie_foto` | core/views/galerie/organizator.py:18 | `utilizator/galerie_foto.html` | `EventCollaborator`<br>`Invitatie` | — | `services.acces._get_selected_event`<br>`services.galerie._gather_invitation_media` | — |
-| `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/galerie/export.py:21 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
+| `/galerie/<uuid:pk>/download-zip/` | `galerie_download_zip` | core/views/galerie/export.py:22 | — | `GalleryMedia`<br>`Invitatie` | — | — | — |
 | `/galerie/<uuid:pk>/guestbook/print/` | `galerie_guestbook_print` | core/views/galerie/guestbook.py:113 | `utilizator/guestbook_print.html` | `GuestbookMessage`<br>`Invitatie` | — | — | — |
 | `/galerie/<uuid:pk>/qr/` | `galerie_qr` | core/views/galerie/organizator.py:75 | — | `Invitatie` | — | — | — |
 | `/galerie/<uuid:pk>/statistici/` | `galerie_statistici` | core/views/galerie/organizator.py:118 | `utilizator/statistici_galerie.html` | `CerereStergere`<br>`GalleryMedia`<br>`GuestbookMessage`<br>`Invitatie` | — | — | — |
@@ -562,16 +562,16 @@ Toate fișierele din `core/static/`. „Referit din” = fișierele care conțin
 | `ArticolBlog` | core/models/blog.py:5 | — |
 | `BudgetCategory` | core/models/buget.py:12 | `event` → `Invitatie` (FK, CASCADE, `budget_categories`) |
 | `BudgetItem` | core/models/buget.py:58 | `category` → `BudgetCategory` (FK, CASCADE, `items`)<br>`vendor_ref` → `Vendor` (FK, SET_NULL, `budget_items`) |
-| `CerereStergere` | core/models/galerie.py:97 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
+| `CerereStergere` | core/models/galerie.py:101 | `item_galerie` → `GalleryMedia` (FK, CASCADE, `cereri_stergere`) |
 | `ChecklistTask` | core/models/checklist.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `checklist_tasks`) |
 | `ContactRequest` | core/models/suport.py:5 | — |
 | `DarDigital` | core/models/dar_digital.py:8 | `invitation` → `Invitatie` (O2O, CASCADE, `dar_digital`) |
 | `DaruriPrimite` | core/models/dar_digital.py:32 | `invitation` → `Invitatie` (FK, CASCADE, `daruri_primite`) |
 | `EventCollaborator` | core/models/colaboratori.py:8 | `invitation` → `Invitatie` (FK, CASCADE, `collaborators`)<br>`invited_by` → `User` (FK, SET_NULL, `sent_collab_invitations`)<br>`user` → `User` (FK, CASCADE, `collaborations`) |
-| `GalleryAccessToken` | core/models/galerie.py:43 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
-| `GalleryMedia` | core/models/galerie.py:12 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
+| `GalleryAccessToken` | core/models/galerie.py:47 | `invitation` → `Invitatie` (FK, CASCADE, `gallery_access_tokens`) |
+| `GalleryMedia` | core/models/galerie.py:12 | `access_token` → `GalleryAccessToken` (FK, SET_NULL, `media`)<br>`invitation` → `Invitatie` (FK, CASCADE, `gallery_media`)<br>`owner` → `User` (FK, CASCADE, `uploaded_gallery_media`) |
 | `GrupInvitati` | core/models/invitati.py:8 | `invitatie` → `Invitatie` (FK, CASCADE, `grupuri`) |
-| `GuestbookMessage` | core/models/galerie.py:80 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
+| `GuestbookMessage` | core/models/galerie.py:84 | `invitation` → `Invitatie` (FK, CASCADE, `guestbook_messages`) |
 | `HotelRecomandat` | core/models/transport.py:27 | `transport_info` → `TransportInfo` (FK, CASCADE, `hoteluri`) |
 | `Invitatie` | core/models/invitatie.py:19 | `owner` → `User` (FK, CASCADE, `invitatii`) |
 | `InvitatieView` | core/models/invitatie.py:194 | `invitatie` → `Invitatie` (FK, CASCADE, `views`) |

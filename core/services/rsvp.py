@@ -78,7 +78,10 @@ def _erori(raspuns, date) -> list:
 
 
 def _acorda_acces_galerie(request, invitatie, raspuns):
-    token = _ensure_gallery_token(invitatie, raspuns, allow_upload=False)
+    din_sesiune = request.session.get(_gallery_session_key(invitatie.id))
+    existent = GalleryAccessToken.objects.filter(invitation=invitatie, token=din_sesiune).first() \
+        if din_sesiune else None
+    token = _ensure_gallery_token(invitatie, raspuns, allow_upload=False, din_sesiune=existent)
     if token:
         request.session[_gallery_session_key(invitatie.id)] = token.token
         request.session.modified = True

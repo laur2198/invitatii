@@ -5,6 +5,7 @@ import zipfile
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
+from django.utils.text import slugify
 from django.views.decorators.http import require_GET
 
 from core.models import GalleryAccessToken, GalleryMedia, Invitatie
@@ -80,21 +81,16 @@ def galerie_download_zip_guest(request, slug_or_id: str):
     if not token_obj:
         return JsonResponse({"error": "Token invalid sau acces revocat."}, status=403)
 
-    guest_name = token_obj.guest_name or ""
-    if not guest_name:
-        return JsonResponse({"error": "Nu se poate identifica uploadatorul."}, status=400)
-
+    # B61: „pozele mele” = fișierele încărcate cu acest token, nu cele cu același `uploader_name` (text liber).
     media_qs = GalleryMedia.objects.filter(
-        invitation=invitation,
-        approved=True,
-        uploader_name__iexact=guest_name,
+        invitation=invitation, approved=True, access_token=token_obj,
     ).order_by("created_at")
 
     if not media_qs.exists():
         return JsonResponse({"error": "Nu ai poze uploadate în această galerie."}, status=404)
 
     slug = invitation.link_personalizat or str(invitation.id)
-    safe_name = guest_name.replace(" ", "_")[:30]
+    safe_name = (slugify(token_obj.guest_name) or "invitat")[:30]
     filename = f"pozele-mele-{slug}-{safe_name}.zip"
 
     buf = io.BytesIO()
