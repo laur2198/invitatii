@@ -12,7 +12,7 @@ Ultima actualizare: 2026-11-15 — S1: toate bug-urile blocante închise (B01–
 
 _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verificat)_
 
-- Task: **S2 — infrastructură, doar cod** · branch `s2-infra` (din `s1-fundatie` = 77d2221; PR #1 încă nemergiat pe GitHub la 2026-11-16)
+- Task: **S2 — infrastructură, doar cod** ✅ (cod complet; infrastructura: `deploy/CE_FACE_LAURENTIU.md`) · branch `s2-infra` (din `s1-fundatie` = 77d2221; PR #1 încă nemergiat pe GitHub la 2026-11-16)
   - [x] 1. B24 proxy SSL (`SECURE_PROXY_SSL_HEADER`) + test fără buclă de redirect
   - [x] 2. Redis: cache în prod, setări Celery
   - [x] 3. Rate limit pe IP-ul real (X-Real-IP de la nginx) — B19, B25, B33; login IP+user + global IP; RSVP invitație+IP; înregistrare; contact; resetare parolă

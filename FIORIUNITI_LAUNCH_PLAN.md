@@ -66,23 +66,23 @@ Model: organizarea e gratuită → plătești la publicarea invitației. Prețur
 
 ## S2 · 23–29 nov · Infrastructură și staging
 
-- [ ] VPS Hetzner (4 vCPU / 8 GB, Germania) + backup automat activat.
-- [ ] Setup server după `coridoo/deploy/VPS-SETUP.md`: user non-root, firewall, PostgreSQL, Redis, nginx, gunicorn (systemd), Celery + Celery beat.
-- [ ] `deploy.sh` adaptat (pull, pip, migrate, collectstatic, restart).
-- [ ] Cloudflare: DNS fioriuniti.ro + `*.fioriuniti.ro`, SSL Full (strict), cache static.
-- [ ] R2: bucket media + `django-storages`; uploadurile galeriei merg direct în R2.
-- [ ] Brevo SMTP + SPF, DKIM, DMARC pe domeniu.
-- [ ] Sentry (backend).
-- [ ] CSP în format django-csp 4.0 (`CONTENT_SECURITY_POLICY_REPORT_ONLY`), cu nonce, în mod **report-only** (B40): vedem ce ar bloca fără să stricăm nimic; raportările colectate (Sentry sau endpoint propriu).
-- [ ] Turnstile pe înregistrare, resetare parolă, contact, RSVP, upload galerie invitat.
-- [ ] Rate limit și pe înregistrare și resetare parolă.
-- [ ] Proxy HTTPS (B24): `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')` + nginx trimite `X-Forwarded-Proto`; verificat că nu apare buclă de redirect pe staging.
-- [ ] Rate limit pe IP-ul real (B25): `RATELIMIT_IP_META_KEY` pe `CF-Connecting-IP` (doar de la IP-urile Cloudflare) + cache Redis comun pentru toți workerii gunicorn.
-- [ ] Google OAuth + Facebook Login (aplicații create, chei în `.env`, testate pe domeniu). Unire automată de cont la același email. Utilizatorii sociali primesc `Profile` și intră în onboarding.
-- [ ] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată.
-- [ ] Mutat cron-urile (`send_raport_emails`, remindere) pe Celery beat.
-- [ ] Staging live pe `staging.fioriuniti.ro`, **protejat cu parolă (sau Cloudflare Access) și `noindex` (header `X-Robots-Tag` + robots.txt) până la lansare** — landing-ul are încă prețuri vechi (B42, se reface în S3) și nu trebuie să apară public sau în Google.
-- [ ] Test manual pe staging: upload galerie de la invitat cap-coadă, emailuri (bun venit, reset, RSVP, colaborator), login Google/Facebook.
+- [ ] VPS Hetzner (4 vCPU / 8 GB, Germania) + backup automat activat. — _ghid: `deploy/VPS-SETUP.md`, pașii în `deploy/CE_FACE_LAURENTIU.md` (Laurențiu)_
+- [ ] Setup server după `coridoo/deploy/VPS-SETUP.md`: user non-root, firewall, PostgreSQL, Redis, nginx, gunicorn (systemd), Celery + Celery beat. — **cod gata** (S2): `deploy/VPS-SETUP.md` (adaptat din coridoo: SSH doar cu cheie, fail2ban, ufw doar Cloudflare, systemd); rămâne: execuția pe server
+- [x] `deploy.sh` adaptat (pull, pip, migrate, collectstatic, restart). — `deploy/deploy.sh` (+ check --deploy și /healthz/ după restart)
+- [ ] Cloudflare: DNS fioriuniti.ro + `*.fioriuniti.ro`, SSL Full (strict), cache static. — _pașii exacți în `CE_FACE_LAURENTIU.md` §3; nginx + real_ip în `deploy/nginx/`_
+- [x] R2: bucket media + `django-storages`; uploadurile galeriei merg direct în R2. — **cod** (S2): două zone (publică `media.fioriuniti.ro` / privată semnată 1h), `core/stocare.py`; bucket-urile: CE_FACE §4
+- [ ] Brevo SMTP + SPF, DKIM, DMARC pe domeniu. — **cod gata** (emailuri de lansare conectate, linkuri absolute, Celery); rămâne: contul + DNS (CE_FACE §6)
+- [x] Sentry (backend). — cod (fără PII); DSN: CE_FACE §7
+- [x] CSP în format django-csp 4.0 (`CONTENT_SECURITY_POLICY_REPORT_ONLY`), cu nonce, în mod **report-only** (B40): vedem ce ar bloca fără să stricăm nimic; raportările colectate (Sentry sau endpoint propriu).
+- [x] Turnstile pe înregistrare, resetare parolă, contact, RSVP, upload galerie invitat. — cod; cheile: CE_FACE §5
+- [x] Rate limit și pe înregistrare și resetare parolă.
+- [ ] Proxy HTTPS (B24): `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')` + nginx trimite `X-Forwarded-Proto`; verificat că nu apare buclă de redirect pe staging. — **cod gata + test** (S2); rămâne: verificarea pe staging
+- [ ] Rate limit pe IP-ul real (B25): `RATELIMIT_IP_META_KEY` pe `CF-Connecting-IP` (doar de la IP-urile Cloudflare) + cache Redis comun pentru toți workerii gunicorn. — **cod gata** (X-Real-IP setat de nginx din CF-Connecting-IP, Redis); rămâne: verificarea pe staging
+- [ ] Google OAuth + Facebook Login (aplicații create, chei în `.env`, testate pe domeniu). Unire automată de cont la același email. Utilizatorii sociali primesc `Profile` și intră în onboarding. — **cod gata** (Google unire automată, Facebook manual — decizie S2); rămâne: aplicațiile (CE_FACE §10–11)
+- [ ] Verificare email: nu blochează accesul, dar e obligatorie înainte de publicare/plată. — **plată: gata** (S2); publicare: S7 (`poate_publica`, test pregătit)
+- [x] Mutat cron-urile (`send_raport_emails`, remindere) pe Celery beat. — beat: raport post-eveniment + clearsessions (remindere nu există încă)
+- [ ] Staging live pe `staging.fioriuniti.ro`, **protejat cu parolă (sau Cloudflare Access) și `noindex` (header `X-Robots-Tag` + robots.txt) până la lansare** — landing-ul are încă prețuri vechi (B42, se reface în S3) și nu trebuie să apară public sau în Google. — **cod gata** (`proiect/settings/staging.py`); rămâne: serverul
+- [ ] Test manual pe staging: upload galerie de la invitat cap-coadă, emailuri (bun venit, reset, RSVP, colaborator), login Google/Facebook. — lista completă: CE_FACE §15
 
 **Gata când:** staging rulează cu Postgres + R2 + email real; un deploy nou se face cu o singură comandă; backup verificat (restaurare de probă).
 
