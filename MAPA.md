@@ -439,8 +439,6 @@
 | `emails/collaborator_invite.html` | 10 | `emails/base_email.html` | — | — | — |
 | `emails/dar_receipt.html` | 29 | `emails/base_email.html` | — | — | — |
 | `emails/ecard_broadcast.html` | 26 | `emails/base_email.html` | — | — | — |
-| `emails/first_view_notification.html` | 17 | `emails/base_email.html` | — | — | ⚠️ nereferit |
-| `emails/gallery_upload.html` | 8 | `emails/base_email.html` | — | — | ⚠️ nereferit |
 | `emails/payment_receipt.html` | 30 | `emails/base_email.html` | — | — | ⚠️ nereferit |
 | `emails/raport_post_eveniment.html` | 75 | `emails/base_email.html` | — | — | ⚠️ nereferit |
 | `emails/rsvp_notification.html` | 32 | `emails/base_email.html` | — | — | ⚠️ nereferit |
@@ -616,10 +614,8 @@ _nimic_
 
 _nimic_
 
-### Template-uri nereferite (candidați de cod mort → CREIER.md) (6)
+### Template-uri nereferite (candidați de cod mort → CREIER.md) (4)
 
-- `emails/first_view_notification.html`
-- `emails/gallery_upload.html`
 - `emails/payment_receipt.html`
 - `emails/raport_post_eveniment.html`
 - `emails/rsvp_notification.html`
