@@ -649,7 +649,7 @@ _nimic_
 
 _nimic_
 
-### Fișiere peste limita de linii (40)
+### Fișiere peste limita de linii (39)
 
 - core/templates/index.html — 1745 linii (limită 250)
 - core/templates/utilizator/info_nunta.html — 1325 linii (limită 250)
@@ -680,7 +680,6 @@ _nimic_
 - core/templates/suport/articol.html — 397 linii (limită 250)
 - core/templates/utilizator/playlist.html — 350 linii (limită 250)
 - core/templates/utilizator/plati.html — 348 linii (limită 250)
-- core/tests/test_pachete.py — 331 linii (limită 300)
 - core/templates/login.html — 315 linii (limită 250)
 - core/templates/suport/index.html — 314 linii (limită 250)
 - core/templates/register.html — 296 linii (limită 250)
