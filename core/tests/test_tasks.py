@@ -89,3 +89,19 @@ class BeatTest(TestCase):
                                - timezone.timedelta(days=1))
         tasks.curata_sesiuni.delay().get()
         self.assertFalse(Session.objects.filter(session_key="expirata").exists())
+
+
+class RapoarteCazuriTest(TestCase):
+    def _invitatie_de_ieri(self, owner):
+        inv = creeaza_invitatie(owner or creeaza_user("tmp"), slug=f"ieri-{owner.pk if owner else 0}", cu_poze=False)
+        type(inv).objects.filter(pk=inv.pk).update(data_nunti=timezone.localdate() - timezone.timedelta(days=1),
+                                                   **({} if owner else {"owner": None}))
+        return inv
+
+    def test_fara_proprietar_si_notificare_esuata_nu_opresc_restul(self):
+        from core.services.rapoarte import trimite_rapoarte
+        self._invitatie_de_ieri(None)
+        self._invitatie_de_ieri(creeaza_user("ana"))
+        with mock.patch("core.notificari.notifica_raport_eveniment", side_effect=RuntimeError), \
+                self.assertLogs("core.services.rapoarte", "ERROR"):
+            self.assertEqual(trimite_rapoarte(), {"trimise": 0, "sarite": 2})
