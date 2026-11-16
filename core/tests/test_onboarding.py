@@ -164,3 +164,47 @@ class CineNuTreceTest(TestCase):
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("onboarding")).status_code, 302)
         self.assertEqual(Invitatie.objects.filter(owner=user).count(), 1)
+
+
+class RedirectTest(TestCase):
+    """B46: un cont fără onboarding și fără invitație ajunge la onboarding, nu la pagini goale / 404."""
+
+    def test_inregistrarea_duce_la_onboarding(self):
+        r = self.client.post(reverse("register"), {"email": "nou@exemplu.ro", "password1": PAROLA_TEST,
+                                                   "termeni": "on"})
+        self.assertRedirects(r, reverse("onboarding"), fetch_redirect_response=False)
+
+    def test_next_sigur_are_prioritate_la_inregistrare(self):
+        url = reverse("register") + "?next=/colaboratori/accepta/abc/"
+        r = self.client.post(url, {"email": "nas@exemplu.ro", "password1": PAROLA_TEST, "termeni": "on"})
+        self.assertRedirects(r, "/colaboratori/accepta/abc/", fetch_redirect_response=False)
+
+    def test_paginile_de_organizare_trimit_la_onboarding(self):
+        self.client.force_login(_cont_nou())
+        for ruta in ("dashboard", "budget_summary", "checklist", "organizare_mese", "raspunsurile_mele",
+                     "galerie_foto", "colaboratori", "creare_invitatie"):
+            with self.subTest(ruta=ruta):
+                self.assertRedirects(self.client.get(reverse(ruta)), reverse("onboarding"),
+                                     fetch_redirect_response=False)
+
+    def test_paginile_contului_si_cele_publice_raman_accesibile(self):
+        self.client.force_login(_cont_nou())
+        for ruta in ("cont_setari", "cont_sterge", "cont_export_date", "plati", "home", "preturi", "onboarding"):
+            with self.subTest(ruta=ruta):
+                self.assertEqual(self.client.get(reverse(ruta)).status_code, 200)
+
+    def test_acceptarea_colaborarii_nu_e_blocata(self):
+        self.client.force_login(_cont_nou())
+        r = self.client.get(reverse("colaborator_accepta", kwargs={"token": "inexistent"}))
+        self.assertNotEqual(r.get("Location"), reverse("onboarding"))
+
+    def test_dupa_onboarding_dashboard_se_deschide(self):
+        self.client.force_login(_cont_nou())
+        self.client.post(reverse("onboarding"), _date(data_nunti=(date.today() + timedelta(days=90)).isoformat()))
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+
+    def test_cont_cu_invitatie_nu_e_redirectionat(self):
+        user = creeaza_user("ana")
+        creeaza_invitatie(user, cu_poze=False)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)

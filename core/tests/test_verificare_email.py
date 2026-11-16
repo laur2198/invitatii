@@ -2,6 +2,7 @@
 (B20: Google se unește automat cu contul existent la același email verificat, Facebook nu)."""
 import re
 import unittest
+from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest import mock
@@ -48,7 +49,12 @@ class VerificareLaInregistrareTest(TestCase):
         self.assertTrue(email_verificat(user))
 
     def test_contul_neconfirmat_nu_e_blocat(self):
-        self._inregistreaza()
+        r = self._inregistreaza()
+        self.assertRedirects(r, reverse("onboarding"), fetch_redirect_response=False)  # S4
+        r = self.client.post(reverse("onboarding"), {
+            "prenume_mireasa": "Maria", "prenume_mire": "Ion", "mod_data": "estimata",
+            "luna_estimata": "6", "an_estimat": str(date.today().year + 1)})
+        self.assertEqual(r.status_code, 302)
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
 
 
@@ -129,7 +135,7 @@ class ConturiSocialeTest(TestCase):
                             provider=provider,
                             email_addresses=[EmailAddress(email=email, verified=verificat, primary=True)])
         with allauth_context.request_context(request), self.captureOnCommitCallbacks(execute=True):
-            complete_social_login(request, login)
+            self.raspuns = complete_social_login(request, login)
         return SocialAccount.objects.filter(provider=furnizor, uid=uid).first()
 
     def test_google_se_uneste_cu_contul_existent(self):
@@ -154,3 +160,6 @@ class ConturiSocialeTest(TestCase):
         self.assertEqual((profil.prenume, profil.nume, profil.onboarding_done), ("Ana", "Pop", False))
         self.assertTrue(email_verificat(user))  # Google: email verificat de furnizor
         self.assertTrue(any("Bun venit" in m.subject for m in mail.outbox))
+        # S4: contul social nou ajunge în onboarding; B18: username aleator, nu derivat din nume/email
+        self.assertEqual(self.raspuns.url, reverse("onboarding"))
+        self.assertRegex(user.username, r"^u_[0-9a-f]{16}$")

@@ -52,6 +52,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'allauth.account.middleware.AccountMiddleware',
+    'core.middleware_onboarding.OnboardingMiddleware',  # după auth + sesiune
     'csp.middleware.CSPMiddleware',
 ]
 
@@ -152,6 +153,7 @@ ACCOUNT_EMAIL_SUBJECT_PREFIX = 'Fiori Uniti — '  # implicit „[<Site.name>] �
 ACCOUNT_ADAPTER = 'core.adaptoare.AdaptorCont'   # link de confirmare din SITE_URL, trimitere prin Celery
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
 ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = 'dashboard'
+ACCOUNT_SIGNUP_REDIRECT_URL = 'onboarding'   # conturile noi Google/Facebook (S4); formularul: _dupa_inregistrare
 # B20: unire automată la același email DOAR pentru Google (emailul e verificat de Google). Facebook nu
 # garantează verificarea → fără unire automată (risc de preluare a contului); userul se loghează și
 # conectează Facebook din „Conturi conectate”. EMAIL_AUTHENTICATION global rămâne False (altfel s-ar

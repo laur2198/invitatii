@@ -18,7 +18,7 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
   - [x] 2. B18 + B78 (+ B79 găsit pe drum) — înregistrare și login doar cu email; username aleator; termeni acceptați; email unic
   - [x] 3. Onboarding (prenume miri, data exactă sau lună+an estimate, oraș, nr. invitați) → creează invitația (`Invitatie.data_estimata`, 0056)
   - [ ] 4. B77 — checklist pe luni generat automat (`services/checklist.py`), recalculat la data exactă (lista aprobată înainte de commit)
-  - [ ] 5. B46 — redirect în onboarding (clasic, social, plasă de siguranță); `next` sigur are prioritate
+  - [x] 5. B46 — redirect în onboarding (clasic, social, plasă de siguranță); `next` sigur are prioritate
   - [ ] 6. Starea „publicată” (`publicata_la`): public 404 pentru nepublicate, preview pentru owner/colaboratori
   - [ ] 7. B12 + B29 + B76 — `services/pachete.py`: drepturi per invitație, aplicate în view-uri; checkout legat de invitație; testul de publicare activ
 
@@ -128,7 +128,6 @@ _(task-ul curent, împărțit în pași; fiecare pas bifat imediat ce e verifica
 | B42 | 🟡 | `core/templates/index.html:1380-1430` | Landing-ul are prețuri hardcodate, învechite: Gratuit / „Premium 99 lei” / „Business 199 lei”, cu promisiuni inexistente („API acces”, „Branding propriu”, „Galerie 20 GB”) → contrazic prețurile oficiale (risc protecția consumatorului). Se rezolvă la landing-ul nou | S3 (staging protejat + noindex în S2) |
 | B43 | 🟢 | `core/services/buget.py` `CATEGORII_IMPLICITE` | Categoriile implicite ale bugetului sunt în engleză („Reception”, „Apparel”…) — contrar regulii de limbă. Traducere = schimbare de comportament (testele de caracterizare se actualizează) | S8 (redesign buget) |
 | B44 | 🟢 | `core/services/buget_pdf.py` (și celelalte PDF-uri reportlab) | Helvetica nu are diacritice românești → „ș/ț/ă/î/â” din numele cuplului și categorii ies greșit în PDF. Necesită un font TTF înregistrat | S8 |
-| B46 | 🟢 | `core/views/buget/sumar.py` | User fără nicio invitație → 404 pe `/buget/`, nu redirect spre „creează invitație” (ramura de redirect e moartă: `inv_ok` e deja False). Fixat în testele de caracterizare | S4 (onboarding) |
 | B47 | 🟢 | `core/views/invitatie/publica.py` | După parola corectă, același POST trece și prin RSVP → pagina deblocată arată erori („Alege dacă poți veni”). Fixat în caracterizare | S5 (RSVP refăcut) |
 | B53 | 🟡 | `core/views/wishlist.py` `wishlist_fetch_url_api` | SSRF: serverul descarcă orice URL `http(s)` primit de la user (inclusiv adrese interne: `http://127.0.0.1`, `169.254.169.254`). Funcție ascunsă la lansare (flag OFF) — de rezolvat înainte de reactivare (allowlist de domenii sau blocarea IP-urilor private) | După lansare |
 | B76 | 🟡 | `core/views/plati.py:58` `stripe_create_checkout` | `inv_id` e opțional, iar o invitație care nu e a userului e ignorată în tăcere → plata se poate face fără invitație. Cu plata per invitație (S7) clientul ar plăti și n-ar putea publica | S4/S7 backend (pasul 7) |
@@ -181,6 +180,7 @@ Template-uri / CSS / JS (la redesign, S3–S8): `index.html` 1745 · `utilizator
 
 | ID | Data | Commit | Ce s-a făcut |
 |---|---|---|---|
+| B46 | 2026-11-16 | _(acest commit)_ | Un cont fără onboarding și fără nicio invitație accesibilă e trimis la `/cont/onboarding/` de pe orice pagină de organizare (`OnboardingMiddleware`, o verificare pe sesiune), nu mai primește 404 pe `/buget/` etc. Înregistrarea duce la onboarding (un `next` sigur are prioritate — ex. acceptarea colaborării); conturile Google/Facebook noi: `ACCOUNT_SIGNUP_REDIRECT_URL`. Contul, plățile, paginile publice și acceptarea colaborării rămân accesibile |
 | B18 | 2026-11-16 | _(acest commit)_ | Înregistrare cu email + parolă (un câmp, cu afișare) + termeni (`Profile.termeni_acceptati_la`, migrația 0054). Login doar cu email (backend allauth, `ACCOUNT_LOGIN_METHODS={'email'}`); adminul Django rămâne pe username. Username-ul e aleator (`u_<16 hex>`, fără date personale), și pentru conturile Google/Facebook (`AdaptorCont.populate_username`). Email unic indiferent de majuscule: index `LOWER(email)` pe emailurile nevide (0055, cu verificare prealabilă a duplicatelor). Rate limit-ul de login pe IP + email |
 | B78 | 2026-11-16 | _(acest commit)_ | Username-ul nu se mai afișează: `services/utilizator.nume_afisat` (nume complet sau email) + filtrul `nume_afisat` în factură, setări, colaboratori, plăți, jurnal; saluturile din emailuri folosesc doar prenumele, altfel salut fără nume. Ștergerea contului se confirmă cu emailul („ȘTERGE” pentru cont fără email) |
 | B79 | 2026-11-16 | _(acest commit)_ | 🟡 Găsit la B18: la schimbarea emailului din setări, adresa veche rămânea în `EmailAddress` (allauth) → login posibil în continuare cu adresa veche. Acum adresele vechi se șterg la schimbare |

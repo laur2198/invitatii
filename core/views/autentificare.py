@@ -39,9 +39,11 @@ def _dupa_inregistrare(request, user, next_url):
     la_cont_nou(user)
     if trimite_verificare(request, user):
         messages.info(request, "Ți-am trimis un email de confirmare. Confirmarea e necesară înainte de plată.")
+    # Un `next` sigur are prioritate (ex. linkul prin care un naș acceptă colaborarea); paginile de
+    # organizare trimit oricum la onboarding (OnboardingMiddleware) dacă nu există nicio invitație.
     if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return redirect(next_url)
-    return redirect("dashboard")
+    return redirect("onboarding")
 
 
 def register_viewer(request):
